@@ -119,8 +119,8 @@ break a test.
 
 ### Dependencies
 
-Approved: Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit and AvaloniaEdit.TextMate, at
-Roundhouse's versions; CSTNet; xunit.v3, Avalonia.Headless, and Avalonia.Skia for tests; and for `depot-render`,
+Approved: Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate, and
+NLog, at Roundhouse's versions; CSTNet; xunit.v3, Avalonia.Headless, and Avalonia.Skia for tests; and for `depot-render`,
 Hudini, raylib-swift, and swift-argument-parser. The owner's own packages and Apple's are approved too. Anything else
 needs the owner's approval. Bump versions in a change of their own.
 
