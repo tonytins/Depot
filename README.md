@@ -5,13 +5,14 @@ documents that [Hudini](https://github.com/tonytins/Hudini)'s games read. It's a
 VentureOS' IDE, and draws its canvas with Hudini itself, so what you see is what you get.
 
 <!--
-Depot shows a document's text beside the canvas, and redraws the canvas as you type, in the look you choose:
+Depot shows the canvas over a document's text, and redraws the canvas as you type, in the look you choose:
 Depot's own, its light twin, or Hudini's standard one. You design on the canvas, and every change is a change to
 the text, which you can always edit by hand. It edits and saves UIScript (`.uix`) documents, and shows Maxis
 `.uis` files without changing them.
 
-Depot holds documents to the part of UIScript Hudini reads: no menus, shelves, grids, or status items, and a sidebar
-only of panes. A document that has something else opens as text only, saying why, until it's taken out.
+Depot holds documents to the part of UIScript Hudini reads: no menus, shelves, or status items, and a sidebar only
+of panes. Grids are shown and selected, but not yet added from the library. A document that has something else
+opens as text only, saying why, until it's taken out.
 
 ## Using Depot
 
@@ -23,9 +24,12 @@ Depot's commands are in its menus: in the desktop's global menu bar where it has
 behind ☰ at the left of the title bar where it doesn't. The title bar also holds Undo, Redo, Add, the look, and the
 appearance.
 
+The outline is at the left, the canvas in the middle over the Text and Log tabs, and the inspector at the right.
+
 File ▸ Open (Ctrl+O) opens another document, and File ▸ Save (Ctrl+S) saves the text exactly as it's written, even text Hudini
 won't read, which the status bar then warns of. The status bar also says what Hudini ignores or can't find, and
-why a document can't be drawn; while it can't, the last picture stays, faded.
+why a document can't be drawn; while it can't, the last picture stays, faded. The Log tab keeps what Hudini
+ignored or couldn't find as it appears, and what `depot-render` says on standard error.
 
 On the canvas:
 

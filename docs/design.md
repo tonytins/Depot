@@ -15,7 +15,7 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 
 ## Goals
 
-1. Open a `.uix` document and see it as Hudini draws it, beside its text, redrawn as you type.
+1. Open a `.uix` document and see it as Hudini draws it, over its text, redrawn as you type.
 2. Design it visually: select, move, and resize; an outline and an inspector; a library to add from; Undo and Redo
    for every change.
 3. Save without loss: comments, attribute order, and spacing stay as written, apart from what was changed.
@@ -26,8 +26,8 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 
 - Running a game's logic. Hudini apps are Swift programs; Depot draws their interfaces, not their behavior.
 - Writing `.uis` files.
-- The parts of UIScript Hudini doesn't read: menus, shelves, grids, status items, and sidebars other than a sidebar
-  of panes. Roundhouse designs those for VentureOS.
+- The parts of UIScript Hudini doesn't read: menus, shelves, status items, and sidebars other than a sidebar of
+  panes. Roundhouse designs those for VentureOS.
 
 ## Anti-goals
 
@@ -37,8 +37,8 @@ Depot fails, even if it works, if:
 - **Saving damages files.** Rewriting, reordering, or dropping what it doesn't understand, even once.
 - **The designer makes documents Hudini refuses.** Every designer edit is checked against Hudini's subset before
   it's made.
-- **It becomes the only way to write a document.** The text is always beside the canvas, and every change is a
-  change to it.
+- **It becomes the only way to write a document.** The text is always a tab under the canvas, and every change is
+  a change to it.
 
 ## How it's built
 
@@ -88,8 +88,12 @@ to be drawn, and older requests are dropped.
 | 2026-11-27 | Depot's commands are in menus, File, Edit, Insert, Arrange, View, and Help, shown in the desktop's global menu bar where there is one and behind ☰ where there isn't, from one list, as Roundhouse does. Open and Save leave the title bar; Undo, Redo, Add, the look, and the appearance stay, since they're used most or show what's in use. | The Design Language asks for the standard menus. A ☰ button keeps the title bar uncluttered. On X11, Avalonia now draws the frame where the bar is the title bar, so the window manager's own buttons don't show beside Depot's. |
 | 2026-11-27 | Depot's words are in a CST table, `src/Depot/uitext/english.dir/_100_depot.cst`, read beside the app through CSTNet, with `TextKeys` naming every key and `{local:Words …}` for XAML. English only. Programmer errors and the text Depot writes into documents stay in code. | The Design Language keeps words in a table so a label changes without a rebuild, as Sims1Pkg does. A language layer, as Sims1Pkg's, is a few lines once there's a translation to lay over it. |
 | 2026-11-27 | `docs/hig.md` is gone. Depot follows the [Venture Design Language](https://github.com/tonytins/VentureOS/tree/main/docs/design-language) directly; where its look differs, `App.axaml` says why beside the value, and AGENTS.md has the rules. | The page was left over from the spin-off, written against the VentureOS HIG before it became the Design Language. A second copy of the look's values drifted from `App.axaml`; the values and their reasons now live in one place. |
-| 2026-12-02 | Depot reads `<Grid>` and `<Item>` as Hudini does, ahead of the spec's Hudini section, which still says Hudini refuses them. A grid is drawn and selected whole on the canvas, but the library doesn't add one yet. | Hudini reads grids since 2026-11-26, and a document Hudini reads shouldn't be refused by its designer. The spec's Hudini section needs to catch up; until it does, `HudiniSubset` says where Depot follows Hudini instead. A new grid is nothing without its items, so adding one waits for the designer to edit items. |
 | 2026-11-27 | Tests check Depot against the words table by key, never by copying its words, and don't re-test CSTNet. An entry no key names is a warning, not a failure. | The table is there so words and translations change without touching code; tests that pinned the English failed whenever a label was reworded. CSTNet is tested on its own. A word may land in the table before the code that uses it. |
+| 2026-12-02 | Depot reads `<Grid>` and `<Item>` as Hudini does, ahead of the spec's Hudini section, which still says Hudini refuses them. A grid is drawn and selected whole on the canvas, but the library doesn't add one yet. | Hudini reads grids since 2026-11-26, and a document Hudini reads shouldn't be refused by its designer. The spec's Hudini section needs to catch up; until it does, `HudiniSubset` says where Depot follows Hudini instead. A new grid is nothing without its items, so adding one waits for the designer to edit items. |
+| 2026-12-02 | depot-render follows Hudini's and raylib-swift's main branches onto macOS 15 and the main actor: `FrameMap` and showing a tab or pane run on the main actor, and so do its tests. | raylib-swift guards its log handler with a `Mutex`, which needs macOS 15, and puts raylib's functions on the main actor, as Hudini's views now are. depot-render already ran its drawing on the main thread, so only the annotations changed. |
+| 2026-12-03 | The window is laid out as Roundhouse's: the outline at the left, the canvas in the middle over tabs of the text and the log, and the inspector at the right. | The canvas is what's designed, so it gets the middle and the most room; the text stays a click away under it, where Roundhouse keeps it, so the two apps read alike. |
+| 2026-12-03 | The Log tab shows, through NLog, what depot-render says on standard error and what Hudini left out of each picture, each note once, when it appears. Each window has its own log, kept in memory, of the newest 2000 lines. | The status bar shows only the latest picture's notes, and depot-render's standard error was only seen when it failed. NLog as Roundhouse uses it. A note at every redraw would bury the rest while typing. No log files, since nothing yet needs one after Depot closes. |
+| 2026-12-03 | On macOS, the bar keeps 70 points clear for the window's buttons, and gives the window an empty compact `NSToolbar` through the Objective-C runtime, so macOS centres the buttons in a title bar the bar then matches. | Avalonia 12 reports no width for macOS's buttons, so the bar's items sat under them, and leaves them at the top of a taller title bar with no setting to move them. Avalonia 11 added such a toolbar itself. If adding it fails, the bar keeps its 42 points, clear of the buttons. |
 
 ## What's not there yet
 
@@ -98,3 +102,4 @@ to be drawn, and older requests are dropped.
 - Toolbar items and the title field are selected from the outline, since Hudini doesn't report where it draws them.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
+- Grids are shown and selected, but the library doesn't add them, and their items are edited only in the text.

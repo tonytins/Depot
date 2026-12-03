@@ -6,10 +6,12 @@ Depot is a designer for the UIScript documents [Hudini](https://github.com/tonyt
 from Roundhouse, VentureOS's IDE. [docs/design.md](docs/design.md) explains how it's built and why; read it before
 changing how Depot and `depot-render` talk, or what Depot holds documents to.
 
-- `src/Depot` is the app, in C# with Avalonia (.NET 10), for Linux, macOS, and Windows. `MainWindow` holds the text
-  editor, the canvas, the outline, and the inspector; `Designer/` the designer's logic; `Rendering/` the conversation
-  with `depot-render`; `Documents/` opening and saving files; `Menus/` the menus, shown in the desktop's global menu
-  bar or behind ☰. `WindowTitleBar`, `TitleBarPanel`, and `TitleBars` make the title bar, which is the toolbar.
+- `src/Depot` is the app, in C# with Avalonia (.NET 10), for Linux, macOS, and Windows. `MainWindow` holds, as
+  Roundhouse lays them out, the outline, the canvas over the Text and Log tabs, and the inspector; `Designer/` the
+  designer's logic; `Rendering/` the conversation with `depot-render`; `Documents/` opening and saving files;
+  `Logging/` the Log tab's log, through NLog; `Menus/` the menus, shown in the desktop's global menu bar or behind ☰.
+  `WindowTitleBar`, `TitleBarPanel`, and `TitleBars` make the title bar, which is the toolbar, and `MacTitleBar`
+  centres macOS's window buttons in it.
   `App.axaml` holds the look; `uitext/english.dir/_100_depot.cst` holds the words, which `Words` reads by the keys
   in `TextKeys`.
 - `src/Depot.Interface` is Depot's own copy of VentureOS's `Venture.OS.Interface`: the UIScript reader
