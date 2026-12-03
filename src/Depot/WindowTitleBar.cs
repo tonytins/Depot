@@ -24,11 +24,24 @@ public sealed class WindowTitleBar : Border
     /// <summary>The bar's height: a Venture title bar with a toolbar in it.</summary>
     public const double BarHeight = 42;
 
+    /// <summary>
+    /// The shortest title bar macOS may give the bar once its buttons are centred (<see cref="MacTitleBar"/>); in a
+    /// shorter one, the look picker would be cramped, so the bar keeps <see cref="BarHeight"/>.
+    /// </summary>
+    public const double MinimumMacHeight = 34;
+
+    /// <summary>
+    /// The room macOS's close, minimize, and zoom buttons take at the bar's left end, with a gap after them. Avalonia
+    /// doesn't report it on macOS (its <see cref="Window.WindowDecorationMargin"/> has only the title bar's height).
+    /// </summary>
+    public const double MacButtonsWidth = 70;
+
     private readonly TitleBarPanel content = new();
     private readonly StackPanel startItems = new() { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
     private readonly StackPanel endItems = new() { Orientation = Orientation.Horizontal, Spacing = 2, VerticalAlignment = VerticalAlignment.Center };
     private readonly TextBlock title = new() { Classes = { "barTitle" }, VerticalAlignment = VerticalAlignment.Center, IsHitTestVisible = false };
     private Window? host;
+    private bool macButtonsCentred;
 
     public WindowTitleBar()
     {
@@ -118,7 +131,53 @@ public sealed class WindowTitleBar : Border
             window.WindowDecorationsTheme = frameOnly;
 
         window.PropertyChanged += OnHostPropertyChanged;
+        if (merged)
+        {
+            window.Opened += (_, _) =>
+            {
+                if (OperatingSystem.IsMacOS())
+                    CentreMacButtons(window);
+            };
+        }
         ShowWindowButtons();
+    }
+
+    /// <summary>
+    /// Where the bar's items must keep clear of the window buttons the system draws over it: on macOS, its buttons at
+    /// the left, which Avalonia doesn't report, except in full screen, where they're hidden; elsewhere, what
+    /// <paramref name="margin"/>, the window's decoration margin, says. None where the bar isn't the title bar, or where
+    /// Depot draws the buttons itself.
+    /// </summary>
+    public static Thickness SystemButtonsInset(bool merged, bool drawsButtons, bool macOS, WindowState state, Thickness margin)
+    {
+        if (!merged || drawsButtons)
+            return default;
+        if (macOS)
+            return state == WindowState.FullScreen ? default : new Thickness(MacButtonsWidth, 0, 0, 0);
+        return new Thickness(margin.Left, 0, margin.Right, 0);
+    }
+
+    /// <summary>
+    /// The bar's height in a macOS title bar <paramref name="systemHeight"/> tall, with its buttons centred: the title
+    /// bar's own, so the buttons and the bar's items line up, unless that's too short or unknown.
+    /// </summary>
+    public static double MacHeight(double systemHeight) => systemHeight >= MinimumMacHeight ? systemHeight : BarHeight;
+
+    [System.Runtime.Versioning.SupportedOSPlatform("macos")]
+    private void CentreMacButtons(Window window)
+    {
+        if (macButtonsCentred || !MacTitleBar.CentreButtons(window))
+            return;
+        macButtonsCentred = true;
+        // The title bar is now the toolbar's height; asking for the system's own makes the margin report it.
+        window.ExtendClientAreaTitleBarHeightHint = -1;
+        FollowMacTitleBar();
+    }
+
+    private void FollowMacTitleBar()
+    {
+        if (macButtonsCentred && host is not null)
+            Height = MacHeight(host.WindowDecorationMargin.Top);
     }
 
     private static Button WindowButton(string name, string tip, string glyph)
@@ -136,7 +195,10 @@ public sealed class WindowTitleBar : Border
     private void OnHostPropertyChanged(object? sender, AvaloniaPropertyChangedEventArgs change)
     {
         if (change.Property == Window.WindowDecorationMarginProperty)
+        {
+            FollowMacTitleBar();
             PlaceContent();
+        }
         else if (change.Property == Window.WindowStateProperty || change.Property == Window.CanResizeProperty)
             ShowWindowButtons();
     }
@@ -154,7 +216,8 @@ public sealed class WindowTitleBar : Border
     /// <summary>Keeps the bar's items clear of any window buttons the system draws over it, as macOS's on the left.</summary>
     private void PlaceContent()
     {
-        var system = IsMerged && !DrawsWindowButtons && host is not null ? host.WindowDecorationMargin : default;
+        var system = host is null ? default
+            : SystemButtonsInset(IsMerged, DrawsWindowButtons, OperatingSystem.IsMacOS(), host.WindowState, host.WindowDecorationMargin);
         var right = WindowButtons.IsVisible ? 4 : 8;
         content.Margin = new Thickness(8 + system.Left, 0, right + system.Right, 0);
     }
