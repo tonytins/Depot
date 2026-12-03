@@ -37,7 +37,10 @@ public static class TextKeys
     public const string MenuHelp = "menu help";
     public const string ItemOpen = "item open";
     public const string ItemNew = "item new";
+    public const string ItemNewWindow = "item new window";
+    public const string ItemNewPanel = "item new panel";
     public const string ItemSave = "item save";
+    public const string ItemSaveAs = "item save as";
     public const string ItemCloseWindow = "item close window";
     public const string ItemQuit = "item quit";
     public const string ItemUndo = "item undo";
@@ -102,6 +105,7 @@ public static class TextKeys
     public const string StatusMissingStrings = "status missing strings";
     public const string StatusUisPart = "status uis part";
     public const string StatusUisParts = "status uis parts";
+    public const string StatusUntitled = "status untitled";
     public const string StatusSize = "status size";
     public const string StatusSizeTab = "status size tab";
     public const string StatusSizePane = "status size pane";
@@ -110,6 +114,7 @@ public static class TextKeys
     // Choosing files
     public const string ChooseDocument = "choose document";
     public const string ChooseAppearance = "choose appearance";
+    public const string ChooseSaveAs = "choose save as";
     public const string FilesInterface = "files interface";
     public const string FilesUix = "files uix";
     public const string FilesUis = "files uis";

@@ -122,8 +122,11 @@ public sealed partial class MainWindow : Window
         NativeMenu.SetMenu(this, nativeMenu);
         foreach (var (key, modifiers, run) in (ReadOnlySpan<(Key, KeyModifiers, Action)>)
                  [
+                     (Key.N, KeyModifiers.Control, () => _ = NewAsync(BlankDocument.Window)),
+                     (Key.N, KeyModifiers.Control | KeyModifiers.Shift, () => _ = NewAsync(BlankDocument.Panel)),
                      (Key.O, KeyModifiers.Control, () => _ = ChooseAndOpenAsync()),
-                     (Key.S, KeyModifiers.Control, () => Save()),
+                     (Key.S, KeyModifiers.Control, SaveOrAsk),
+                     (Key.S, KeyModifiers.Control | KeyModifiers.Shift, () => _ = ChooseAndSaveAsAsync()),
                      (Key.W, KeyModifiers.Control, Close),
                      (Key.Q, KeyModifiers.Control, Close),
                  ])
@@ -168,10 +171,7 @@ public sealed partial class MainWindow : Window
             preview.Failed += (request, exception) => ShowCanvasProblem(request, exception.Message);
         }
 
-        const string BLANK_FILE = "blank.uix";
-
-        if (File.Exists(BLANK_FILE))
-            Open(BLANK_FILE);
+        AskWhereToSave = AskWhereToSaveAsync;
 
         canvasHost.PointerPressed += OnCanvasPressed;
         canvasHost.PointerMoved += OnCanvasMoved;
@@ -343,6 +343,54 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
+        ShowDocument(opened, opened.IsReadOnly ? Words.Get(TextKeys.StatusUis, opened.Name) : "");
+        return true;
+    }
+
+    /// <summary>
+    /// Starts an untitled document from <paramref name="text"/>, such as <see cref="BlankDocument.Window"/>, in place
+    /// of the one open, which must be saved or let go of first. Save asks where it goes.
+    /// </summary>
+    public void New(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        ShowDocument(DocumentFile.Untitled(text), "");
+    }
+
+    /// <summary>
+    /// Saves the text to <paramref name="path"/> and edits the document there from now on, keeping Undo's history.
+    /// A file already there is replaced; the save dialog asks first. A <c>.uis</c> file is never written.
+    /// </summary>
+    /// <returns>Whether it saved; when it didn't, the reason is in the status bar.</returns>
+    public bool SaveAs(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (document is not { IsReadOnly: false } open)
+            return false;
+        try
+        {
+            document = open.SaveAs(path, editor.Text);
+        }
+        catch (DocumentException exception)
+        {
+            ShowStatus(exception.Message, isProblem: true);
+            return false;
+        }
+
+        ShowEdited();
+        // The document has a folder now, or a different one, where its images are found.
+        RequestPicture();
+        ShowSaved(document);
+        return true;
+    }
+
+    /// <summary>Asks where to save the document, giving the file to write, or <see langword="null"/>; tests answer it themselves.</summary>
+    public Func<Task<string?>> AskWhereToSave { get; set; }
+
+    // Shows a document in place of the one open, with nothing selected and nothing to undo, saying status until its
+    // picture says otherwise.
+    private void ShowDocument(DocumentFile opened, string status)
+    {
         document = opened;
         documentId++;
         design = null;
@@ -367,10 +415,9 @@ public sealed partial class MainWindow : Window
         canvas.Source = null;
         ShowTitle();
         ShowEdited();
-        ShowStatus(opened.IsReadOnly ? Words.Get(TextKeys.StatusUis, opened.Name) : "", isProblem: false);
+        ShowStatus(status, isProblem: false);
         RequestPicture();
         ShowPanels();
-        return true;
     }
 
     /// <summary>
@@ -394,11 +441,55 @@ public sealed partial class MainWindow : Window
         }
 
         ShowEdited();
-        if (Design?.Problem is { } problem)
-            ShowStatus(Words.Get(TextKeys.StatusSavedUnreadable, open.Name, problem.Message), isProblem: true);
-        else
-            ShowStatus(Words.Get(TextKeys.StatusSaved, open.Name), isProblem: false);
+        ShowSaved(open);
         return true;
+    }
+
+    // Says a document was saved, and warns if Hudini wouldn't read what was.
+    private void ShowSaved(DocumentFile saved)
+    {
+        if (Design?.Problem is { } problem)
+            ShowStatus(Words.Get(TextKeys.StatusSavedUnreadable, saved.Name, problem.Message), isProblem: true);
+        else
+            ShowStatus(Words.Get(TextKeys.StatusSaved, saved.Name), isProblem: false);
+    }
+
+    // Save, as the menu and Ctrl+S have it: an untitled document asks where it goes.
+    private void SaveOrAsk()
+    {
+        if (document is { IsUntitled: true })
+            _ = ChooseAndSaveAsAsync();
+        else
+            Save();
+    }
+
+    /// <summary>Asks where the document goes, and saves it there.</summary>
+    /// <returns>Whether it was saved; not choosing a file is not saving.</returns>
+    private async Task<bool> ChooseAndSaveAsAsync()
+    {
+        if (document is not { IsReadOnly: false })
+            return false;
+        return await AskWhereToSave() is { } path && SaveAs(path);
+    }
+
+    private async Task<string?> AskWhereToSaveAsync()
+    {
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Words.Get(TextKeys.ChooseSaveAs),
+            SuggestedFileName = document?.Name,
+            DefaultExtension = "uix",
+            ShowOverwritePrompt = true,
+            FileTypeChoices = [new FilePickerFileType(Words.Get(TextKeys.FilesUix)) { Patterns = ["*.uix"] }],
+        });
+        return file?.TryGetLocalPath();
+    }
+
+    // New, after what's unsaved has been saved or let go of.
+    private async Task NewAsync(string text)
+    {
+        if (await LetGoOfChangesAsync())
+            New(text);
     }
 
     /// <summary>Undoes the last change to the text, typed or designed, and redraws.</summary>
@@ -575,7 +666,7 @@ public sealed partial class MainWindow : Window
         var choice = await new UnsavedDialog(document.Name).ShowDialog<UnsavedChoice>(this);
         return choice switch
         {
-            UnsavedChoice.Save => Save(),
+            UnsavedChoice.Save => document.IsUntitled ? await ChooseAndSaveAsAsync() : Save(),
             UnsavedChoice.DontSave => true,
             _ => false,
         };
@@ -705,6 +796,9 @@ public sealed partial class MainWindow : Window
             notes.Add(Words.Get(TextKeys.StatusMissingImages, string.Join(", ", frames.MissingImages)));
         if (frames.MissingStrings.Count > 0)
             notes.Add(frames.MissingStrings.Count == 1 ? Words.Get(TextKeys.StatusMissingString) : Words.Get(TextKeys.StatusMissingStrings, frames.MissingStrings.Count));
+        // An untitled document has no folder to find them in yet.
+        if (document is { IsUntitled: true } && (frames.MissingImages.Count > 0 || frames.MissingStrings.Count > 0))
+            notes.Add(Words.Get(TextKeys.StatusUntitled));
         if (frames.Notes.Count > 0)
             notes.Add(frames.Notes.Count == 1 ? Words.Get(TextKeys.StatusUisPart) : Words.Get(TextKeys.StatusUisParts, frames.Notes.Count));
         if (notes.Count > 0)
@@ -938,8 +1032,12 @@ public sealed partial class MainWindow : Window
         [
             new(Words.Get(TextKeys.MenuFile),
             [
+                new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => _ = NewAsync(BlankDocument.Window), Ctrl(Key.N)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => _ = NewAsync(BlankDocument.Panel), Ctrl(Key.N, KeyModifiers.Shift)),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
-                new MenuCommand(Words.Get(TextKeys.ItemSave), () => Save(), Ctrl(Key.S), () => HasUnsavedChanges),
+                new MenuSeparator(),
+                new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
+                new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemCloseWindow), Close, Ctrl(Key.W)),
                 new MenuCommand(Words.Get(TextKeys.ItemQuit), Close, Ctrl(Key.Q)),

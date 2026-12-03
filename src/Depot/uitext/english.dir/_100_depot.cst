@@ -34,7 +34,10 @@ menu view ^View^
 menu help ^Help^
 item open ^Open…^
 item new ^New^
+item new window ^New Window^
+item new panel ^New Panel^
 item save ^Save^
+item save as ^Save As…^
 item close window ^Close Window^
 item quit ^Quit^
 item undo ^Undo^
@@ -99,6 +102,7 @@ status missing string ^1 string shows its table and index, since Depot doesn't r
 status missing strings ^%s strings show their table and index, since Depot doesn't read string tables yet.^
 status uis part ^1 part of the .uis file Hudini can't represent.^
 status uis parts ^%s parts of the .uis file Hudini can't represent.^
+status untitled ^Images and strings are looked for beside the document once it's saved.^
 status size ^%s × %s.^
 status size tab ^%s × %s, showing the %s tab.^
 status size pane ^%s × %s, showing the %s pane.^
@@ -107,6 +111,7 @@ status size tab pane ^%s × %s, showing the %s tab and the %s pane.^
 // Choosing files
 choose document ^Open a Document^
 choose appearance ^Choose a Hudini Appearance^
+choose save as ^Save the Document As^
 files interface ^Interface documents^
 files uix ^UIScript^
 files uis ^Maxis interface scripts^
