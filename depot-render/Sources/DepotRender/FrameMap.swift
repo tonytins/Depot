@@ -68,7 +68,9 @@ public struct FrameMap: Codable, Sendable, Equatable {
     /// What a `.uis` file held that Hudini couldn't represent, as `line n: message`.
     public var notes: [String]
 
-    /// Works out where `view`, made from `script`, draws everything. This needs no window.
+    /// Works out where `view`, made from `script`, draws everything. This needs no window, but Hudini's views live on
+    /// the main actor, so it runs there too.
+    @MainActor
     public init(script: UIScript, view: UIView) throws {
         kind = script.panelEdge == nil ? .window : .panel
         let titleHeight = kind == .window ? Float(WindowFrame.titleHeight) : 0
@@ -124,6 +126,7 @@ public struct FrameMap: Codable, Sendable, Equatable {
         case .slider: "Slider"
         case .progressBar: "ProgressBar"
         case .region: "Region"
+        case .grid: "Grid"
         }
     }
 }

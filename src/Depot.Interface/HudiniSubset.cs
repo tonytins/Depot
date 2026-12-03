@@ -4,9 +4,9 @@ namespace Depot.Interface;
 
 /// <summary>
 /// The part of UIScript Hudini reads, as the spec's Hudini section draws it: the root, <c>&lt;Window&gt;</c> and
-/// <c>&lt;Panel&gt;</c>, resources, styles, visuals, every control but <c>&lt;Shelf&gt;</c> and <c>&lt;Grid&gt;</c>,
-/// the title bar's <c>&lt;ToolbarItem&gt;</c> and <c>&lt;TitleField&gt;</c>, tabs, and a sidebar of panes. Depot
-/// holds documents to it, so what Depot makes is what a game reads.
+/// <c>&lt;Panel&gt;</c>, resources, styles, visuals, every control but <c>&lt;Shelf&gt;</c> (grids with their
+/// <c>&lt;Item&gt;</c>s among them), the title bar's <c>&lt;ToolbarItem&gt;</c> and <c>&lt;TitleField&gt;</c>, tabs,
+/// and a sidebar of panes. Depot holds documents to it, so what Depot makes is what a game reads.
 /// </summary>
 /// <remarks>
 /// It follows the spec, not any one release of Hudini. Since 2026-11-25 the two agree on what changed that week:
@@ -14,16 +14,21 @@ namespace Depot.Interface;
 /// slider's <c>step</c>. A game whose Hudini is older reads the documents Depot makes, but reads <c>step</c> as an
 /// ignored attribute. Tabs and sidebars of panes came on 2026-11-25 too; an older Hudini refuses a document with
 /// them as having unknown elements.
+/// <para>
+/// Grids are ahead of the spec. Hudini reads <c>&lt;Grid&gt;</c> and <c>&lt;Item&gt;</c> since 2026-11-26, but the
+/// spec's Hudini section (VentureOS <c>bbec4a5</c>) still says it refuses them. Depot follows Hudini here until the
+/// spec catches up; a game whose Hudini is older refuses a document with a grid as having unknown elements.
+/// </para>
 /// </remarks>
 public static class HudiniSubset
 {
     /// <summary>
-    /// UIScript's elements that Hudini refuses: menus, shelves, grids, and status items. It reads a sidebar only of
+    /// UIScript's elements that Hudini refuses: menus, shelves, and status items. It reads a sidebar only of
     /// panes, which <see cref="Check"/> holds documents to.
     /// </summary>
     public static IReadOnlySet<string> ElementsOutside { get; } = new HashSet<string>(StringComparer.Ordinal)
     {
-        "Menu", "MenuItem", "MenuSeparator", "Shelf", "Grid", "Item", "StatusItem",
+        "Menu", "MenuItem", "MenuSeparator", "Shelf", "StatusItem",
     };
 
     /// <summary>The elements Hudini reads, the root among them.</summary>

@@ -7,6 +7,8 @@ import PackageDescription
 
 let package = Package(
     name: "depot-render",
+    // macOS 15 is raylib-swift's floor, and so Hudini's: a Mutex guards SetTraceLogCallback's handler.
+    platforms: [.macOS(.v15)],
     dependencies: [
         .package(url: "https://github.com/tonytins/Hudini", branch: "main"),
         .package(url: "https://github.com/tonytins/raylib-swift", branch: "main"),
@@ -33,7 +35,9 @@ let package = Package(
             dependencies: [
                 "DepotRender",
                 .product(name: "Hudini", package: "Hudini"),
-            ]
+            ],
+            // Frame maps are made from Hudini's views, which live on the main actor, so the tests run there too.
+            swiftSettings: [.defaultIsolation(MainActor.self)]
         ),
     ],
     swiftLanguageModes: [.v6]

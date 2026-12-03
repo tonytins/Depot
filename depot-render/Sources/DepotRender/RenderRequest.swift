@@ -75,6 +75,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         public let output: URL
 
         /// Shows the requested tab and pane in `view`, which is made from `script`.
+        @MainActor
         public func show(in view: UIView) {
             if let tabItem {
                 view.setSelected(true, named: tabItem)

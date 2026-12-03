@@ -37,6 +37,25 @@ public sealed class DesignMapTests
     }
 
     [Fact]
+    public void AGridIsSelectedWholeOverItsItems()
+    {
+        var document = UIDocument.Read("""
+            <UIScript version="1">
+              <Window width="200" height="100"/>
+              <Grid name="tools" x="10" y="10" width="94" height="64" itemWidth="42" itemHeight="30">
+                <Item name="road" title="Road"/>
+                <Item name="park" title="Park"/>
+              </Grid>
+            </UIScript>
+            """);
+        DesignMap map = new(document, Frames(new FrameElement("tools", "Grid", new FrameRect(10, 40, 94, 64), false)));
+
+        // An item belongs to its grid, which Hudini lays out and scrolls, so a click on one picks the grid.
+        Assert.Equal(1, map.ElementAt(20, 50));
+        Assert.Equal(new FrameRect(10, 40, 94, 64), map.BoundsOf(1));
+    }
+
+    [Fact]
     public void TheWindowIsAnywhereElseOnThePictureAndNothingIsOffIt()
     {
         DesignMap map = new(Document, Frames());

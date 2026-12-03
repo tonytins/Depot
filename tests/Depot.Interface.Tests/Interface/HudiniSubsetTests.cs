@@ -8,14 +8,14 @@ public sealed class HudiniSubsetTests
     [Fact]
     public void LeavesOutWhatTheSpecSaysHudiniRefuses()
     {
-        foreach (var outside in (string[])["Menu", "MenuItem", "MenuSeparator", "Shelf", "Grid", "Item", "StatusItem"])
+        foreach (var outside in (string[])["Menu", "MenuItem", "MenuSeparator", "Shelf", "StatusItem"])
         {
             Assert.DoesNotContain(outside, HudiniSubset.Elements);
             Assert.Empty(HudiniSubset.For(outside));
         }
 
-        Assert.Equal(["Text", "FormattedText", "Button", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region"], HudiniSubset.Controls);
-        foreach (var inside in (string[])["UIScript", "Window", "Panel", "Image", "String", "Style", "Visual", "ToolbarItem", "TitleField", "Sidebar", "Pane", "Tab"])
+        Assert.Equal(["Text", "FormattedText", "Button", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Grid"], HudiniSubset.Controls);
+        foreach (var inside in (string[])["UIScript", "Window", "Panel", "Image", "String", "Style", "Visual", "ToolbarItem", "TitleField", "Sidebar", "Pane", "Tab", "Grid", "Item"])
             Assert.Contains(inside, HudiniSubset.Elements);
     }
 

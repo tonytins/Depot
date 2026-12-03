@@ -22,7 +22,11 @@ public static class DesignEdits
     /// <summary>The size a new picture is drawn at.</summary>
     private const int PictureSize = 64;
 
-    /// <summary>The controls the library offers, every one Hudini draws, in the order it lists them.</summary>
+    /// <summary>
+    /// The controls the library offers, in the order it lists them: every one Hudini draws but <c>&lt;Grid&gt;</c>.
+    /// Depot shows and selects a document's grids, but doesn't add them yet, since a new grid is nothing without the
+    /// items it holds.
+    /// </summary>
     public static IReadOnlyList<LibraryControl> Library { get; } =
     [
         new("Text", 100, 20, "Text"),

@@ -7,7 +7,7 @@
       "location" : "https://github.com/tonytins/Hudini",
       "state" : {
         "branch" : "main",
-        "revision" : "97c521557e045d3e08bf3ff441f41782f20fd670"
+        "revision" : "0402051bb7a22ca3509e4caaec20a9d1562b08eb"
       }
     },
     {
@@ -16,7 +16,7 @@
       "location" : "https://github.com/tonytins/raylib-swift",
       "state" : {
         "branch" : "main",
-        "revision" : "3fe725b204bf30913366a82203566ab316941f2e"
+        "revision" : "fe6e26ed48a39fa8b8b58efa1e091ba2bb258c06"
       }
     },
     {

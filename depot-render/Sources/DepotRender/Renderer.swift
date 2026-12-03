@@ -110,7 +110,7 @@ public final class Renderer {
         guard let url, FileManager.default.isReadableFile(atPath: url.path) else {
             return nil
         }
-        var font = LoadFontEx(url.path, Int32(resource.size), nil, 0)
+        var font = LoadFontEx(url.path, Int(resource.size), nil, 0)
         guard IsFontValid(font) else {
             return nil
         }

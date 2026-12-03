@@ -83,7 +83,7 @@ Its options, protocol, and limits are in [its reference](docs/depot-render.md).
 ## Building
 
 Depot needs the .NET 10 SDK; `depot-render` needs Swift 6.3 and raylib's native development libraries, and builds
-against Hudini's `main` branch.
+against Hudini's `main` branch. On macOS, it needs macOS 15 or later, as raylib-swift does.
 
 ```sh
 dotnet build Depot.slnx

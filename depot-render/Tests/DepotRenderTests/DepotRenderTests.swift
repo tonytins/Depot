@@ -57,6 +57,24 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     )])
 }
 
+@Test func aGridIsOneElementWhoseItemsAreNot() throws {
+    let document = #"""
+        <UIScript version="1"><Window width="200" height="100"/>
+        <Grid name="tools" x="10" y="20" width="94" height="64" itemWidth="42" itemHeight="30">
+        <Item name="road" title="Road"/><Item name="park" title="Park"/>
+        </Grid></UIScript>
+        """#
+    let map = try frames(RenderRequest(document: document, output: "unused.png"))
+
+    // The items are the grid's to lay out and scroll, so Depot selects the grid as a whole.
+    #expect(map.elements == [FrameMap.Element(
+        name: "tools",
+        element: "Grid",
+        frame: FrameMap.Rect(x: 10, y: 20 + Float(WindowFrame.titleHeight), width: 94, height: 64),
+        hidden: false
+    )])
+}
+
 @Test func aPanelHasNoTitleBar() throws {
     let document = #"<UIScript version="1"><Panel width="300" height="40" edge="bottom"/>\#(button)</UIScript>"#
     let map = try frames(RenderRequest(document: document, output: "unused.png"))

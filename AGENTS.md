@@ -96,7 +96,8 @@ break a test.
 - It's Depot's copy and can change freely, but the UIScript spec still governs the format. A change to what it
   reads must agree with [the spec](https://github.com/tonytins/VentureOS/blob/main/docs/uiscript/README.md) and its
   Hudini section; raise a disagreement rather than diverge quietly.
-- Change `UIScriptSchema` with the reader, and `HudiniSubset` with the spec's Hudini section.
+- Change `UIScriptSchema` with the reader, and `HudiniSubset` with the spec's Hudini section. Grids are the one
+  exception: Hudini reads them ahead of the spec, and `HudiniSubset` follows Hudini until the spec catches up.
 
 ### depot-render
 

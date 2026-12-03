@@ -95,7 +95,7 @@ too.
 | `sidebar` | Where the sidebar is, for a window with one; absent otherwise. Hudini draws it on the left, whatever its `edge`. |
 | `tab` | The tab shown, for a document with tabs; absent otherwise. |
 | `pane` | The pane shown, for a document with a sidebar of panes; absent otherwise. |
-| `elements` | The visuals, then the controls, in the order Hudini draws them, so later ones are in front. `element` is the element's name in the document, such as `Button` or `Visual`; `hidden` is set for one the picture doesn't show: one in a tab or pane that isn't shown, or one that starts hidden, which only a `.uis` file has. |
+| `elements` | The visuals, then the controls, in the order Hudini draws them, so later ones are in front. `element` is the element's name in the document, such as `Button`, `Grid`, or `Visual`. A grid is one element: its items are laid out and scrolled by Hudini, and have no frames of their own; `hidden` is set for one the picture doesn't show: one in a tab or pane that isn't shown, or one that starts hidden, which only a `.uis` file has. |
 | `missingImages` | Images the document names that couldn't be loaded, which Hudini outlines in red. |
 | `missingStrings` | Strings the document names, which `depot-render` can't look up yet. |
 | `ignoredAttributes` | Attributes Hudini didn't recognize, as `element.attribute (line n)`. |
