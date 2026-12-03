@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.LogicalTree;
 using AvaloniaEdit;
 using Depot.Menus;
 using Depot.Rendering;
@@ -22,6 +23,29 @@ public sealed class MainWindowTests : IDisposable
     private static string StatusOf(MainWindow window) => window.Get<TextBlock>("Status").Text ?? "";
 
     private static bool CanSave(MainWindow window) => AppMenu.Find(window.Menus, Words.Get(TextKeys.MenuFile), Words.Get(TextKeys.ItemSave))!.IsEnabled!();
+
+    [Fact]
+    public void TheTextAndTheLogAreTabsUnderTheCanvas() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        var tabs = window.Get<TabControl>("BottomTabs");
+        var text = window.Get<TabItem>("TextTab");
+        var log = window.Get<TabItem>("LogTab");
+
+        Assert.Equal([text, log], tabs.Items.Cast<TabItem>());
+        Assert.Same(text, tabs.SelectedItem);
+        Assert.Equal(Words.Get(TextKeys.TabText), text.Header);
+        Assert.Equal(Words.Get(TextKeys.TabLog), log.Header);
+        Assert.Same(window.Get<TextEditor>("Editor"), text.Content);
+        Assert.True(window.Get<TextEditor>("LogView").IsReadOnly);
+        Assert.Same(log.Content, window.Get<TextEditor>("LogView"));
+
+        // The canvas sits over the tabs, in the column between the outline and the inspector.
+        var centre = (Grid)tabs.Parent!;
+        Assert.Equal(2, Grid.GetColumn(centre));
+        Assert.Equal(0, Grid.GetColumn((Control)window.Get<ListBox>("Outline").Parent!));
+        Assert.Equal(4, Grid.GetColumn(window.Get<TextBlock>("InspectorHint").FindLogicalAncestorOfType<DockPanel>()!));
+    });
 
     [Fact]
     public void OpensAUIScriptDocumentToEdit() => TestApp.Run(() =>

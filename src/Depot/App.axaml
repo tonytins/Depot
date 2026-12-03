@@ -240,6 +240,17 @@
       <Setter Property="Foreground" Value="{DynamicResource disabledText}"/>
     </Style>
 
+    <!-- The tabs under the canvas, the text and the log: compact, as an IDE's tool windows are, so the text gets
+         the room. -->
+    <Style Selector="TabControl.bottom">
+      <Setter Property="Padding" Value="0"/>
+    </Style>
+    <Style Selector="TabControl.bottom TabItem">
+      <Setter Property="FontSize" Value="{DynamicResource captionSize}"/>
+      <Setter Property="MinHeight" Value="28"/>
+      <Setter Property="Padding" Value="10,2"/>
+    </Style>
+
     <!-- The inspector's short fields, as an IDE's property grid has, so more of an element fits without scrolling. -->
     <Style Selector=":is(TemplatedControl).field">
       <Setter Property="Height" Value="26"/>

@@ -23,8 +23,9 @@ using Path = System.IO.Path;
 namespace Depot;
 
 /// <summary>
-/// Depot's window: a document's text beside the canvas Hudini draws, which designs it, and an outline and inspector
-/// of its elements. Every change, typed or designed, is a change to the text, so Undo takes any of them back.
+/// Depot's window, laid out as Roundhouse's is: the outline of a document's elements at the left, the canvas Hudini
+/// draws in the middle, which designs it, over tabs of the document's text and the log, and the inspector at the
+/// right. Every change, typed or designed, is a change to the text, so Undo takes any of them back.
 /// </summary>
 public sealed partial class MainWindow : Window
 {

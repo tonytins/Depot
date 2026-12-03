@@ -62,6 +62,8 @@ look standard ^Hudini Standard^
 // The panes
 pane outline ^Outline^
 pane inspector ^Inspector^
+tab text ^Text^
+tab log ^Log^
 canvas no document ^No document open^
 canvas no renderer ^Unable to locate depot-render. Try building and placing it beside Depot, or name it with %s.^
 hint no document ^Open a document to see its elements.^

@@ -27,40 +27,57 @@
     <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" Padding="10,5">
       <TextBlock x:Name="Status" TextWrapping="Wrap" Text="{local:Words 'status start'}"/>
     </Border>
-    <Grid ColumnDefinitions="2*,4,3*,4,280">
-      <ae:TextEditor x:Name="Editor"
-                     Grid.Column="0"
-                     FontFamily="Cascadia Code,Fira Code,JetBrains Mono,DejaVu Sans Mono,Menlo,Consolas,monospace"
-                     FontSize="13"
-                     ShowLineNumbers="True"
-                     IsReadOnly="True"
-                     Padding="4,4,0,0"/>
+    <!-- Outline, canvas over the text and log, inspector: Roundhouse's layout, after Interface Builder. -->
+    <Grid ColumnDefinitions="220,4,*,4,280">
+      <DockPanel Grid.Column="0">
+        <TextBlock DockPanel.Dock="Top" Text="{local:Words 'pane outline'}" Classes="heading" Margin="10,8,10,4"/>
+        <ListBox x:Name="Outline" Margin="4,0" FontSize="{DynamicResource captionSize}"/>
+      </DockPanel>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns"/>
-      <Panel Grid.Column="2" Background="{DynamicResource canvasBackground}">
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
-          <!-- The picture and, over it, the selection; the host takes the pointer and the keyboard. -->
-          <Panel x:Name="CanvasHost" Margin="24" Focusable="True" Background="Transparent"
-                 HorizontalAlignment="Center" VerticalAlignment="Center">
-            <Image x:Name="Canvas" Stretch="None" RenderOptions.BitmapInterpolationMode="None"/>
-            <Canvas x:Name="SelectionLayer" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"/>
-          </Panel>
-        </ScrollViewer>
-        <TextBlock x:Name="CanvasMessage" Classes="secondary" Margin="32" TextWrapping="Wrap" TextAlignment="Center"
-                   HorizontalAlignment="Center" VerticalAlignment="Center"
-                   Text="{local:Words 'canvas no document'}"/>
-      </Panel>
+      <Grid Grid.Column="2" RowDefinitions="*,4,240">
+        <Panel Grid.Row="0" Background="{DynamicResource canvasBackground}">
+          <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+            <!-- The picture and, over it, the selection; the host takes the pointer and the keyboard. -->
+            <Panel x:Name="CanvasHost" Margin="24" Focusable="True" Background="Transparent"
+                   HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Image x:Name="Canvas" Stretch="None" RenderOptions.BitmapInterpolationMode="None"/>
+              <Canvas x:Name="SelectionLayer" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"/>
+            </Panel>
+          </ScrollViewer>
+          <TextBlock x:Name="CanvasMessage" Classes="secondary" Margin="32" TextWrapping="Wrap" TextAlignment="Center"
+                     HorizontalAlignment="Center" VerticalAlignment="Center"
+                     Text="{local:Words 'canvas no document'}"/>
+        </Panel>
+        <GridSplitter Grid.Row="1" ResizeDirection="Rows"/>
+        <TabControl x:Name="BottomTabs" Grid.Row="2" Classes="bottom">
+          <TabItem x:Name="TextTab" Header="{local:Words 'tab text'}">
+            <ae:TextEditor x:Name="Editor"
+                           FontFamily="Cascadia Code,Fira Code,JetBrains Mono,DejaVu Sans Mono,Menlo,Consolas,monospace"
+                           FontSize="13"
+                           ShowLineNumbers="True"
+                           IsReadOnly="True"
+                           Padding="4,4,0,0"/>
+          </TabItem>
+          <TabItem x:Name="LogTab" Header="{local:Words 'tab log'}">
+            <ae:TextEditor x:Name="LogView"
+                           FontFamily="Cascadia Code,Fira Code,JetBrains Mono,DejaVu Sans Mono,Menlo,Consolas,monospace"
+                           FontSize="12"
+                           IsReadOnly="True"
+                           WordWrap="False"
+                           Padding="4,4,0,0"/>
+          </TabItem>
+        </TabControl>
+      </Grid>
       <GridSplitter Grid.Column="3" ResizeDirection="Columns"/>
-      <Grid Grid.Column="4" RowDefinitions="Auto,2*,Auto,3*">
-        <TextBlock Grid.Row="0" Text="{local:Words 'pane outline'}" Classes="heading" Margin="10,8,10,4"/>
-        <ListBox x:Name="Outline" Grid.Row="1" Margin="4,0" FontSize="{DynamicResource captionSize}"/>
-        <TextBlock Grid.Row="2" Text="{local:Words 'pane inspector'}" Classes="heading" Margin="10,10,10,4"/>
-        <ScrollViewer Grid.Row="3" Padding="10,0,10,10">
+      <DockPanel Grid.Column="4">
+        <TextBlock DockPanel.Dock="Top" Text="{local:Words 'pane inspector'}" Classes="heading" Margin="10,8,10,4"/>
+        <ScrollViewer Padding="10,0,10,10" HorizontalScrollBarVisibility="Disabled">
           <StackPanel>
             <TextBlock x:Name="InspectorHint" Classes="secondary caption" TextWrapping="Wrap" Text="{local:Words 'hint select'}"/>
             <designer:InspectorPanel x:Name="InspectorView"/>
           </StackPanel>
         </ScrollViewer>
-      </Grid>
+      </DockPanel>
     </Grid>
   </DockPanel>
 </Window>

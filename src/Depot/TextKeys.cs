@@ -65,6 +65,8 @@ public static class TextKeys
     // The panes
     public const string PaneOutline = "pane outline";
     public const string PaneInspector = "pane inspector";
+    public const string TabText = "tab text";
+    public const string TabLog = "tab log";
     public const string CanvasNoDocument = "canvas no document";
     public const string CanvasNoRenderer = "canvas no renderer";
     public const string HintNoDocument = "hint no document";
