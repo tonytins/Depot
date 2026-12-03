@@ -136,3 +136,9 @@ renderer said ^%s It said: %s^
 renderer cant start ^Couldn't start depot-render at %s: %s^
 renderer unreadable answer ^depot-render answered with something Depot can't read: %s^
 renderer empty answer ^depot-render answered with neither a picture nor an error: %s^
+
+// The Log tab, under Hudini's name: the document's file name, then what Hudini said of it
+log ignored ^%s: %s is ignored.^
+log missing image ^%s: the image %s wasn't found, so it's outlined in red.^
+log missing string ^%s: the string %s shows its table and index, since Depot doesn't read string tables yet.^
+log uis note ^%s, %s^

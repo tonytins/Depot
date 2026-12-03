@@ -15,6 +15,7 @@ using Depot.Designer;
 using Depot.Documents;
 using Depot.Interface;
 using Depot.Interface.Xml;
+using Depot.Logging;
 using Depot.Menus;
 using Depot.Rendering;
 using TextMateSharp.Grammars;
@@ -37,6 +38,8 @@ public sealed partial class MainWindow : Window
     private static readonly IBrush SelectionBrush = new ImmutableSolidColorBrush(Color.FromRgb(0x35, 0x84, 0xE4));
 
     private readonly TextEditor editor;
+    private readonly TextEditor logView;
+    private readonly DepotLog log = new();
     private readonly Button menuButton;
     private readonly NativeMenu nativeMenu = new();
     private readonly Button undoButton;
@@ -66,13 +69,19 @@ public sealed partial class MainWindow : Window
     private UIDocument? design;
     private int[] outlineRows = [];
     private Drag? drag;
+    // The picture before, of the open document, so a draw's notes are logged when they appear, not at every redraw.
+    private FrameMap? notedFrames;
 
     public MainWindow() : this(RendererLocation.Find()) { }
 
     /// <summary>A window drawing with depot-render at <paramref name="rendererPath"/>, or drawing nothing without one.</summary>
     public MainWindow(string? rendererPath) : this(rendererPath is null ? null : new Renderer(rendererPath)) { }
 
-    private MainWindow(Renderer? renderer) : this(renderer is null ? null : renderer.RenderAsync, renderer) { }
+    private MainWindow(Renderer? renderer) : this(renderer is null ? null : renderer.RenderAsync, renderer)
+    {
+        if (renderer is not null)
+            renderer.Said += line => log.Renderer.Info(line);
+    }
 
     /// <summary>
     /// A window drawing with <paramref name="render"/>, such as a stand-in in tests, or nothing without one;
@@ -82,6 +91,7 @@ public sealed partial class MainWindow : Window
     {
         AvaloniaXamlLoader.Load(this);
         editor = this.Get<TextEditor>("Editor");
+        logView = this.Get<TextEditor>("LogView");
         menuButton = this.Get<Button>("MenuButton");
         undoButton = this.Get<Button>("UndoButton");
         redoButton = this.Get<Button>("RedoButton");
@@ -175,10 +185,23 @@ public sealed partial class MainWindow : Window
         outline.KeyDown += OnCanvasKeyDown;
         inspector.Commit = CommitAttribute;
 
+        // The Log tab follows the log; depot-render's lines are logged on the thread that reads them.
+        logView.Text = string.Join("\n", log.Buffer.Lines);
+        Action<string> follow = line =>
+        {
+            if (Dispatcher.UIThread.CheckAccess())
+                ShowLogLine(line);
+            else
+                Dispatcher.UIThread.Post(() => ShowLogLine(line));
+        };
+        log.Buffer.Added += follow;
+
         Closing += OnClosing;
         Closed += (_, _) =>
         {
             renderOwner?.Dispose();
+            log.Buffer.Added -= follow;
+            log.Dispose();
             try
             {
                 if (Directory.Exists(pictureFolder))
@@ -299,6 +322,9 @@ public sealed partial class MainWindow : Window
     /// <summary>The inspector, for tests to read and edit.</summary>
     public InspectorPanel Inspector => inspector;
 
+    /// <summary>The Log tab's lines, oldest first.</summary>
+    public IReadOnlyList<string> LogLines => log.Buffer.Lines;
+
     /// <summary>depot-render answered for the open document, after the canvas and status bar show it.</summary>
     public event Action<RenderRequest, RenderReply>? Answered;
 
@@ -336,6 +362,7 @@ public sealed partial class MainWindow : Window
         }
 
         Frames = null;
+        notedFrames = null;
         Map = null;
         canvas.Source = null;
         ShowTitle();
@@ -637,6 +664,9 @@ public sealed partial class MainWindow : Window
         old?.Dispose();
         canvasMessage.IsVisible = false;
         Frames = reply.Frames;
+        foreach (var (level, message) in DrawNotes.New(notedFrames, reply.Frames!, document!.Name))
+            log.Hudini.Log(level, message);
+        notedFrames = reply.Frames;
         Map = Design is { IsEditable: true } current ? new DesignMap(current, reply.Frames!) : null;
         if (drag is null)
         {
@@ -972,6 +1002,16 @@ public sealed partial class MainWindow : Window
         // Where the desktop shows the menus in its own menu bar, ☰ would only repeat them.
         if (change.Property == NativeMenu.IsNativeMenuExportedProperty && menuButton is not null)
             menuButton.IsVisible = !NativeMenu.GetIsNativeMenuExported(this);
+    }
+
+    /// <summary>Adds a logged line to the Log tab, keeping it to the log's length, and scrolls to it.</summary>
+    private void ShowLogLine(string line)
+    {
+        var text = logView.Document;
+        text.Insert(text.TextLength, text.TextLength == 0 ? line : "\n" + line);
+        if (text.LineCount > LogBuffer.Capacity)
+            text.Remove(0, text.GetLineByNumber(text.LineCount - LogBuffer.Capacity + 1).Offset);
+        logView.ScrollToEnd();
     }
 
     private void ShowStatus(string message, bool isProblem)

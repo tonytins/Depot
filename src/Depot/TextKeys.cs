@@ -139,4 +139,10 @@ public static class TextKeys
     public const string RendererCantStart = "renderer cant start";
     public const string RendererUnreadableAnswer = "renderer unreadable answer";
     public const string RendererEmptyAnswer = "renderer empty answer";
+
+    // The Log tab
+    public const string LogIgnored = "log ignored";
+    public const string LogMissingImage = "log missing image";
+    public const string LogMissingString = "log missing string";
+    public const string LogUisNote = "log uis note";
 }

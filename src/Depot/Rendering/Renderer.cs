@@ -21,6 +21,12 @@ public sealed class Renderer(string executable) : IDisposable
     private RenderSession? session;
     private bool disposed;
 
+    /// <summary>
+    /// depot-render said a line on standard error. It comes on the thread that reads it, not the window's, and may
+    /// come while a picture is drawn.
+    /// </summary>
+    public event Action<string>? Said;
+
     /// <summary>The program Depot runs.</summary>
     public string Executable { get; } = executable ?? throw new ArgumentNullException(nameof(executable));
 
@@ -76,7 +82,8 @@ public sealed class Renderer(string executable) : IDisposable
             StandardOutputEncoding = new UTF8Encoding(false),
         };
         Process started = new() { StartInfo = start };
-        // What depot-render says on standard error explains a failure, so the last few lines are kept.
+        // What depot-render says on standard error explains a failure, so the last few lines are kept, and every line
+        // goes to whoever listens, such as the Log tab.
         started.ErrorDataReceived += (_, e) =>
         {
             if (string.IsNullOrWhiteSpace(e.Data))
@@ -87,6 +94,8 @@ public sealed class Renderer(string executable) : IDisposable
                 while (errorLines.Count > RememberedErrorLines)
                     errorLines.Dequeue();
             }
+
+            Said?.Invoke(e.Data);
         };
         try
         {
