@@ -127,6 +127,16 @@ public sealed class DocumentFile
         return new DocumentFile(full, text, HasByteOrderMark);
     }
 
+    /// <summary>
+    /// The file a Save As goes to when someone names <paramref name="path"/>: as named, or with <c>.uix</c> added when
+    /// the name has no extension, since a UIScript document is a <c>.uix</c> file.
+    /// </summary>
+    public static string WithUixExtension(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        return System.IO.Path.HasExtension(path) ? path : path + ".uix";
+    }
+
     private static bool IsUisPath(string path) =>
         string.Equals(System.IO.Path.GetExtension(path), ".uis", StringComparison.OrdinalIgnoreCase);
 

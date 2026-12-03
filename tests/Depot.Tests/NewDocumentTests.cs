@@ -77,6 +77,20 @@ public sealed class NewDocumentTests : IDisposable
     });
 
     [Fact]
+    public void ANameWithoutAnExtensionIsSavedAsUix() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.AskWhereToSave = () => Task.FromResult<string?>(Path.Combine(folder.Path, "chat"));
+        window.New(BlankDocument.Window);
+
+        File(window, TextKeys.ItemSaveAs).Run();
+        TestApp.RunUntil(() => window.Document?.IsUntitled == false, TimeSpan.FromSeconds(5));
+
+        Assert.Equal(Path.Combine(folder.Path, "chat.uix"), window.Document!.Path);
+        Assert.Equal(["chat.uix"], Directory.GetFiles(folder.Path).Select(Path.GetFileName));
+    });
+
+    [Fact]
     public void NotChoosingWhereLeavesItUntitled() => TestApp.Run(() =>
     {
         MainWindow window = new(rendererPath: null);

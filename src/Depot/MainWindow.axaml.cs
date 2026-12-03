@@ -469,7 +469,7 @@ public sealed partial class MainWindow : Window
     {
         if (document is not { IsReadOnly: false })
             return false;
-        return await AskWhereToSave() is { } path && SaveAs(path);
+        return await AskWhereToSave() is { } path && SaveAs(DocumentFile.WithUixExtension(path));
     }
 
     private async Task<string?> AskWhereToSaveAsync()
@@ -480,7 +480,9 @@ public sealed partial class MainWindow : Window
             SuggestedFileName = document?.Name,
             DefaultExtension = "uix",
             ShowOverwritePrompt = true,
-            FileTypeChoices = [new FilePickerFileType(Words.Get(TextKeys.FilesUix)) { Patterns = ["*.uix"] }],
+            // macOS knows no type for .uix, so its panel doesn't see the extension in a typed name and adds it again
+            // (chat.uix.uix). Without a filter it keeps the name as typed, and Depot adds .uix to a bare name.
+            FileTypeChoices = OperatingSystem.IsMacOS() ? null : [new FilePickerFileType(Words.Get(TextKeys.FilesUix)) { Patterns = ["*.uix"] }],
         });
         return file?.TryGetLocalPath();
     }

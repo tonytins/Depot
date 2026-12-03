@@ -68,6 +68,13 @@ public sealed class UntitledDocumentTests : IDisposable
         Assert.Equal([0xEF, 0xBB, 0xBF, .. Encoding.UTF8.GetBytes("<UIScript/>")], File.ReadAllBytes(original));
     }
 
+    [Theory]
+    [InlineData("/docs/chat", "/docs/chat.uix")]
+    [InlineData("/docs/chat.uix", "/docs/chat.uix")]
+    [InlineData("/docs/chat.UIX", "/docs/chat.UIX")]
+    [InlineData("/docs/notes.txt", "/docs/notes.txt")]
+    public void ABareNameIsGivenUix(string named, string saved) => Assert.Equal(saved, DocumentFile.WithUixExtension(named));
+
     [Fact]
     public void SaveAsNeverWritesAUisFile()
     {
