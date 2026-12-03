@@ -20,13 +20,19 @@ opens as text only, saying why, until it's taken out.
 dotnet run --project src/Depot -- path/to/document.uix
 ```
 
+Without a document, Depot starts with an untitled blank window.
+
 Depot's commands are in its menus: in the desktop's global menu bar where it has one, such as KDE's or macOS's, and
 behind ☰ at the left of the title bar where it doesn't. The title bar also holds Undo, Redo, Add, the look, and the
 appearance.
 
 The outline is at the left, the canvas in the middle over the Text and Log tabs, and the inspector at the right.
 
-File ▸ Open (Ctrl+O) opens another document, and File ▸ Save (Ctrl+S) saves the text exactly as it's written, even text Hudini
+File ▸ New Window (Ctrl+N) and File ▸ New Panel (Ctrl+Shift+N) start an untitled document: a blank 320×240 window,
+or a 1024×160 panel along the bottom of the screen. File ▸ Open (Ctrl+O) opens another document. File ▸ Save
+As… (Ctrl+Shift+S) saves under a new name, adding `.uix` to a name without an extension, and Save on an untitled
+document asks for a name the same way. Until it's saved, an untitled document can't find images or strings beside
+it, and the status bar says so. File ▸ Save (Ctrl+S) saves the text exactly as it's written, even text Hudini
 won't read, which the status bar then warns of. The status bar also says what Hudini ignores or can't find, and
 why a document can't be drawn; while it can't, the last picture stays, faded. The Log tab keeps what Hudini
 ignored or couldn't find as it appears, and what `depot-render` says on standard error.
