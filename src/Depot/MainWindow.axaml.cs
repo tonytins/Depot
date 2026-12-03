@@ -380,7 +380,8 @@ public sealed partial class MainWindow : Window
     /// <returns>Whether it saved; when it didn't, the reason is in the status bar.</returns>
     public bool Save()
     {
-        if (document is not { IsReadOnly: false } open)
+        // An untitled document is saved with Save As.
+        if (document is not { IsReadOnly: false, IsUntitled: false } open)
             return false;
         try
         {
@@ -623,8 +624,9 @@ public sealed partial class MainWindow : Window
             Path = open.IsUis ? open.Path : null,
             Format = open.IsUis ? "uis" : "uix",
             Theme = Look.Name(),
-            Title = Path.GetFileNameWithoutExtension(open.Path),
-            Directory = Path.GetDirectoryName(open.Path),
+            Title = Path.GetFileNameWithoutExtension(open.Name),
+            // An untitled document has no folder, so its images and strings aren't found until it's saved.
+            Directory = open.Path is null ? null : Path.GetDirectoryName(open.Path),
             Appearance = open.IsUis ? null : AppearancePath,
             Tab = shown.Tab,
             Pane = shown.Pane,

@@ -3,8 +3,9 @@ using System.Text;
 namespace Depot.Documents;
 
 /// <summary>
-/// A document open in Depot: a UIScript file it edits, or a Maxis <c>.uis</c> file it only shows. Saving writes the
-/// text exactly as edited, with the byte-order mark the file had, if any.
+/// A document open in Depot: a UIScript file it edits, a Maxis <c>.uis</c> file it only shows, or an untitled
+/// document, which has no file until Save As gives it one. Saving writes the text exactly as edited, with the
+/// byte-order mark the file had, if any.
 /// </summary>
 public sealed class DocumentFile
 {
@@ -14,30 +15,40 @@ public sealed class DocumentFile
     private static readonly byte[] ByteOrderMark = [0xEF, 0xBB, 0xBF];
     private static readonly UTF8Encoding StrictUtf8 = new(encoderShouldEmitUTF8Identifier: false, throwOnInvalidBytes: true);
 
-    private DocumentFile(string path, string text, bool hasByteOrderMark)
+    private DocumentFile(string? path, string text, bool hasByteOrderMark)
     {
         Path = path;
         Text = text;
         HasByteOrderMark = hasByteOrderMark;
     }
 
-    /// <summary>The file, as a full path.</summary>
-    public string Path { get; }
+    /// <summary>The file, as a full path, or <see langword="null"/> for an untitled document.</summary>
+    public string? Path { get; }
 
-    /// <summary>The text as it was opened or last saved, without a byte-order mark.</summary>
+    /// <summary>Whether it's an untitled document, which has no file yet.</summary>
+    public bool IsUntitled => Path is null;
+
+    /// <summary>The text as it was opened or last saved, or an untitled document's text as it began, without a byte-order mark.</summary>
     public string Text { get; private set; }
 
     /// <summary>Whether the file starts with a byte-order mark, which saving keeps.</summary>
     public bool HasByteOrderMark { get; }
 
     /// <summary>Whether it's a <c>.uis</c> file, which Depot shows and never writes.</summary>
-    public bool IsUis => string.Equals(System.IO.Path.GetExtension(Path), ".uis", StringComparison.OrdinalIgnoreCase);
+    public bool IsUis => Path is not null && IsUisPath(Path);
 
     /// <summary>Whether Depot can save it.</summary>
     public bool IsReadOnly => IsUis;
 
-    /// <summary>The file's name, for titles.</summary>
-    public string Name => System.IO.Path.GetFileName(Path);
+    /// <summary>The file's name, or the name an untitled document goes by, for titles and messages.</summary>
+    public string Name => Path is null ? Words.Get(TextKeys.DocumentUntitled) : System.IO.Path.GetFileName(Path);
+
+    /// <summary>An untitled document starting from <paramref name="text"/>, such as one of <see cref="BlankDocument"/>'s.</summary>
+    public static DocumentFile Untitled(string text)
+    {
+        ArgumentNullException.ThrowIfNull(text);
+        return new DocumentFile(null, text, hasByteOrderMark: false);
+    }
 
     /// <summary>Opens a document.</summary>
     /// <exception cref="DocumentException">It can't be read, is too large, or a UIScript file isn't UTF-8.</exception>
@@ -71,7 +82,7 @@ public sealed class DocumentFile
         {
             // UIScript is UTF-8, so text that isn't is refused rather than garbled. A .uis file is only shown, and
             // depot-render reads it from disk, so its text is shown as well as it can be.
-            if (!string.Equals(System.IO.Path.GetExtension(full), ".uis", StringComparison.OrdinalIgnoreCase))
+            if (!IsUisPath(full))
                 throw new DocumentException(Words.Get(TextKeys.DocumentNotUtf8, System.IO.Path.GetFileName(full)), exception);
             text = Encoding.Latin1.GetString(body);
         }
@@ -80,26 +91,61 @@ public sealed class DocumentFile
     }
 
     /// <summary>Writes <paramref name="text"/> to the file, replacing it only once all of it is written.</summary>
-    /// <exception cref="InvalidOperationException">The document is read-only.</exception>
+    /// <exception cref="InvalidOperationException">The document is read-only, or untitled, which Save As saves.</exception>
     /// <exception cref="DocumentException">The file couldn't be written; it's left as it was.</exception>
     public void Save(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
         if (IsReadOnly)
             throw new InvalidOperationException($"{Name} is a .uis file, which Depot doesn't change.");
+        if (Path is null)
+            throw new InvalidOperationException("An untitled document has no file to save to; save it with SaveAs.");
 
-        var folder = System.IO.Path.GetDirectoryName(Path)!;
-        var temporary = System.IO.Path.Combine(folder, $".{Name}.{Guid.NewGuid():N}.saving");
+        Write(Path, text, HasByteOrderMark);
+        Text = text;
+    }
+
+    /// <summary>
+    /// Writes <paramref name="text"/> to <paramref name="path"/>, replacing a file already there only once all of it
+    /// is written, and returns the document there, which is the one to edit from now on. The byte-order mark comes
+    /// along if this document had one. Replacing a file is the caller's to confirm, as a save dialog does.
+    /// </summary>
+    /// <exception cref="InvalidOperationException">The document is read-only.</exception>
+    /// <exception cref="DocumentException">The path is a <c>.uis</c> file, which Depot never writes, or the file couldn't be written; any file there is left as it was.</exception>
+    public DocumentFile SaveAs(string path, string text)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        ArgumentNullException.ThrowIfNull(text);
+        if (IsReadOnly)
+            throw new InvalidOperationException($"{Name} is a .uis file, which Depot doesn't change.");
+
+        var full = System.IO.Path.GetFullPath(path);
+        if (IsUisPath(full))
+            throw new DocumentException(Words.Get(TextKeys.DocumentNotUis, System.IO.Path.GetFileName(full)));
+
+        Write(full, text, HasByteOrderMark);
+        return new DocumentFile(full, text, HasByteOrderMark);
+    }
+
+    private static bool IsUisPath(string path) =>
+        string.Equals(System.IO.Path.GetExtension(path), ".uis", StringComparison.OrdinalIgnoreCase);
+
+    // Writes through a temporary file beside the target, so a failed write leaves whatever was there as it was.
+    private static void Write(string path, string text, bool byteOrderMark)
+    {
+        var name = System.IO.Path.GetFileName(path);
+        var folder = System.IO.Path.GetDirectoryName(path)!;
+        var temporary = System.IO.Path.Combine(folder, $".{name}.{Guid.NewGuid():N}.saving");
         try
         {
             using (var stream = File.Create(temporary))
             {
-                if (HasByteOrderMark)
+                if (byteOrderMark)
                     stream.Write(ByteOrderMark);
                 stream.Write(StrictUtf8.GetBytes(text));
             }
 
-            File.Move(temporary, Path, overwrite: true);
+            File.Move(temporary, path, overwrite: true);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or EncoderFallbackException)
         {
@@ -112,10 +158,8 @@ public sealed class DocumentFile
                 // The save already failed and says so; a stray temporary file is the lesser problem.
             }
 
-            throw new DocumentException(Words.Get(TextKeys.DocumentUnsaved, Name, exception.Message), exception);
+            throw new DocumentException(Words.Get(TextKeys.DocumentUnsaved, name, exception.Message), exception);
         }
-
-        Text = text;
     }
 }
 

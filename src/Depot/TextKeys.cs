@@ -130,6 +130,8 @@ public static class TextKeys
     public const string DocumentUnreadable = "document unreadable";
     public const string DocumentNotUtf8 = "document not utf8";
     public const string DocumentUnsaved = "document unsaved";
+    public const string DocumentUntitled = "document untitled";
+    public const string DocumentNotUis = "document not uis";
 
     // depot-render
     public const string RendererFailedBefore = "renderer failed before";

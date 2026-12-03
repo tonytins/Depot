@@ -127,6 +127,8 @@ document too large ^%s is %s bytes; Depot opens documents up to %s.^
 document unreadable ^Couldn't read %s: %s^
 document not utf8 ^%s isn't UTF-8, which UIScript documents are.^
 document unsaved ^Couldn't save %s: %s^
+document untitled ^Untitled.uix^
+document not uis ^Depot doesn't write .uis files, so %s can't be saved; save it as a .uix file.^
 
 // depot-render
 renderer failed before ^This conversation with depot-render has already failed.^

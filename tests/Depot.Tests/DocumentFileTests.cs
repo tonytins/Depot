@@ -44,7 +44,7 @@ public sealed class DocumentFileTests : IDisposable
         Assert.True(document.IsUis);
         Assert.True(document.IsReadOnly);
         Assert.Throws<InvalidOperationException>(() => document.Save("changed"));
-        Assert.Equal("<Begin>", File.ReadAllText(document.Path));
+        Assert.Equal("<Begin>", File.ReadAllText(document.Path!));
     }
 
     [Fact]
