@@ -26,8 +26,9 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 
 - Running a game's logic. Hudini apps are Swift programs; Depot draws their interfaces, not their behavior.
 - Writing `.uis` files.
-- The parts of UIScript Hudini doesn't read: menus, shelves, status items, and sidebars other than a sidebar of
-  panes. Roundhouse designs those for VentureOS.
+- The parts of UIScript Hudini doesn't read: shelves, status items, submenus, and sidebars other than a sidebar of
+  panes. Roundhouse designs those for VentureOS. Menus, which Hudini now reads, are meant to come, as Roundhouse
+  designs them.
 
 ## Anti-goals
 
@@ -96,6 +97,7 @@ to be drawn, and older requests are dropped.
 | 2026-12-03 | On macOS, the bar keeps 70 points clear for the window's buttons, and gives the window an empty compact `NSToolbar` through the Objective-C runtime, so macOS centres the buttons in a title bar the bar then matches. | Avalonia 12 reports no width for macOS's buttons, so the bar's items sat under them, and leaves them at the top of a taller title bar with no setting to move them. Avalonia 11 added such a toolbar itself. If adding it fails, the bar keeps its 42 points, clear of the buttons. |
 | 2026-12-03 | Depot starts untitled when no document is named, and File ▸ New makes an untitled window, from Roundhouse's blank template, or a 1024×160 bottom panel. Save on an untitled document is Save As, which adds `.uix` to a bare name and replaces an existing file once the system dialog has asked. `.uis` files are never a Save As target. | Depot could only edit files that already existed, and stood in for a new one with a bundled `blank.uix`. Panels get their own command because Hudini draws them, unlike Roundhouse. The system dialog already asks before replacing a file, so Depot doesn't ask twice. |
 | 2026-12-03 | On macOS, Save As offers no file-type filter. | macOS knows no type for `.uix`, so with a filter its save dialog added the extension again, saving `chat.uix.uix`. Without one it keeps the name as typed, and Depot adds `.uix` to a bare name. |
+| 2026-12-04 | Grids are designed: the library adds one with three placeholder items, Insert ▸ Grid Item adds more, and a grid's items are selected on the canvas, arranged by Ctrl+] and Ctrl+[, duplicated, and deleted. depot-render reports each showing item's cell, from Hudini's `ItemGrid.cell(of:in:)`, as an optional `items` list on the grid's entry. Items aren't moved or resized. | A new grid with no items shows nothing to design, and an empty one stays valid for a game that fills it. Where an item is drawn is Hudini's to say, so its cell comes from Hudini, added there for Depot, rather than Depot redoing its layout. Items are known by their place, since they needn't have names. Hudini places items in rows, so their order is all there is to arrange. Supersedes the 2026-12-02 row's "the library doesn't add one yet". |
 
 ## What's not there yet
 
@@ -104,4 +106,5 @@ to be drawn, and older requests are dropped.
 - Toolbar items and the title field are selected from the outline, since Hudini doesn't report where it draws them.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
-- Grids are shown and selected, but the library doesn't add them, and their items are edited only in the text.
+- A grid's items scrolled out of view are selected from the outline; the canvas doesn't scroll the grid to show one.
+- Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.
