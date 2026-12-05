@@ -52,7 +52,43 @@ public sealed class HudiniAppearanceTests
         Assert.Empty(appearance.ImageNames);
     }
 
+    [Fact]
+    public void ReadsAnAppearanceWithThemes()
+    {
+        // Depot's own two looks, as Hudini writes them: what both share, then each look's own.
+        var appearance = HudiniAppearance.Parse("""
+            <Appearance version="1">
+              <Theme minimizeButton="#F5B232" cornerRadius="6"/>
+              <Theme mode="dark" panel="#1A1E26" titleBar="#262B34"/>
+              <Theme mode="light" panel="#FAFAFB" titleBar="#FFFFFF"/>
+              <Style name="note" textColor="secondaryText"/>
+            </Appearance>
+            """);
+
+        Assert.Equal(["note"], appearance.StyleNames);
+    }
+
+    private static readonly string Fixtures = Path.Combine(AppContext.BaseDirectory, "Interface", "Fixtures", "Hudini");
+
+    /// <summary>Every appearance copied from Hudini's examples, so a refresh that adds one tests it too.</summary>
+    public static TheoryData<string> HudiniAppearances()
+    {
+        TheoryData<string> files = [];
+        foreach (var file in Directory.EnumerateFiles(Fixtures, "appearance.xml", SearchOption.AllDirectories).Order(StringComparer.Ordinal))
+            files.Add(Path.GetRelativePath(Fixtures, file));
+        return files;
+    }
+
     [Theory]
+    [MemberData(nameof(HudiniAppearances))]
+    public void ReadsEveryHudiniAppearance(string file) => HudiniAppearance.Load(Path.Combine(Fixtures, file));
+
+    [Theory]
+    [InlineData("<Appearance><Theme/><Theme accent=\"#000000\"/></Appearance>", "at most one <Theme> without a mode")]
+    [InlineData("<Appearance><Theme mode=\"dark\"/><Theme mode=\"light\"/><Theme mode=\"dark\"/></Appearance>", "at most one <Theme> for dark")]
+    [InlineData("<Appearance><Theme mode=\"sepia\"/></Appearance>", "\"sepia\" for mode")]
+    [InlineData("<Appearance><Theme mode=\"\"/></Appearance>", "\"\" for mode")]
+    [InlineData("<Appearance><Style name=\"s\"><Theme/></Style></Appearance>", "<Theme> doesn't belong there")]
     [InlineData("<UIScript version=\"1\"/>", "root element must be <Appearance>")]
     [InlineData("<Appearance version=\"2\"/>", "appearance version 2")]
     [InlineData("<Appearance version=\"one\"/>", "\"one\" for version")]
