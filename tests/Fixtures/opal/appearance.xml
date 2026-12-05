@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Opal's look, after the desktops of the early 1990s: grey windows with black text, pale blue
+     title bars, a navy accent, menus highlighted in navy with white text, and square corners.
+     Opal has one look, so its theme is for any mode. -->
+<Appearance version="1">
+  <Theme accent="#000080" inputBackground="#FFFFFF"
+         closeButton="#969696" closeMark="#000000" minimizeButton="#969696" minimizeMark="#000000"
+         overlay="#0000003C" error="#AA0000"
+         panel="#C0C0C0" border="#404040" text="#000000" secondaryText="#505050"
+         titleBar="#B0C4E8" selectedItem="#CED8F4"
+         menuHighlight="#000080" menuHighlightedText="#FFFFFF"
+         cornerRadius="0"/>
+</Appearance>

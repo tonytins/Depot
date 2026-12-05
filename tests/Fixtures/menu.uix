@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The demo's opening menu. Each button starts one of the demos. -->
 <UIScript version="1">
-  <Window width="520" height="386"/>
+  <Window width="520" height="472"/>
 
   <Style name="heading" textColor="accent" fontSize="largeTitle"/>
   <Style name="note" textColor="secondaryText" fontSize="caption"/>
 
   <Text name="heading" x="20" y="18" width="480" height="24" style="heading" text="Hudini demos"/>
   <Text name="intro" x="20" y="48" width="480" height="14" style="note"
-        text="Three interfaces, built from the same library."/>
+        text="Four interfaces, built from the same library."/>
 
   <Button name="simsDemo" x="20" y="80" width="480" height="40" text="The Sims Online style"/>
   <Text name="simsNote" x="20" y="126" width="480" height="30" style="note"
@@ -22,5 +22,9 @@
   <Text name="pearosNote" x="20" y="298" width="480" height="30" style="note"
         text="A pretend desktop with a global menu bar: its own menus, then the menus of the&#10;window in front, merged by role, with shortcuts, checks, and disabled items."/>
 
-  <Button name="quit" x="400" y="344" width="100" height="28" text="Quit"/>
+  <Button name="opalDemo" x="20" y="338" width="480" height="40" text="Opal 3.1"/>
+  <Text name="opalNote" x="20" y="384" width="480" height="30" style="note"
+        text="A pretend desktop with a menu bar inside each window instead, whose shortcuts&#10;work while its window is in front, and icons for minimized windows."/>
+
+  <Button name="quit" x="400" y="430" width="100" height="28" text="Quit"/>
 </UIScript>

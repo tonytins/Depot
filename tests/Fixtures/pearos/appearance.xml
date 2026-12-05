@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- PearOS's look, after Distro Tycoon 2's: the Venture Design Language's neutral surfaces with a
+     blue accent, glossy title bars, rounded corners, and menus highlighted in the accent with
+     white text and a soft shadow. The first theme is shared, and the other two set the light and
+     dark surfaces. PearOS > Dark Mode switches between them. -->
+<Appearance version="1">
+  <Theme accent="#3584E4"
+         closeButton="#EC5F56" closeMark="#5A1410" minimizeButton="#F5B232" minimizeMark="#78520C"
+         menuHighlight="#3584E4" menuHighlightedText="#FFFFFF"
+         titleSize="16" labelSize="14" bodySize="14" buttonSize="14" inputSize="14"
+         tooltipSize="12" problemSize="12" largeTitleSize="22"
+         cornerRadius="10" fontSpacing="0"/>
+
+  <Theme mode="light"
+         panel="#FAFAFB" inputBackground="#FFFFFF" text="#333338" secondaryText="#8F8F92"
+         border="#CDCDD0" titleBar="#FCFCFD" titleBarBottom="#E3E3E5" selectedItem="#C2DAF7"
+         overlay="#0000003C" error="#C01C28" menuShadow="#0000003C"/>
+
+  <Theme mode="dark"
+         panel="#222226" inputBackground="#1D1D20" text="#FFFFFF" secondaryText="#9C9C9E"
+         border="#4E4E52" titleBar="#404044" titleBarBottom="#343438" selectedItem="#254165"
+         overlay="#00000078" error="#FF7B63" menuShadow="#00000078"/>
+</Appearance>
