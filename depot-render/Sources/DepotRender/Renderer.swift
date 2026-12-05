@@ -55,7 +55,7 @@ public final class Renderer {
             fonts[resource] = font
             return font
         }
-        let theme = resolved.appearance.map { resolved.theme.withFonts(from: $0, loadFont: loadFont) } ?? resolved.theme
+        let theme = resolved.drawingTheme(loadFont: loadFont)
         let view = UIView(
             script: resolved.script,
             theme: theme,

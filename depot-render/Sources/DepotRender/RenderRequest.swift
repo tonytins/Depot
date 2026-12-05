@@ -1,5 +1,6 @@
 import Foundation
 import Hudini
+import Raylib
 
 /// What to draw and where to put the picture: one line of `depot-render --serve`'s input, or its command line.
 ///
@@ -66,13 +67,25 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         /// The appearance's folder, where its images are looked for when the document's folder hasn't them, and
         /// its fonts are.
         public let appearanceDirectory: URL?
-        /// The appearance the document was read with, whose fonts it draws in, or `nil` for none or a `.uis` file.
+        /// The appearance the document was read with, whose themes and fonts it draws in, or `nil` for none or a
+        /// `.uis` file.
         public let appearance: Appearance?
         /// The toolbar item of the tab to show, or `nil` for the document's first.
         public let tabItem: String?
         /// The pane to show, or `nil` for the document's first.
         public let pane: String?
         public let output: URL
+
+        /// Which of the appearance's own themes goes with the look: its dark one for a dark look, else its light one.
+        public var mode: Appearance.Theme.Mode {
+            theme.isDark ? .dark : .light
+        }
+
+        /// The theme the document is drawn in: the look, then the appearance's own themes over it, the one for any
+        /// look and the one for the look's `mode`, as they would apply in the game, then the appearance's fonts.
+        public func drawingTheme(loadFont: (UIScript.FontResource) -> Font?) -> InterfaceTheme {
+            appearance.map { theme.withAppearance($0, mode: mode, loadFont: loadFont) } ?? theme
+        }
 
         /// Shows the requested tab and pane in `view`, which is made from `script`.
         @MainActor
@@ -173,12 +186,12 @@ public enum ThemeName: String, Codable, Sendable, CaseIterable {
     /// The light twin of `depot`.
     case depotLight = "depot-light"
 
-    /// Hudini's theme of that name.
+    /// The look: Hudini's standard one, or one of Depot's own (`DepotLooks`).
     public var theme: InterfaceTheme {
         switch self {
         case .standard: .standard
-        case .depot: .depot
-        case .depotLight: .depotLight
+        case .depot: DepotLooks.theme(.dark)
+        case .depotLight: DepotLooks.theme(.light)
         }
     }
 }

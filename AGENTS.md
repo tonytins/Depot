@@ -73,8 +73,9 @@ family: its structure, roles, behavior, and voice, in its own paint.
   XAML. A hex color is for something that must be exactly that color, such as the canvas's selection blue, and says
   why. `LookTests` checks every role is defined on both palettes, reads on every surface, and agrees with Fluent's
   palette; keep it passing.
-- Depot's dark look is Hudini's `InterfaceTheme.depot`, and its light one `depotLight`, which new documents are drawn
-  in. Change them together.
+- Depot's looks, `depot` and its light twin `depot-light`, which new documents are drawn in, are a Hudini
+  appearance in `depot-render/Sources/DepotRender/DepotLooks.swift`. `App.axaml` paints Depot to match; change them
+  together.
 - Put words in the table, with a key in `TextKeys`, not in code: labels, menus, tooltips, hints, and messages someone
   reads. Programmer errors and the text Depot writes into documents stay in code. `WordsTests` keeps the two in step.
 

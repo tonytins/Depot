@@ -4,6 +4,7 @@
 @testable import DepotRender
 import Foundation
 import Hudini
+import Raylib
 import Testing
 
 /// Hudini's example documents, in tests/Fixtures, which Depot.Interface's tests read too.
@@ -188,7 +189,7 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     #expect(ThemeName(rawValue: "depot-light") == .depotLight)
     #expect(ThemeName.depotLight.theme.panel == InterfaceTheme.depotLight.panel)
     let read = try RenderRequest(document: #"<UIScript version="1"><Window width="10" height="10"/></UIScript>"#, output: "o.png").resolve()
-    #expect(read.theme.panel == InterfaceTheme.depot.panel)
+    #expect(read.theme.panel == DepotLooks.theme(.dark).panel)
 }
 
 @Test func badRequestLinesAreExplainedInWords() throws {
@@ -330,4 +331,56 @@ private let tabbedWindow = #"""
     let line = #"{"document":"<UIScript/>","tab":"b","pane":"q","output":"o.png"}"#
     let request = try JSONDecoder().decode(RenderRequest.self, from: Data(line.utf8))
     #expect(request.tab == "b" && request.pane == "q")
+}
+
+// MARK: Looks
+
+// A theme's values, to compare two themes as Hudini's own tests do, since InterfaceTheme isn't Equatable.
+private func values(_ theme: InterfaceTheme) -> [String] {
+    let colors: [Color?] = [
+        theme.accent, theme.inputBackground, theme.closeButton, theme.closeMark, theme.minimizeButton,
+        theme.minimizeMark, theme.overlay, theme.error, theme.panel, theme.border, theme.text,
+        theme.secondaryText, theme.titleBar, theme.titleBarBottom, theme.selectedItem, theme.menuHighlight,
+        theme.menuHighlightedText, theme.menuShadow,
+    ]
+    return colors.map { color in color.map { "\($0.r),\($0.g),\($0.b),\($0.a)" } ?? "none" }
+        + ["\(theme.textSizes)", "\(theme.cornerRadius)", "\(theme.fontSpacing)", "\(theme.isDark)"]
+}
+
+private let noFonts: (UIScript.FontResource) -> Font? = { _ in nil }
+
+@Test func depotsLooksAreTheOnesHudiniCarried() {
+    // Hudini carried these looks as .depot and .depotLight, and can drop them now Depot draws its own. Until then
+    // they must agree; this test goes with them.
+    #expect(values(ThemeName.depot.theme) == values(.depot))
+    #expect(values(ThemeName.depotLight.theme) == values(.depotLight))
+    #expect(values(ThemeName.standard.theme) == values(.standard))
+}
+
+@Test func anAppearancesThemesApplyOverTheLookForItsMode() throws {
+    let folder = try temporaryFolder()
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let appearance = folder.appendingPathComponent("appearance.xml")
+    try Data("""
+        <Appearance version="1">
+          <Theme accent="#3584E4"/>
+          <Theme mode="dark" panel="#200000"/>
+          <Theme mode="light" panel="#F0FFF0"/>
+        </Appearance>
+        """.utf8).write(to: appearance)
+    let document = #"<UIScript version="1"><Window width="200" height="100"/></UIScript>"#
+    func drawn(_ look: ThemeName) throws -> InterfaceTheme {
+        try RenderRequest(document: document, theme: look, appearance: appearance.path, output: "out.png")
+            .resolve().drawingTheme(loadFont: noFonts)
+    }
+
+    // The theme for any look applies to each; each look takes the appearance's theme for its own mode.
+    let dark = try drawn(.depot), light = try drawn(.depotLight), standard = try drawn(.standard)
+    #expect([dark.accent, light.accent, standard.accent].allSatisfy { $0 == Color(r: 0x35, g: 0x84, b: 0xE4, a: 255) })
+    #expect(dark.panel == Color(r: 0x20, g: 0, b: 0, a: 255))
+    #expect(standard.panel == Color(r: 0x20, g: 0, b: 0, a: 255))
+    #expect(light.panel == Color(r: 0xF0, g: 0xFF, b: 0xF0, a: 255))
+    // Without an appearance, the look is drawn as it is.
+    let plain = try RenderRequest(document: document, theme: .depotLight, output: "out.png").resolve()
+    #expect(values(plain.drawingTheme(loadFont: noFonts)) == values(ThemeName.depotLight.theme))
 }

@@ -3,8 +3,9 @@
              x:Class="Depot.App"
              RequestedThemeVariant="Default">
   <!--
-    Depot wears the look it gives new documents, Hudini's depot and depotLight themes: slate and amber, softened
-    after Adwaita. The colors are the themes' own; change them together.
+    Depot wears the look it gives new documents, its depot and depot-light looks, which depot-render draws from
+    the appearance in DepotLooks.swift: slate and amber, softened after Adwaita. The colors are the looks' own;
+    change them together.
 
     Depot draws with the Venture Design Language's roles (Foundations ▸ Color roles and Type), keyed by the role's
     name, so a control asks for secondaryText, not a color. Fluent's palette below draws Fluent's own controls and
@@ -30,7 +31,7 @@
           <SolidColorBrush x:Key="selection" Color="#605031"/>
           <!-- Depot's own: the bars above and below the editor and canvas, and behind the canvas. -->
           <SolidColorBrush x:Key="headerBar" Color="#262B34"/>
-          <!-- Lighter than Hudini's depot window and its title bar, so a window's edge shows against it. -->
+          <!-- Lighter than the depot look's window and its title bar, so a window's edge shows against it. -->
           <SolidColorBrush x:Key="canvasBackground" Color="#30353F"/>
           <SolidColorBrush x:Key="errorText" Color="#EE7B72"/>
           <!-- The States table's hover and press: text at 7% and 16%. -->
