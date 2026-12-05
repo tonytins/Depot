@@ -95,11 +95,22 @@ too.
 | `sidebar` | Where the sidebar is, for a window with one; absent otherwise. Hudini draws it on the left, whatever its `edge`. |
 | `tab` | The tab shown, for a document with tabs; absent otherwise. |
 | `pane` | The pane shown, for a document with a sidebar of panes; absent otherwise. |
-| `elements` | The visuals, then the controls, in the order Hudini draws them, so later ones are in front. `element` is the element's name in the document, such as `Button`, `Grid`, or `Visual`. A grid is one element: its items are laid out and scrolled by Hudini, and have no frames of their own; `hidden` is set for one the picture doesn't show: one in a tab or pane that isn't shown, or one that starts hidden, which only a `.uis` file has. |
+| `elements` | The visuals, then the controls, in the order Hudini draws them, so later ones are in front. `element` is the element's name in the document, such as `Button`, `Grid`, or `Visual`. A grid is one element, with `items` listing its items' cells (below); `hidden` is set for one the picture doesn't show: one in a tab or pane that isn't shown, or one that starts hidden, which only a `.uis` file has. |
 | `missingImages` | Images the document names that couldn't be loaded, which Hudini outlines in red. |
 | `missingStrings` | Strings the document names, which `depot-render` can't look up yet. |
 | `ignoredAttributes` | Attributes Hudini didn't recognize, as `element.attribute (line n)`. |
 | `notes` | What a `.uis` file held that Hudini couldn't represent, as `line n: message`. |
+
+A grid's entry also has `items`, the items that show, in order, each as `{"index": 0, "frame": {...}}`. `index` is
+the item's place among the grid's `<Item>` elements, from 0, since an item needn't have a name, and `frame` is its
+cell, without the title under it or the ring around a chosen item. Hudini lays items out in rows and scrolls them, so
+an item scrolled out of view has no entry, and a grid with no items showing has an empty list. Other elements have no
+`items`, and a reader that doesn't know the field can ignore it.
+
+```json
+{"name": "tools", "element": "Grid", "frame": {"x": 10, "y": 50, "width": 94, "height": 72}, "hidden": false,
+ "items": [{"index": 0, "frame": {"x": 13, "y": 53, "width": 42, "height": 30}}]}
+```
 
 Toolbar items and the title field aren't in `elements`, since Hudini doesn't say where it draws them.
 

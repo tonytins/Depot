@@ -43,6 +43,31 @@ public sealed class RenderSessionTests
     }
 
     [Fact]
+    public async Task ReadsTheCellsOfAGridsItems()
+    {
+        const string line = """{"frames":{"content":{"height":100,"width":200,"x":0,"y":30},"elements":[{"element":"Grid","frame":{"height":72,"width":94,"x":10,"y":50},"hidden":false,"items":[{"frame":{"height":30,"width":42,"x":13,"y":53},"index":0},{"frame":{"height":30,"width":42,"x":59,"y":53},"index":1}],"name":"tools"}],"height":130,"ignoredAttributes":[],"kind":"window","missingImages":[],"missingStrings":[],"notes":[],"width":200}}""";
+        RenderSession session = new(new StringWriter(), new StringReader(line + "\n"), TimeSpan.FromSeconds(5));
+
+        var reply = await session.RenderAsync(Request);
+
+        var grid = Assert.Single(reply.Frames!.Elements);
+        Assert.Equal(
+            [new FrameItem(0, new FrameRect(13, 53, 42, 30)), new FrameItem(1, new FrameRect(59, 53, 42, 30))],
+            grid.Items!);
+    }
+
+    [Fact]
+    public async Task AnElementWithoutItemsHasNone()
+    {
+        RenderSession session = new(new StringWriter(), new StringReader(FramesLine + "\n"), TimeSpan.FromSeconds(5));
+
+        var reply = await session.RenderAsync(Request);
+
+        // As from a button, or from a depot-render older than item cells.
+        Assert.Null(Assert.Single(reply.Frames!.Elements).Items);
+    }
+
+    [Fact]
     public async Task ReadsWhyItCouldntDraw()
     {
         RenderSession session = new(new StringWriter(), new StringReader("""{"error":"Hudini can't read the document."}""" + "\n"), TimeSpan.FromSeconds(5));

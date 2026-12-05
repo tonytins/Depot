@@ -87,7 +87,15 @@ public sealed record FrameRect(float X, float Y, float Width, float Height);
 
 /// <summary>One visual or control, and where Hudini draws it.</summary>
 /// <param name="Element">Its element in the document, such as <c>Button</c> or <c>Visual</c>.</param>
-public sealed record FrameElement(string Name, string Element, FrameRect Frame, bool Hidden);
+/// <param name="Items">
+/// For a grid, the cells of the items that show, in order; items scrolled out of view have none. <see langword="null"/>
+/// for anything else, and from a depot-render older than item cells.
+/// </param>
+public sealed record FrameElement(string Name, string Element, FrameRect Frame, bool Hidden, IReadOnlyList<FrameItem>? Items = null);
+
+/// <summary>One of a grid's items that shows, and its cell, without the title under it.</summary>
+/// <param name="Index">Its place among the grid's <c>&lt;Item&gt;</c> elements, from 0, since an item needn't have a name.</param>
+public sealed record FrameItem(int Index, FrameRect Frame);
 
 /// <summary>Where Hudini placed everything a document draws, as depot-render reports it.</summary>
 /// <param name="Kind"><c>window</c> or <c>panel</c>.</param>

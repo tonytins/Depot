@@ -57,22 +57,52 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     )])
 }
 
-@Test func aGridIsOneElementWhoseItemsAreNot() throws {
+@Test func aGridIsOneElementWithTheCellsOfItsItems() throws {
     let document = #"""
         <UIScript version="1"><Window width="200" height="100"/>
-        <Grid name="tools" x="10" y="20" width="94" height="64" itemWidth="42" itemHeight="30">
-        <Item name="road" title="Road"/><Item name="park" title="Park"/>
+        <Grid name="tools" x="10" y="20" width="94" height="72" itemWidth="42" itemHeight="30" spacing="4" titles="none">
+        <Item name="road" title="Road"/><Item title="Park"/>
         </Grid></UIScript>
         """#
     let map = try frames(RenderRequest(document: document, output: "unused.png"))
 
-    // The items are the grid's to lay out and scroll, so Depot selects the grid as a whole.
+    // Two columns of 42 with 4 between, inside the 3 pixels Hudini keeps for the ring around a chosen item. The
+    // second item has no name, so items are known by their place.
+    let top = 20 + Float(WindowFrame.titleHeight)
     #expect(map.elements == [FrameMap.Element(
         name: "tools",
         element: "Grid",
-        frame: FrameMap.Rect(x: 10, y: 20 + Float(WindowFrame.titleHeight), width: 94, height: 64),
-        hidden: false
+        frame: FrameMap.Rect(x: 10, y: top, width: 94, height: 72),
+        hidden: false,
+        items: [
+            FrameMap.Item(index: 0, frame: FrameMap.Rect(x: 13, y: top + 3, width: 42, height: 30)),
+            FrameMap.Item(index: 1, frame: FrameMap.Rect(x: 59, y: top + 3, width: 42, height: 30)),
+        ]
     )])
+}
+
+@Test func itemsScrolledOutOfViewHaveNoCells() throws {
+    let items = (1...12).map { #"<Item title="\#($0)"/>"# }.joined()
+    let document = #"""
+        <UIScript version="1"><Window width="200" height="100"/>
+        <Grid name="tools" x="10" y="20" width="94" height="72" itemWidth="42" itemHeight="30" spacing="4" titles="none">
+        \#(items)</Grid></UIScript>
+        """#
+    let map = try frames(RenderRequest(document: document, output: "unused.png"))
+
+    // Two rows show; the grid starts at its first row.
+    let shown = try #require(map.elements.first?.items)
+    #expect(!shown.isEmpty && shown.count < 12)
+    #expect(shown.map(\.index) == Array(0..<shown.count))
+}
+
+@Test func anElementThatIsntAGridHasNoItems() throws {
+    let document = #"<UIScript version="1"><Window width="200" height="100"/>\#(button)</UIScript>"#
+    let map = try frames(RenderRequest(document: document, output: "unused.png"))
+    let json = try String(decoding: JSONEncoder().encode(map), as: UTF8.self)
+
+    #expect(map.elements.first?.items == nil)
+    #expect(!json.contains("items"))
 }
 
 @Test func aPanelHasNoTitleBar() throws {

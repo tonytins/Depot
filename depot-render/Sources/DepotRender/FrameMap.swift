@@ -30,6 +30,10 @@ public struct FrameMap: Codable, Sendable, Equatable {
             self.width = width
             self.height = height
         }
+
+        init(_ rectangle: Rectangle) {
+            self.init(x: rectangle.x, y: rectangle.y, width: rectangle.width, height: rectangle.height)
+        }
     }
 
     /// One visual or control.
@@ -42,6 +46,17 @@ public struct FrameMap: Codable, Sendable, Equatable {
         public var frame: Rect
         /// Whether the picture doesn't show it: it starts hidden, or it's in a tab or pane that isn't shown.
         public var hidden: Bool
+        /// For a grid, the cells of the items that show, in order; items scrolled out of view have none. `nil` for
+        /// anything else, so other elements' entries don't change.
+        public var items: [Item]? = nil
+    }
+
+    /// One of a grid's items that shows.
+    public struct Item: Codable, Sendable, Equatable {
+        /// Its place among the grid's `<Item>` elements, from 0, since an item needn't have a name.
+        public var index: Int
+        /// Its cell, without the title under it or the ring around a chosen item.
+        public var frame: Rect
     }
 
     public var kind: Kind
@@ -84,7 +99,7 @@ public struct FrameMap: Codable, Sendable, Equatable {
         let area = kind == .window
             ? WindowFrame(view: view).viewBounds(in: Rectangle(x: 0, y: 0, width: width, height: height))
             : Rectangle(x: 0, y: 0, width: width, height: height)
-        content = Rect(x: area.x, y: area.y, width: area.width, height: area.height)
+        content = Rect(area)
         sidebar = sidebarWidth > 0 ? Rect(x: 0, y: titleHeight, width: sidebarWidth, height: view.windowSize.y) : nil
         tab = view.selectedTab
         pane = view.selectedPane
@@ -102,8 +117,14 @@ public struct FrameMap: Codable, Sendable, Equatable {
             return Element(
                 name: name,
                 element: tag,
-                frame: Rect(x: bounds.x, y: bounds.y, width: bounds.width, height: bounds.height),
-                hidden: view.isHidden(named: name) || away.contains(name)
+                frame: Rect(bounds),
+                hidden: view.isHidden(named: name) || away.contains(name),
+                items: view.grid(named: name).map { grid in
+                    // Hudini lays the items out and scrolls them, so their cells are its to say.
+                    grid.items.indices.compactMap { index in
+                        grid.cell(of: index, in: bounds).map { Item(index: index, frame: Rect($0)) }
+                    }
+                }
             )
         }
         elements = script.visuals.compactMap { element($0.name, "Visual") }
