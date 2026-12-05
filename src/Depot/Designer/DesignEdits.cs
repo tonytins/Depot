@@ -22,10 +22,16 @@ public static class DesignEdits
     /// <summary>The size a new picture is drawn at.</summary>
     private const int PictureSize = 64;
 
+    /// <summary>How many placeholder items a new grid starts with, so it shows something to design.</summary>
+    public const int NewGridItems = 3;
+
+    // A new grid's cells: wide enough for a placeholder's title inside its tile.
+    private const int NewItemWidth = 64;
+    private const int NewItemHeight = 32;
+
     /// <summary>
-    /// The controls the library offers, in the order it lists them: every one Hudini draws but <c>&lt;Grid&gt;</c>.
-    /// Depot shows and selects a document's grids, but doesn't add them yet, since a new grid is nothing without the
-    /// items it holds.
+    /// The controls the library offers, in the order it lists them: every one Hudini draws. A grid comes with
+    /// <see cref="NewGridItems"/> placeholder items.
     /// </summary>
     public static IReadOnlyList<LibraryControl> Library { get; } =
     [
@@ -38,6 +44,8 @@ public static class DesignEdits
         new("ProgressBar", 140, 12, null),
         new("Slider", 140, 20, null),
         new("Region", 100, 60, null),
+        // Three cells across, inside the 3 pixels Hudini keeps around them for the ring, 8 apart.
+        new("Grid", (NewGridItems * NewItemWidth) + ((NewGridItems - 1) * 8) + 8, 64, null),
     ];
 
     /// <summary>The parts of a window that aren't controls, which the library adds too.</summary>
@@ -81,12 +89,44 @@ public static class DesignEdits
         ];
         if (control.Text is { } text)
             attributes.Add(new("text", text));
-        return Insert(document, end, element, attributes);
+        if (element != "Grid")
+            return Insert(document, end, element, attributes);
+
+        attributes.Add(new("itemWidth", Number(NewItemWidth)));
+        attributes.Add(new("itemHeight", Number(NewItemHeight)));
+        var (edited, grid) = Insert(document, end, element, attributes);
+        for (var item = 0; item < NewGridItems; item++)
+            (edited, _) = AddItem(edited, grid);
+        return (edited, grid);
     }
 
     /// <summary>
-    /// Copies an element just after it, with a new name and, for one with a frame, set off down and right. Comments
-    /// aren't copied, and the copy is written on one line.
+    /// Adds a plain item to a grid, titled by its place (<c>Item 4</c>) and named <c>item</c>, <c>item2</c>, and so
+    /// on: after the selected item, or after a selected grid's last one.
+    /// </summary>
+    /// <param name="element">The grid, or one of its items.</param>
+    /// <exception cref="ArgumentException">The element is neither a grid nor an item.</exception>
+    /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
+    public static (UIDocument Document, int Element) AddItem(UIDocument document, int element)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var selected = Child(document, element);
+        var grid = selected.Name switch
+        {
+            "Grid" => element,
+            "Item" => selected.Parent,
+            _ => throw new ArgumentException($"<{selected.Name}> holds no items; select a grid or one of its items.", nameof(element)),
+        };
+        var xml = document.Xml!;
+        var place = xml.End(element);
+        var title = "Item " + Number(xml.ChildrenOf(grid).Length + 1);
+        return (document.InsertElement(place, "Item", [new("name", UniqueName(document, "item")), new("title", title)], grid), place);
+    }
+
+    /// <summary>
+    /// Copies an element just after it, with a new name and, for one with a frame, set off down and right. A grid's
+    /// item needs no name, so one without is copied as it is; its place tells the copy apart. Comments aren't copied,
+    /// and the copy is written on one line.
     /// </summary>
     /// <exception cref="ArgumentException">The element has no name, so a copy couldn't be told apart, such as the window.</exception>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result, such as a second title field.</exception>
@@ -94,17 +134,18 @@ public static class DesignEdits
     {
         ArgumentNullException.ThrowIfNull(document);
         var original = Child(document, element);
-        if (original["name"] is not { } name)
+        var name = original["name"];
+        if (name is null && original.Name != "Item")
             throw new ArgumentException($"<{original.Name}> has no name, so it can't be copied.", nameof(element));
 
-        var copyName = UniqueName(document, TrimNumber(name));
+        var copyName = name is null ? null : UniqueName(document, TrimNumber(name));
         var framed = FrameEdit.IsFramed(original.Name) && FrameEdit.Number(original["x"]) is not null && FrameEdit.Number(original["y"]) is not null;
         List<KeyValuePair<string, string>> attributes = [];
         foreach (var (attribute, value) in original.Attributes)
         {
             attributes.Add(attribute switch
             {
-                "name" => new(attribute, copyName),
+                "name" => new(attribute, copyName!),
                 "x" or "y" when framed => new(attribute, FrameEdit.Write(FrameEdit.Number(value)!.Value + Step)),
                 _ => new(attribute, value),
             });
@@ -116,12 +157,15 @@ public static class DesignEdits
 
     /// <summary>
     /// Moves a control or visual in front of the next one drawn after it, so it covers it; one already in front stays.
-    /// Elements that aren't drawn, such as styles, are passed over.
+    /// Elements that aren't drawn, such as styles, are passed over. A grid's item moves one place later in its grid.
     /// </summary>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
     public static (UIDocument Document, int Element) BringForward(UIDocument document, int element) => Restack(document, element, 1);
 
-    /// <summary>Moves a control or visual behind the one drawn before it; one already at the back stays.</summary>
+    /// <summary>
+    /// Moves a control or visual behind the one drawn before it; one already at the back stays. A grid's item moves one
+    /// place earlier in its grid.
+    /// </summary>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
     public static (UIDocument Document, int Element) SendBackward(UIDocument document, int element) => Restack(document, element, -1);
 
@@ -142,12 +186,12 @@ public static class DesignEdits
     }
 
     /// <summary>
-    /// What an element is stacked among: visuals, all drawn behind the controls; controls; and toolbar items, whose
-    /// order is left to right along the title bar.
+    /// What an element is stacked among: visuals, all drawn behind the controls; controls; toolbar items, whose
+    /// order is left to right along the title bar; and a grid's items, whose order is their place in its rows.
     /// </summary>
     private static string? Layer(string element) => element switch
     {
-        "Visual" or "ToolbarItem" => element,
+        "Visual" or "ToolbarItem" or "Item" => element,
         _ when FrameEdit.IsFramed(element) => "control",
         _ => null,
     };

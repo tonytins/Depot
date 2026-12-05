@@ -12,7 +12,7 @@ public sealed class DesignEditsTests
     [Fact]
     public void TheLibraryOffersOnlyWhatHudiniDraws()
     {
-        Assert.Equal(HudiniSubset.Controls.Where(control => control != "Grid"), DesignEdits.Library.Select(control => control.Element));
+        Assert.Equal(HudiniSubset.Controls, DesignEdits.Library.Select(control => control.Element));
         Assert.DoesNotContain(DesignEdits.Parts, part => HudiniSubset.ElementsOutside.Contains(part.Element));
     }
 
@@ -57,6 +57,71 @@ public sealed class DesignEditsTests
     [Fact]
     public void WhatTheLibraryDoesntHaveIsRefused() =>
         Assert.Throws<ArgumentException>(() => DesignEdits.Add(Window(), "Shelf"));
+
+    [Fact]
+    public void AGridStartsWithPlaceholderItems()
+    {
+        var (document, element) = DesignEdits.Add(Window(), "Grid");
+
+        var xml = document.Xml!;
+        var grid = xml.Children[element];
+        Assert.Equal(("grid", "64", "32"), (grid["name"], grid["itemWidth"], grid["itemHeight"]));
+        Assert.Equal(
+            [("item", "Item 1"), ("item2", "Item 2"), ("item3", "Item 3")],
+            xml.ChildrenOf(element).Select(item => (xml.Children[item]["name"], xml.Children[item]["title"])));
+        Assert.Equal(DesignEdits.NewGridItems, document.Script!.Controls.Single(control => control.Name == "grid").Grid!.Items.Count);
+    }
+
+    private const string Tools = """
+        <Grid name="tools" x="0" y="0" width="100" height="40" itemWidth="20" itemHeight="20">
+          <Item name="road" title="Road"/>
+          <Item title="Park"/>
+        </Grid>
+        """;
+
+    [Fact]
+    public void AnItemIsAddedAfterTheSelectedItemOrAtTheGridsEnd()
+    {
+        // The window is 0, the grid 1, road 2, and the unnamed item 3.
+        var (afterRoad, added) = DesignEdits.AddItem(Window(Tools), 2);
+        Assert.Equal(3, added);
+        Assert.Equal(("item", "Item 3"), (afterRoad.Xml!.Children[added]["name"], afterRoad.Xml.Children[added]["title"]));
+        Assert.Equal([2, 3, 4], afterRoad.Xml.ChildrenOf(1));
+
+        var (atEnd, last) = DesignEdits.AddItem(Window(Tools), 1);
+        Assert.Equal(4, last);
+        Assert.Equal("item", atEnd.Xml!.Children[last]["name"]);
+    }
+
+    [Fact]
+    public void OnlyAGridOrItsItemTakesAnItem() =>
+        Assert.Throws<ArgumentException>(() => DesignEdits.AddItem(Window(Tools), 0));
+
+    [Fact]
+    public void AnItemWithoutANameIsCopiedAsItIs()
+    {
+        var (copied, element) = DesignEdits.Duplicate(Window(Tools), 3);
+
+        var copy = copied.Xml!.Children[element];
+        Assert.Equal((4, "Item", (string?)null, "Park"), (element, copy.Name, copy["name"], copy["title"]));
+        Assert.Equal(1, copy.Parent);
+    }
+
+    [Fact]
+    public void AnItemMovesAmongItsGridsItems()
+    {
+        var (later, element) = DesignEdits.BringForward(Window(Tools), 2);
+        Assert.Equal(3, element);
+        Assert.Equal(["Park", "Road"], later.Script!.Controls[0].Grid!.Items.Select(item => item.Title!.Value));
+
+        // The last item stays last, rather than leaving its grid.
+        var (unmoved, same) = DesignEdits.BringForward(later, 3);
+        Assert.Equal((later.Text, 3), (unmoved.Text, same));
+
+        var (earlier, back) = DesignEdits.SendBackward(later, 3);
+        Assert.Equal(2, back);
+        Assert.Equal(["Road", "Park"], earlier.Script!.Controls[0].Grid!.Items.Select(item => item.Title!.Value));
+    }
 
     [Fact]
     public void ACopyIsSetOffWithANewName()

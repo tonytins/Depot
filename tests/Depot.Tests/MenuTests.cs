@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Input;
+using Depot.Designer;
 using Depot.Menus;
 using Depot.Rendering;
 
@@ -75,6 +76,30 @@ public sealed class MenuTests : IDisposable
         Command(window, TextKeys.MenuEdit, TextKeys.ItemDuplicate).Run();
         Assert.Contains("ok2", window.Text);
         Assert.True(Enabled(window, TextKeys.MenuFile, TextKeys.ItemSave));
+    });
+
+    [Fact]
+    public void AGridItemIsAddedOnlyToAGridAndUndoTakesItBack() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.Open(folder.File("budget.uix", Budget));
+        var addItem = Command(window, TextKeys.MenuInsert, TextKeys.PartGridItem);
+        window.Select(1);
+        Assert.False(IsOn(addItem));
+
+        Insert(window, "Grid").Run();
+        var grid = window.Selection!.Value;
+        Assert.True(IsOn(addItem));
+        var before = window.Text;
+
+        addItem.Run();
+
+        // The window, the button, the grid, its three items, then the new one.
+        Assert.Equal(grid + DesignEdits.NewGridItems + 1, window.Selection);
+        Assert.Contains("title=\"Item 4\"", window.Text);
+        Assert.True(IsOn(addItem));
+        window.Undo();
+        Assert.Equal(before, window.Text);
     });
 
     [Fact]

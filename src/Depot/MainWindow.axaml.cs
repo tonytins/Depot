@@ -550,6 +550,9 @@ public sealed partial class MainWindow : Window
     /// <summary>Adds a control or part from the library, selects it, and says why if Hudini wouldn't read it.</summary>
     public bool Add(string element) => Edit(current => DesignEdits.Add(current, element));
 
+    /// <summary>Adds an item to the selected grid, or after the selected item, and selects it.</summary>
+    public bool AddItem() => Selection is { } element && Edit(current => DesignEdits.AddItem(current, element));
+
     /// <summary>Moves the selected control or visual by whole pixels, as the arrow keys do.</summary>
     public bool Nudge(int dx, int dy)
     {
@@ -1028,6 +1031,8 @@ public sealed partial class MainWindow : Window
         bool Writable() => document is { IsReadOnly: false };
         bool Editable() => Design is { IsEditable: true };
         bool Selected() => Editable() && Selection is not null;
+        bool GridSelected() => Selected() && Design!.Xml!.Children is var children && Selection!.Value < children.Count
+            && children[Selection.Value].Name is "Grid" or "Item";
         KeyGesture Ctrl(Key key, KeyModifiers more = KeyModifiers.None) => new(key, KeyModifiers.Control | more);
 
         return
@@ -1057,6 +1062,7 @@ public sealed partial class MainWindow : Window
                 .. DesignEdits.Library.Select(control => new MenuCommand(control.Element, () => Add(control.Element), IsEnabled: Editable)),
                 new MenuSeparator(),
                 .. DesignEdits.Parts.Select(part => new MenuCommand(part.Title, () => Add(part.Element), IsEnabled: Editable)),
+                new MenuCommand(Words.Get(TextKeys.PartGridItem), () => AddItem(), IsEnabled: GridSelected),
             ]),
             new(Words.Get(TextKeys.MenuArrange),
             [

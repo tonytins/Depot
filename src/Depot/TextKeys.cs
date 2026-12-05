@@ -59,6 +59,7 @@ public static class TextKeys
     public const string PartPicture = "part picture";
     public const string PartToolbarItem = "part toolbar item";
     public const string PartTitleField = "part title field";
+    public const string PartGridItem = "part grid item";
 
     // The looks the canvas draws in
     public const string LookDepot = "look depot";

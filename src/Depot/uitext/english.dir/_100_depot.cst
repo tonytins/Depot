@@ -56,6 +56,7 @@ item guide ^UIScript Guide^
 part picture ^Picture^
 part toolbar item ^Toolbar Item^
 part title field ^Title Field^
+part grid item ^Grid Item^
 
 // The looks the canvas draws in
 look depot ^Depot^
