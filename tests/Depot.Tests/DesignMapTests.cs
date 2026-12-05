@@ -36,23 +36,67 @@ public sealed class DesignMapTests
         Assert.Equal(3, map.ElementAt(150, 120)); // the visual behind them
     }
 
-    [Fact]
-    public void AGridIsSelectedWholeOverItsItems()
-    {
-        var document = UIDocument.Read("""
-            <UIScript version="1">
-              <Window width="200" height="100"/>
-              <Grid name="tools" x="10" y="10" width="94" height="64" itemWidth="42" itemHeight="30">
-                <Item name="road" title="Road"/>
-                <Item name="park" title="Park"/>
-              </Grid>
-            </UIScript>
-            """);
-        DesignMap map = new(document, Frames(new FrameElement("tools", "Grid", new FrameRect(10, 40, 94, 64), false)));
+    private static readonly UIDocument Tools = UIDocument.Read("""
+        <UIScript version="1">
+          <Window width="200" height="100"/>
+          <Grid name="tools" x="10" y="10" width="94" height="64" itemWidth="42" itemHeight="30">
+            <Item name="road" title="Road"/>
+            <Item title="Park"/>
+            <Item title="Doze"/>
+          </Grid>
+        </UIScript>
+        """);
 
-        // An item belongs to its grid, which Hudini lays out and scrolls, so a click on one picks the grid.
+    // Hudini's cells for the first two items; the third is scrolled out of view.
+    private static readonly FrameElement ToolsDrawn = new("tools", "Grid", new FrameRect(10, 40, 94, 64), false,
+        [new FrameItem(0, new FrameRect(13, 43, 42, 30)), new FrameItem(1, new FrameRect(59, 43, 42, 30))]);
+
+    [Fact]
+    public void AClickOnAnItemPicksItAndBetweenThemTheGrid()
+    {
+        DesignMap map = new(Tools, Frames(ToolsDrawn));
+
+        Assert.Equal(2, map.ElementAt(20, 50));   // road
+        Assert.Equal(3, map.ElementAt(60, 50));   // the item with no name, by its place
+        Assert.Equal(1, map.ElementAt(57, 50));   // between them
+        Assert.Equal(1, map.ElementAt(20, 90));   // below them
+        Assert.Equal(new FrameRect(59, 43, 42, 30), map.BoundsOf(3));
+    }
+
+    [Fact]
+    public void AnItemScrolledOutOfViewIsntOnTheCanvas()
+    {
+        DesignMap map = new(Tools, Frames(ToolsDrawn));
+
+        Assert.Null(map.BoundsOf(4));
+    }
+
+    [Fact]
+    public void AnItemTheDocumentNoLongerHasFindsNothing()
+    {
+        // A picture drawn before the third item was deleted reports a cell for it.
+        var drawn = ToolsDrawn with { Items = [.. ToolsDrawn.Items!, new FrameItem(5, new FrameRect(13, 77, 42, 30))] };
+
+        DesignMap map = new(Tools, Frames(drawn));
+
+        Assert.Equal(1, map.ElementAt(20, 80));
+    }
+
+    [Fact]
+    public void AHiddenGridsItemsArentOnTheCanvas()
+    {
+        DesignMap map = new(Tools, Frames(ToolsDrawn with { Hidden = true }));
+
+        Assert.Null(map.BoundsOf(2));
+        Assert.Equal(0, map.ElementAt(20, 50));
+    }
+
+    [Fact]
+    public void AGridFromADepotRenderWithoutItemCellsIsSelectedWhole()
+    {
+        DesignMap map = new(Tools, Frames(ToolsDrawn with { Items = null }));
+
         Assert.Equal(1, map.ElementAt(20, 50));
-        Assert.Equal(new FrameRect(10, 40, 94, 64), map.BoundsOf(1));
     }
 
     [Fact]

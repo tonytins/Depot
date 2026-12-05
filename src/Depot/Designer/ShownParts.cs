@@ -12,8 +12,8 @@ public sealed record ShownParts(string? Tab = null, string? Pane = null)
 {
     /// <summary>
     /// What to show once <paramref name="element"/> is selected: the tab it's in, or names with a toolbar item's
-    /// <c>tab</c>, or is; and the pane it's in, names with a control's <c>pane</c>, or is. Anything else leaves what's
-    /// shown as it was.
+    /// <c>tab</c>, or is; and the pane it's in, names with a control's <c>pane</c>, or is. A grid's item shows where
+    /// its grid does. Anything else leaves what's shown as it was.
     /// </summary>
     public ShownParts Selecting(UIDocument document, int? element)
     {
@@ -22,6 +22,10 @@ public sealed record ShownParts(string? Tab = null, string? Pane = null)
             return this;
 
         var selected = xml.Children[index];
+        // An item shows where its grid does.
+        if (selected.Name == "Item" && selected.Parent >= 0 && selected.Parent < xml.Children.Count)
+            return Selecting(document, selected.Parent);
+
         var parent = selected.Parent >= 0 && selected.Parent < xml.Children.Count ? xml.Children[selected.Parent] : null;
         var tab = selected.Name switch
         {

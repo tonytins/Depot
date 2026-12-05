@@ -182,6 +182,72 @@ public sealed class DesignerTests : IDisposable
         Assert.Contains("problem", window.Get<TextBlock>("Status").Classes);
     });
 
+    private const string Tools = """
+        <UIScript version="1">
+          <Window width="200" height="100"/>
+          <Grid name="tools" x="10" y="10" width="94" height="64" itemWidth="42" itemHeight="30" spacing="4">
+            <Item name="homes" color="#5AAA5F" title="Homes"/>
+            <Item title="Road"/>
+            <Item title="Doze"/>
+          </Grid>
+          <Image name="art" path="art.png"/>
+        </UIScript>
+        """;
+
+    [Fact]
+    public void AClickOnAGridsItemSelectsItAndBetweenThemTheGrid() => TestApp.Run(() =>
+    {
+        var (window, _) = Open(Tools);
+
+        // The stand-in's cells start 3 pixels in, below the 30-pixel title bar.
+        window.PressCanvas(new Point(65, 50));
+        window.ReleaseCanvas();
+        Assert.Equal(3, window.Selection);
+        Assert.Equal("Road", window.Inspector.Fields["title"].Editor is TextBox box ? box.Text : null);
+        Assert.Equal(3, window.Get<ListBox>("Outline").SelectedIndex);
+
+        window.PressCanvas(new Point(57, 50));
+        window.ReleaseCanvas();
+        Assert.Equal(1, window.Selection);
+    });
+
+    [Fact]
+    public void AnItemIsntDraggedOrNudged() => TestApp.Run(() =>
+    {
+        // Hudini places items in rows; they have no x or y to change.
+        var (window, _) = Open(Tools);
+
+        window.PressCanvas(new Point(20, 50));
+        window.DragCanvas(new Point(40, 70));
+        window.ReleaseCanvas();
+
+        Assert.Equal(2, window.Selection);
+        Assert.False(window.Nudge(1, 0));
+        Assert.Equal(Tools, window.Text);
+    });
+
+    [Fact]
+    public void TheInspectorRefusesAnItemHudiniWouldnt() => TestApp.Run(() =>
+    {
+        var (window, _) = Open(Tools);
+
+        // A color item can't have an image too, even one the document declares.
+        window.Select(2);
+        var image = Assert.IsType<TextBox>(window.Inspector.Fields["image"].Editor);
+        image.Text = "art";
+        PressEnter(image);
+        Assert.NotNull(window.Inspector.Fields["image"].Problem);
+
+        // A plain item needs its title.
+        window.Select(3);
+        var title = Assert.IsType<TextBox>(window.Inspector.Fields["title"].Editor);
+        title.Text = "";
+        PressEnter(title);
+        Assert.NotNull(window.Inspector.Fields["title"].Problem);
+
+        Assert.Equal(Tools, window.Text);
+    });
+
     [Fact]
     public void AnEditHudiniWouldRefuseIsntMade() => TestApp.Run(() =>
     {
