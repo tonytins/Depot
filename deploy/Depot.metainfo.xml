@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- AppStream metadata, for software centers. pupnet fills in the ${...} macros from Depot.pupnet.conf. -->
+<component type="desktop-application">
+  <id>${APP_ID}</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>${APP_LICENSE_ID}</project_license>
+  <name>${APP_FRIENDLY_NAME}</name>
+  <summary>${APP_SHORT_SUMMARY}</summary>
+  <developer id="${PUBLISHER_ID}">
+    <name>${PUBLISHER_NAME}</name>
+  </developer>
+  <description>
+    ${APPSTREAM_DESCRIPTION_XML}
+  </description>
+  <launchable type="desktop-id">${APP_ID}.desktop</launchable>
+  <url type="homepage">${PUBLISHER_LINK_URL}</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="${APP_VERSION}" date="${BUILD_DATE}"/>
+  </releases>
+</component>

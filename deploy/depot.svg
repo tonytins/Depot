@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A placeholder for Depot's icon until it has its own: a window being designed, one element selected. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect x="8" y="8" width="240" height="240" rx="52" fill="#1A1E26"/>
+  <rect x="44" y="56" width="168" height="144" rx="14" fill="#262B34" stroke="#42464E" stroke-width="4"/>
+  <rect x="44" y="56" width="168" height="30" rx="14" fill="#42464E"/>
+  <rect x="44" y="72" width="168" height="14" fill="#42464E"/>
+  <circle cx="62" cy="71" r="6" fill="#F5B232"/>
+  <rect x="64" y="104" width="56" height="16" rx="4" fill="#8F939A"/>
+  <rect x="64" y="132" width="96" height="44" rx="8" fill="none" stroke="#F5B232" stroke-width="5"/>
+  <g fill="#F5B232">
+    <rect x="56" y="124" width="16" height="16" rx="3"/>
+    <rect x="152" y="124" width="16" height="16" rx="3"/>
+    <rect x="56" y="168" width="16" height="16" rx="3"/>
+    <rect x="152" y="168" width="16" height="16" rx="3"/>
+  </g>
+</svg>

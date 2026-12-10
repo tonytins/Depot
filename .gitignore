@@ -10,3 +10,4 @@ TestResults/
 
 # Personal and machine-specific files
 *.local
+artifacts/
