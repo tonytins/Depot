@@ -294,6 +294,13 @@ public static class UIScriptSchema
         return Attributes.TryGetValue(element, out var attributes) ? attributes : [];
     }
 
+    /// <summary>
+    /// The attributes a control of kind <paramref name="element"/> takes inside a grid: its own, but no position, size,
+    /// edge offset, or pane, since its cell places it and it shows with its grid.
+    /// </summary>
+    public static IReadOnlyList<UIAttributeInfo> ForControlInGrid(string element) =>
+        [.. For(element).Where(info => info.Name != "pane" && !UIScript.GridPlacedAttributes.Contains(info.Name))];
+
     /// <summary>One attribute of <paramref name="element"/>, or <see langword="null"/> when it doesn't take it.</summary>
     public static UIAttributeInfo? Find(string element, string attribute)
     {

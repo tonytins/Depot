@@ -557,7 +557,7 @@ public sealed partial class MainWindow : Window
     public bool Nudge(int dx, int dy)
     {
         if (Selection is not { } element || Map?.BoundsOf(element) is not { } bounds || Design?.Xml is not { } xml
-            || !FrameEdit.IsFramed(xml.Children[element].Name))
+            || !FrameEdit.IsMovable(Design, element))
         {
             return false;
         }
@@ -852,7 +852,8 @@ public sealed partial class MainWindow : Window
             : Selection is null ? Words.Get(TextKeys.HintSelect)
             : "";
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
-        inspector.Show(editable && Selection is { } element ? xml!.Children[element] : null);
+        var shown = editable ? Selection : null;
+        inspector.Show(shown is { } element ? xml!.Children[element] : null, shown is { } inGrid && FrameEdit.IsInGrid(current!, inGrid));
         RefreshMenus();
     }
 
@@ -861,7 +862,7 @@ public sealed partial class MainWindow : Window
         (element.Depth > 0 ? new string(' ', element.Depth * 2) : "") + (element["name"] is { } name ? $"{element.Name}  {name}" : element.Name);
 
     private IReadOnlyList<Handle> HandlesOf(int element) =>
-        Design is { IsEditable: true, Xml: { } xml } && element < xml.Children.Count ? FrameEdit.HandlesFor(xml.Children[element].Name) : [];
+        Design is { IsEditable: true } design ? FrameEdit.HandlesFor(design, element) : [];
 
     /// <summary>Outlines the selection on its own layer over the canvas, with handles on what can be resized.</summary>
     private void ShowSelection() => ShowSelection(Selection is { } element ? Map?.BoundsOf(element) : null);
@@ -917,7 +918,7 @@ public sealed partial class MainWindow : Window
 
         // A handle resizes what has one; dragging anywhere else moves only a control or visual.
         if (element is { } index && Map.BoundsOf(index) is { } from
-            && (handle != Handle.None || FrameEdit.IsFramed(current.Xml!.Children[index].Name)))
+            && (handle != Handle.None || FrameEdit.IsMovable(current, index)))
         {
             drag = new Drag(index, handle, point, from, current);
         }

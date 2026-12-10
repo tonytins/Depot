@@ -79,4 +79,21 @@ public sealed class FrameEditTests
         Assert.Empty(FrameEdit.HandlesFor("ToolbarItem"));
         Assert.False(FrameEdit.IsFramed("Shelf"));
     }
+
+    [Fact]
+    public void AControlInAGridIsPlacedByItsCell()
+    {
+        var document = UIDocument.Read("""
+            <UIScript version="1"><Window width="200" height="100"/>
+            <Grid name="g" x="0" y="0" width="100" height="40" cellWidth="20" cellHeight="20"><Button name="b"/></Grid>
+            </UIScript>
+            """);
+
+        // The window is 0, the grid 1, and its button 2.
+        Assert.True(FrameEdit.IsMovable(document, 1));
+        Assert.Equal(FrameDrag.Handles, FrameEdit.HandlesFor(document, 1));
+        Assert.False(FrameEdit.IsMovable(document, 2));
+        Assert.Empty(FrameEdit.HandlesFor(document, 2));
+        Assert.Throws<ArgumentException>(() => FrameEdit.Apply(document, 2, Box, new FrameChange(1, 0, 0, 0)));
+    }
 }

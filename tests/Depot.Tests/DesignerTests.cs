@@ -212,6 +212,27 @@ public sealed class DesignerTests : IDisposable
     });
 
     [Fact]
+    public void AGridsControlIsntDraggedNudgedOrGivenAFrame() => TestApp.Run(() =>
+    {
+        // Its grid's cell places and sizes it, so it has no x, y, width, or height to change, and no pane of its own.
+        var (window, _) = Open(Tools);
+
+        window.PressCanvas(new Point(20, 50));
+        window.DragCanvas(new Point(40, 70));
+        window.ReleaseCanvas();
+
+        Assert.Equal(2, window.Selection);
+        Assert.False(window.Nudge(1, 0));
+        Assert.Equal(Tools, window.Text);
+        Assert.Contains("text", window.Inspector.Fields.Keys);
+        Assert.DoesNotContain(window.Inspector.Fields.Keys, name => name is "x" or "y" or "width" or "height" or "pane" or "edgeOffsetLeft");
+
+        // The grid itself still has its frame.
+        window.Select(1);
+        Assert.Contains("x", window.Inspector.Fields.Keys);
+    });
+
+    [Fact]
     public void AnEditHudiniWouldRefuseIsntMade() => TestApp.Run(() =>
     {
         var (window, _) = Open();

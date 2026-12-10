@@ -16,6 +16,7 @@ public sealed class InspectorPanel : StackPanel
 {
     private readonly Dictionary<string, Field> fields = new(StringComparer.Ordinal);
     private string? shownElement;
+    private bool shownInGrid;
     private string[] shownOthers = [];
     private bool updating;
 
@@ -32,9 +33,10 @@ public sealed class InspectorPanel : StackPanel
 
     /// <summary>
     /// Shows an element's attributes, or nothing. Showing the same kind of element again only updates the values, so
-    /// the field being typed in keeps its place.
+    /// the field being typed in keeps its place. A control <paramref name="inGrid"/> shows no frame or pane, since its
+    /// cell places it.
     /// </summary>
-    public void Show(FlatXmlElement? element)
+    public void Show(FlatXmlElement? element, bool inGrid = false)
     {
         if (element is null)
         {
@@ -44,10 +46,13 @@ public sealed class InspectorPanel : StackPanel
             return;
         }
 
-        var listed = UIScriptSchema.For(element.Name);
+        var listed = inGrid ? UIScriptSchema.ForControlInGrid(element.Name) : UIScriptSchema.For(element.Name);
         string[] others = [.. element.Attributes.Select(pair => pair.Key).Where(name => !listed.Any(info => info.Name == name))];
-        if (element.Name != shownElement || !others.SequenceEqual(shownOthers))
+        if (element.Name != shownElement || inGrid != shownInGrid || !others.SequenceEqual(shownOthers))
+        {
             Build(element.Name, listed, others);
+            shownInGrid = inGrid;
+        }
 
         updating = true;
         foreach (var (name, field) in fields)

@@ -11,6 +11,40 @@ public static class FrameEdit
     public static bool IsFramed(string element) => element == "Visual" || UIScriptSchema.Controls.Contains(element);
 
     /// <summary>
+    /// Whether the designer can move and resize an element of <paramref name="document"/>: a control or visual, but
+    /// not a control in a grid, whose cell places and sizes it.
+    /// </summary>
+    public static bool IsMovable(UIDocument document, int element)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var children = document.Xml?.Children;
+        if (children is null || element < 0 || element >= children.Count || !IsFramed(children[element].Name))
+            return false;
+        return !IsInGrid(document, element);
+    }
+
+    /// <summary>The handles an element of <paramref name="document"/> can be resized by; none for a control in a grid.</summary>
+    public static IReadOnlyList<Handle> HandlesFor(UIDocument document, int element)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var children = document.Xml?.Children;
+        if (children is null || element < 0 || element >= children.Count || IsInGrid(document, element))
+            return [];
+        return HandlesFor(children[element].Name);
+    }
+
+    /// <summary>Whether an element sits in a <c>&lt;Grid&gt;</c>, which places it.</summary>
+    public static bool IsInGrid(UIDocument document, int element)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var children = document.Xml?.Children;
+        if (children is null || element < 0 || element >= children.Count)
+            return false;
+        var parent = children[element].Parent;
+        return parent >= 0 && parent < children.Count && children[parent].Name == "Grid";
+    }
+
+    /// <summary>
     /// The handles an element can be resized by: every one for a control or visual; the right and bottom edges and
     /// their corner for the window or panel, whose top left stays where the game puts it; none for anything else.
     /// </summary>
@@ -38,8 +72,8 @@ public static class FrameEdit
         if (element < 0 || element >= children.Count)
             throw new ArgumentOutOfRangeException(nameof(element), element, "The document has no such element.");
         var target = children[element];
-        if (HandlesFor(target.Name).Count == 0)
-            throw new ArgumentException($"<{target.Name}> has no frame to move or resize.", nameof(element));
+        if (HandlesFor(document, element).Count == 0)
+            throw new ArgumentException($"<{target.Name}> has no frame to move or resize, or its grid places it.", nameof(element));
 
         // The window and the panel don't move; they only grow and shrink.
         if (!IsFramed(target.Name))

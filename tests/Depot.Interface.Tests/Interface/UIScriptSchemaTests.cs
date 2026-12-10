@@ -117,6 +117,17 @@ public sealed class UIScriptSchemaTests
         Assert.Null(UIScriptSchema.Find("TextArea", "secure"));
     }
 
+    [Fact]
+    public void AControlInAGridTakesNoFrameOrPane()
+    {
+        var inGrid = UIScriptSchema.ForControlInGrid("Button").Select(info => info.Name).ToArray();
+
+        Assert.Contains("text", inGrid);
+        Assert.Contains("image", inGrid);
+        Assert.DoesNotContain("pane", inGrid);
+        Assert.All(UIScript.GridPlacedAttributes, attribute => Assert.DoesNotContain(attribute, inGrid));
+    }
+
     [Theory]
     [InlineData("Text", "selectable")]
     [InlineData("Text", "placeholder")]

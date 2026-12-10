@@ -48,8 +48,8 @@ On the canvas:
 - Drag to move, or drag a handle to resize. The outline follows the pointer at once, and Hudini's picture as soon
   as it's drawn. The window and panel resize by their right and bottom edges.
 - The arrow keys move by a pixel, with Shift by 8. Delete deletes, Ctrl+D duplicates, and Ctrl+] and Ctrl+[ move
-  in front of or behind the next control. A grid's controls sit in its cells, so Ctrl+] and Ctrl+[ move one a cell
-  later or earlier; dragging one is refused, since a control in a grid has no position of its own.
+  in front of or behind the next control. A grid's controls sit in its cells, so they aren't dragged or resized, and the
+  inspector leaves out their frame and pane; Ctrl+] and Ctrl+[ move one a cell later or earlier.
 - Add, or the Insert menu, adds any control Hudini draws, a picture, a toolbar item, or a title field. A new grid
   starts with three placeholder buttons, and Insert ▸ Button in Grid adds another after the selected control in a
   grid, or at the end of the selected grid, while it has a cell free.
