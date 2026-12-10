@@ -30,42 +30,33 @@ public enum UIControlType
     Shelf,
 
     /// <summary>
-    /// Items of one size, pictures, colors, or plain tiles, in rows that wrap and scroll, one of which is chosen, such
-    /// as wallpapers or accent colors. The document can list them, and the app can fill it, as it fills a list.
+    /// Controls in cells of one size, in rows that wrap to its width, such as a palette of tools. It draws nothing of
+    /// its own and doesn't scroll; its controls draw and report events as they do anywhere else.
     /// </summary>
     Grid,
 }
 
-/// <summary>Where a grid shows its items' titles.</summary>
-public enum UIGridTitles
-{
-    /// <summary>Under every item.</summary>
-    Below,
-
-    /// <summary>Only under the chosen item, as a row of colors names the one in use.</summary>
-    Selected,
-
-    /// <summary>Nowhere; an item's title still shows when the pointer rests on it, without a tooltip.</summary>
-    None,
-}
-
-/// <summary>
-/// An item a document lists in a <c>&lt;Grid&gt;</c>: a picture (<paramref name="Image"/>), a color
-/// (<paramref name="Color"/>), or, with neither, a plain tile showing its title.
-/// </summary>
-/// <param name="Name">What the grid reports when it's chosen, or <see langword="null"/>.</param>
-/// <param name="Title">What it's called, literal or a <c>&lt;String&gt;</c>.</param>
-/// <param name="Image">An <c>&lt;Image&gt;</c>'s name.</param>
-/// <param name="Color">A swatch's color.</param>
-/// <param name="Tooltip">A <c>&lt;String&gt;</c>'s name, shown while the pointer rests on it.</param>
-public sealed record UIGridItem(string? Name, UIText? Title, string? Image, UIColor? Color, string? Tooltip, int Line);
-
-/// <summary>A grid's cells and the items its document lists.</summary>
-/// <param name="ItemWidth">Each cell's width, past which pictures are scaled.</param>
-/// <param name="ItemHeight">Each cell's height, not counting a title under it.</param>
+/// <summary>A grid's cells and the controls in them.</summary>
+/// <param name="CellWidth">Each cell's width, which its control fills.</param>
+/// <param name="CellHeight">Each cell's height.</param>
 /// <param name="Spacing">The room between cells, across and down.</param>
-public sealed record UIGridLayout(
-    float ItemWidth, float ItemHeight, float Spacing, UIGridTitles Titles, IReadOnlyList<UIGridItem> Items);
+/// <param name="Contents">The names of the controls it holds, in document order, which is the order of their cells.</param>
+public sealed record UIGridLayout(float CellWidth, float CellHeight, float Spacing, IReadOnlyList<string> Contents)
+{
+    /// <summary>The room between cells when a document leaves out <c>spacing</c>.</summary>
+    public const float DefaultSpacing = 8;
+
+    /// <summary>
+    /// How many cells fit in a grid of this size: as many columns as fit across, in as many rows as fit down, as
+    /// Hudini counts them.
+    /// </summary>
+    public int Capacity(float width, float height)
+    {
+        var columns = width >= CellWidth ? (int)((width + Spacing) / (CellWidth + Spacing)) : 0;
+        var rows = height >= CellHeight ? (int)((height + Spacing) / (CellHeight + Spacing)) : 0;
+        return columns * rows;
+    }
+}
 
 /// <summary>What a window is to the desktop.</summary>
 public enum UIWindowRole
@@ -276,7 +267,8 @@ public sealed record UIVisual(
 /// <summary>
 /// A control, with every attribute any control can take; those that don't apply are unset. One
 /// <see cref="InSidebar"/> is placed from the sidebar's corner, and anchored to the sidebar's edges, rather than the
-/// content's.
+/// content's. One <see cref="InGrid"/> fills its cell: its <see cref="Frame"/> is the cell's size at 0, 0, and it
+/// shares its grid's <see cref="Tab"/> and <see cref="Pane"/>.
 /// </summary>
 public sealed record UIControl(
     string Name,
@@ -300,7 +292,8 @@ public sealed record UIControl(
     string? Pane = null,
     bool InSidebar = false,
     UIGridLayout? Grid = null,
-    string? Tab = null);
+    string? Tab = null,
+    string? InGrid = null);
 
 /// <summary>
 /// Which of the desktop's standard menus a document's menu adds to, so a host can merge it rather than show two
@@ -463,6 +456,15 @@ public sealed class UIScript
     /// </summary>
     public static readonly IReadOnlyList<string> RetiredFeatures = ["menus", "sidebar", "shelf", "panes"];
 
+    /// <summary>
+    /// Elements the spec removed on <see cref="RetiredOn"/>: <c>&lt;Item&gt;</c>, which a grid held before it held
+    /// controls. A document with one is refused, saying so, rather than as an unknown element.
+    /// </summary>
+    public static readonly IReadOnlySet<string> RetiredElements = new HashSet<string>(StringComparer.Ordinal) { "Item" };
+
+    /// <summary>When the spec removed <see cref="RetiredElements"/>.</summary>
+    public const string RetiredOn = "2026-12-10";
+
     private UIScript()
     {
     }
@@ -611,16 +613,21 @@ public sealed class UIScript
         Dictionary<int, string> tabNames = [];
         List<UITab> tabs = [];
 
-        // Each grid's element, and where it is among the controls, so its items, which follow it, join it.
+        // Each grid's element, and where it is among the controls, so its controls, which follow it, join it.
         Dictionary<int, int> grids = [];
 
         for (var at = 0; at < document.Children.Count; at++)
         {
             var element = document.Children[at];
 
+            // Wherever it is, so a grid's old <Item>s say why they're refused rather than that a grid can't hold them.
+            if (RetiredElements.Contains(element.Name))
+                throw new UIScriptException(
+                    $"<{element.Name}> was removed from UIScript on {RetiredOn}; see the spec's change log.", element.Line);
+
             // Only a menu, a pane, a tab, a sidebar, and a grid hold elements: a menu its items, separators, and
-            // submenus, a pane, a tab, or a sidebar its controls and visuals, and a grid its items. Everything else sits
-            // in <UIScript>.
+            // submenus, a pane, a tab, or a sidebar its controls and visuals, and a grid controls other than grids.
+            // Everything else sits in <UIScript>.
             MenuDraft? holder = null;
             string? inPane = null;
             string? inTab = null;
@@ -643,7 +650,7 @@ public sealed class UIScript
                     case "Sidebar" when element.Name == "Visual" || ControlType(element.Name) is not null:
                         inSidebar = true;
                         break;
-                    case "Grid" when element.Name == "Item":
+                    case "Grid" when element.Name != "Grid" && ControlType(element.Name) is not null:
                         inGrid = grids[element.Parent];
                         break;
                     default:
@@ -654,7 +661,7 @@ public sealed class UIScript
                                 "Pane" => $"<{element.Name}> can't be inside <Pane>; a pane holds controls and visuals.",
                                 "Tab" => $"<{element.Name}> can't be inside <Tab>; a tab holds controls and visuals.",
                                 "Sidebar" => $"<{element.Name}> can't be inside <Sidebar>; a sidebar holds controls and visuals.",
-                                "Grid" => $"<{element.Name}> can't be inside <Grid>; a grid holds items.",
+                                "Grid" => $"<{element.Name}> can't be inside <Grid>; a grid holds controls other than grids.",
                                 _ => $"<{element.Name}> can't be inside <{parent.Name}>; only a <Menu>, a <Pane>, a <Tab>, a <Sidebar>, or a <Grid> holds other elements.",
                             },
                             element.Line);
@@ -800,19 +807,6 @@ public sealed class UIScript
                     Place(holder, new UIMenuEntry(null, null, null, null, element.Line), reader, entries);
                     break;
 
-                case "Item":
-                {
-                    if (inGrid < 0)
-                        throw new UIScriptException("An <Item> belongs inside a <Grid>.", element.Line);
-
-                    UIGridItem item = new(
-                        reader.String("name"), reader.Text("title", "string"), reader.String("image"), reader.Color("color"),
-                        reader.String("tooltip"), element.Line);
-                    var grid = controls[inGrid];
-                    controls[inGrid] = grid with { Grid = grid.Grid! with { Items = [.. grid.Grid.Items, item] } };
-                    break;
-                }
-
                 default:
                     if (ControlType(element.Name) is not { } type)
                         throw new UIScriptException($"<{element.Name}> isn't a UIScript element.", element.Line);
@@ -824,8 +818,18 @@ public sealed class UIScript
                             $"<{element.Name}> has tab, but a tab holds its controls; put it inside the <Tab>.", element.Line);
 
                     // A control in a pane is in it; one written flat names its pane, which mustn't also hold controls.
-                    var control = ReadControl(type, reader, element.Line);
-                    if (inTab is not null)
+                    // One in a grid is where its grid is, in a cell.
+                    var grid = inGrid >= 0 ? controls[inGrid] : null;
+                    var control = ReadControl(type, reader, element.Line, grid?.Grid);
+                    if (grid is not null)
+                    {
+                        if (control.Pane is not null)
+                            throw new UIScriptException(
+                                $"\"{control.Name}\" is in the grid \"{grid.Name}\", which places it, so it can't name a pane.", element.Line);
+                        control = control with { InGrid = grid.Name, Tab = grid.Tab, Pane = grid.Pane, InSidebar = grid.InSidebar };
+                        controls[inGrid] = grid with { Grid = grid.Grid! with { Contents = [.. grid.Grid.Contents, control.Name] } };
+                    }
+                    else if (inTab is not null)
                     {
                         if (control.Pane is not null)
                             throw new UIScriptException(
@@ -1023,9 +1027,22 @@ public sealed class UIScript
             offsets);
     }
 
-    private static UIControl ReadControl(UIControlType type, Attributes reader, int line)
+    /// <summary>
+    /// Reads a control. One in <paramref name="grid"/> has no frame of its own: it takes the cell's size at 0, 0, and is
+    /// refused with a position, size, or edge offset, since its cell places it.
+    /// </summary>
+    private static UIControl ReadControl(UIControlType type, Attributes reader, int line, UIGridLayout? grid = null)
     {
         var name = reader.RequiredString("name");
+        if (grid is not null)
+        {
+            foreach (var attribute in GridPlacedAttributes)
+            {
+                if (reader.String(attribute) is not null)
+                    throw new UIScriptException(
+                        $"\"{name}\" is in a grid, which places it in a cell, so it can't have {attribute}.", line);
+            }
+        }
 
         // Read, so they aren't listed as ignored, and refused: ignoring them would leave a button that does nothing.
         if (reader.String("scrolls") is not null || reader.String("direction") is not null)
@@ -1045,7 +1062,7 @@ public sealed class UIScript
         return new UIControl(
             name,
             type,
-            ReadFrame(reader),
+            grid is null ? ReadFrame(reader) : new UIFrame(0, 0, grid.CellWidth, grid.CellHeight, null),
             line,
             LegacyId: reader.Integer("legacyID"),
             Style: reader.String("style"),
@@ -1214,11 +1231,6 @@ public sealed class UIScript
         foreach (var control in Controls)
         {
             Unique(names, control.Name, control.Line);
-            foreach (var item in control.Grid?.Items ?? [])
-            {
-                if (item.Name is { } itemName)
-                    Unique(names, itemName, item.Line);
-            }
         }
         foreach (var pane in Panes)
             Unique(names, pane.Name, pane.Line);
@@ -1337,33 +1349,18 @@ public sealed class UIScript
         if (control.Tooltip is { } tooltip && !Strings.ContainsKey(tooltip))
             throw Unknown(name, "tooltip", tooltip, line);
 
+        // A grid doesn't scroll, so every control it holds needs a cell, at the size the document gives it.
         if (control.Grid is { } grid)
         {
-            foreach (var item in grid.Items)
-                ValidateItem(item, name);
+            var fits = grid.Capacity(control.Frame.Width ?? 0, control.Frame.Height ?? 0);
+            if (grid.Contents.Count > fits)
+                throw new UIScriptException(
+                    $"The grid \"{name}\" holds {grid.Contents.Count} controls, but its cells fit {fits}. A grid doesn't scroll, so make it larger or its cells smaller.",
+                    line);
         }
 
         ValidateFrame(control.Frame, name, line);
     }
-
-    /// <summary>An item shows a picture, a color, or its title, and names only what the document declares.</summary>
-    private void ValidateItem(UIGridItem item, string grid)
-    {
-        var owner = item.Name ?? grid;
-        if (item.Image is not null && item.Color is not null)
-            throw new UIScriptException($"{Quoted(item, grid)} has both an image and a color; an item shows one.", item.Line);
-        if (item.Image is null && item.Color is null && item.Title is null)
-            throw new UIScriptException($"{Quoted(item, grid)} needs a title, an image, or a color to show.", item.Line);
-        if (item.Image is { } image && !HasImage(image))
-            throw Unknown(owner, "image", image, item.Line);
-        if (item.Title is { IsReference: true } title && !Strings.ContainsKey(title.Value))
-            throw Unknown(owner, "string", title.Value, item.Line);
-        if (item.Tooltip is { } tooltip && !Strings.ContainsKey(tooltip))
-            throw Unknown(owner, "tooltip", tooltip, item.Line);
-    }
-
-    private static string Quoted(UIGridItem item, string grid) =>
-        item.Name is { } name ? $"\"{name}\"" : $"An item in \"{grid}\"";
 
     private static void ValidateFrame(UIFrame frame, string owner, int line)
     {
@@ -1386,24 +1383,20 @@ public sealed class UIScript
     private static UIScriptException OnlyFor(string owner, string attribute, string kind, int line) =>
         new($"\"{owner}\" can't have {attribute}; only {kind} takes it.", line);
 
-    /// <summary>A grid's cells: their size, the room between them, and where titles go. Its items join it as they're read.</summary>
+    /// <summary>What a control in a grid can't have, since its cell places it.</summary>
+    public static readonly IReadOnlyList<string> GridPlacedAttributes =
+        ["x", "y", "width", "height", "edgeOffsetLeft", "edgeOffsetRight", "edgeOffsetTop", "edgeOffsetBottom"];
+
+    /// <summary>A grid's cells: their size and the room between them. Its controls join it as they're read.</summary>
     private static UIGridLayout ReadGrid(Attributes reader, string name, int line)
     {
-        var width = reader.RequiredNumber("itemWidth");
-        var height = reader.RequiredNumber("itemHeight");
-        var spacing = reader.Number("spacing") ?? 8;
+        var width = reader.RequiredNumber("cellWidth");
+        var height = reader.RequiredNumber("cellHeight");
+        var spacing = reader.Number("spacing") ?? UIGridLayout.DefaultSpacing;
         if (width <= 0 || height <= 0 || spacing < 0)
             throw new UIScriptException(
-                $"\"{name}\" needs an itemWidth and itemHeight above 0, and a spacing of 0 or more.", line);
-
-        var titles = reader.String("titles") switch
-        {
-            null or "below" => UIGridTitles.Below,
-            "selected" => UIGridTitles.Selected,
-            "none" => UIGridTitles.None,
-            var other => throw new UIScriptException($"A grid's titles are below, selected, or none, not \"{other}\".", line),
-        };
-        return new UIGridLayout(width, height, spacing, titles, []);
+                $"\"{name}\" needs a cellWidth and cellHeight above 0, and a spacing of 0 or more.", line);
+        return new UIGridLayout(width, height, spacing, []);
     }
 
     /// <summary>Why a document scrolling a list by hand is refused, and what to do instead.</summary>

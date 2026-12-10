@@ -253,19 +253,9 @@ public static class UIScriptSchema
         ["Grid"] =
         [
             .. Control,
-            new("itemWidth", UIAttributeGroup.Appearance, UIAttributeKind.Number, IsRequired: true),
-            new("itemHeight", UIAttributeGroup.Appearance, UIAttributeKind.Number, IsRequired: true),
+            new("cellWidth", UIAttributeGroup.Appearance, UIAttributeKind.Number, IsRequired: true),
+            new("cellHeight", UIAttributeGroup.Appearance, UIAttributeKind.Number, IsRequired: true),
             new("spacing", UIAttributeGroup.Appearance, UIAttributeKind.Number),
-            new("titles", UIAttributeGroup.Appearance, UIAttributeKind.Choice, Choices: ["below", "selected", "none"]),
-        ],
-        ["Item"] =
-        [
-            new("name", UIAttributeGroup.Identity, UIAttributeKind.Name),
-            new("title", UIAttributeGroup.Text, UIAttributeKind.Text),
-            new("string", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
-            new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
-            new("color", UIAttributeGroup.Appearance, UIAttributeKind.Color),
-            new("tooltip", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
         ],
     };
 

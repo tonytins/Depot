@@ -39,20 +39,20 @@ ignored or couldn't find as it appears, and what `depot-render` says on standard
 
 On the canvas:
 
-- Click to select a control, a picture, or the window, or one of a grid's items; between a grid's items selects
-  the grid. The outline selects anything, such as a style, a toolbar item, or a grid item scrolled out of view,
-  which Hudini doesn't report a frame for.
+- Click to select a control, a picture, or the window, a grid's controls among them; between a grid's controls
+  selects the grid. The outline selects anything, such as a style or a toolbar item, which Hudini doesn't report a
+  frame for.
 - The canvas shows one tab and one pane at a time, the first of each, as a game does. Selecting something in another
   one, the tab or pane itself, or the toolbar item that switches a tab shows that one instead, and the status bar
   says which is showing.
 - Drag to move, or drag a handle to resize. The outline follows the pointer at once, and Hudini's picture as soon
   as it's drawn. The window and panel resize by their right and bottom edges.
 - The arrow keys move by a pixel, with Shift by 8. Delete deletes, Ctrl+D duplicates, and Ctrl+] and Ctrl+[ move
-  in front of or behind the next control. A grid's items aren't moved or resized, since Hudini lays them out in
-  rows; Ctrl+] and Ctrl+[ move one a place later or earlier in its grid.
+  in front of or behind the next control. A grid's controls sit in its cells, so Ctrl+] and Ctrl+[ move one a cell
+  later or earlier; dragging one is refused, since a control in a grid has no position of its own.
 - Add, or the Insert menu, adds any control Hudini draws, a picture, a toolbar item, or a title field. A new grid
-  starts with three placeholder items, and Insert ▸ Grid Item adds another after the selected item, or at the end
-  of the selected grid.
+  starts with three placeholder buttons, and Insert ▸ Button in Grid adds another after the selected control in a
+  grid, or at the end of the selected grid, while it has a cell free.
 - The inspector edits the selection's attributes; an empty field removes one. Attributes Hudini doesn't read are
   kept under Other.
 - Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z) take back any change, typed or designed; a whole drag is one change.

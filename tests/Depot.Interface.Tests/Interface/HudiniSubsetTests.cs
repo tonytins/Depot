@@ -15,7 +15,7 @@ public sealed class HudiniSubsetTests
         }
 
         Assert.Equal(["Text", "FormattedText", "Button", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Grid"], HudiniSubset.Controls);
-        foreach (var inside in (string[])["UIScript", "Window", "Panel", "Image", "String", "Style", "Visual", "ToolbarItem", "TitleField", "Sidebar", "Pane", "Tab", "Grid", "Item"])
+        foreach (var inside in (string[])["UIScript", "Window", "Panel", "Image", "String", "Style", "Visual", "ToolbarItem", "TitleField", "Sidebar", "Pane", "Tab", "Grid"])
             Assert.Contains(inside, HudiniSubset.Elements);
     }
 

@@ -44,19 +44,9 @@ public struct FrameMap: Codable, Sendable, Equatable {
         public var element: String
         /// Where Hudini draws it.
         public var frame: Rect
-        /// Whether the picture doesn't show it: it starts hidden, or it's in a tab or pane that isn't shown.
+        /// Whether the picture doesn't show it: it starts hidden, it's in a tab or pane that isn't shown, or it's in a
+        /// grid that isn't shown or has no cell for it.
         public var hidden: Bool
-        /// For a grid, the cells of the items that show, in order; items scrolled out of view have none. `nil` for
-        /// anything else, so other elements' entries don't change.
-        public var items: [Item]? = nil
-    }
-
-    /// One of a grid's items that shows.
-    public struct Item: Codable, Sendable, Equatable {
-        /// Its place among the grid's `<Item>` elements, from 0, since an item needn't have a name.
-        public var index: Int
-        /// Its cell, without the title under it or the ring around a chosen item.
-        public var frame: Rect
     }
 
     public var kind: Kind
@@ -104,28 +94,13 @@ public struct FrameMap: Codable, Sendable, Equatable {
         tab = view.selectedTab
         pane = view.selectedPane
 
-        // What the shown tab and pane leave out, as the spec says a host hides it.
-        let away = Set(
-            script.tabs.filter { $0.name != view.selectedTab }.flatMap(\.contents)
-                + (script.sidebar?.panes ?? []).filter { $0.name != view.selectedPane }.flatMap(\.contents)
-        )
         let origin = Vector2(x: area.x, y: area.y)
+        let away = Self.away(script: script, view: view, origin: origin)
         func element(_ name: String, _ tag: String) -> Element? {
             guard let bounds = view.bounds(named: name, at: origin) else {
                 return nil
             }
-            return Element(
-                name: name,
-                element: tag,
-                frame: Rect(bounds),
-                hidden: view.isHidden(named: name) || away.contains(name),
-                items: view.grid(named: name).map { grid in
-                    // Hudini lays the items out and scrolls them, so their cells are its to say.
-                    grid.items.indices.compactMap { index in
-                        grid.cell(of: index, in: bounds).map { Item(index: index, frame: Rect($0)) }
-                    }
-                }
-            )
+            return Element(name: name, element: tag, frame: Rect(bounds), hidden: view.isHidden(named: name) || away.contains(name))
         }
         elements = script.visuals.compactMap { element($0.name, "Visual") }
             + script.controls.compactMap { element($0.name, Self.tag(of: $0.type)) }
@@ -133,6 +108,33 @@ public struct FrameMap: Codable, Sendable, Equatable {
         missingStrings = view.missingStrings
         ignoredAttributes = script.ignoredAttributes.map { "\($0.element).\($0.attribute) (line \($0.line))" }
         notes = script.conversionNotes.map { "line \($0.line): \($0.message)" }
+    }
+
+    /// What the picture leaves out though it isn't hidden by name, as the spec says a host hides it: what the tabs and
+    /// panes that aren't shown hold, and what a grid holds when the grid isn't shown or has no cell for it. A grid
+    /// sits in a tab or pane, never the other way round, so tabs and panes are settled before grids.
+    @MainActor
+    static func away(script: UIScript, view: UIView, origin: Vector2) -> Set<String> {
+        var away = Set(
+            script.tabs.filter { $0.name != view.selectedTab }.flatMap(\.contents)
+                + (script.sidebar?.panes ?? []).filter { $0.name != view.selectedPane }.flatMap(\.contents)
+        )
+        for control in script.controls {
+            guard let grid = control.grid else {
+                continue
+            }
+            if away.contains(control.name) || view.isHidden(named: control.name) {
+                away.formUnion(grid.contents)
+                continue
+            }
+            // Hudini says which cells fit the grid as it's drawn, which can be smaller than its document says.
+            guard let bounds = view.bounds(named: control.name, at: origin) else {
+                continue
+            }
+            let fits = grid.capacity(width: bounds.width, height: bounds.height)
+            away.formUnion(grid.contents.dropFirst(fits))
+        }
+        return away
     }
 
     /// The element a control is written as.

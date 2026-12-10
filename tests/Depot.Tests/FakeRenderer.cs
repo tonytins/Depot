@@ -12,7 +12,8 @@ namespace Depot.Tests;
 /// <summary>
 /// A stand-in for depot-render that needs no display: it reads the document as Depot does, places each control and
 /// visual where its attributes say, below a 30-pixel title bar for a window, and writes a blank picture of the
-/// size. A grid's items sit in one row, and those past its edge get no cell, as if scrolled away. Answers come back at once, so a test's designer edits are drawn before the next line. As depot-render does,
+/// size. A grid's controls sit in its cells, as Hudini lays them out. Answers come back at once, so a test's designer
+/// edits are drawn before the next line. As depot-render does,
 /// it shows the tab and pane a request names, or the first of each, and marks what the others hold hidden.
 /// </summary>
 public sealed class FakeRenderer
@@ -54,9 +55,11 @@ public sealed class FakeRenderer
             {
                 if ((child.Name == "Visual") != visuals || !FrameEdit.IsFramed(child.Name) || child["name"] is not { } name)
                     continue;
-                FrameRect frame = new(Number(child["x"]) ?? 0, (Number(child["y"]) ?? 0) + top, Number(child["width"]) ?? 24, Number(child["height"]) ?? 24);
-                elements.Add(new FrameElement(name, child.Name, frame, Hidden: IsAway(name),
-                    Items: child.Name == "Grid" ? GridCells(xml, xml.Children.ToList().IndexOf(child), frame) : null));
+                // A grid comes before its controls, so its frame is known when they're placed.
+                var frame = script.Control(name)?.InGrid is { } grid
+                    ? Cell(script.Control(grid)!.Grid!, elements.Single(element => element.Name == grid).Frame, name)
+                    : new FrameRect(Number(child["x"]) ?? 0, (Number(child["y"]) ?? 0) + top, Number(child["width"]) ?? 24, Number(child["height"]) ?? 24);
+                elements.Add(new FrameElement(name, child.Name, frame, Hidden: IsAway(name)));
             }
         }
 
@@ -68,22 +71,16 @@ public sealed class FakeRenderer
         return Task.FromResult(new RenderReply(frames, null));
     }
 
-    // A grid's items in one row, 3 pixels in, as Hudini keeps room for its ring; those past the grid's right edge stand
-    // for items Hudini has scrolled out of view, and have no cell.
-    private static List<FrameItem> GridCells(FlatXmlDocument xml, int grid, FrameRect frame)
+    // A control's cell, from the grid's corner, in as many columns as fit, row after row, as Hudini places it.
+    private static FrameRect Cell(UIGridLayout grid, FrameRect frame, string name)
     {
-        var element = xml.Children[grid];
-        var (width, height, spacing) = (Number(element["itemWidth"]) ?? 1, Number(element["itemHeight"]) ?? 1, Number(element["spacing"]) ?? 8);
-        List<FrameItem> cells = [];
-        var items = xml.ChildrenOf(grid);
-        for (var index = 0; index < items.Length; index++)
-        {
-            FrameRect cell = new(frame.X + 3 + (index * (width + spacing)), frame.Y + 3, width, height);
-            if (cell.X + cell.Width <= frame.X + frame.Width)
-                cells.Add(new FrameItem(index, cell));
-        }
-
-        return cells;
+        var index = grid.Contents.ToList().IndexOf(name);
+        var columns = Math.Max(1, grid.Capacity(frame.Width, grid.CellHeight));
+        return new FrameRect(
+            frame.X + (index % columns * (grid.CellWidth + grid.Spacing)),
+            frame.Y + (index / columns * (grid.CellHeight + grid.Spacing)),
+            grid.CellWidth,
+            grid.CellHeight);
     }
 
     private static float? Number(string? value) =>

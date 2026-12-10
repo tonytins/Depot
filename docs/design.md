@@ -109,5 +109,4 @@ to be drawn, and older requests are dropped.
 - Toolbar items and the title field are selected from the outline, since Hudini doesn't report where it draws them.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
-- A grid's items scrolled out of view are selected from the outline; the canvas doesn't scroll the grid to show one.
 - Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.

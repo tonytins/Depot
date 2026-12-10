@@ -11,8 +11,7 @@ namespace Depot.Designer;
 /// <remarks>
 /// depot-render reports frames by name, so they're matched to the document's elements by name: a frame map from a
 /// picture drawn a moment before an edit still finds the elements that didn't move. Elements Hudini doesn't report,
-/// such as toolbar items, aren't on the map, and are selected from the outline; so are a grid's items scrolled out of
-/// view.
+/// such as toolbar items, aren't on the map, and are selected from the outline.
 /// </remarks>
 public sealed class DesignMap
 {
@@ -39,23 +38,12 @@ public sealed class DesignMap
                 byName.TryAdd((element.Name, name), index);
         }
 
-        // In the order Hudini drew them, visuals then controls, so later entries are in front, and a grid's items in
-        // front of their grid, so a click between them picks the grid.
+        // In the order Hudini drew them, visuals then controls, so later entries are in front. A grid's controls come
+        // after it, in front of it, so a click between them picks the grid.
         foreach (var element in frames.Elements)
         {
-            if (element.Hidden || !byName.TryGetValue((element.Element, element.Name), out var index))
-                continue;
-            drawn.Add((index, element.Frame));
-            if (element.Items is not { } items)
-                continue;
-            // An item is known by its place among the grid's items; one the document no longer has, from a picture
-            // drawn before an edit, finds nothing.
-            var itemElements = document.Xml.ChildrenOf(index).Where(child => children[child].Name == "Item").ToArray();
-            foreach (var item in items)
-            {
-                if (item.Index >= 0 && item.Index < itemElements.Length)
-                    drawn.Add((itemElements[item.Index], item.Frame));
-            }
+            if (!element.Hidden && byName.TryGetValue((element.Element, element.Name), out var index))
+                drawn.Add((index, element.Frame));
         }
     }
 
@@ -66,7 +54,7 @@ public sealed class DesignMap
     public FrameRect Content => frames.Content;
 
     /// <summary>
-    /// The element at a point on the canvas: the frontmost control, visual, or grid item there, or the window anywhere
+    /// The element at a point on the canvas: the frontmost control or visual there, or the window anywhere
     /// else on it, its bar included. <see langword="null"/> off the picture.
     /// </summary>
     public int? ElementAt(float x, float y)

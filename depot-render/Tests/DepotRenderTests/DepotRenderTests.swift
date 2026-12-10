@@ -58,51 +58,45 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     )])
 }
 
-@Test func aGridIsOneElementWithTheCellsOfItsItems() throws {
+@Test func aGridsControlsAreElementsInTheirCells() throws {
     let document = #"""
         <UIScript version="1"><Window width="200" height="100"/>
-        <Grid name="tools" x="10" y="20" width="94" height="72" itemWidth="42" itemHeight="30" spacing="4" titles="none">
-        <Item name="road" title="Road"/><Item title="Park"/>
+        <Grid name="tools" x="10" y="20" width="88" height="64" cellWidth="42" cellHeight="30" spacing="4">
+        <Button name="road" text="Road"/><Button name="park" text="Park"/><Button name="doze" text="Doze"/>
         </Grid></UIScript>
         """#
     let map = try frames(RenderRequest(document: document, output: "unused.png"))
 
-    // Two columns of 42 with 4 between, inside the 3 pixels Hudini keeps for the ring around a chosen item. The
-    // second item has no name, so items are known by their place.
+    // Two columns of 42 with 4 between, from the grid's corner, so the third control starts the second row. The grid
+    // comes before its controls, which are drawn over it.
     let top = 20 + Float(WindowFrame.titleHeight)
-    #expect(map.elements == [FrameMap.Element(
-        name: "tools",
-        element: "Grid",
-        frame: FrameMap.Rect(x: 10, y: top, width: 94, height: 72),
-        hidden: false,
-        items: [
-            FrameMap.Item(index: 0, frame: FrameMap.Rect(x: 13, y: top + 3, width: 42, height: 30)),
-            FrameMap.Item(index: 1, frame: FrameMap.Rect(x: 59, y: top + 3, width: 42, height: 30)),
-        ]
-    )])
+    #expect(map.elements == [
+        FrameMap.Element(name: "tools", element: "Grid", frame: FrameMap.Rect(x: 10, y: top, width: 88, height: 64), hidden: false),
+        FrameMap.Element(name: "road", element: "Button", frame: FrameMap.Rect(x: 10, y: top, width: 42, height: 30), hidden: false),
+        FrameMap.Element(name: "park", element: "Button", frame: FrameMap.Rect(x: 56, y: top, width: 42, height: 30), hidden: false),
+        FrameMap.Element(name: "doze", element: "Button", frame: FrameMap.Rect(x: 10, y: top + 34, width: 42, height: 30), hidden: false),
+    ])
 }
 
-@Test func itemsScrolledOutOfViewHaveNoCells() throws {
-    let items = (1...12).map { #"<Item title="\#($0)"/>"# }.joined()
+@Test func aGridsControlsHideWithItsTab() throws {
     let document = #"""
         <UIScript version="1"><Window width="200" height="100"/>
-        <Grid name="tools" x="10" y="20" width="94" height="72" itemWidth="42" itemHeight="30" spacing="4" titles="none">
-        \#(items)</Grid></UIScript>
+        <ToolbarItem name="aTab" title="A" tab="a"/><ToolbarItem name="bTab" title="B" tab="b"/>
+        <Tab name="a"><Text name="inA" x="10" y="10" width="50" height="14"/></Tab>
+        <Tab name="b"><Grid name="tools" x="10" y="10" width="88" height="30" cellWidth="42" cellHeight="30">
+        <Button name="road" text="Road"/></Grid></Tab>
+        </UIScript>
         """#
-    let map = try frames(RenderRequest(document: document, output: "unused.png"))
+    let first = try frames(RenderRequest(document: document, output: "unused.png"))
+    let second = try frames(RenderRequest(document: document, tab: "b", output: "unused.png"))
 
-    // Two rows show; the grid starts at its first row.
-    let shown = try #require(map.elements.first?.items)
-    #expect(!shown.isEmpty && shown.count < 12)
-    #expect(shown.map(\.index) == Array(0..<shown.count))
+    #expect(first.elements.filter(\.hidden).map(\.name).sorted() == ["road", "tools"])
+    #expect(second.elements.filter(\.hidden).map(\.name) == ["inA"])
 }
 
-@Test func anElementThatIsntAGridHasNoItems() throws {
+@Test func aFrameMapNamesNoItems() throws {
     let document = #"<UIScript version="1"><Window width="200" height="100"/>\#(button)</UIScript>"#
-    let map = try frames(RenderRequest(document: document, output: "unused.png"))
-    let json = try String(decoding: JSONEncoder().encode(map), as: UTF8.self)
-
-    #expect(map.elements.first?.items == nil)
+    let json = try String(decoding: JSONEncoder().encode(frames(RenderRequest(document: document, output: "unused.png"))), as: UTF8.self)
     #expect(!json.contains("items"))
 }
 

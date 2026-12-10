@@ -79,11 +79,11 @@ public sealed class MenuTests : IDisposable
     });
 
     [Fact]
-    public void AGridItemIsAddedOnlyToAGridAndUndoTakesItBack() => TestApp.Run(() =>
+    public void AGridButtonIsAddedOnlyToAGridAndUndoTakesItBack() => TestApp.Run(() =>
     {
         MainWindow window = new(rendererPath: null);
         window.Open(folder.File("budget.uix", Budget));
-        var addItem = Command(window, TextKeys.MenuInsert, TextKeys.PartGridItem);
+        var addItem = Command(window, TextKeys.MenuInsert, TextKeys.PartGridButton);
         window.Select(1);
         Assert.False(IsOn(addItem));
 
@@ -94,9 +94,9 @@ public sealed class MenuTests : IDisposable
 
         addItem.Run();
 
-        // The window, the button, the grid, its three items, then the new one.
-        Assert.Equal(grid + DesignEdits.NewGridItems + 1, window.Selection);
-        Assert.Contains("title=\"Item 4\"", window.Text);
+        // The window, the button, the grid, its three buttons, then the new one.
+        Assert.Equal(grid + DesignEdits.NewGridControls + 1, window.Selection);
+        Assert.Contains("text=\"Button 4\"", window.Text);
         Assert.True(IsOn(addItem));
         window.Undo();
         Assert.Equal(before, window.Text);

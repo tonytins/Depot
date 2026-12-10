@@ -5,10 +5,10 @@ tests draw every `.uix` and `.uis` file. They're covered by Hudini's BSD 3-Claus
 not by Depot's GPL.
 
 The `.uix` files are Hudini's examples (`Demo/Sources/hudini-demo/Resources/` and its `city/` folder, Hudini
-commit `b4378f6`), which follow the
+commit `b4378f6`, and `city/tools.uix` from `4287c86`), which follow the
 [UIScript spec](https://github.com/tonytins/VentureOS/blob/main/docs/uiscript/README.md)'s Hudini subset. Their lists
 and text areas show their own scroll bars, with no slider or buttons beside them to scroll them, and their sliders
-choose values. `city/tools.uix` holds a `<Grid>`, which Hudini reads ahead of the spec's Hudini section.
+choose values. `city/tools.uix` holds a `<Grid>` of buttons, as grids are since 2026-12-10.
 
 `pearos/appearance.xml` and `opal/appearance.xml` are the appearances of Hudini's PearOS and Opal demos, from the same
 commit, with `<Theme>` elements. The demos' own documents have menus, so they come here once Depot admits menus.

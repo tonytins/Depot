@@ -25,12 +25,12 @@ public sealed class ShownPartsTests : IDisposable
           </Tab>
           <Tab name="laws">
             <Button name="curfew" x="10" y="10" width="80" height="24"/>
-            <Grid name="zones" x="10" y="40" width="94" height="40" itemWidth="42" itemHeight="30">
-              <Item name="homes" title="Homes"/>
+            <Grid name="zones" x="10" y="40" width="94" height="40" cellWidth="42" cellHeight="30">
+              <Button name="homes" text="Homes"/>
             </Grid>
           </Tab>
-          <Grid name="parks" x="200" y="60" width="94" height="40" itemWidth="42" itemHeight="30" pane="general">
-            <Item name="garden" title="Garden"/>
+          <Grid name="parks" x="200" y="60" width="94" height="40" cellWidth="42" cellHeight="30" pane="general">
+            <Button name="garden" text="Garden"/>
           </Grid>
           <Text name="always" x="10" y="90" width="80" height="14"/>
         </UIScript>

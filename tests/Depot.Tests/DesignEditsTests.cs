@@ -59,68 +59,81 @@ public sealed class DesignEditsTests
         Assert.Throws<ArgumentException>(() => DesignEdits.Add(Window(), "Shelf"));
 
     [Fact]
-    public void AGridStartsWithPlaceholderItems()
+    public void AGridStartsWithPlaceholderButtons()
     {
         var (document, element) = DesignEdits.Add(Window(), "Grid");
 
         var xml = document.Xml!;
         var grid = xml.Children[element];
-        Assert.Equal(("grid", "64", "32"), (grid["name"], grid["itemWidth"], grid["itemHeight"]));
+        Assert.Equal(("grid", "64", "32"), (grid["name"], grid["cellWidth"], grid["cellHeight"]));
         Assert.Equal(
-            [("item", "Item 1"), ("item2", "Item 2"), ("item3", "Item 3")],
-            xml.ChildrenOf(element).Select(item => (xml.Children[item]["name"], xml.Children[item]["title"])));
-        Assert.Equal(DesignEdits.NewGridItems, document.Script!.Controls.Single(control => control.Name == "grid").Grid!.Items.Count);
+            [("Button", "button", "Button 1"), ("Button", "button2", "Button 2"), ("Button", "button3", "Button 3")],
+            xml.ChildrenOf(element).Select(child => (xml.Children[child].Name, xml.Children[child]["name"], xml.Children[child]["text"])));
+        Assert.Equal(DesignEdits.NewGridControls, document.Script!.Control("grid")!.Grid!.Contents.Count);
     }
 
     private const string Tools = """
-        <Grid name="tools" x="0" y="0" width="100" height="40" itemWidth="20" itemHeight="20">
-          <Item name="road" title="Road"/>
-          <Item title="Park"/>
+        <Grid name="tools" x="0" y="0" width="100" height="40" cellWidth="20" cellHeight="20" spacing="0">
+          <Button name="road" text="Road"/>
+          <Button name="park" text="Park"/>
         </Grid>
         """;
 
     [Fact]
-    public void AnItemIsAddedAfterTheSelectedItemOrAtTheGridsEnd()
+    public void AButtonIsAddedAfterTheSelectedControlOrAtTheGridsEnd()
     {
-        // The window is 0, the grid 1, road 2, and the unnamed item 3.
-        var (afterRoad, added) = DesignEdits.AddItem(Window(Tools), 2);
+        // The window is 0, the grid 1, road 2, and park 3.
+        var (afterRoad, added) = DesignEdits.AddToGrid(Window(Tools), 2);
         Assert.Equal(3, added);
-        Assert.Equal(("item", "Item 3"), (afterRoad.Xml!.Children[added]["name"], afterRoad.Xml.Children[added]["title"]));
+        Assert.Equal(("button", "Button 3"), (afterRoad.Xml!.Children[added]["name"], afterRoad.Xml.Children[added]["text"]));
         Assert.Equal([2, 3, 4], afterRoad.Xml.ChildrenOf(1));
+        Assert.Equal("tools", afterRoad.Script!.Control("button")!.InGrid);
 
-        var (atEnd, last) = DesignEdits.AddItem(Window(Tools), 1);
+        var (atEnd, last) = DesignEdits.AddToGrid(Window(Tools), 1);
         Assert.Equal(4, last);
-        Assert.Equal("item", atEnd.Xml!.Children[last]["name"]);
+        Assert.Equal("button", atEnd.Xml!.Children[last]["name"]);
     }
 
     [Fact]
-    public void OnlyAGridOrItsItemTakesAnItem() =>
-        Assert.Throws<ArgumentException>(() => DesignEdits.AddItem(Window(Tools), 0));
+    public void OnlyAGridOrAControlInOneTakesAButton() =>
+        Assert.Throws<ArgumentException>(() => DesignEdits.AddToGrid(Window(Tools), 0));
 
     [Fact]
-    public void AnItemWithoutANameIsCopiedAsItIs()
+    public void AFullGridTakesNoMore()
+    {
+        // Five cells across and two down; it holds two, so eight more fill it.
+        var document = Window(Tools);
+        for (var more = 0; more < 8; more++)
+            (document, _) = DesignEdits.AddToGrid(document, 1);
+
+        Assert.Throws<UIScriptException>(() => DesignEdits.AddToGrid(document, 1));
+    }
+
+    [Fact]
+    public void AControlInAGridIsCopiedIntoTheNextCell()
     {
         var (copied, element) = DesignEdits.Duplicate(Window(Tools), 3);
 
         var copy = copied.Xml!.Children[element];
-        Assert.Equal((4, "Item", (string?)null, "Park"), (element, copy.Name, copy["name"], copy["title"]));
+        Assert.Equal((4, "park2", "Park"), (element, copy["name"], copy["text"]));
         Assert.Equal(1, copy.Parent);
+        Assert.Null(copy["x"]);
     }
 
     [Fact]
-    public void AnItemMovesAmongItsGridsItems()
+    public void AControlMovesAmongItsGridsCells()
     {
         var (later, element) = DesignEdits.BringForward(Window(Tools), 2);
         Assert.Equal(3, element);
-        Assert.Equal(["Park", "Road"], later.Script!.Controls[0].Grid!.Items.Select(item => item.Title!.Value));
+        Assert.Equal(["park", "road"], later.Script!.Control("tools")!.Grid!.Contents);
 
-        // The last item stays last, rather than leaving its grid.
+        // The last control stays last, rather than leaving its grid.
         var (unmoved, same) = DesignEdits.BringForward(later, 3);
         Assert.Equal((later.Text, 3), (unmoved.Text, same));
 
         var (earlier, back) = DesignEdits.SendBackward(later, 3);
         Assert.Equal(2, back);
-        Assert.Equal(["Road", "Park"], earlier.Script!.Controls[0].Grid!.Items.Select(item => item.Title!.Value));
+        Assert.Equal(["road", "park"], earlier.Script!.Control("tools")!.Grid!.Contents);
     }
 
     [Fact]
