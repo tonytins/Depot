@@ -26,9 +26,8 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 
 - Running a game's logic. Hudini apps are Swift programs; Depot draws their interfaces, not their behavior.
 - Writing `.uis` files.
-- The parts of UIScript Hudini doesn't read: shelves, status items, submenus, and sidebars other than a sidebar of
-  panes. Roundhouse designs those for VentureOS. Menus, which Hudini now reads, are meant to come, as Roundhouse
-  designs them.
+- Submenus, the one part of the spec Hudini doesn't read yet. Menus and status items, which Hudini reads, are meant
+  to come, menus as Roundhouse designs them.
 
 ## Anti-goals
 
@@ -36,7 +35,7 @@ Depot fails, even if it works, if:
 
 - **The canvas drifts from Hudini.** It's drawn by Hudini, in looks Hudini reads from appearances, so it can't.
 - **Saving damages files.** Rewriting, reordering, or dropping what it doesn't understand, even once.
-- **The designer makes documents Hudini refuses.** Every designer edit is checked against Hudini's subset before
+- **The designer makes documents Hudini refuses.** Every designer edit is read back as Hudini would read it before
   it's made.
 - **It becomes the only way to write a document.** The text is always a tab under the canvas, and every change is
   a change to it.
@@ -47,7 +46,7 @@ Depot fails, even if it works, if:
 ┌──────────────── Depot (C#, Avalonia) ────────────────┐        ┌──── depot-render (Swift) ────┐
 │ text editor ─┐                                       │  JSON  │                              │
 │              ├─ UIDocument (Depot.Interface) ────────┼──────▶ │ Hudini reads and draws it    │
-│ designer ────┘   held to HudiniSubset                │ line in│ in a hidden raylib window    │
+│ designer ────┘   held to the spec                    │ line in│ in a hidden raylib window    │
 │   DesignMap ◀── frame map ◀──────────────────────────┼─────── │ PNG + frame map              │
 │   canvas    ◀── PNG                                  │line out│                              │
 └──────────────────────────────────────────────────────┘        └──────────────────────────────┘
@@ -56,8 +55,8 @@ Depot fails, even if it works, if:
 - **Depot** is the shell, in C# with Avalonia, taken from Roundhouse: the text editor, the designer (`DesignMap`,
   `FrameDrag`, `FrameEdit`, `DesignEdits`, and the inspector), and the window around them.
 - **Depot.Interface** is Depot's own copy of VentureOS's `Venture.OS.Interface`: the UIScript reader, `UIDocument`,
-  which edits a document's text in place so nothing else changes, and `UIScriptSchema`. `HudiniSubset` narrows them
-  to what Hudini reads.
+  which edits a document's text in place so nothing else changes, and `UIScriptSchema`, the spec's elements and
+  attributes.
 - **depot-render** is a small Swift program over Hudini. Depot keeps it running with `--serve`, sends it the text on
   each pause in typing, and gets back a picture and a frame map: where Hudini placed each control. See
   [its reference](depot-render.md).
@@ -101,6 +100,8 @@ to be drawn, and older requests are dropped.
 | 2026-12-10 | Depot follows Hudini's menus milestone (Ocelot): Depot's appearance reader accepts `<Theme>`, checking only its place, one per mode, and that `mode` is `light` or `dark`, and leaves its values to Hudini when depot-render draws. | Hudini's appearances can hold their look since then, and the PearOS and Opal demos' do, so Depot refused them. The reader already left the scroll bar's numbers and the fonts to Hudini, so the two can't disagree. |
 | 2026-12-10 | Depot's looks, `depot` and `depot-light`, are an appearance kept in depot-render (`DepotLooks.swift`), applied to Hudini's `.standard`, rather than Hudini's `InterfaceTheme.depot` and `.depotLight`. Reverses the 2026-11-25 row on where the look lives. | The look is Depot's, and Hudini can now say one in an appearance, so Hudini needn't carry it. A test matched the two value for value before Hudini drops its copies. |
 | 2026-12-10 | An appearance's `<Theme>`s apply over the chosen look on the canvas: the shared one, then the one for the look's mode, which is dark for `depot` and `standard` and light for `depot-light`. | The canvas shows what the game draws, and a game with an appearance draws in its colors. The look still picks light or dark, as a game's own setting would. |
+| 2026-12-10 | Grids hold controls, as Hudini's do since b3da5c9: a control in a grid fills its cell, is selected like any other, isn't moved or resized, and shows no frame or pane in the inspector. A new grid starts with three placeholder buttons, and Insert ▸ Button in Grid adds one. depot-render drops `items`; a grid's controls are elements of their own. | Hudini replaced `<Item>` with controls, so items' cells, titles, and colors have nothing left to describe. Selecting from depot-render's frames still holds, since each control now has one. Supersedes the 2026-12-02 and 2026-12-04 rows. |
+| 2026-12-10 | Documents are held to the spec Hudini keeps in `docs/SPEC.md`, not to a Hudini subset of VentureOS's spec, and `HudiniSubset` is folded into `UIScriptSchema`. What Depot doesn't design yet, menus and status items, opens as text only. | VentureOS is being archived, and its spec came back to Hudini trimmed to what Hudini reads, but for submenus, so the subset and the spec describe the same format. Supersedes the 2026-11-25 row on the Hudini subset. |
 
 ## What's not there yet
 

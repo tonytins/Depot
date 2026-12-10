@@ -16,8 +16,8 @@ changing how Depot and `depot-render` talk, or what Depot holds documents to.
   `App.axaml` holds the look; `uitext/english.dir/_100_depot.cst` holds the words, which `Words` reads by the keys
   in `TextKeys`.
 - `src/Depot.Interface` is Depot's own copy of VentureOS's `Venture.OS.Interface`: the UIScript reader
-  (`UIScript.cs`), `UIDocument`, which edits a document's text in place, `UIScriptSchema`, and `HudiniSubset`, which
-  narrows them to what Hudini reads. It references nothing but the BCL and CSTNet.
+  (`UIScript.cs`), `UIDocument`, which edits a document's text in place, and `UIScriptSchema`, the spec's elements and
+  attributes, with what Depot doesn't design yet. It references nothing but the BCL and CSTNet.
 - `depot-render` is a Swift package over Hudini and raylib-swift that draws a document and reports where everything
   went. Its command line and protocol are in [docs/depot-render.md](docs/depot-render.md).
 - `tests/Depot.Interface.Tests` covers `Depot.Interface`, `tests/Depot.Tests` covers the app, driving its window
@@ -58,8 +58,9 @@ dotnet run --project src/Depot -- document.uix       # the app, drawing with the
 ### Stay faithful to Hudini
 
 - The canvas is drawn by Hudini, through `depot-render`. Don't draw an approximation in C#.
-- Depot holds documents to the spec's Hudini subset (`HudiniSubset`), not to Hudini's current release. A designer
-  edit is refused when Hudini wouldn't read the result; the text can say anything.
+- Depot holds documents to [the spec](https://github.com/tonytins/Hudini/blob/main/docs/SPEC.md), which Hudini keeps
+  and reads all of but submenus, and opens what it doesn't design yet (`UIScriptSchema.NotDesigned`) as text only.
+  A designer edit is refused when Hudini wouldn't read the result; the text can say anything.
 - `.uis` files are shown, never written.
 - Where the selection or an element is depends on `depot-render`'s frame map, not on reading `x` and `y` from the
   document.
@@ -98,10 +99,10 @@ break a test.
 ### Depot.Interface
 
 - It's Depot's copy and can change freely, but the UIScript spec still governs the format. A change to what it
-  reads must agree with [the spec](https://github.com/tonytins/VentureOS/blob/main/docs/uiscript/README.md) and its
-  Hudini section; raise a disagreement rather than diverge quietly.
-- Change `UIScriptSchema` with the reader, and `HudiniSubset` with the spec's Hudini section. Grids are the one
-  exception: Hudini reads them ahead of the spec, and `HudiniSubset` follows Hudini until the spec catches up.
+  reads must agree with [the spec](https://github.com/tonytins/Hudini/blob/main/docs/SPEC.md), which Hudini keeps
+  in its `docs/SPEC.md`; raise a disagreement rather than diverge quietly.
+- Change `UIScriptSchema` with the reader, and `UIScriptSchema.NotDesigned` as the designer learns more of the
+  spec.
 
 ### depot-render
 

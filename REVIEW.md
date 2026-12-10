@@ -19,8 +19,8 @@ through Hudini. The rules it checks against are in [AGENTS.md](AGENTS.md).
 - **Work:** Can the change lose someone's work? Does saving still write the text exactly, and leave the file as it
   was when it fails? Is every edit a change to the text that Undo takes back? Are unsaved changes still asked about?
 - **Faithfulness:** Is the canvas still drawn by Hudini, and does the selection still come from the frame map?
-- **Subset:** Can a designer edit make a document Hudini refuses? Does `HudiniSubset` still match the spec's Hudini
-  section?
+- **Spec:** Can a designer edit make a document Hudini refuses? Do the reader and `UIScriptSchema` still match
+  Hudini's `docs/SPEC.md`?
 - **Failures:** Is every new failure reported, in the status bar or on standard error, and does Depot carry on? Can
   `depot-render` hang Depot, or a late answer be shown for the wrong document?
 - **Protocol:** Do older requests and frame maps still work? Is every new field documented in

@@ -6,7 +6,7 @@ not by Depot's GPL.
 
 The `.uix` files are Hudini's examples (`Demo/Sources/hudini-demo/Resources/` and its `city/` folder, Hudini
 commit `b4378f6`, and `city/tools.uix` from `4287c86`), which follow the
-[UIScript spec](https://github.com/tonytins/VentureOS/blob/main/docs/uiscript/README.md)'s Hudini subset. Their lists
+[UIScript spec](https://github.com/tonytins/Hudini/blob/main/docs/SPEC.md), which Hudini keeps. Their lists
 and text areas show their own scroll bars, with no slider or buttons beside them to scroll them, and their sliders
 choose values. `city/tools.uix` holds a `<Grid>` of buttons, as grids are since 2026-12-10.
 
@@ -16,6 +16,5 @@ commit, with `<Theme>` elements. The demos' own documents have menus, so they co
 The two `.uis` files, `debugbar.uis` and `lemonadestand.uis`, are Maxis interface scripts from Hudini's demo at
 `37aa4d3`, which Depot only shows.
 
-Refresh them by copying the files again when Hudini's examples change. If Hudini ever lags the spec again, take
-VentureOS's copies (`tests/Venture.OS.Common.Tests/Interface/Fixtures/Hudini/`) until it catches up. A new file
-here is tested without a code change.
+Refresh them by copying the files again when Hudini's examples change. A new file here is tested without a code
+change.

@@ -1,6 +1,6 @@
 # Depot
 
-Depot (working title) is a designer for the [UIScript](https://github.com/tonytins/VentureOS/blob/main/docs/uiscript/README.md)
+Depot (working title) is a designer for the [UIScript](https://github.com/tonytins/Hudini/blob/main/docs/SPEC.md)
 documents that [Hudini](https://github.com/tonytins/Hudini)'s games read. It's a spin-off of Roundhouse,
 VentureOS' IDE, and draws its canvas with Hudini itself, so what you see is what you get.
 
@@ -10,9 +10,8 @@ Depot's own, its light twin, or Hudini's standard one. You design on the canvas,
 the text, which you can always edit by hand. It edits and saves UIScript (`.uix`) documents, and shows Maxis
 `.uis` files without changing them.
 
-Depot holds documents to the part of UIScript Hudini reads: no menus, shelves, or status items, and a sidebar only
-of panes. A document that has something else opens as text only, saying why, until it's taken out. Hudini now
-reads menus too, but Depot doesn't design them yet, so a document with menus opens as text only.
+Depot holds documents to the UIScript spec, which Hudini keeps and reads all of but submenus. Depot doesn't design
+menus or status items yet, so a document with them opens as text only, saying why, as does one Hudini would refuse.
 
 ## Using Depot
 
@@ -78,7 +77,7 @@ the newer of `depot-render/.build/release` and `depot-render/.build/debug` in th
 
 - `src/Depot`: the app, in C# with Avalonia, for Linux, macOS, and Windows.
 - `src/Depot.Interface`: Depot's own copy of the UIScript reader and the document model it edits through, taken
-  from VentureOS's `Venture.OS.Interface`, held to Hudini's subset (`HudiniSubset`).
+  from VentureOS's `Venture.OS.Interface`, held to the spec (`UIScriptSchema`).
 - `depot-render`: a Swift package that draws a document with Hudini, for the canvas.
 - `tests`: the tests for both .NET projects, and `tests/Fixtures`, Hudini's example documents, which every suite
   reads; `depot-render`'s tests are in its package.
