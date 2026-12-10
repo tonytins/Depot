@@ -81,6 +81,7 @@ the newer of `depot-render/.build/release` and `depot-render/.build/debug` in th
 - `depot-render`: a Swift package that draws a document with Hudini, for the canvas.
 - `tests`: the tests for both .NET projects, and `tests/Fixtures`, Hudini's example documents, which every suite
   reads; `depot-render`'s tests are in its package.
+- `deploy`: the packages' settings and scripts, for PupNet Deploy.
 -->
 ## depot-render
 
@@ -105,6 +106,28 @@ dotnet test --project tests/Depot.Interface.Tests
 dotnet test --project tests/Depot.Tests
 (cd depot-render && swift build && swift test)
 ```
+
+## Packages
+
+[PupNet Deploy](https://github.com/kuiperzone/PupNet-Deploy) packages Depot with `depot-render` beside it, built
+with Swift's runtime inside, so nothing else needs installing. Its version comes from GitInfo: `GitInfo.txt` plus
+the commits since it changed.
+
+```sh
+deploy/package.sh appimage    # on Linux: an AppImage, in artifacts/packages
+deploy/package.sh setup       # on Windows, under Git Bash: an installer; or zip
+```
+
+Each package is for the machine's own architecture, such as `linux-x64` or `linux-arm64`, since Swift doesn't
+build `depot-render` for another one. Packaging needs what building does, plus:
+
+- For an AppImage, `appimagetool-<arch>.AppImage` on the `PATH`, and the internet, to fetch the AppImage runtime.
+  Without FUSE, as in a container, set `APPIMAGE_EXTRACT_AND_RUN=1`.
+- For Windows, [Inno Setup](https://jrsoftware.org/isinfo.php)'s `iscc` on the `PATH` for an installer, and
+  PowerShell. Windows packages haven't been built yet: `depot-render` hasn't been built on Windows.
+
+PupNet has no macOS package. `DEPOT_RENDER_SCRATCH` sets where `depot-render` is built for a package, such as a
+folder outside a checkout shared with another system. The icon in `deploy` is a placeholder.
 
 ## Documentation
 

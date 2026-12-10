@@ -24,7 +24,10 @@ changing how Depot and `depot-render` talk, or what Depot holds documents to.
   off-screen with `Avalonia.Headless`, and `depot-render/Tests` covers `depot-render`. `tests/Fixtures` holds
   Hudini's example documents, which every suite reads.
 
-Never commit build output (`bin/`, `obj/`, `.build/`, `TestResults/`).
+`deploy` holds the PupNet Deploy settings and the scripts that package Depot with `depot-render`; the README's
+Packages section says how to use them.
+
+Never commit build output (`bin/`, `obj/`, `.build/`, `TestResults/`, `artifacts/`).
 
 ## Build and Test
 

@@ -102,6 +102,7 @@ to be drawn, and older requests are dropped.
 | 2026-12-10 | An appearance's `<Theme>`s apply over the chosen look on the canvas: the shared one, then the one for the look's mode, which is dark for `depot` and `standard` and light for `depot-light`. | The canvas shows what the game draws, and a game with an appearance draws in its colors. The look still picks light or dark, as a game's own setting would. |
 | 2026-12-10 | Grids hold controls, as Hudini's do since b3da5c9: a control in a grid fills its cell, is selected like any other, isn't moved or resized, and shows no frame or pane in the inspector. A new grid starts with three placeholder buttons, and Insert ▸ Button in Grid adds one. depot-render drops `items`; a grid's controls are elements of their own. | Hudini replaced `<Item>` with controls, so items' cells, titles, and colors have nothing left to describe. Selecting from depot-render's frames still holds, since each control now has one. Supersedes the 2026-12-02 and 2026-12-04 rows. |
 | 2026-12-10 | Documents are held to the spec Hudini keeps in `docs/SPEC.md`, not to a Hudini subset of VentureOS's spec, and `HudiniSubset` is folded into `UIScriptSchema`. What Depot doesn't design yet, menus and status items, opens as text only. | VentureOS is being archived, and its spec came back to Hudini trimmed to what Hudini reads, but for submenus, so the subset and the spec describe the same format. Supersedes the 2026-11-25 row on the Hudini subset. |
+| 2026-12-10 | Packages are built with PupNet Deploy: an AppImage on Linux, and an installer and a zip on Windows, each with `depot-render` built for the same architecture, with Swift's runtime linked in, beside Depot. The version comes from GitInfo (`GitInfo.txt`, from 0.1.100). | Depot already looks for `depot-render` beside itself first, so a package needs no settings. A static Swift runtime means nothing else to install. PupNet has no macOS package, and Swift doesn't cross-build `depot-render`, so each architecture is packaged on its own. |
 
 ## What's not there yet
 
@@ -111,3 +112,5 @@ to be drawn, and older requests are dropped.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
 - Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.
+- Windows packages are set up but haven't been built, since `depot-render` hasn't been built on Windows. There's no
+  macOS package, which PupNet doesn't make, and the packages' icon is a placeholder.
