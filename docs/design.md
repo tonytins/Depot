@@ -34,7 +34,7 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 
 Depot fails, even if it works, if:
 
-- **The canvas drifts from Hudini.** It's drawn by Hudini, in Hudini's themes, so it can't.
+- **The canvas drifts from Hudini.** It's drawn by Hudini, in looks Hudini reads from appearances, so it can't.
 - **Saving damages files.** Rewriting, reordering, or dropping what it doesn't understand, even once.
 - **The designer makes documents Hudini refuses.** Every designer edit is checked against Hudini's subset before
   it's made.
@@ -98,6 +98,9 @@ to be drawn, and older requests are dropped.
 | 2026-12-03 | Depot starts untitled when no document is named, and File ▸ New makes an untitled window, from Roundhouse's blank template, or a 1024×160 bottom panel. Save on an untitled document is Save As, which adds `.uix` to a bare name and replaces an existing file once the system dialog has asked. `.uis` files are never a Save As target. | Depot could only edit files that already existed, and stood in for a new one with a bundled `blank.uix`. Panels get their own command because Hudini draws them, unlike Roundhouse. The system dialog already asks before replacing a file, so Depot doesn't ask twice. |
 | 2026-12-03 | On macOS, Save As offers no file-type filter. | macOS knows no type for `.uix`, so with a filter its save dialog added the extension again, saving `chat.uix.uix`. Without one it keeps the name as typed, and Depot adds `.uix` to a bare name. |
 | 2026-12-04 | Grids are designed: the library adds one with three placeholder items, Insert ▸ Grid Item adds more, and a grid's items are selected on the canvas, arranged by Ctrl+] and Ctrl+[, duplicated, and deleted. depot-render reports each showing item's cell, from Hudini's `ItemGrid.cell(of:in:)`, as an optional `items` list on the grid's entry. Items aren't moved or resized. | A new grid with no items shows nothing to design, and an empty one stays valid for a game that fills it. Where an item is drawn is Hudini's to say, so its cell comes from Hudini, added there for Depot, rather than Depot redoing its layout. Items are known by their place, since they needn't have names. Hudini places items in rows, so their order is all there is to arrange. Supersedes the 2026-12-02 row's "the library doesn't add one yet". |
+| 2026-12-10 | Depot follows Hudini's menus milestone (Ocelot): Depot's appearance reader accepts `<Theme>`, checking only its place, one per mode, and that `mode` is `light` or `dark`, and leaves its values to Hudini when depot-render draws. | Hudini's appearances can hold their look since then, and the PearOS and Opal demos' do, so Depot refused them. The reader already left the scroll bar's numbers and the fonts to Hudini, so the two can't disagree. |
+| 2026-12-10 | Depot's looks, `depot` and `depot-light`, are an appearance kept in depot-render (`DepotLooks.swift`), applied to Hudini's `.standard`, rather than Hudini's `InterfaceTheme.depot` and `.depotLight`. Reverses the 2026-11-25 row on where the look lives. | The look is Depot's, and Hudini can now say one in an appearance, so Hudini needn't carry it. A test matched the two value for value before Hudini drops its copies. |
+| 2026-12-10 | An appearance's `<Theme>`s apply over the chosen look on the canvas: the shared one, then the one for the look's mode, which is dark for `depot` and `standard` and light for `depot-light`. | The canvas shows what the game draws, and a game with an appearance draws in its colors. The look still picks light or dark, as a game's own setting would. |
 
 ## What's not there yet
 

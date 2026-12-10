@@ -66,7 +66,8 @@ in the title bar or View ▸ Appearance, or start Depot with it:
 dotnet run --project src/Depot -- --appearance path/to/appearance.xml path/to/document.uix
 ```
 
-Depot then designs such a window, and draws it with the appearance's scroll bar art, as the game does. A `.uis` file
+Depot then designs such a window, and draws it with the appearance's scroll bar art and fonts, and in its colors
+where it has a `<Theme>`, as the game does: its light theme in Depot Light, and its dark one in the other looks. A `.uis` file
 is read without one, as Hudini reads it.
 
 Depot draws with `depot-render`, which it looks for in this order: the path in `DEPOT_RENDER`, beside Depot itself,

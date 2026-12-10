@@ -18,10 +18,10 @@ depot-render <document> --output <file.png> [--theme depot|depot-light|standard]
 | --- | --- |
 | `<document>` | The document to draw. |
 | `-o`, `--output` | Where to write the PNG. Required. |
-| `--theme` | The look: `depot` (the default), `depot-light`, or `standard`, Hudini's own. These are Hudini's `InterfaceTheme.depot`, `.depotLight`, and `.standard`. |
+| `--theme` | The look: `depot` (the default), `depot-light`, or `standard`, Hudini's own `InterfaceTheme.standard`. `depot` and `depot-light` are Depot's own looks, an appearance's dark and light themes over `standard` (`DepotLooks.swift`). |
 | `--title` | The title a window's bar shows. Defaults to the document's file name. |
 | `--format` | How the document is written. Defaults to `uis` for a `.uis` file, and `uix` for anything else. |
-| `--appearance` | A Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/UISCRIPT.md#appearances) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. A `.uis` file is read without it. |
+| `--appearance` | A Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/UISCRIPT.md#appearances) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. Its `<Theme>`s apply over the look, as they would in the game: the one without a mode, then the one for the look's mode, `light` for `depot-light` and `dark` for `depot` and `standard`. A `.uis` file is read without it. |
 | `--tab` | The tab to show, by name: its toolbar item shows held down, and only its controls and visuals, and those in no tab, are drawn. Defaults to the document's first. |
 | `--pane` | The pane to show, by name, as `--tab` is. Defaults to the document's first. |
 
