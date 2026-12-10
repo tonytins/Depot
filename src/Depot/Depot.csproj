@@ -13,6 +13,13 @@
     <Nullable>enable</Nullable>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+    <!--
+      The version comes from GitInfo.txt alone, at the repository root, plus every commit since it changed, so a
+      feature band such as 0.1.100 counts up through 0.1.1xx. Tags and branch names that look like versions are
+      ignored, so a release tag doesn't override a new base in GitInfo.txt.
+    -->
+    <GitIgnoreTagVersion>true</GitIgnoreTagVersion>
+    <GitIgnoreBranchVersion>true</GitIgnoreBranchVersion>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +34,11 @@
     <PackageReference Include="CSTNet" Version="2.1.200" />
     <!-- The Log tab, as Roundhouse's, at its version. -->
     <PackageReference Include="NLog" Version="6.2.2" />
+    <!-- Depot's version, from GitInfo.txt and the commits since; build-time only. -->
+    <PackageReference Include="GitInfo" Version="3.6.1">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
   </ItemGroup>
 
   <ItemGroup>
