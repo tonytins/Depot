@@ -72,7 +72,7 @@ canvas no document ^No document open^
 canvas no renderer ^Unable to locate depot-render. Try building and placing it beside Depot, or name it with %s.^
 hint no document ^Open a document to see its elements.^
 hint uis ^Can't edit .uis files.^
-hint unreadable ^Hudini can't read the text as it is, so only the text can be edited: %s^
+hint unreadable ^Depot can't design the text as it is, so only the text can be edited: %s^
 hint select ^Select an element to see its attributes.^
 
 // The inspector
@@ -90,7 +90,7 @@ inspector select first ^Select an element of a document Hudini reads first.^
 status start ^Open a document.^
 status uis ^Opened %s in read only mode.^
 status saved ^Saved %s.^
-status saved unreadable ^Saved %s, but Hudini won't read it as it is: %s^
+status saved unreadable ^Saved %s, but Depot can't design it as it is: %s^
 status refused ^Hudini wouldn't read that: %s^
 status appearance refused ^Depot can't use the appearance %s: %s Keeping %s.^
 status appearance refused none ^Depot can't use the appearance %s: %s Reading documents without one.^

@@ -24,12 +24,6 @@ public enum UIControlType
     Region,
 
     /// <summary>
-    /// A row of icons with labels and open-dots, such as the dock's; the app fills it with
-    /// items, as it fills a list.
-    /// </summary>
-    Shelf,
-
-    /// <summary>
     /// Controls in cells of one size, in rows that wrap to its width, such as a palette of tools. It draws nothing of
     /// its own and doesn't scroll; its controls draw and report events as they do anywhere else.
     /// </summary>
@@ -71,28 +65,24 @@ public enum UIWindowRole
     Panel,
 
     /// <summary>
-    /// An item in the menu bar, as a menu extra is: its title or image in the bar, opening its menus, or a panel of
-    /// its controls, or pressed as a button. See <see cref="UIStatusItem"/>.
+    /// An item in the menu bar, as a menu extra is: its title or image in the bar, pressed as a button. See
+    /// <see cref="UIStatusItem"/>.
     /// </summary>
     StatusItem,
 }
 
 /// <summary>
-/// A status item: an app's item in the menu bar, after the sidebar's logic. One that holds nothing is a button; one
-/// that holds menus drops them down; one that holds controls and visuals opens a panel of them, its
-/// <see cref="UIWindow.Size"/>.
+/// A status item: an app's item in the menu bar, a button. Its document holds no menus, controls, or visuals.
 /// </summary>
 /// <param name="Title">The text the bar shows, or <see langword="null"/> for its image alone.</param>
 /// <param name="Image">An <c>&lt;Image&gt;</c> by name, a symbol the bar draws in its text color, or <see langword="null"/>.</param>
 public sealed record UIStatusItem(string Name, string? Title, string? Image, int Line);
 
-/// <summary>The edge of the screen a panel is pinned to (top or bottom), or of the window a sidebar sits on (left or right).</summary>
+/// <summary>The edge of the screen a panel is pinned to.</summary>
 public enum UIEdge
 {
     Top,
     Bottom,
-    Left,
-    Right,
 }
 
 /// <summary>How text sits in its control.</summary>
@@ -128,9 +118,8 @@ public sealed record UIEdgeOffsets(float? Left, float? Right, float? Top, float?
 public sealed record UIFrame(float X, float Y, float? Width, float? Height, UIEdgeOffsets? EdgeOffsets);
 
 /// <summary>
-/// The interface's size, the smallest size it lays out at, whether the desktop lets people resize it, and a line
-/// shown under the title, which VentureOS adds. A reader that skips <c>resizable</c> or <c>subtitle</c> shows a fixed
-/// window, or one without the line, that still lays out correctly, so neither is a required feature.
+/// The interface's size, the smallest size it lays out at, and whether the desktop lets people resize it. A reader
+/// that skips <c>resizable</c> shows a fixed window that still lays out correctly, so it isn't a required feature.
 /// <para>A document written with <c>&lt;Panel&gt;</c> in place of <c>&lt;Window&gt;</c> reads as one of these with
 /// <see cref="Role"/> <see cref="UIWindowRole.Panel"/> and an <see cref="Edge"/>, so the desktop treats both alike.
 /// A reader without panels refuses the unknown element rather than showing a dock as an ordinary window.</para>
@@ -139,7 +128,6 @@ public sealed record UIWindow(
     UISize Size,
     UISize? MinimumSize,
     bool IsResizable = false,
-    string? Subtitle = null,
     UIWindowRole Role = UIWindowRole.Window,
     UIEdge? Edge = null);
 
@@ -258,16 +246,12 @@ public sealed record UIText(string Value, bool IsReference)
 }
 
 /// <summary>
-/// A decorative image, shown with its <see cref="Pane"/> when it's in one, and placed from the sidebar's corner when
-/// it's <see cref="InSidebar"/>.
+/// A decorative image, shown with its <see cref="Pane"/> or <see cref="Tab"/> when it's in one.
 /// </summary>
-public sealed record UIVisual(
-    string Name, string Image, UIFrame Frame, int Line, string? Pane = null, bool InSidebar = false, string? Tab = null);
+public sealed record UIVisual(string Name, string Image, UIFrame Frame, int Line, string? Pane = null, string? Tab = null);
 
 /// <summary>
-/// A control, with every attribute any control can take; those that don't apply are unset. One
-/// <see cref="InSidebar"/> is placed from the sidebar's corner, and anchored to the sidebar's edges, rather than the
-/// content's. One <see cref="InGrid"/> fills its cell: its <see cref="Frame"/> is the cell's size at 0, 0, and it
+/// A control, with every attribute any control can take; those that don't apply are unset. One <see cref="InGrid"/> fills its cell: its <see cref="Frame"/> is the cell's size at 0, 0, and it
 /// shares its grid's <see cref="Tab"/> and <see cref="Pane"/>.
 /// </summary>
 public sealed record UIControl(
@@ -290,7 +274,6 @@ public sealed record UIControl(
     float? Step = null,
     bool Follows = false,
     string? Pane = null,
-    bool InSidebar = false,
     UIGridLayout? Grid = null,
     string? Tab = null,
     string? InGrid = null);
@@ -366,17 +349,10 @@ public sealed record UIShortcut(bool Control, bool Shift, bool Alt, char Key)
 
 /// <summary>
 /// A button in the window's unified title bar, such as Add, or a tab when one is shown as selected. The host draws
-/// the bar; items run in document order along its end, or its start with <c>placement="start"</c>.
+/// the bar; items run in document order along its end.
 /// </summary>
-/// <remarks>
-/// With an image, the item shows it as a symbol and its title as hover text. A reader that skips <c>image</c> and
-/// <c>placement</c> shows a text item at the end, which still works, so neither needs a new element.
-/// </remarks>
-/// <param name="Image">The <c>&lt;Image&gt;</c> it shows, by name, or <see langword="null"/> for its title.</param>
 /// <param name="Tab">The <c>&lt;Tab&gt;</c> it shows, by name, or <see langword="null"/> for an ordinary item.</param>
-public sealed record UIToolbarItem(
-    string Name, string Title, int Line, string? Image = null, UIToolbarPlacement Placement = UIToolbarPlacement.End,
-    string? Tab = null);
+public sealed record UIToolbarItem(string Name, string Title, int Line, string? Tab = null);
 
 /// <summary>
 /// A set of controls and visuals that a toolbar item shows in place of the other tabs', as a sidebar's row shows a
@@ -385,16 +361,6 @@ public sealed record UIToolbarItem(
 /// </summary>
 public sealed record UITab(string Name, int Line);
 
-/// <summary>Which end of the title bar a toolbar item sits at, as GNOME's header bars pack them.</summary>
-public enum UIToolbarPlacement
-{
-    /// <summary>The right end, the default.</summary>
-    End,
-
-    /// <summary>The left, after the window's buttons.</summary>
-    Start,
-}
-
 /// <summary>
 /// Makes the window's title editable in place, as an address bar is: the host draws it as a field in the title bar,
 /// and Enter submits it under this name.
@@ -402,12 +368,11 @@ public enum UIToolbarPlacement
 public sealed record UITitleField(string Name, string? Placeholder, int Line);
 
 /// <summary>
-/// A list of places down the window's <see cref="Edge"/>, the left unless the document says, as Nautilus and Finder
-/// have. The host draws it the window's full height, beside the content rather than in it, so it has a width and no
-/// position, and the window's own size is the content's. Code treats it as a selectable <c>&lt;List&gt;</c> of this
-/// name, unless it <see cref="HoldsContent"/>: controls and visuals of its own, in place of rows.
+/// A list of the document's panes down the window's left, as Nautilus and Finder have. The host draws it the window's
+/// full height, beside the content rather than in it, so it has a width and no position, and the window's own size is
+/// the content's. It holds nothing, and needs at least one pane.
 /// </summary>
-public sealed record UISidebar(string Name, float Width, int Line, UIEdge Edge = UIEdge.Left, bool HoldsContent = false);
+public sealed record UISidebar(string Name, float Width, int Line);
 
 /// <summary>
 /// One of a sidebar's panes: a row in the sidebar, by <see cref="Title"/>, and the
@@ -457,10 +422,11 @@ public sealed class UIScript
     public static readonly IReadOnlyList<string> RetiredFeatures = ["menus", "sidebar", "shelf", "panes"];
 
     /// <summary>
-    /// Elements the spec removed on <see cref="RetiredOn"/>: <c>&lt;Item&gt;</c>, which a grid held before it held
-    /// controls. A document with one is refused, saying so, rather than as an unknown element.
+    /// Elements the spec removed on <see cref="RetiredOn"/>: <c>&lt;Shelf&gt;</c>, which only VentureOS read, and
+    /// <c>&lt;Item&gt;</c>, which a grid held before it held controls. A document with one is refused, saying so,
+    /// rather than as an unknown element.
     /// </summary>
-    public static readonly IReadOnlySet<string> RetiredElements = new HashSet<string>(StringComparer.Ordinal) { "Item" };
+    public static readonly IReadOnlySet<string> RetiredElements = new HashSet<string>(StringComparer.Ordinal) { "Shelf", "Item" };
 
     /// <summary>When the spec removed <see cref="RetiredElements"/>.</summary>
     public const string RetiredOn = "2026-12-10";
@@ -625,13 +591,12 @@ public sealed class UIScript
                 throw new UIScriptException(
                     $"<{element.Name}> was removed from UIScript on {RetiredOn}; see the spec's change log.", element.Line);
 
-            // Only a menu, a pane, a tab, a sidebar, and a grid hold elements: a menu its items, separators, and
-            // submenus, a pane, a tab, or a sidebar its controls and visuals, and a grid controls other than grids.
-            // Everything else sits in <UIScript>.
+            // Only a menu, a pane, a tab, and a grid hold elements: a menu its items, separators, and submenus, a
+            // pane or a tab its controls and visuals, and a grid controls other than grids. Everything else sits in
+            // <UIScript>.
             MenuDraft? holder = null;
             string? inPane = null;
             string? inTab = null;
-            var inSidebar = false;
             var inGrid = -1;
             if (element.Parent != FlatXmlDocument.RootIndex)
             {
@@ -647,9 +612,6 @@ public sealed class UIScript
                     case "Tab" when element.Name == "Visual" || ControlType(element.Name) is not null:
                         inTab = tabNames[element.Parent];
                         break;
-                    case "Sidebar" when element.Name == "Visual" || ControlType(element.Name) is not null:
-                        inSidebar = true;
-                        break;
                     case "Grid" when element.Name != "Grid" && ControlType(element.Name) is not null:
                         inGrid = grids[element.Parent];
                         break;
@@ -660,9 +622,9 @@ public sealed class UIScript
                                 "Menu" => $"<{element.Name}> can't be inside <Menu>; a menu holds menu items, separators, and submenus.",
                                 "Pane" => $"<{element.Name}> can't be inside <Pane>; a pane holds controls and visuals.",
                                 "Tab" => $"<{element.Name}> can't be inside <Tab>; a tab holds controls and visuals.",
-                                "Sidebar" => $"<{element.Name}> can't be inside <Sidebar>; a sidebar holds controls and visuals.",
+                                "Sidebar" => $"<{element.Name}> can't be inside <Sidebar>; a sidebar lists the document's panes and holds nothing.",
                                 "Grid" => $"<{element.Name}> can't be inside <Grid>; a grid holds controls other than grids.",
-                                _ => $"<{element.Name}> can't be inside <{parent.Name}>; only a <Menu>, a <Pane>, a <Tab>, a <Sidebar>, or a <Grid> holds other elements.",
+                                _ => $"<{element.Name}> can't be inside <{parent.Name}>; only a <Menu>, a <Pane>, a <Tab>, or a <Grid> holds other elements.",
                             },
                             element.Line);
                 }
@@ -718,7 +680,7 @@ public sealed class UIScript
 
                 case "Visual":
                     visuals.Add(new UIVisual(
-                        reader.RequiredString("name"), reader.RequiredString("image"), ReadFrame(reader), element.Line, inPane, inSidebar, inTab));
+                        reader.RequiredString("name"), reader.RequiredString("image"), ReadFrame(reader), element.Line, inPane, inTab));
                     break;
 
                 case "Menu":
@@ -755,15 +717,7 @@ public sealed class UIScript
 
                 case "ToolbarItem":
                     toolbar.Add(new UIToolbarItem(
-                        reader.RequiredString("name"), reader.RequiredString("title"), element.Line, reader.String("image"),
-                        reader.String("placement") switch
-                        {
-                            null or "end" => UIToolbarPlacement.End,
-                            "start" => UIToolbarPlacement.Start,
-                            var other => throw new UIScriptException(
-                                $"A toolbar item's placement is start or end, not \"{other}\".", element.Line),
-                        },
-                        reader.String("tab")));
+                        reader.RequiredString("name"), reader.RequiredString("title"), element.Line, reader.String("tab")));
                     break;
 
                 case "Tab":
@@ -783,14 +737,7 @@ public sealed class UIScript
                 case "Sidebar":
                     if (sidebar is not null)
                         throw new UIScriptException("There's more than one <Sidebar>; a window has one.", element.Line);
-                    sidebar = new UISidebar(reader.RequiredString("name"), reader.RequiredNumber("width"), element.Line,
-                        reader.String("edge") switch
-                        {
-                            null or "left" => UIEdge.Left,
-                            "right" => UIEdge.Right,
-                            var other => throw new UIScriptException($"A sidebar's edge is left or right, not \"{other}\".", element.Line),
-                        },
-                        HoldsContent: document.ChildrenOf(at).Length > 0);
+                    sidebar = new UISidebar(reader.RequiredString("name"), reader.RequiredNumber("width"), element.Line);
                     break;
 
                 case "Pane":
@@ -826,7 +773,7 @@ public sealed class UIScript
                         if (control.Pane is not null)
                             throw new UIScriptException(
                                 $"\"{control.Name}\" is in the grid \"{grid.Name}\", which places it, so it can't name a pane.", element.Line);
-                        control = control with { InGrid = grid.Name, Tab = grid.Tab, Pane = grid.Pane, InSidebar = grid.InSidebar };
+                        control = control with { InGrid = grid.Name, Tab = grid.Tab, Pane = grid.Pane };
                         controls[inGrid] = grid with { Grid = grid.Grid! with { Contents = [.. grid.Grid.Contents, control.Name] } };
                     }
                     else if (inTab is not null)
@@ -842,14 +789,6 @@ public sealed class UIScript
                             throw new UIScriptException(
                                 $"\"{control.Name}\" is inside the pane \"{inPane}\", so it doesn't name one with pane.", element.Line);
                         control = control with { Pane = inPane };
-                    }
-                    else if (inSidebar)
-                    {
-                        // A sidebar's controls are on every pane's window, beside them, so none is in a pane.
-                        if (control.Pane is not null)
-                            throw new UIScriptException(
-                                $"\"{control.Name}\" is inside the sidebar, so it can't be in a pane.", element.Line);
-                        control = control with { InSidebar = true };
                     }
                     else if (control.Pane is { } named)
                     {
@@ -902,12 +841,7 @@ public sealed class UIScript
     }
 
     /// <summary>
-    /// A panel has no title bar, so nothing that lives in one. Its own element can't say <c>resizable</c> or
-    /// <c>subtitle</c>, but the parts of a title bar are separate elements, so they're checked here.
-    /// </summary>
-    /// <summary>
-    /// A status item has no title bar or sidebar, and holds menus or controls and visuals, not both, after the sidebar's
-    /// logic; a panel of controls needs a size to open at.
+    /// A status item is a button in the menu bar: no title bar or sidebar, and no menus, controls, or visuals.
     /// </summary>
     private void ValidateStatusItem(UIStatusItem status)
     {
@@ -922,15 +856,15 @@ public sealed class UIScript
         if (status.Image is { } image && !HasImage(image))
             throw new UIScriptException($"The status item \"{status.Name}\" shows the image \"{image}\", which isn't an <Image>.", status.Line);
 
-        var holdsContent = Controls.Count > 0 || Visuals.Count > 0;
-        if (holdsContent && Menus.Count > 0)
+        if (Menus.Count > 0 || Controls.Count > 0 || Visuals.Count > 0)
             throw new UIScriptException(
-                $"The status item \"{status.Name}\" holds menus and controls; it opens one or the other, so a document has menus or controls, not both.",
-                status.Line);
-        if (holdsContent && (Window.Size.Width <= 0 || Window.Size.Height <= 0))
-            throw new UIScriptException(
-                $"The status item \"{status.Name}\" holds controls, so it needs a width and height for the panel they open in.", status.Line);
+                $"The status item \"{status.Name}\" is a button, so its document has no menus, controls, or visuals.", status.Line);
     }
+
+    /// <summary>
+    /// A panel has no title bar, so nothing that lives in one. Its own element can't say <c>resizable</c>, but the
+    /// parts of a title bar are separate elements, so they're checked here.
+    /// </summary>
 
     private void ValidatePanel()
     {
@@ -955,12 +889,11 @@ public sealed class UIScript
         "ProgressBar" => UIControlType.ProgressBar,
         "Slider" => UIControlType.Slider,
         "Region" => UIControlType.Region,
-        "Shelf" => UIControlType.Shelf,
         "Grid" => UIControlType.Grid,
         _ => null,
     };
 
-    /// <summary>A status item: its name, its title or image or both, and a panel's size, when it has controls.</summary>
+    /// <summary>A status item: its name, and its title or image or both.</summary>
     private static (UIWindow Window, UIStatusItem Item) ReadStatusItem(Attributes reader, int line)
     {
         var name = reader.RequiredString("name");
@@ -969,10 +902,7 @@ public sealed class UIScript
         if (string.IsNullOrEmpty(title) && image is null)
             throw new UIScriptException($"The status item \"{name}\" needs a title, an image, or both, to show in the bar.", line);
 
-        UISize size = new(reader.Number("width") ?? 0, reader.Number("height") ?? 0);
-        if (size.Width < 0 || size.Height < 0)
-            throw new UIScriptException($"The status item \"{name}\" has a size below 0.", line);
-        return (new UIWindow(size, null, Role: UIWindowRole.StatusItem), new UIStatusItem(name, title, image, line));
+        return (new UIWindow(new UISize(0, 0), null, Role: UIWindowRole.StatusItem), new UIStatusItem(name, title, image, line));
     }
 
     private static UIWindow ReadWindow(Attributes reader)
@@ -980,8 +910,7 @@ public sealed class UIScript
         UISize size = new(reader.RequiredNumber("width"), reader.RequiredNumber("height"));
         var minimum = ReadMinimum(reader);
         var resizable = reader.Boolean("resizable") ?? false;
-        var subtitle = reader.String("subtitle");
-        return new UIWindow(size, minimum, resizable, subtitle);
+        return new UIWindow(size, minimum, resizable);
     }
 
     // minWidth and minHeight, which a window and a panel take alike: both or neither.
@@ -1184,7 +1113,7 @@ public sealed class UIScript
 
     private void Validate()
     {
-        // A status item's size is its panel's, which only one holding controls has; ValidateStatusItem checks it.
+        // A status item has no size, since it's a button in the bar.
         if (Window.Role != UIWindowRole.StatusItem && (Window.Size.Width <= 0 || Window.Size.Height <= 0))
             throw new UIScriptException("The window's width and height must be positive.");
         if (Window.MinimumSize is { } minimum
@@ -1259,8 +1188,6 @@ public sealed class UIScript
 
         foreach (var item in ToolbarItems)
         {
-            if (item.Image is { } itemImage && !HasImage(itemImage))
-                throw Unknown(item.Name, "image", itemImage, item.Line);
             if (item.Tab is { } itemTab && !Tabs.Any(tab => tab.Name == itemTab))
                 throw Unknown(item.Name, "tab", itemTab, item.Line);
         }
@@ -1286,10 +1213,9 @@ public sealed class UIScript
 
         if (Panes.Count > 0 && Sidebar is null)
             throw new UIScriptException("Panes are a sidebar's rows, so a document with panes needs a <Sidebar>.", Panes[0].Line);
-        if (Panes.Count > 0 && Sidebar is { HoldsContent: true } holding)
+        if (Sidebar is { } lonely && Panes.Count == 0)
             throw new UIScriptException(
-                "Panes are a sidebar's rows, and this sidebar holds controls in place of rows; a sidebar has one or the other.",
-                holding.Line);
+                $"The sidebar \"{lonely.Name}\" lists the document's panes, so it needs at least one <Pane>.", lonely.Line);
 
         foreach (var control in Controls)
             ValidateControl(control);

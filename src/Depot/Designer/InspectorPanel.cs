@@ -44,7 +44,7 @@ public sealed class InspectorPanel : StackPanel
             return;
         }
 
-        var listed = HudiniSubset.For(element.Name);
+        var listed = UIScriptSchema.For(element.Name);
         string[] others = [.. element.Attributes.Select(pair => pair.Key).Where(name => !listed.Any(info => info.Name == name))];
         if (element.Name != shownElement || !others.SequenceEqual(shownOthers))
             Build(element.Name, listed, others);

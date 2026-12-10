@@ -12,8 +12,8 @@ public sealed class DesignEditsTests
     [Fact]
     public void TheLibraryOffersOnlyWhatHudiniDraws()
     {
-        Assert.Equal(HudiniSubset.Controls, DesignEdits.Library.Select(control => control.Element));
-        Assert.DoesNotContain(DesignEdits.Parts, part => HudiniSubset.ElementsOutside.Contains(part.Element));
+        Assert.Equal(UIScriptSchema.Controls, DesignEdits.Library.Select(control => control.Element));
+        Assert.DoesNotContain(DesignEdits.Parts, part => UIScriptSchema.NotDesigned.Contains(part.Element));
     }
 
     [Fact]

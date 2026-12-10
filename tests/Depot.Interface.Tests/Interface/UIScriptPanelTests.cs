@@ -2,7 +2,7 @@ using Depot.Interface;
 
 namespace Depot.Interface.Tests.Interface;
 
-/// <summary>Panels (<c>&lt;Panel&gt;</c> in place of <c>&lt;Window&gt;</c>) and the <c>shelf</c> feature.</summary>
+/// <summary>Panels (<c>&lt;Panel&gt;</c> in place of <c>&lt;Window&gt;</c>), and the shelves the spec removed.</summary>
 public sealed class UIScriptPanelTests
 {
     [Fact]
@@ -65,7 +65,6 @@ public sealed class UIScriptPanelTests
             """);
 
         Assert.False(script.Window.IsResizable);
-        Assert.Null(script.Window.Subtitle);
         Assert.Equal(["resizable", "subtitle"], script.IgnoredAttributes.Select(ignored => ignored.Attribute).Order(StringComparer.Ordinal));
     }
 
@@ -127,40 +126,13 @@ public sealed class UIScriptPanelTests
         Assert.Single(script.Menus);
     }
 
-    [Fact]
-    public void ReadsAShelf()
+    [Theory]
+    [InlineData("""<UIScript><Panel width="400" height="72" edge="bottom"/><Shelf name="apps" x="0" y="0" width="400" height="72"/></UIScript>""")]
+    [InlineData("""<UIScript requires="shelf"><Window width="400" height="72"/><Shelf name="apps" x="0" y="0" width="400" height="72"/></UIScript>""")]
+    public void AShelfSaysItWasRemoved(string text)
     {
-        var script = UIScript.Parse("""
-            <UIScript>
-              <Panel width="400" height="72" edge="bottom"/>
-              <Shelf name="apps" x="0" y="0" width="400" height="72"/>
-            </UIScript>
-            """);
+        var problem = Assert.Throws<UIScriptException>(() => UIScript.Parse(text));
 
-        var shelf = Assert.Single(script.Controls);
-        Assert.Equal(("apps", UIControlType.Shelf), (shelf.Name, shelf.Type));
-        Assert.Equal(new UIFrame(0, 0, 400, 72, null), shelf.Frame);
-    }
-
-    [Fact]
-    public void StillReadsAShelfInADocumentWrittenWhenItWasAModule()
-    {
-        var script = UIScript.Parse("""
-            <UIScript requires="shelf"><Window width="400" height="72"/><Shelf name="apps" x="0" y="0" width="400" height="72"/></UIScript>
-            """);
-
-        Assert.Equal(["shelf"], script.RequiredFeatures);
-        Assert.Single(script.Controls);
-    }
-
-    [Fact]
-    public void AShelfDoesNotHaveToBeInAPanel()
-    {
-        var script = UIScript.Parse("""
-            <UIScript><Window width="400" height="200"/><Shelf name="apps" x="0" y="0" width="400" height="72"/></UIScript>
-            """);
-
-        Assert.Equal(UIWindowRole.Window, script.Window.Role);
-        Assert.Single(script.Controls);
+        Assert.Contains("<Shelf> was removed", problem.Message, StringComparison.Ordinal);
     }
 }

@@ -113,10 +113,10 @@ public sealed class UIScriptTabTests
         Assert.Contains("no tabs", refusal.Message, StringComparison.Ordinal);
     }
 
-    // What Depot holds documents to: the subset Hudini reads.
+    // A sidebar lists the document's panes, and holds nothing, since 2026-12-10.
 
     [Fact]
-    public void TabsAndASidebarOfPanesAreInsideTheSubset()
+    public void TabsAndASidebarOfPanesAreEditable()
     {
         var document = UIDocument.Read(Document(Tabbed + $"""
               <Sidebar name="places" width="120" edge="right"/>
@@ -126,25 +126,18 @@ public sealed class UIScriptTabTests
             """));
 
         Assert.True(document.IsEditable, document.Problem?.Message);
+        // The spec dropped a sidebar's edge, so it's skipped, and the sidebar is on the left.
+        Assert.Contains(document.Script!.IgnoredAttributes, ignored => (ignored.Element, ignored.Attribute) == ("Sidebar", "edge"));
     }
 
     [Theory]
-    [InlineData("""<Sidebar name="s" width="100"/>""")]
-    [InlineData($"""<Sidebar name="s" width="100"><Button name="b" {Box}/></Sidebar>""")]
-    public void OnlyASidebarOfPanesIsInsideTheSubset(string sidebar)
+    [InlineData("""<Sidebar name="s" width="100"/>""", "at least one <Pane>")]
+    [InlineData($"""<Sidebar name="s" width="100"><Button name="b" {Box}/></Sidebar><Pane name="p" title="P"/>""", "holds nothing")]
+    public void ASidebarListsPanesAndHoldsNothing(string sidebar, string reason)
     {
-        var document = UIDocument.Read(Document(sidebar));
+        var problem = Assert.Throws<UIScriptException>(() => UIScript.Parse(Document(sidebar)));
 
-        Assert.False(document.IsEditable);
-        Assert.Contains("Hudini reads a sidebar of panes", document.Problem!.Message, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public void HudiniSkipsASidebarsEdgeAndReadsAControlsPane()
-    {
-        Assert.True(HudiniSubset.Skips("Sidebar", "edge"));
-        Assert.False(HudiniSubset.Skips("Button", "pane"));
-        Assert.Contains(HudiniSubset.For("Tab"), info => info.Name == "name");
+        Assert.Contains(reason, problem.Message, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -5,9 +5,9 @@ namespace Depot.Interface;
 
 /// <summary>
 /// A <c>.uix</c> document as an editor holds it: its exact text, where each element and attribute sits in that text,
-/// and what Hudini reads from it, the part of UIScript in <see cref="HudiniSubset"/>. Edits change the text in place, so everything else in the file (comments,
-/// spacing, attribute order, quotes, and entities) stays as it was written, and a document nobody edited is written
-/// back byte for byte.
+/// and what Hudini reads from it, short of what Depot doesn't design yet (<see cref="UIScriptSchema.NotDesigned"/>).
+/// Edits change the text in place, so everything else in the file (comments, spacing, attribute order, quotes, and
+/// entities) stays as it was written, and a document nobody edited is written back byte for byte.
 /// </summary>
 /// <remarks>
 /// A document Hudini refuses still opens, so its text can be fixed, but it can only be edited as text:
@@ -78,7 +78,7 @@ public sealed class UIDocument
 
         try
         {
-            HudiniSubset.Check(xml);
+            UIScriptSchema.CheckDesignable(xml);
             return new UIDocument(text, xml, UIScript.Build(xml, appearance), null, appearance);
         }
         catch (UIScriptException exception)

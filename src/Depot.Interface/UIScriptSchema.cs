@@ -1,3 +1,5 @@
+using Depot.Interface.Xml;
+
 namespace Depot.Interface;
 
 /// <summary>What kind of value an attribute takes, so an editor can offer the right field for it.</summary>
@@ -85,9 +87,35 @@ public sealed record UIAttributeInfo(
 /// attribute an element can have and nothing it can't. A control takes only what its kind allows: a placeholder only
 /// on a text field or text area, an image only on a button.
 /// </summary>
-/// <remarks>Tests check this against the reader and every shipped document, so the two can't drift apart.</remarks>
+/// <remarks>
+/// It's the spec as Hudini keeps it (<c>docs/SPEC.md</c>), which since 2026-12-10 is what Hudini reads, but for
+/// submenus. Tests check it against the reader and every shipped document, so the two can't drift apart.
+/// </remarks>
 public static class UIScriptSchema
 {
+    /// <summary>
+    /// The elements Depot doesn't design yet: menus and status items. Hudini reads them, but for submenus, and a
+    /// document with one opens as text only, so the designer never writes around what it can't show.
+    /// </summary>
+    public static IReadOnlySet<string> NotDesigned { get; } = new HashSet<string>(StringComparer.Ordinal)
+    {
+        "Menu", "MenuItem", "MenuSeparator", "StatusItem",
+    };
+
+    /// <summary>Refuses a document with an element Depot doesn't design yet, naming the first and its line.</summary>
+    /// <exception cref="UIScriptException">The document has one of <see cref="NotDesigned"/>.</exception>
+    public static void CheckDesignable(FlatXmlDocument xml)
+    {
+        ArgumentNullException.ThrowIfNull(xml);
+        foreach (var element in xml.Children)
+        {
+            if (NotDesigned.Contains(element.Name))
+                throw new UIScriptException(
+                    $"<{element.Name}> is part of UIScript, but Depot doesn't design menus or status items yet, so this document is edited as text.",
+                    element.Line);
+        }
+    }
+
     private static readonly string[] Alignments = ["left", "center", "right"];
 
     private static readonly UIAttributeInfo[] Frame =
@@ -145,7 +173,6 @@ public static class UIScriptSchema
             new("minWidth", UIAttributeGroup.Frame, UIAttributeKind.Number),
             new("minHeight", UIAttributeGroup.Frame, UIAttributeKind.Number),
             new("resizable", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean),
-            new("subtitle", UIAttributeGroup.Text, UIAttributeKind.Text),
         ],
         ["Panel"] =
         [
@@ -160,8 +187,6 @@ public static class UIScriptSchema
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
             new("title", UIAttributeGroup.Text, UIAttributeKind.Text),
             new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
-            new("width", UIAttributeGroup.Frame, UIAttributeKind.Number),
-            new("height", UIAttributeGroup.Frame, UIAttributeKind.Number),
         ],
         ["Image"] =
         [
@@ -212,8 +237,6 @@ public static class UIScriptSchema
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
             new("title", UIAttributeGroup.Text, UIAttributeKind.Text, IsRequired: true),
-            new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
-            new("placement", UIAttributeGroup.Frame, UIAttributeKind.Choice, Choices: ["end", "start"]),
             new("tab", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Tab"),
         ],
         ["TitleField"] =
@@ -225,7 +248,6 @@ public static class UIScriptSchema
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
             new("width", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
-            new("edge", UIAttributeGroup.Frame, UIAttributeKind.Choice, Choices: ["left", "right"]),
         ],
         ["Pane"] =
         [
@@ -239,7 +261,6 @@ public static class UIScriptSchema
         ["Text"] = Control,
         ["FormattedText"] = Control,
         ["Region"] = Control,
-        ["Shelf"] = Control,
         ["Button"] =
         [
             .. Control,
@@ -264,7 +285,7 @@ public static class UIScriptSchema
 
     /// <summary>The controls: the elements drawn in the window, which take a frame, text, and a style.</summary>
     public static IReadOnlyList<string> Controls { get; } =
-        ["Text", "FormattedText", "Button", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Shelf", "Grid"];
+        ["Text", "FormattedText", "Button", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Grid"];
 
     /// <summary>The attributes <paramref name="element"/> takes, in the order an inspector shows them; none for an element UIScript doesn't read.</summary>
     public static IReadOnlyList<UIAttributeInfo> For(string element)

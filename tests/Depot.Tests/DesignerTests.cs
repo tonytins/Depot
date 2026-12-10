@@ -146,14 +146,14 @@ public sealed class DesignerTests : IDisposable
     });
 
     [Fact]
-    public void TheInspectorLeavesOutWhatHudiniSkips() => TestApp.Run(() =>
+    public void TheInspectorLeavesOutWhatTheSpecDropped() => TestApp.Run(() =>
     {
         var (window, _) = Open(Budget.Replace("<Window width=\"200\" height=\"100\"/>", "<Window width=\"200\" height=\"100\" subtitle=\"Hi\"/>"));
         window.Select(0);
 
         // Kept, under Other, since the file has it, but not offered as something Hudini reads.
         Assert.Contains("subtitle", window.Inspector.Fields.Keys);
-        Assert.DoesNotContain(Interface.HudiniSubset.For("Window"), info => info.Name == "subtitle");
+        Assert.DoesNotContain(Interface.UIScriptSchema.For("Window"), info => info.Name == "subtitle");
     });
 
     [Fact]
@@ -165,7 +165,7 @@ public sealed class DesignerTests : IDisposable
 
         Assert.Null(window.Map);
         Assert.False(window.Add("Button"));
-        Assert.Contains("outside the subset Hudini reads", window.Get<TextBlock>("InspectorHint").Text);
+        Assert.Contains("doesn't design menus", window.Get<TextBlock>("InspectorHint").Text);
         Assert.False(window.Get<Button>("AddButton").IsEnabled);
     });
 

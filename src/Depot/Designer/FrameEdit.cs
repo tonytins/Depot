@@ -8,7 +8,7 @@ namespace Depot.Designer;
 public static class FrameEdit
 {
     /// <summary>Whether an element has a frame the designer can move and resize: a control Hudini draws, or a visual.</summary>
-    public static bool IsFramed(string element) => element == "Visual" || HudiniSubset.Controls.Contains(element);
+    public static bool IsFramed(string element) => element == "Visual" || UIScriptSchema.Controls.Contains(element);
 
     /// <summary>
     /// The handles an element can be resized by: every one for a control or visual; the right and bottom edges and

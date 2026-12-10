@@ -117,7 +117,7 @@ public sealed class UIDocumentTests : IDisposable
     }
 
     [Fact]
-    public void AMenuOpensForTextEditingAndSaysHudiniDoesntReadIt()
+    public void AMenuOpensForTextEditingAndSaysDepotDoesntDesignIt()
     {
         const string text = """
             <UIScript>
@@ -133,21 +133,21 @@ public sealed class UIDocumentTests : IDisposable
         Assert.False(document.IsEditable);
         Assert.NotNull(document.Xml);
         Assert.Equal(3, document.Problem!.Line);
-        Assert.Contains("<Menu> is part of UIScript, but outside the subset Hudini reads", document.Problem.Message, StringComparison.Ordinal);
+        Assert.Contains("<Menu> is part of UIScript, but Depot doesn't design", document.Problem.Message, StringComparison.Ordinal);
     }
 
     [Theory]
-    [InlineData("Menu", "name", "title")]
-    [InlineData("Sidebar", "name", "width")]
-    [InlineData("StatusItem", "name", "title")]
-    public void AnEditCantAddWhatHudiniDoesntRead(string element, string first, string second)
+    [InlineData("Menu", "name", "title", "doesn't design")]
+    [InlineData("Sidebar", "name", "width", "at least one <Pane>")]
+    [InlineData("StatusItem", "name", "title", "doesn't design")]
+    public void AnEditCantAddWhatDepotWouldRefuse(string element, string first, string second, string reason)
     {
         var document = UIDocument.Read("""<UIScript version="1"><Window width="100" height="100"/></UIScript>""");
 
         var refusal = Assert.Throws<UIScriptException>(() =>
             document.InsertElement(document.Xml!.Children.Count, element, [new(first, "m"), new(second, "160")]));
 
-        Assert.Contains("outside the subset Hudini reads", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains(reason, refusal.Message, StringComparison.Ordinal);
     }
 
     [Fact]
