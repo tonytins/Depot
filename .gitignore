@@ -11,3 +11,6 @@ TestResults/
 # Personal and machine-specific files
 *.local
 artifacts/
+
+# The Windows packaging hook, which a global *.bat rule would otherwise hide.
+!deploy/post-publish.bat
