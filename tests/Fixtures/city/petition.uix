@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A petition: who's asking, their plea, what it would do, and the advisors to ask about it. The
+     host fills in every word and every portrait, so none of them have a known length or an image
+     here. The stacks place everything by its words, and the host sizes the window to them. The plea
+     scrolls, since it may be longer than any window. An advisor's view of it opens over this window
+     (opinion.uix). -->
+<UIScript version="1">
+  <Window width="380" height="304"/>
+
+  <VStack name="page" x="12" y="12" width="356" spacing="12">
+    <HStack name="petition" spacing="12">
+      <Visual name="petitioner" width="80" height="100"/>
+      <VStack name="said">
+        <Text name="name" style="heading" overflow="shorten"/>
+        <TextArea name="plea" height="76" readOnly="true"/>
+      </VStack>
+    </HStack>
+    <Text name="effects" style="dim" overflow="wrap"/>
+    <HStack name="asking" align="center">
+      <Text name="askLabel" width="110" style="dim" text="Ask an advisor"/>
+      <Grid name="advisors" cellWidth="50" cellHeight="50">
+        <Button name="treasurer"/>
+        <Button name="planner"/>
+        <Button name="sheriff"/>
+      </Grid>
+    </HStack>
+    <HStack name="answers">
+      <Button name="agree" width="100" height="24" style="primary" text="Agree"/>
+      <HStack name="gap"/>
+      <Button name="turnDown" width="100" height="24" style="button" text="Turn Down"/>
+    </HStack>
+  </VStack>
+</UIScript>

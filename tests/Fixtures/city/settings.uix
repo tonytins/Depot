@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Settings, a window that stays open while the city goes on, so each choice shows at once behind it.
+     Its page is longer than the window, so it's in a <Scroll>, with the buttons below that always in
+     reach. Everything stretches with the window, and makes room for the page's scroll bar while it
+     has one. Each group is a box around a stack, so it's as tall as its words, and the news settings
+     go away with the news. The host hides those, fills in the text sizes the screen has room for,
+     asks before putting everything back, and reads the rest. -->
+<UIScript version="1">
+  <Window width="380" height="340" minWidth="320" minHeight="200" resizable="true"/>
+
+  <Form name="settings" default="done" cancel="done">
+    <Scroll name="page" x="0" y="0" width="379" height="292"
+            edgeOffsetLeft="0" edgeOffsetRight="1" edgeOffsetTop="0" edgeOffsetBottom="48">
+      <Box name="readingBox" around="reading" padding="10" style="list"/>
+      <Box name="mapBox" around="map" padding="10" style="list"/>
+      <Box name="newsBox" around="news" padding="10" style="list"/>
+      <Box name="timeBox" around="time" padding="10" style="list"/>
+      <Box name="leavingBox" around="leaving" padding="10" style="list"/>
+
+      <VStack name="groups" x="22" y="22" width="336" spacing="30" edgeOffsetLeft="22" edgeOffsetRight="21">
+        <VStack name="reading" spacing="8">
+          <Text name="readingHeading" style="heading" text="Reading"/>
+          <HStack name="textSizeRow" align="center">
+            <Text name="textSizeLabel" width="90" style="dim" text="Text size"/>
+            <Popup name="textSize" height="24" style="button"/>
+          </HStack>
+          <Text name="textSizeAbout" style="dim" overflow="wrap"/>
+        </VStack>
+        <VStack name="map" spacing="8">
+          <Text name="mapHeading" style="heading" text="The map"/>
+          <VStack name="lettersOption" spacing="2">
+            <Checkbox name="letters" height="22" text="Letters on zones"/>
+            <Text name="lettersAbout" style="dim" overflow="wrap" text="R, C, and I, to tell zones apart without their colors."/>
+          </VStack>
+          <VStack name="linesOption" spacing="2">
+            <Checkbox name="lines" height="22" text="Lines between tiles"/>
+            <Text name="linesAbout" style="dim" overflow="wrap" text="Around roads, parks, and zones."/>
+          </VStack>
+          <VStack name="squareOption" spacing="2">
+            <Checkbox name="square" height="22" text="Square under the pointer"/>
+            <Text name="squareAbout" style="dim" overflow="wrap" text="Where a click would build."/>
+          </VStack>
+        </VStack>
+        <VStack name="news" spacing="8">
+          <Text name="newsHeading" style="heading" text="The news"/>
+          <Checkbox name="ticker" height="22" text="Headlines along the status bar"/>
+          <VStack name="newsDetails" spacing="8">
+            <HStack name="speedRow" align="center">
+              <Text name="speedLabel" width="90" style="dim" text="Speed"/>
+              <Popup name="speed" height="24" style="button"/>
+            </HStack>
+            <HStack name="headlineRow" align="center">
+              <Text name="headlineLabel" width="90" style="dim" text="Your own"/>
+              <TextField name="headline" height="24" placeholder="A headline" maximumLength="80"/>
+            </HStack>
+          </VStack>
+        </VStack>
+        <VStack name="time" spacing="8">
+          <Text name="timeHeading" style="heading" text="Time"/>
+          <HStack name="monthRow" align="center">
+            <Text name="monthLabel" width="90" style="dim" text="A month lasts"/>
+            <Slider name="month" height="14" minValue="0.5" maxValue="5" step="0.5"/>
+            <Text name="monthValue" width="80" style="value" alignment="right"/>
+          </HStack>
+          <Text name="monthAbout" style="dim" overflow="wrap" text="At normal speed. The fast button goes three times as fast."/>
+        </VStack>
+        <VStack name="leaving" spacing="8">
+          <Text name="leavingHeading" style="heading" text="Leaving"/>
+          <VStack name="asksOption" spacing="2">
+            <Checkbox name="asks" height="22" text="Ask before leaving the city"/>
+            <Text name="asksAbout" style="dim" overflow="wrap" text="Escape leaves for the demo menu, and the city isn't saved."/>
+          </VStack>
+        </VStack>
+      </VStack>
+    </Scroll>
+
+    <Button name="defaults" x="12" y="303" width="90" height="26" style="button" text="Defaults" edgeOffsetBottom="11"/>
+    <Button name="done" x="262" y="303" width="90" height="26" style="primary" text="Done" edgeOffsetRight="28" edgeOffsetBottom="11"/>
+  </Form>
+</UIScript>

@@ -92,7 +92,7 @@ public sealed class UIScriptTabTests
               <Tab name="t"><Button name="b" {Box} pane="p"/></Tab>
             """)));
 
-        Assert.Contains("inside the tab \"t\", so it can't also be in a pane", refusal.Message, StringComparison.Ordinal);
+        Assert.Contains("is inside <Tab>, so it can't name a pane", refusal.Message, StringComparison.Ordinal);
     }
 
     [Fact]

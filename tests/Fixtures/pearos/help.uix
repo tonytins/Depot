@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Help, a read-only text area the host fills with the desktop's help or an app's tips. -->
+<UIScript version="1">
+  <Window width="320" height="200" minWidth="240" minHeight="120" resizable="true"/>
+
+  <TextArea name="helpText" x="8" y="8" width="304" height="176" readOnly="true"
+            edgeOffsetLeft="8" edgeOffsetRight="8" edgeOffsetTop="8" edgeOffsetBottom="16"/>
+</UIScript>

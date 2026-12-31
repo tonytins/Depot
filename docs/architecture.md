@@ -58,6 +58,7 @@ CSTNet.
 | Where | Holds |
 | --- | --- |
 | `UIScript` | The reader, which reads a whole document or says what's wrong with it, and where |
+| `UIScriptLayout` | What holds other things: stacks, boxes, scrolling pages, forms, and the place each thing is in |
 | `UIDocument` | A document's exact text, and changes made in place |
 | `UIScriptSchema` | The elements and attributes the inspector offers, and what Depot doesn't design yet |
 | `HudiniAppearance` | The names of an appearance's images and styles, which a document can use. Hudini checks the rest |

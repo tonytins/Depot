@@ -9,6 +9,12 @@ public enum UIControlType
     Text,
     FormattedText,
     Button,
+
+    /// <summary>A box that's checked or not, with a label beside it.</summary>
+    Checkbox,
+
+    /// <summary>A button that opens a list to choose one thing from, which the host fills.</summary>
+    Popup,
     TextField,
 
     /// <summary>A multi-line text entry: Enter adds a line, and its text wraps and scrolls.</summary>
@@ -64,6 +70,12 @@ public enum UIWindowRole
     /// </summary>
     Panel,
 
+    /// <summary>A panel that slides in from the left or right of the screen, over the game.</summary>
+    Drawer,
+
+    /// <summary>An interface that takes the whole screen, under every window, such as a main menu.</summary>
+    Shell,
+
     /// <summary>
     /// An item in the menu bar, as a menu extra is: its title or image in the bar, pressed as a button. See
     /// <see cref="UIStatusItem"/>.
@@ -78,11 +90,23 @@ public enum UIWindowRole
 /// <param name="Image">An <c>&lt;Image&gt;</c> by name, a symbol the bar draws in its text color, or <see langword="null"/>.</param>
 public sealed record UIStatusItem(string Name, string? Title, string? Image, int Line);
 
-/// <summary>The edge of the screen a panel is pinned to.</summary>
+/// <summary>The edge of the screen a panel, at the top or bottom, or a drawer, at the left or right, is against.</summary>
 public enum UIEdge
 {
     Top,
     Bottom,
+    Left,
+    Right,
+}
+
+/// <summary>What happens to text too long for its control.</summary>
+public enum UITextOverflow
+{
+    /// <summary>It goes on to another line.</summary>
+    Wrap,
+
+    /// <summary>It stays on one line and ends in an ellipsis.</summary>
+    Shorten,
 }
 
 /// <summary>How text sits in its control.</summary>
@@ -103,6 +127,9 @@ public enum UIFont
 
     /// <summary>A fixed-width font, for code and a terminal.</summary>
     Monospace,
+
+    /// <summary>The host's font for headings.</summary>
+    Title,
 }
 
 /// <summary>A size in pixels.</summary>
@@ -114,22 +141,32 @@ public readonly record struct UIColor(byte Red, byte Green, byte Blue, byte Alph
 /// <summary>Distances from the window's edges, which replace a position on their axis.</summary>
 public sealed record UIEdgeOffsets(float? Left, float? Right, float? Top, float? Bottom);
 
-/// <summary>Where something sits in the window. A size can be left out where an image provides it.</summary>
-public sealed record UIFrame(float X, float Y, float? Width, float? Height, UIEdgeOffsets? EdgeOffsets);
+/// <summary>
+/// Where something sits in the window. A size can be left out where an image or a stack provides it. A center offset
+/// replaces the position on its axis, as an edge offset does, and measures from the window's middle.
+/// </summary>
+public sealed record UIFrame(
+    float X, float Y, float? Width, float? Height, UIEdgeOffsets? EdgeOffsets,
+    float? CenterOffsetX = null, float? CenterOffsetY = null);
 
 /// <summary>
 /// The interface's size, the smallest size it lays out at, and whether the desktop lets people resize it. A reader
 /// that skips <c>resizable</c> shows a fixed window that still lays out correctly, so it isn't a required feature.
 /// <para>A document written with <c>&lt;Panel&gt;</c> in place of <c>&lt;Window&gt;</c> reads as one of these with
 /// <see cref="Role"/> <see cref="UIWindowRole.Panel"/> and an <see cref="Edge"/>, so the desktop treats both alike.
-/// A reader without panels refuses the unknown element rather than showing a dock as an ordinary window.</para>
+/// A reader without panels refuses the unknown element rather than showing a dock as an ordinary window. Drawers and
+/// shells read as one the same way.</para>
 /// </summary>
+/// <param name="Style">The <c>&lt;Style&gt;</c> of a panel's, drawer's, or shell's background, or <see langword="null"/>.</param>
+/// <param name="IsModal">Whether the game waits for a shell.</param>
 public sealed record UIWindow(
     UISize Size,
     UISize? MinimumSize,
     bool IsResizable = false,
     UIWindowRole Role = UIWindowRole.Window,
-    UIEdge? Edge = null);
+    UIEdge? Edge = null,
+    string? Style = null,
+    bool IsModal = false);
 
 /// <summary>An image the host loads, by path, asset ID, or both, with 1, 4, or 6 equal-width states.</summary>
 public sealed record UIImageResource(string Name, string? Path, string? AssetId, int StateCount);
@@ -169,6 +206,12 @@ public enum UIColorRole
 
     /// <summary><c>selection</c>: a selected item's background.</summary>
     Selection,
+
+    /// <summary><c>good</c>: something going well.</summary>
+    Good,
+
+    /// <summary><c>warning</c>: something to look at.</summary>
+    Warning,
 }
 
 /// <summary>A color in a style: one written as <c>#RRGGBB</c> or <c>#RRGGBBAA</c>, or a role.</summary>
@@ -183,7 +226,7 @@ public readonly record struct UIStyleColor(UIColor Color, UIColorRole? Role)
 
 /// <summary>
 /// A style's colors, each left out when it doesn't set one: text, text on a held button, text on a button under the
-/// pointer, text on a disabled control, background, border, and fill.
+/// pointer, text on a disabled control, background, background when held or selected, border, and fill.
 /// </summary>
 public sealed record UIStyleColors(
     UIStyleColor? Text,
@@ -191,11 +234,12 @@ public sealed record UIStyleColors(
     UIStyleColor? HighlightedText,
     UIStyleColor? DisabledText,
     UIStyleColor? Background,
+    UIStyleColor? SelectedBackground,
     UIStyleColor? Border,
     UIStyleColor? Fill)
 {
     /// <summary>No colors set.</summary>
-    public static UIStyleColors None { get; } = new(null, null, null, null, null, null, null);
+    public static UIStyleColors None { get; } = new(null, null, null, null, null, null, null, null);
 }
 
 /// <summary>What a text size is for, which the host turns into points: the way an app says "a title".</summary>
@@ -245,38 +289,54 @@ public sealed record UIText(string Value, bool IsReference)
     public static UIText Reference(string name) => new(name, true);
 }
 
-/// <summary>
-/// A decorative image, shown with its <see cref="Pane"/> or <see cref="Tab"/> when it's in one.
-/// </summary>
-public sealed record UIVisual(string Name, string Image, UIFrame Frame, int Line, string? Pane = null, string? Tab = null);
+/// <summary>A decorative image, or room for one the host gives it.</summary>
+/// <param name="Image">The image, by name, or <see langword="null"/> for one the host draws.</param>
+public sealed record UIVisual(string Name, string? Image, UIFrame Frame, int Line, UIPlace Place)
+{
+    /// <summary>The pane it shows with, or <see langword="null"/>.</summary>
+    public string? Pane => Place.Pane;
+
+    /// <summary>The tab it shows with, or <see langword="null"/>.</summary>
+    public string? Tab => Place.Tab;
+}
 
 /// <summary>
-/// A control, with every attribute any control can take; those that don't apply are unset. One <see cref="InGrid"/> fills its cell: its <see cref="Frame"/> is the cell's size at 0, 0, and it
-/// shares its grid's <see cref="Tab"/> and <see cref="Pane"/>.
+/// A control, with every attribute any control can take; those that don't apply are unset. One in a grid fills its
+/// cell: its <see cref="Frame"/> is the cell's size at 0, 0. One in a stack is at 0, 0 too, with the size it asks for.
 /// </summary>
 public sealed record UIControl(
     string Name,
     UIControlType Type,
     UIFrame Frame,
     int Line,
+    UIPlace Place,
     int? LegacyId = null,
     string? Style = null,
     UIText? Text = null,
     UIText? Placeholder = null,
     string? Image = null,
+    string? CheckedImage = null,
     string? Tooltip = null,
     int? MaximumLength = null,
     bool IsReadOnly = false,
     bool IsSecure = false,
     bool IsSelectable = false,
     UITextAlignment Alignment = UITextAlignment.Left,
+    UITextOverflow? Overflow = null,
     (float Minimum, float Maximum)? ValueRange = null,
     float? Step = null,
     bool Follows = false,
-    string? Pane = null,
-    UIGridLayout? Grid = null,
-    string? Tab = null,
-    string? InGrid = null);
+    UIGridLayout? Grid = null)
+{
+    /// <summary>The pane it shows with, or <see langword="null"/>.</summary>
+    public string? Pane => Place.Pane;
+
+    /// <summary>The tab it shows with, or <see langword="null"/>.</summary>
+    public string? Tab => Place.Tab;
+
+    /// <summary>The grid it's in, or <see langword="null"/>.</summary>
+    public string? InGrid => Place.Grid;
+}
 
 /// <summary>
 /// Which of the desktop's standard menus a document's menu adds to, so a host can merge it rather than show two
@@ -298,12 +358,14 @@ public enum UIMenuRole
 }
 
 /// <summary>
-/// A drop-down menu in the global menu bar, or a submenu inside one. <see cref="Role"/> is the standard menu it
+/// A drop-down menu in the global menu bar, or a submenu inside one. A title from a <c>&lt;String&gt;</c> is its
+/// <see cref="TitleString"/>, and <see cref="Title"/> is empty. <see cref="Role"/> is the standard menu it
 /// adds to, when it says; a role this reader doesn't know is skipped, so the menu shows as the document's own. A
 /// submenu has no role.
 /// </summary>
 public sealed record UIMenu(
-    string Name, string Title, char? Hotkey, IReadOnlyList<UIMenuEntry> Entries, int Line, UIMenuRole? Role = null)
+    string Name, string Title, char? Hotkey, IReadOnlyList<UIMenuEntry> Entries, int Line, UIMenuRole? Role = null,
+    string? TitleString = null)
 {
     /// <summary>
     /// Every entry in the menu and, after each submenu's entry, everything in that submenu, however deep: what's
@@ -329,9 +391,10 @@ public sealed record UIMenu(
 
 /// <summary>
 /// An item, a separator, or a submenu's entry in a <see cref="UIMenu"/>. A separator has no name; a submenu's entry
-/// has the submenu's name, title, and hotkey, and no shortcut.
+/// has the submenu's name, title, and hotkey, and no shortcut. A title is as a <see cref="UIMenu"/>'s.
 /// </summary>
-public sealed record UIMenuEntry(string? Name, string? Title, char? Hotkey, UIShortcut? Shortcut, int Line, UIMenu? Submenu = null)
+public sealed record UIMenuEntry(string? Name, string? Title, char? Hotkey, UIShortcut? Shortcut, int Line, UIMenu? Submenu = null,
+    string? TitleString = null)
 {
     /// <summary>Whether it's a separator line rather than an item.</summary>
     public bool IsSeparator => Name is null;
@@ -394,10 +457,10 @@ public sealed class UIScriptException(string message, int? line = null)
 
 /// <summary>
 /// A UIScript document (<c>.uix</c>): one interface's window size, resources, styles, decorative images, and
-/// controls, plus its title bar, menus, sidebar, and panes.
+/// controls, and what lays them out, plus its title bar, menus, sidebar, and panes.
 /// </summary>
 /// <remarks>
-/// <para>This reads the UIScript spec Hudini keeps (docs/uiscript/UIX.md, Draft, version 1), as of Hudini 4287c86,
+/// <para>This reads the UIScript spec Hudini keeps (docs/uiscript/UIX.md, Draft, version 1), as of Hudini a16839a,
 /// which reads all of it but submenus. A document that Hudini reads, reads the same here, except a slider or a button that scrolls a list by hand
 /// (<c>scrolls</c> or <c>direction</c>), which the spec dropped on 2026-11-24 and this reader refuses, saying why. A
 /// plain slider, choosing a value, came back on 2026-11-25. A document reads completely and validly, or throws
@@ -428,6 +491,9 @@ public sealed class UIScript
     /// </summary>
     public static readonly IReadOnlySet<string> RetiredElements = new HashSet<string>(StringComparer.Ordinal) { "Shelf", "Item" };
 
+    /// <summary>The styles any document can use without declaring them. Its own, or its appearance's, come first.</summary>
+    public static readonly IReadOnlyList<string> ReadyMadeStyles = ["heading", "value", "dim", "primary", "good", "warning"];
+
     /// <summary>When the spec removed <see cref="RetiredElements"/>.</summary>
     public const string RetiredOn = "2026-12-10";
 
@@ -454,6 +520,18 @@ public sealed class UIScript
 
     /// <summary>Controls in document order, which is drawing order: later ones on top.</summary>
     public IReadOnlyList<UIControl> Controls { get; private init; } = [];
+
+    /// <summary>Boxes in document order, drawn before every visual and control.</summary>
+    public IReadOnlyList<UIBox> Boxes { get; private init; } = [];
+
+    /// <summary>Stacks in document order, each before the stacks in it.</summary>
+    public IReadOnlyList<UIStack> Stacks { get; private init; } = [];
+
+    /// <summary>Scrolling pages in document order.</summary>
+    public IReadOnlyList<UIScroll> Scrolls { get; private init; } = [];
+
+    /// <summary>Forms in document order.</summary>
+    public IReadOnlyList<UIForm> Forms { get; private init; } = [];
 
     /// <summary>Menus in document order.</summary>
     public IReadOnlyList<UIMenu> Menus { get; private init; } = [];
@@ -488,7 +566,8 @@ public sealed class UIScript
     // Whether an image or style name is declared, by the document or by the appearance it's read with.
     private bool HasImage(string name) => Images.ContainsKey(name) || Appearance?.ImageNames.Contains(name) == true;
 
-    private bool HasStyle(string name) => Styles.ContainsKey(name) || Appearance?.StyleNames.Contains(name) == true;
+    private bool HasStyle(string name) => Styles.ContainsKey(name) || Appearance?.StyleNames.Contains(name) == true
+        || ReadyMadeStyles.Contains(name);
 
     /// <summary>The control with this name, or <see langword="null"/>.</summary>
     public UIControl? Control(string name)
@@ -567,7 +646,14 @@ public sealed class UIScript
         List<UIVisual> visuals = [];
         List<UIControl> controls = [];
         Dictionary<int, MenuDraft> menus = [];
-        Dictionary<int, string> paneNames = [];
+        List<UIBox> boxes = [];
+        List<UIStack> stacks = [];
+        List<UIScroll> scrolls = [];
+        List<UIForm> forms = [];
+
+        // What each container's contents sit in, by the container's own place in the document.
+        Dictionary<int, UIPlace> places = [];
+        List<(string Owner, string Name, int Line)> menuStrings = [];
         HashSet<string> holdingPanes = [];
         List<(string Pane, UIControl Control)> flatPaned = [];
         List<MenuDraft> bar = [];
@@ -576,7 +662,6 @@ public sealed class UIScript
         UITitleField? titleField = null;
         UISidebar? sidebar = null;
         List<UIPane> panes = [];
-        Dictionary<int, string> tabNames = [];
         List<UITab> tabs = [];
 
         // Each grid's element, and where it is among the controls, so its controls, which follow it, join it.
@@ -591,57 +676,48 @@ public sealed class UIScript
                 throw new UIScriptException(
                     $"<{element.Name}> was removed from UIScript on {RetiredOn}; see the spec's change log.", element.Line);
 
-            // Only a menu, a pane, a tab, and a grid hold elements: a menu its items, separators, and submenus, a
-            // pane or a tab its controls and visuals, and a grid controls other than grids. Everything else sits in
-            // <UIScript>.
             MenuDraft? holder = null;
-            string? inPane = null;
-            string? inTab = null;
-            var inGrid = -1;
+            FlatXmlElement? parent = null;
+            var place = UIPlace.Root;
             if (element.Parent != FlatXmlDocument.RootIndex)
             {
-                var parent = document.Children[element.Parent];
-                switch (parent.Name)
-                {
-                    case "Menu" when element.Name is "Menu" or "MenuItem" or "MenuSeparator":
-                        holder = menus[element.Parent];
-                        break;
-                    case "Pane" when element.Name == "Visual" || ControlType(element.Name) is not null:
-                        inPane = paneNames[element.Parent];
-                        break;
-                    case "Tab" when element.Name == "Visual" || ControlType(element.Name) is not null:
-                        inTab = tabNames[element.Parent];
-                        break;
-                    case "Grid" when element.Name != "Grid" && ControlType(element.Name) is not null:
-                        inGrid = grids[element.Parent];
-                        break;
-                    default:
-                        throw new UIScriptException(
-                            parent.Name switch
-                            {
-                                "Menu" => $"<{element.Name}> can't be inside <Menu>; a menu holds menu items, separators, and submenus.",
-                                "Pane" => $"<{element.Name}> can't be inside <Pane>; a pane holds controls and visuals.",
-                                "Tab" => $"<{element.Name}> can't be inside <Tab>; a tab holds controls and visuals.",
-                                "Sidebar" => $"<{element.Name}> can't be inside <Sidebar>; a sidebar lists the document's panes and holds nothing.",
-                                "Grid" => $"<{element.Name}> can't be inside <Grid>; a grid holds controls other than grids.",
-                                _ => $"<{element.Name}> can't be inside <{parent.Name}>; only a <Menu>, a <Pane>, a <Tab>, or a <Grid> holds other elements.",
-                            },
-                            element.Line);
-                }
+                parent = document.Children[element.Parent];
+                place = places.GetValueOrDefault(element.Parent, UIPlace.Root);
+                if (WhyNotIn(parent.Name, element.Name, place) is { } reason)
+                    throw new UIScriptException($"<{element.Name}> can't be inside <{parent.Name}>; {reason}", element.Line);
+                holder = menus.GetValueOrDefault(element.Parent);
             }
+
+            if (IsContent(element.Name))
+                CheckPlacement(element, parent, place);
 
             Attributes reader = new(element);
             switch (element.Name)
             {
                 case "Window":
                 case "Panel":
+                case "Drawer":
+                case "Shell":
                 case "StatusItem":
                     if (window is not null)
-                        throw new UIScriptException("There's more than one <Window>, <Panel>, or <StatusItem>.", element.Line);
-                    if (element.Name == "StatusItem")
-                        (window, statusItem) = ReadStatusItem(reader, element.Line);
-                    else
-                        window = element.Name == "Panel" ? ReadPanel(reader, element.Line) : ReadWindow(reader);
+                        throw new UIScriptException(
+                            "There's more than one <Window>, <Panel>, <Drawer>, <Shell>, or <StatusItem>.", element.Line);
+                    switch (element.Name)
+                    {
+                        case "StatusItem":
+                            (window, statusItem) = ReadStatusItem(reader, element.Line);
+                            break;
+                        case "Shell":
+                            window = ReadShell(reader);
+                            break;
+                        case "Window":
+                            window = ReadWindow(reader);
+                            break;
+                        default:
+                            window = ReadPanel(reader, element.Name == "Drawer" ? UIWindowRole.Drawer : UIWindowRole.Panel, element.Line);
+                            break;
+                    }
+
                     break;
 
                 case "Image":
@@ -680,8 +756,42 @@ public sealed class UIScript
 
                 case "Visual":
                     visuals.Add(new UIVisual(
-                        reader.RequiredString("name"), reader.RequiredString("image"), ReadFrame(reader), element.Line, inPane, inTab));
+                        reader.RequiredString("name"), reader.String("image"), ReadFrame(reader, place), element.Line, place));
                     break;
+
+                case "Box":
+                    boxes.Add(ReadBox(reader, element.Line, place));
+                    break;
+
+                case "VStack":
+                case "HStack":
+                {
+                    if (StacksAround(document, at) >= UIStack.MaximumDepth)
+                        throw new UIScriptException(
+                            $"\"{reader.RequiredString("name")}\" is inside {UIStack.MaximumDepth} other stacks, which is as deep as they go.", element.Line);
+                    var stack = ReadStack(reader, element.Name == "HStack" ? UIStackAxis.Horizontal : UIStackAxis.Vertical, element.Line, place);
+                    stacks.Add(stack);
+                    places[at] = place with { Stack = stack.Name };
+                    break;
+                }
+
+                case "Scroll":
+                {
+                    var scroll = new UIScroll(reader.RequiredString("name"), element.Line, place, ReadFrame(reader, place));
+                    scrolls.Add(scroll);
+                    places[at] = place with { Scroll = scroll.Name };
+                    break;
+                }
+
+                case "Form":
+                {
+                    var form = new UIForm(
+                        reader.RequiredString("name"), element.Line, place, reader.String("submit"), reader.String("default"),
+                        reader.String("cancel"), reader.Boolean("clears") ?? false);
+                    forms.Add(form);
+                    places[at] = place with { Form = form.Name };
+                    break;
+                }
 
                 case "Menu":
                 {
@@ -693,8 +803,11 @@ public sealed class UIScript
                     var role = reader.String("role") is { } written ? ParseMenuRole(written) : null;
                     if (role is null && element["role"] is not null)
                         ignored.Add(new UIIgnoredAttribute("Menu", "role", element.Line));
-                    MenuDraft draft = new(reader.RequiredString("name"), reader.RequiredString("title"), reader.Hotkey("hotkey"),
-                        element.Line, role, IsSubmenu: holder is not null);
+                    var (title, titleString) = reader.Title();
+                    MenuDraft draft = new(reader.RequiredString("name"), title, reader.Hotkey("hotkey"),
+                        element.Line, role, IsSubmenu: holder is not null, titleString);
+                    if (titleString is not null)
+                        menuStrings.Add((draft.Name, titleString, element.Line));
                     menus[at] = draft;
                     if (holder is null)
                         bar.Add(draft);
@@ -705,12 +818,16 @@ public sealed class UIScript
 
                 case "MenuItem":
                 {
+                    var (title, titleString) = reader.Title();
                     UIMenuEntry item = new(
                         reader.RequiredString("name"),
-                        reader.RequiredString("title"),
+                        title,
                         reader.Hotkey("hotkey"),
                         reader.Shortcut("shortcut"),
-                        element.Line);
+                        element.Line,
+                        TitleString: titleString);
+                    if (titleString is not null)
+                        menuStrings.Add((item.Name!, titleString, element.Line));
                     Place(holder, item, reader, entries);
                     break;
                 }
@@ -724,7 +841,7 @@ public sealed class UIScript
                 {
                     var tab = new UITab(reader.RequiredString("name"), element.Line);
                     tabs.Add(tab);
-                    tabNames[at] = tab.Name;
+                    places[at] = new UIPlace(Tab: tab.Name);
                     break;
                 }
 
@@ -744,7 +861,7 @@ public sealed class UIScript
                 {
                     var pane = new UIPane(reader.RequiredString("name"), reader.RequiredString("title"), element.Line);
                     panes.Add(pane);
-                    paneNames[at] = pane.Name;
+                    places[at] = new UIPlace(Pane: pane.Name);
                     if (document.ChildrenOf(at).Length > 0)
                         holdingPanes.Add(pane.Name);
                     break;
@@ -758,45 +875,26 @@ public sealed class UIScript
                     if (ControlType(element.Name) is not { } type)
                         throw new UIScriptException($"<{element.Name}> isn't a UIScript element.", element.Line);
 
-                    // Tabs only nest, so a control that names one would read as on every tab in a reader that
-                    // skipped the attribute; it's refused instead.
-                    if (element["tab"] is not null)
-                        throw new UIScriptException(
-                            $"<{element.Name}> has tab, but a tab holds its controls; put it inside the <Tab>.", element.Line);
-
-                    // A control in a pane is in it; one written flat names its pane, which mustn't also hold controls.
-                    // One in a grid is where its grid is, in a cell.
-                    var grid = inGrid >= 0 ? controls[inGrid] : null;
-                    var control = ReadControl(type, reader, element.Line, grid?.Grid);
+                    // One in a grid is where its grid is, in a cell. One written flat can name its pane, which mustn't also
+                    // hold controls.
+                    var grid = parent?.Name == "Grid" ? controls[grids[element.Parent]] : null;
+                    var control = ReadControl(type, reader, element.Line, place, grid?.Grid);
                     if (grid is not null)
                     {
-                        if (control.Pane is not null)
-                            throw new UIScriptException(
-                                $"\"{control.Name}\" is in the grid \"{grid.Name}\", which places it, so it can't name a pane.", element.Line);
-                        control = control with { InGrid = grid.Name, Tab = grid.Tab, Pane = grid.Pane };
-                        controls[inGrid] = grid with { Grid = grid.Grid! with { Contents = [.. grid.Grid.Contents, control.Name] } };
+                        controls[grids[element.Parent]] = grid with { Grid = grid.Grid! with { Contents = [.. grid.Grid.Contents, control.Name] } };
                     }
-                    else if (inTab is not null)
+                    else if (parent is null && reader.String("pane") is { } named)
                     {
-                        if (control.Pane is not null)
-                            throw new UIScriptException(
-                                $"\"{control.Name}\" is inside the tab \"{inTab}\", so it can't also be in a pane.", element.Line);
-                        control = control with { Tab = inTab };
-                    }
-                    else if (inPane is not null)
-                    {
-                        if (control.Pane is not null)
-                            throw new UIScriptException(
-                                $"\"{control.Name}\" is inside the pane \"{inPane}\", so it doesn't name one with pane.", element.Line);
-                        control = control with { Pane = inPane };
-                    }
-                    else if (control.Pane is { } named)
-                    {
+                        control = control with { Place = place with { Pane = named } };
                         flatPaned.Add((named, control));
                     }
 
                     if (type == UIControlType.Grid)
+                    {
                         grids[at] = controls.Count;
+                        places[at] = control.Place with { Grid = control.Name };
+                    }
+
                     controls.Add(control);
                     break;
             }
@@ -814,7 +912,13 @@ public sealed class UIScript
         }
 
         if (window is null)
-            throw new UIScriptException("A UIScript document needs a <Window>, a <Panel>, or a <StatusItem>.");
+            throw new UIScriptException("A UIScript document needs a <Window>, a <Panel>, a <Drawer>, a <Shell>, or a <StatusItem>.");
+
+        foreach (var (owner, name, line) in menuStrings)
+        {
+            if (!strings.ContainsKey(name))
+                throw Unknown(owner, "string", name, line);
+        }
 
         UIScript script = new()
         {
@@ -826,6 +930,10 @@ public sealed class UIScript
             Styles = styles,
             Visuals = visuals,
             Controls = controls,
+            Boxes = boxes,
+            Stacks = stacks,
+            Scrolls = scrolls,
+            Forms = forms,
             Menus = BuildMenus(bar, menus.Values, entries),
             ToolbarItems = toolbar,
             TitleField = titleField,
@@ -838,6 +946,90 @@ public sealed class UIScript
         };
         script.Validate();
         return script;
+    }
+
+    /// <summary>Whether an element is something shown in the interface, or a container that lays such things out.</summary>
+    internal static bool IsContent(string element) =>
+        element is "Visual" or "Box" or "VStack" or "HStack" or "Scroll" or "Form" || ControlType(element) is not null;
+
+    /// <summary>
+    /// Why <paramref name="child"/> can't sit in <paramref name="parent"/>, whose contents are at
+    /// <paramref name="place"/>, or <see langword="null"/> when it can.
+    /// </summary>
+    internal static string? WhyNotIn(string parent, string child, UIPlace place)
+    {
+        switch (parent)
+        {
+            case "Menu":
+                return child is "Menu" or "MenuItem" or "MenuSeparator"
+                    ? null
+                    : "a menu holds menu items, separators, and submenus.";
+            case "Sidebar":
+                return "a sidebar lists the document's panes and holds nothing.";
+            case "Grid":
+                return child != "Grid" && ControlType(child) is not null ? null : "a grid holds controls other than grids.";
+            case "VStack" or "HStack":
+                return IsContent(child) && child is not ("Box" or "Form" or "Scroll")
+                    ? null
+                    : "a stack holds controls, visuals, and other stacks.";
+            case "Tab" or "Pane" or "Form" or "Scroll":
+                if (child == "Form" && place.Form is not null)
+                    return "a form can't be in another form.";
+                if (child == "Scroll" && place.Scroll is not null)
+                    return "a scrolling page can't be on another one.";
+                return IsContent(child)
+                    ? null
+                    : $"a {(parent == "Scroll" ? "scrolling page" : parent.ToLowerInvariant())} holds controls, visuals, boxes, stacks, forms, and scrolling pages.";
+            default:
+                return "it holds nothing.";
+        }
+    }
+
+    /// <summary>
+    /// Refuses what the thing around <paramref name="element"/> decides for it: its tab or pane, and in a grid, in a
+    /// stack, or on a scrolling page, some or all of its position and size.
+    /// </summary>
+    private static void CheckPlacement(FlatXmlElement element, FlatXmlElement? parent, UIPlace place)
+    {
+        var name = element["name"] is { } written ? $"\"{written}\"" : $"<{element.Name}>";
+
+        // Tabs only nest, so something that names one would read as on every tab in a reader that skipped the attribute.
+        // On a visual, which never named either, both are only attributes nobody reads.
+        var isVisual = element.Name == "Visual";
+        if (element["tab"] is not null && !isVisual)
+            throw new UIScriptException($"{name} has tab, but a tab holds what's on it; put it inside the <Tab>.", element.Line);
+        if (element["pane"] is not null && !isVisual)
+        {
+            if (parent is not null)
+                throw new UIScriptException(
+                    $"{name} is inside <{parent.Name}>, so it can't name a pane; put it, or what it's in, inside the <Pane>.", element.Line);
+            if (ControlType(element.Name) is null)
+                throw new UIScriptException($"{name} has pane, but only a control names its pane; put it inside the <Pane>.", element.Line);
+        }
+
+        var (refused, why) =
+            place.Grid is not null ? (GridPlacedAttributes, "is in a grid, which places it in a cell")
+            : place.IsStacked ? (StackPlacedAttributes, "is in a stack, which places it")
+            : place.Scroll is not null ? (PagePlacedAttributes, "is on a scrolling page, which is as long as what's on it")
+            : ([], "");
+        foreach (var attribute in refused)
+        {
+            if (element[attribute] is not null)
+                throw new UIScriptException($"{name} {why}, so it can't have {attribute}.", element.Line);
+        }
+    }
+
+    // How many stacks an element is in.
+    private static int StacksAround(FlatXmlDocument document, int element)
+    {
+        var count = 0;
+        for (var at = document.Children[element].Parent; at != FlatXmlDocument.RootIndex; at = document.Children[at].Parent)
+        {
+            if (document.Children[at].Name is "VStack" or "HStack")
+                count++;
+        }
+
+        return count;
     }
 
     /// <summary>
@@ -856,7 +1048,7 @@ public sealed class UIScript
         if (status.Image is { } image && !HasImage(image))
             throw new UIScriptException($"The status item \"{status.Name}\" shows the image \"{image}\", which isn't an <Image>.", status.Line);
 
-        if (Menus.Count > 0 || Controls.Count > 0 || Visuals.Count > 0)
+        if (Menus.Count > 0 || Controls.Count > 0 || Visuals.Count > 0 || Boxes.Count > 0 || Stacks.Count > 0 || Scrolls.Count > 0 || Forms.Count > 0)
             throw new UIScriptException(
                 $"The status item \"{status.Name}\" is a button, so its document has no menus, controls, or visuals.", status.Line);
     }
@@ -865,7 +1057,6 @@ public sealed class UIScript
     /// A panel has no title bar, so nothing that lives in one. Its own element can't say <c>resizable</c>, but the
     /// parts of a title bar are separate elements, so they're checked here.
     /// </summary>
-
     private void ValidatePanel()
     {
         if (ToolbarItems.Count > 0)
@@ -878,11 +1069,26 @@ public sealed class UIScript
             throw new UIScriptException("A panel has no title bar, so no tabs.", Tabs[0].Line);
     }
 
+    /// <summary>A drawer has a bar for toolbar items and tabs, and nowhere for a title, a sidebar, or menus.</summary>
+    private void ValidateDrawer()
+    {
+        if (TitleField is { } field)
+            throw new UIScriptException("A drawer has no title, so no title field.", field.Line);
+        if (Sidebar is { } side)
+            throw new UIScriptException("A drawer can't have a sidebar.", side.Line);
+        if (Panes.Count > 0)
+            throw new UIScriptException("A drawer can't have a sidebar, so no panes.", Panes[0].Line);
+        if (Menus.Count > 0)
+            throw new UIScriptException("A drawer can't have menus.", Menus[0].Line);
+    }
+
     private static UIControlType? ControlType(string element) => element switch
     {
         "Text" => UIControlType.Text,
         "FormattedText" => UIControlType.FormattedText,
         "Button" => UIControlType.Button,
+        "Checkbox" => UIControlType.Checkbox,
+        "Popup" => UIControlType.Popup,
         "TextField" => UIControlType.TextField,
         "TextArea" => UIControlType.TextArea,
         "List" => UIControlType.List,
@@ -923,55 +1129,107 @@ public sealed class UIScript
     };
 
     /// <summary>
-    /// A panel: a size, the smallest it lays out at, and the edge it's pinned to, and nothing a title bar or resizing
-    /// would need, so a panel can't say them. A panel stretched across the screen uses its minimum so its anchored
-    /// controls don't run into each other on a narrow one. An edge this reader doesn't know is refused rather than guessed, so a panel never lands where it
-    /// wasn't meant to.
+    /// A panel or a drawer: a size, the smallest it lays out at, the edge it's against, and a style for its background.
+    /// Neither can say <c>resizable</c>. An edge this reader doesn't know is refused rather than guessed, so one never
+    /// lands where it wasn't meant to.
     /// </summary>
-    private static UIWindow ReadPanel(Attributes reader, int line)
+    private static UIWindow ReadPanel(Attributes reader, UIWindowRole role, int line)
     {
         UISize size = new(reader.RequiredNumber("width"), reader.RequiredNumber("height"));
         var minimum = ReadMinimum(reader);
-        var edge = reader.RequiredString("edge") switch
+        var edge = (role, reader.RequiredString("edge")) switch
         {
-            "top" => UIEdge.Top,
-            "bottom" => UIEdge.Bottom,
-            var other => throw new UIScriptException($"A panel's edge is top or bottom, not \"{other}\".", line),
+            (UIWindowRole.Panel, "top") => UIEdge.Top,
+            (UIWindowRole.Panel, "bottom") => UIEdge.Bottom,
+            (UIWindowRole.Drawer, "left") => UIEdge.Left,
+            (UIWindowRole.Drawer, "right") => UIEdge.Right,
+            (UIWindowRole.Drawer, var other) => throw new UIScriptException($"A drawer's edge is left or right, not \"{other}\".", line),
+            (_, var other) => throw new UIScriptException($"A panel's edge is top or bottom, not \"{other}\".", line),
         };
-        return new UIWindow(size, minimum, Role: UIWindowRole.Panel, Edge: edge);
+        return new UIWindow(size, minimum, Role: role, Edge: edge, Style: reader.String("style"));
     }
 
-    private static UIFrame ReadFrame(Attributes reader)
+    private static UIWindow ReadShell(Attributes reader)
     {
+        UISize size = new(reader.RequiredNumber("width"), reader.RequiredNumber("height"));
+        return new UIWindow(
+            size, ReadMinimum(reader), Role: UIWindowRole.Shell, Style: reader.String("style"), IsModal: reader.Boolean("modal") ?? false);
+    }
+
+    /// <summary>
+    /// Reads a position and size. In a stack there's only a size, since the stack places it. A stack's own
+    /// <paramref name="height"/> is left unread and listed, since it's as tall as what's in it.
+    /// </summary>
+    private static UIFrame ReadFrame(Attributes reader, UIPlace place, bool height = true)
+    {
+        if (place.IsStacked)
+            return new UIFrame(0, 0, reader.Number("width"), height ? reader.Number("height") : null, null);
+
         var left = reader.Number("edgeOffsetLeft");
         var right = reader.Number("edgeOffsetRight");
         var top = reader.Number("edgeOffsetTop");
         var bottom = reader.Number("edgeOffsetBottom");
+        var centerX = reader.Number("centerOffsetX");
+        var centerY = reader.Number("centerOffsetY");
+
+        // Something is either centered on an axis or held to its edges.
+        if (centerX is not null && (left ?? right) is not null)
+            throw reader.Conflicting("centerOffsetX", left is not null ? "edgeOffsetLeft" : "edgeOffsetRight");
+        if (centerY is not null && (top ?? bottom) is not null)
+            throw reader.Conflicting("centerOffsetY", top is not null ? "edgeOffsetTop" : "edgeOffsetBottom");
+
         var offsets = left is not null || right is not null || top is not null || bottom is not null
             ? new UIEdgeOffsets(left, right, top, bottom)
             : null;
-
         return new UIFrame(
-            reader.RequiredNumber("x"), reader.RequiredNumber("y"), reader.Number("width"), reader.Number("height"),
-            offsets);
+            reader.RequiredNumber("x"), reader.RequiredNumber("y"), reader.Number("width"), height ? reader.Number("height") : null,
+            offsets, centerX, centerY);
+    }
+
+    /// <summary>Reads a box, which has a frame of its own or a stack to go around, and never both.</summary>
+    private static UIBox ReadBox(Attributes reader, int line, UIPlace place)
+    {
+        var name = reader.RequiredString("name");
+        var style = reader.String("style");
+        if (reader.String("around") is not { } around)
+        {
+            if (reader.String("padding") is not null)
+                throw new UIScriptException($"\"{name}\" has padding, which is only for a box around a stack.", line);
+            return new UIBox(name, line, place, style, ReadFrame(reader, place), null, 0);
+        }
+
+        foreach (var attribute in GridPlacedAttributes)
+        {
+            if (reader.String(attribute) is not null)
+                throw new UIScriptException($"\"{name}\" is around a stack, which gives it its place and size, so it can't have {attribute}.", line);
+        }
+
+        var padding = reader.Number("padding") ?? 0;
+        return padding >= 0
+            ? new UIBox(name, line, place, style, null, around, padding)
+            : throw reader.Invalid("padding", reader.String("padding")!);
+    }
+
+    private static UIStack ReadStack(Attributes reader, UIStackAxis axis, int line, UIPlace place)
+    {
+        var name = reader.RequiredString("name");
+        var spacing = reader.Number("spacing") ?? UIStack.DefaultSpacing;
+        if (spacing < 0)
+            throw reader.Invalid("spacing", reader.String("spacing")!);
+
+        // Only a row has shorter contents to line up, so a column's align is listed as ignored.
+        var alignment = axis == UIStackAxis.Horizontal
+            ? reader.Enum("align", ParseStackAlignment) ?? UIStackAlignment.Top
+            : UIStackAlignment.Top;
+        return new UIStack(name, line, place, axis, spacing, alignment, ReadFrame(reader, place, height: false));
     }
 
     /// <summary>
-    /// Reads a control. One in <paramref name="grid"/> has no frame of its own: it takes the cell's size at 0, 0, and is
-    /// refused with a position, size, or edge offset, since its cell places it.
+    /// Reads a control. One in <paramref name="grid"/> has no frame of its own: it takes the cell's size at 0, 0.
     /// </summary>
-    private static UIControl ReadControl(UIControlType type, Attributes reader, int line, UIGridLayout? grid = null)
+    private static UIControl ReadControl(UIControlType type, Attributes reader, int line, UIPlace place, UIGridLayout? grid = null)
     {
         var name = reader.RequiredString("name");
-        if (grid is not null)
-        {
-            foreach (var attribute in GridPlacedAttributes)
-            {
-                if (reader.String(attribute) is not null)
-                    throw new UIScriptException(
-                        $"\"{name}\" is in a grid, which places it in a cell, so it can't have {attribute}.", line);
-            }
-        }
 
         // Read, so they aren't listed as ignored, and refused: ignoring them would leave a button that does nothing.
         if (reader.String("scrolls") is not null || reader.String("direction") is not null)
@@ -991,23 +1249,26 @@ public sealed class UIScript
         return new UIControl(
             name,
             type,
-            grid is null ? ReadFrame(reader) : new UIFrame(0, 0, grid.CellWidth, grid.CellHeight, null),
+            grid is null ? ReadFrame(reader, place) : new UIFrame(0, 0, grid.CellWidth, grid.CellHeight, null),
             line,
+            place,
             LegacyId: reader.Integer("legacyID"),
             Style: reader.String("style"),
             Text: reader.Text("text", "string"),
             Placeholder: reader.Text("placeholder", "placeholderString"),
             Image: reader.String("image"),
+            CheckedImage: reader.String("checkedImage"),
             Tooltip: reader.String("tooltip"),
             MaximumLength: reader.Integer("maximumLength"),
             IsReadOnly: reader.Boolean("readOnly") ?? false,
             IsSecure: reader.Boolean("secure") ?? false,
             IsSelectable: reader.Boolean("selectable") ?? false,
-            Alignment: reader.Enum("alignment", ParseAlignment) ?? UITextAlignment.Left,
+            Alignment: reader.Enum("alignment", ParseAlignment)
+                ?? (type == UIControlType.Button ? UITextAlignment.Center : UITextAlignment.Left),
+            Overflow: reader.Enum("overflow", ParseOverflow),
             ValueRange: range,
             Step: reader.Number("step"),
             Follows: reader.Boolean("follows") ?? false,
-            Pane: reader.String("pane"),
             Grid: type == UIControlType.Grid ? ReadGrid(reader, name, line) : null);
     }
 
@@ -1015,7 +1276,7 @@ public sealed class UIScript
     /// A menu as it's read, before it's built: what it holds in document order, each an entry or a submenu, whether
     /// it holds them nested, and whether it's itself a submenu.
     /// </summary>
-    private sealed record MenuDraft(string Name, string Title, char? Hotkey, int Line, UIMenuRole? Role, bool IsSubmenu)
+    private sealed record MenuDraft(string Name, string Title, char? Hotkey, int Line, UIMenuRole? Role, bool IsSubmenu, string? TitleString)
     {
         public List<object> Contents { get; } = [];
 
@@ -1095,7 +1356,7 @@ public sealed class UIScript
                 if (content is MenuDraft inner)
                 {
                     var submenu = Build(inner);
-                    entry = new UIMenuEntry(submenu.Name, submenu.Title, submenu.Hotkey, null, submenu.Line, submenu);
+                    entry = new UIMenuEntry(submenu.Name, submenu.Title, submenu.Hotkey, null, submenu.Line, submenu, submenu.TitleString);
                 }
                 else
                 {
@@ -1107,7 +1368,7 @@ public sealed class UIScript
                 entries.Add(entry);
             }
 
-            return new UIMenu(draft.Name, draft.Title, draft.Hotkey, entries, draft.Line, draft.Role);
+            return new UIMenu(draft.Name, draft.Title, draft.Hotkey, entries, draft.Line, draft.Role, draft.TitleString);
         }
     }
 
@@ -1138,13 +1399,19 @@ public sealed class UIScript
 
         if (Window.Role == UIWindowRole.Panel)
             ValidatePanel();
+        if (Window.Role == UIWindowRole.Drawer)
+            ValidateDrawer();
+        if (Window.Role == UIWindowRole.Shell && TitleField is { } shellTitle)
+            throw new UIScriptException("A shell has no title, so no title field.", shellTitle.Line);
+        if (Window.Style is { } background && !HasStyle(background))
+            throw new UIScriptException($"<{Window.Role}> has style=\"{background}\", which isn't declared.");
         if (StatusItem is { } status)
             ValidateStatusItem(status);
 
         if (Sidebar is { Width: <= 0 } narrow)
             throw new UIScriptException($"The sidebar \"{narrow.Name}\" needs a positive width.", narrow.Line);
 
-        // Controls, visuals, menu items, toolbar items, the title field, and the sidebar share names, since events
+        // Everything on the interface, containers and all, menu items, toolbar items, the title field, and the sidebar share names, since events
         // and the host refer to them by name.
         HashSet<string> names = [];
         if (StatusItem is { } statusItem)
@@ -1161,6 +1428,14 @@ public sealed class UIScript
         {
             Unique(names, control.Name, control.Line);
         }
+        foreach (var box in Boxes)
+            Unique(names, box.Name, box.Line);
+        foreach (var stack in Stacks)
+            Unique(names, stack.Name, stack.Line);
+        foreach (var scroll in Scrolls)
+            Unique(names, scroll.Name, scroll.Line);
+        foreach (var form in Forms)
+            Unique(names, form.Name, form.Line);
         foreach (var pane in Panes)
             Unique(names, pane.Name, pane.Line);
         foreach (var tab in Tabs)
@@ -1206,8 +1481,16 @@ public sealed class UIScript
 
         foreach (var visual in Visuals)
         {
-            if (!HasImage(visual.Image))
-                throw Unknown(visual.Name, "image", visual.Image, visual.Line);
+            if (visual.Image is { } image)
+            {
+                if (!HasImage(image))
+                    throw Unknown(visual.Name, "image", image, visual.Line);
+            }
+            else if (visual.Frame.Height is null || (visual.Frame.Width is null && !visual.Place.IsStacked))
+            {
+                throw new UIScriptException($"\"{visual.Name}\" has no image to take its size from, so it needs a width and a height.", visual.Line);
+            }
+
             ValidateFrame(visual.Frame, visual.Name, visual.Line);
         }
 
@@ -1217,8 +1500,77 @@ public sealed class UIScript
             throw new UIScriptException(
                 $"The sidebar \"{lonely.Name}\" lists the document's panes, so it needs at least one <Pane>.", lonely.Line);
 
+        foreach (var box in Boxes)
+            ValidateBox(box);
+        foreach (var stack in Stacks)
+        {
+            // The outermost stack's width is what the rest divide up.
+            if (!stack.Place.IsStacked && !HasWidth(stack.Frame))
+                throw new UIScriptException(
+                    $"\"{stack.Name}\" needs a width, or both edgeOffsetLeft and edgeOffsetRight. Only a stack in another stack can go without.", stack.Line);
+            ValidateFrame(stack.Frame, stack.Name, stack.Line);
+        }
+
+        foreach (var scroll in Scrolls)
+        {
+            if (!HasWidth(scroll.Frame) || !HasHeight(scroll.Frame))
+                throw new UIScriptException(
+                    $"\"{scroll.Name}\" needs a width and a height, or both edge offsets in place of one.", scroll.Line);
+            ValidateFrame(scroll.Frame, scroll.Name, scroll.Line);
+        }
+
+        foreach (var form in Forms)
+            ValidateForm(form);
         foreach (var control in Controls)
             ValidateControl(control);
+    }
+
+    private static bool HasWidth(UIFrame frame) =>
+        frame.Width is not null || frame.EdgeOffsets is { Left: not null, Right: not null };
+
+    private static bool HasHeight(UIFrame frame) =>
+        frame.Height is not null || frame.EdgeOffsets is { Top: not null, Bottom: not null };
+
+    private void ValidateBox(UIBox box)
+    {
+        if (box.Style is { } style && !HasStyle(style))
+            throw Unknown(box.Name, "style", style, box.Line);
+        if (box.Frame is { } frame)
+        {
+            if (frame.Width is null || frame.Height is null)
+                throw new UIScriptException($"\"{box.Name}\" needs a width and a height, or a stack to go around.", box.Line);
+            ValidateFrame(frame, box.Name, box.Line);
+            return;
+        }
+
+        var stack = Stacks.FirstOrDefault(each => each.Name == box.Around)
+            ?? throw new UIScriptException($"\"{box.Name}\" is around \"{box.Around}\", which isn't a stack.", box.Line);
+
+        // It would move with the stack and still draw outside the page's room, or the reverse.
+        if (stack.Place.Scroll != box.Place.Scroll)
+            throw new UIScriptException(
+                $"\"{box.Name}\" is around \"{stack.Name}\", so both have to be on the same scrolling page, or neither on one.", box.Line);
+    }
+
+    /// <summary>
+    /// A form's buttons are its own, whatever they're in. Enter and Escape are only a form's in what the player is
+    /// asked to answer, so one that's always there, or that opens over the game, can't have them.
+    /// </summary>
+    private void ValidateForm(UIForm form)
+    {
+        bool IsOwnButton(string name) => Controls.Any(control =>
+            control.Name == name && control.Type == UIControlType.Button && control.Place.Form == form.Name);
+
+        foreach (var (attribute, button) in new[] { ("submit", form.Submit), ("default", form.Default), ("cancel", form.Cancel) })
+        {
+            if (button is null)
+                continue;
+            if (attribute != "submit" && (Window.Role is UIWindowRole.Panel or UIWindowRole.Drawer || Window is { Role: UIWindowRole.Shell, IsModal: false }))
+                throw new UIScriptException(
+                    $"The form \"{form.Name}\" can't have {attribute}: Enter and Escape are the game's in a panel, a drawer, or a shell that isn't modal.", form.Line);
+            if (!IsOwnButton(button))
+                throw new UIScriptException($"The form \"{form.Name}\" has {attribute}=\"{button}\", which isn't a button in it.", form.Line);
+        }
     }
 
     private void ValidateControl(UIControl control)
@@ -1230,8 +1582,8 @@ public sealed class UIScript
             throw Unknown(name, "pane", pane, line);
 
         var takesText = type is UIControlType.TextField or UIControlType.TextArea;
-        if (control.Placeholder is not null && !takesText)
-            throw OnlyFor(name, "placeholder", "a TextField or TextArea", line);
+        if (control.Placeholder is not null && !takesText && type != UIControlType.Popup)
+            throw OnlyFor(name, "placeholder", "a TextField, TextArea, or Popup", line);
         if (control.MaximumLength is { } maximumLength && (maximumLength <= 0 || !takesText))
             throw new UIScriptException($"\"{name}\" can't have maximumLength {maximumLength}; only a TextField or TextArea takes one, and it must be positive.", line);
         if (control.IsReadOnly && !takesText)
@@ -1256,17 +1608,11 @@ public sealed class UIScript
         if (control.Style is { } style && !HasStyle(style))
             throw Unknown(name, "style", style, line);
 
-        if (control.Image is { } image)
-        {
-            if (type != UIControlType.Button)
-                throw OnlyFor(name, "image", "a Button", line);
-            if (!HasImage(image))
-                throw Unknown(name, "image", image, line);
-        }
-        else if (control.Frame.Width is null || control.Frame.Height is null)
-        {
-            throw new UIScriptException($"\"{name}\" needs a width and a height.", line);
-        }
+        ValidateImages(control);
+        if (control.Overflow is { } overflow
+            && !(type is UIControlType.Text or UIControlType.FormattedText || (type == UIControlType.Button && overflow == UITextOverflow.Shorten)))
+            throw new UIScriptException(
+                $"\"{name}\" can't have that overflow; a Text or FormattedText takes wrap or shorten, and a Button shorten.", line);
 
         if (control.Text is { IsReference: true } text && !Strings.ContainsKey(text.Value))
             throw Unknown(name, "text", text.Value, line);
@@ -1275,10 +1621,11 @@ public sealed class UIScript
         if (control.Tooltip is { } tooltip && !Strings.ContainsKey(tooltip))
             throw Unknown(name, "tooltip", tooltip, line);
 
-        // A grid doesn't scroll, so every control it holds needs a cell, at the size the document gives it.
-        if (control.Grid is { } grid)
+        // A grid doesn't scroll, so every control it holds needs a cell, at the size the document gives it. One in a stack
+        // can leave its size to the stack, which makes room for them all.
+        if (control is { Grid: { } grid, Frame: { Width: { } width, Height: { } height } })
         {
-            var fits = grid.Capacity(control.Frame.Width ?? 0, control.Frame.Height ?? 0);
+            var fits = grid.Capacity(width, height);
             if (grid.Contents.Count > fits)
                 throw new UIScriptException(
                     $"The grid \"{name}\" holds {grid.Contents.Count} controls, but its cells fit {fits}. A grid doesn't scroll, so make it larger or its cells smaller.",
@@ -1286,6 +1633,35 @@ public sealed class UIScript
         }
 
         ValidateFrame(control.Frame, name, line);
+    }
+
+    /// <summary>
+    /// A control's images, and that it has a size. Only a button's image can give it one, since a checkbox's is its box
+    /// without the label. In a stack, only a height is needed, and not even that where the contents have one.
+    /// </summary>
+    private void ValidateImages(UIControl control)
+    {
+        var (name, type, line) = (control.Name, control.Type, control.Line);
+        if (control.Image is not null && type is not (UIControlType.Button or UIControlType.Checkbox))
+            throw OnlyFor(name, "image", "a Button or Checkbox", line);
+        if (control.CheckedImage is not null && type != UIControlType.Checkbox)
+            throw OnlyFor(name, "checkedImage", "a Checkbox", line);
+        if (type == UIControlType.Checkbox && (control.Image is null) != (control.CheckedImage is null))
+            throw new UIScriptException($"\"{name}\" needs both image and checkedImage, or neither.", line);
+        foreach (var (attribute, value) in new[] { ("image", control.Image), ("checkedImage", control.CheckedImage) })
+        {
+            if (value is not null && !HasImage(value))
+                throw Unknown(name, attribute, value, line);
+        }
+
+        if (type == UIControlType.Button && control.Image is not null)
+            return;
+        var stacked = control.Place.IsStacked;
+        if (control.Frame.Width is null && !stacked)
+            throw new UIScriptException($"\"{name}\" needs a width and a height.", line);
+        var hasOwnHeight = type is UIControlType.Text or UIControlType.FormattedText or UIControlType.Grid;
+        if (control.Frame.Height is null && !(stacked && hasOwnHeight))
+            throw new UIScriptException(stacked ? $"\"{name}\" needs a height." : $"\"{name}\" needs a width and a height.", line);
     }
 
     private static void ValidateFrame(UIFrame frame, string owner, int line)
@@ -1311,7 +1687,14 @@ public sealed class UIScript
 
     /// <summary>What a control in a grid can't have, since its cell places it.</summary>
     public static readonly IReadOnlyList<string> GridPlacedAttributes =
-        ["x", "y", "width", "height", "edgeOffsetLeft", "edgeOffsetRight", "edgeOffsetTop", "edgeOffsetBottom"];
+        ["x", "y", "width", "height", "edgeOffsetLeft", "edgeOffsetRight", "edgeOffsetTop", "edgeOffsetBottom", "centerOffsetX", "centerOffsetY"];
+
+    /// <summary>What something in a stack can't have, since the stack places it. It can still ask for a size.</summary>
+    public static readonly IReadOnlyList<string> StackPlacedAttributes =
+        ["x", "y", "edgeOffsetLeft", "edgeOffsetRight", "edgeOffsetTop", "edgeOffsetBottom", "centerOffsetX", "centerOffsetY"];
+
+    /// <summary>What something on a scrolling page can't have, since the page has no bottom, and so no middle, of its own.</summary>
+    public static readonly IReadOnlyList<string> PagePlacedAttributes = ["edgeOffsetBottom", "centerOffsetY"];
 
     /// <summary>A grid's cells: their size and the room between them. Its controls join it as they're read.</summary>
     private static UIGridLayout ReadGrid(Attributes reader, string name, int line)
@@ -1342,6 +1725,7 @@ public sealed class UIScript
             reader.StyleColor(Name("highlightedTextColor")),
             reader.StyleColor(Name("disabledTextColor")),
             reader.StyleColor(Name("backgroundColor")),
+            reader.StyleColor(Name("selectedBackgroundColor")),
             reader.StyleColor(Name("borderColor")),
             reader.StyleColor(Name("fillColor")));
     }
@@ -1366,6 +1750,8 @@ public sealed class UIScript
         "inputBackground" => UIColorRole.InputBackground,
         "border" => UIColorRole.Border,
         "selection" => UIColorRole.Selection,
+        "good" => UIColorRole.Good,
+        "warning" => UIColorRole.Warning,
         _ => null,
     };
 
@@ -1382,6 +1768,7 @@ public sealed class UIScript
     {
         "interface" => UIFont.Interface,
         "monospace" => UIFont.Monospace,
+        "title" => UIFont.Title,
         _ => null,
     };
 
@@ -1390,6 +1777,21 @@ public sealed class UIScript
         "left" => UITextAlignment.Left,
         "center" => UITextAlignment.Center,
         "right" => UITextAlignment.Right,
+        _ => null,
+    };
+
+    private static UITextOverflow? ParseOverflow(string value) => value switch
+    {
+        "wrap" => UITextOverflow.Wrap,
+        "shorten" => UITextOverflow.Shorten,
+        _ => null,
+    };
+
+    private static UIStackAlignment? ParseStackAlignment(string value) => value switch
+    {
+        "top" => UIStackAlignment.Top,
+        "center" => UIStackAlignment.Center,
+        "bottom" => UIStackAlignment.Bottom,
         _ => null,
     };
 
@@ -1497,6 +1899,14 @@ public sealed class UIScript
                 $"<{element.Name}> can't have both {literal} and {reference}; use one.", element.Line),
         };
 
+        /// <summary>A menu's or menu item's title, or the name of the string it comes from and an empty title.</summary>
+        public (string Title, string? String) Title() => Text("title", "string") switch
+        {
+            { IsReference: false } title => (title.Value, null),
+            { } name => ("", name.Value),
+            null => throw Missing("title"),
+        };
+
         public char? Hotkey(string attribute)
         {
             if (String(attribute) is not { } value)
@@ -1543,6 +1953,9 @@ public sealed class UIScript
 
         public UIScriptException Invalid(string attribute, string value) =>
             new($"<{element.Name}> has {attribute}=\"{value}\", which isn't a valid value.", element.Line);
+
+        public UIScriptException Conflicting(string attribute, string other) =>
+            new($"<{element.Name}> can't have both {attribute} and {other}; use one.", element.Line);
 
         /// <summary>The attributes nothing read, sorted by name, as Hudini lists them.</summary>
         public IEnumerable<UIIgnoredAttribute> Unused()

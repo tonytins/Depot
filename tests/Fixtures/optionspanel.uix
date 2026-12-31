@@ -10,27 +10,27 @@
   <String name="moveLotText" table="DemoText:3" index="5"/>
   <String name="accentText" table="DemoText:3" index="6"/>
   <String name="accentTip" table="DemoText:3" index="7"/>
-  <String name="notesPrompt" table="DemoText:3" index="8"/>
+  <String name="notesText" table="DemoText:3" index="8"/>
+  <String name="notesPrompt" table="DemoText:3" index="9"/>
 
-  <!-- Roles follow the theme, so the Accent Color button recolors these. -->
-  <Style name="heading" textColor="accent" fontSize="title"/>
-  <Style name="label" textColor="accent" fontSize="caption"/>
-  <Style name="notes" font="monospace" fontSize="12"/>
+  <Style name="notes" backgroundColor="inputBackground" font="monospace" fontSize="body"/>
 
-  <Text name="titleLabel" x="180" y="14" width="300" height="18" style="heading" string="title"/>
+  <Text name="titleLabel" x="180" y="12" width="300" height="22" style="lead" string="title"/>
+  <Box name="volumes" x="180" y="44" width="444" height="84" style="box"/>
 
-  <Text name="musicLabel" x="180" y="50" width="100" height="14" style="label" string="musicText"/>
-  <Slider name="music" x="290" y="50" width="260" height="14" maxValue="100" tooltip="volumeTip"/>
-  <Text name="musicValue" x="562" y="50" width="60" height="14" style="label"/>
+  <!-- The sliders take the accent, so the Accent Color button recolors them. -->
+  <Text name="musicLabel" x="196" y="57" width="80" height="16" string="musicText"/>
+  <Slider name="music" x="290" y="58" width="250" height="14" maxValue="100" tooltip="volumeTip"/>
+  <Text name="musicValue" x="554" y="57" width="54" height="16" style="value" alignment="right"/>
+  <Text name="soundLabel" x="196" y="97" width="80" height="16" string="soundText"/>
+  <Slider name="sound" x="290" y="98" width="250" height="14" maxValue="100" tooltip="volumeTip"/>
+  <Text name="soundValue" x="554" y="97" width="54" height="16" style="value" alignment="right"/>
 
-  <Text name="soundLabel" x="180" y="80" width="100" height="14" style="label" string="soundText"/>
-  <Slider name="sound" x="290" y="80" width="260" height="14" maxValue="100" tooltip="volumeTip"/>
-  <Text name="soundValue" x="562" y="80" width="60" height="14" style="label"/>
-
-  <Button name="moveLot" x="660" y="50" width="120" height="24" string="moveLotText"/>
-  <Button name="accent" x="660" y="80" width="120" height="24" string="accentText" tooltip="accentTip"/>
+  <Button name="moveLot" x="644" y="44" width="146" height="38" style="button" string="moveLotText"/>
+  <Button name="accent" x="644" y="90" width="146" height="38" style="button" string="accentText" tooltip="accentTip"/>
 
   <!-- Typing reports no event, so a host reads the notes by name when it needs them. -->
-  <TextArea name="notes" x="806" y="14" width="200" height="126" style="notes"
+  <Text name="notesLabel" x="810" y="14" width="194" height="16" style="value" string="notesText"/>
+  <TextArea name="notes" x="810" y="40" width="196" height="108" style="notes"
             placeholderString="notesPrompt" maximumLength="2000"/>
 </UIScript>

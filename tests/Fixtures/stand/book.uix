@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The book, from the tutorial. The host adds a line for each thing that happens. -->
+<UIScript version="1">
+  <Window width="230" height="150"/>
+  <List name="lines" x="12" y="12" width="206" height="126"/>
+</UIScript>

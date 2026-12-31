@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What's on the screen while the stand is open, a shell under its windows: a button for the pause menu, so the menu
+     can be found without knowing the key. -->
+<UIScript version="1">
+  <Shell width="1024" height="768"/>
+
+  <Button name="pause" x="920" y="16" width="88" height="30" text="Pause" edgeOffsetTop="16" edgeOffsetRight="16"/>
+</UIScript>

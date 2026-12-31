@@ -5,14 +5,13 @@
 <UIScript version="1">
   <Window width="200" height="128"/>
 
-  <Style name="label" textColor="accent"/>
-  <Style name="residential" fillColor="#5FC46A"/>
-  <Style name="commercial" fillColor="#5B9BE0"/>
-  <Style name="industrial" fillColor="#E0C25B"/>
-  <Style name="chart" backgroundColor="#17212A" borderColor="border"/>
+  <Style name="residentialBar" fillColor="#3F9A4B"/>
+  <Style name="commercialBar" fillColor="#3A6FC4"/>
+  <Style name="industrialBar" fillColor="#C08F1E"/>
+  <Style name="chart" backgroundColor="inputBackground" borderColor="border"/>
 
   <Region name="chart" x="12" y="10" width="176" height="86"/>
-  <Text name="residentialLabel" x="31" y="104" width="20" height="14" style="label" text="R" alignment="center"/>
-  <Text name="commercialLabel" x="90" y="104" width="20" height="14" style="label" text="C" alignment="center"/>
-  <Text name="industrialLabel" x="149" y="104" width="20" height="14" style="label" text="I" alignment="center"/>
+  <Text name="residentialLabel" x="31" y="104" width="20" height="14" style="residential" text="R" alignment="center"/>
+  <Text name="commercialLabel" x="90" y="104" width="20" height="14" style="commercial" text="C" alignment="center"/>
+  <Text name="industrialLabel" x="149" y="104" width="20" height="14" style="industrial" text="I" alignment="center"/>
 </UIScript>

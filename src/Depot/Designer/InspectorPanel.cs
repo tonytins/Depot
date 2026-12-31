@@ -16,8 +16,7 @@ public sealed class InspectorPanel : StackPanel
 {
     private readonly Dictionary<string, Field> fields = new(StringComparer.Ordinal);
     private string? shownElement;
-    private bool shownInGrid;
-    private string[] shownOthers = [];
+    private string[] shownNames = [];
     private bool updating;
 
     public InspectorPanel() => Spacing = 2;
@@ -33,25 +32,27 @@ public sealed class InspectorPanel : StackPanel
 
     /// <summary>
     /// Shows an element's attributes, or nothing. Showing the same kind of element again only updates the values, so
-    /// the field being typed in keeps its place. A control <paramref name="inGrid"/> shows no frame or pane, since its
-    /// cell places it.
+    /// the field being typed in keeps its place. What's around an element decides which attributes it has: one in a
+    /// stack shows no position, for one.
     /// </summary>
-    public void Show(FlatXmlElement? element, bool inGrid = false)
+    public void Show(FlatXmlDocument? document, int? selected)
     {
-        if (element is null)
+        if (document is null || selected is not { } index)
         {
             Children.Clear();
             fields.Clear();
-            (shownElement, shownOthers) = (null, []);
+            (shownElement, shownNames) = (null, []);
             return;
         }
 
-        var listed = inGrid ? UIScriptSchema.ForControlInGrid(element.Name) : UIScriptSchema.For(element.Name);
+        var element = document.Children[index];
+        var listed = UIScriptSchema.For(document, index);
         string[] others = [.. element.Attributes.Select(pair => pair.Key).Where(name => !listed.Any(info => info.Name == name))];
-        if (element.Name != shownElement || inGrid != shownInGrid || !others.SequenceEqual(shownOthers))
+        string[] names = [.. listed.Select(info => info.Name), .. others];
+        if (element.Name != shownElement || !names.SequenceEqual(shownNames))
         {
             Build(element.Name, listed, others);
-            shownInGrid = inGrid;
+            shownNames = names;
         }
 
         updating = true;
@@ -64,7 +65,7 @@ public sealed class InspectorPanel : StackPanel
     {
         Children.Clear();
         fields.Clear();
-        (shownElement, shownOthers) = (element, others);
+        shownElement = element;
 
         Children.Add(new TextBlock { Text = $"<{element}>", FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 4) });
         foreach (var group in Enum.GetValues<UIAttributeGroup>())

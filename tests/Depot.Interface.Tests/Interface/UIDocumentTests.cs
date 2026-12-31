@@ -19,7 +19,7 @@ public sealed class UIDocumentTests : IDisposable
     public static TheoryData<string> Documents() => [.. DocumentFiles()];
 
     [Fact]
-    public void FindsHudinisExamples() => Assert.Equal(14, DocumentFiles().Count);
+    public void FindsHudinisExamples() => Assert.Equal(30, DocumentFiles().Count);
 
     [Theory]
     [MemberData(nameof(Documents))]
@@ -28,7 +28,7 @@ public sealed class UIDocumentTests : IDisposable
         var original = Path.Combine(AppContext.BaseDirectory, file);
         var copy = Path.Combine(folder, Path.GetFileName(file));
 
-        var document = UIDocument.Load(original);
+        var document = Examples.Load(file);
         document.Save(copy);
 
         Assert.True(document.IsEditable, document.Problem?.Message);
@@ -39,7 +39,7 @@ public sealed class UIDocumentTests : IDisposable
     [MemberData(nameof(Documents))]
     public void EveryElementAndAttributeIsFoundWhereItsWritten(string file)
     {
-        var document = UIDocument.Load(Path.Combine(AppContext.BaseDirectory, file));
+        var document = Examples.Load(file);
         var text = document.Text;
         var root = document.Xml!.Root.Source!;
 
@@ -163,7 +163,7 @@ public sealed class UIDocumentTests : IDisposable
     [Fact]
     public void ReadsWhatUIScriptReads()
     {
-        var document = UIDocument.Load(Path.Combine(AppContext.BaseDirectory, "Interface", "Fixtures", "Hudini", "city", "budget.uix"));
+        var document = Examples.Load(Path.Combine("Interface", "Fixtures", "Hudini", "city", "budget.uix"));
 
         Assert.NotNull(document.Script!.Control("done"));
         Assert.Equal(document.Text, document.ToString());

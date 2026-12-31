@@ -20,6 +20,11 @@ private func exampleDocuments() throws -> [URL] {
     return found.sorted { $0.path < $1.path }
 }
 
+/// The appearance in the document's own folder, which holds the styles and images it names. A `.uis` file has none.
+private func appearance(beside url: URL) -> String? {
+    url.pathExtension == "uix" ? url.deletingLastPathComponent().appendingPathComponent("appearance.xml").path : nil
+}
+
 private func frames(_ request: RenderRequest) throws -> FrameMap {
     let resolved = try request.resolve()
     let view = UIView(script: resolved.script, theme: resolved.theme)
@@ -33,7 +38,7 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     let documents = try exampleDocuments()
     #expect(documents.count >= 10, "expected Hudini's demo documents at \(examples.path)")
     for url in documents {
-        let map = try frames(RenderRequest(path: url.path, output: "unused.png"))
+        let map = try frames(RenderRequest(path: url.path, appearance: appearance(beside: url), output: "unused.png"))
         #expect(map.width >= 1 && map.height >= 1, "\(url.lastPathComponent)")
         #expect(!map.elements.isEmpty, "\(url.lastPathComponent)")
         for element in map.elements {
@@ -169,12 +174,14 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
 }
 
 @Test func titlesAndImagesDefaultToTheDocumentsFile() throws {
-    let path = examples.appendingPathComponent("city/budget.uix").path
-    let read = try RenderRequest(path: path, output: "out.png").resolve()
+    let url = examples.appendingPathComponent("city/budget.uix")
+    let path = url.path
+    let look = appearance(beside: url)
+    let read = try RenderRequest(path: path, appearance: look, output: "out.png").resolve()
     #expect(read.title == "budget")
     #expect(read.imageDirectory?.lastPathComponent == "city")
 
-    let titled = try RenderRequest(path: path, title: "Budget", directory: "/tmp", output: "out.png").resolve()
+    let titled = try RenderRequest(path: path, title: "Budget", directory: "/tmp", appearance: look, output: "out.png").resolve()
     #expect(titled.title == "Budget")
     #expect(titled.imageDirectory?.path == "/tmp")
 }

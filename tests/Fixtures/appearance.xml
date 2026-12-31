@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The Sims demo's appearance, which every one of its windows is read with: periwinkle windows, in
+     steps from the panel to the page on it to the field in the page, under a deep blue title bar.
+
+     The accent isn't here, since the options panel's Accent Color button changes it. main.swift gives
+     it, along with the chosen row's color, which follows it.
+
+     Text is in Comic Neue, standing in for the Comic Sans The Sims Online used, with its bold for
+     titles. Both are under the SIL Open Font License, in fonts/OFL.txt. The monospace font is left to
+     the theme, so the demo's monospace font option still shows.
+
+     Lists and text areas get scroll bar art, in the shape The Sims Online's windows shared: wide, flat
+     21x8 arrows, and one 13x96 slider image packing the track (top three-quarters) and the thumb
+     (bottom quarter). See docs/design/2026-11-26-packed-scroll-bar.md. The demo ships no art:
+     makePlaceholderTexture in main.swift draws plain placeholders for these paths. A game points `path`
+     at its own files, or uses `assetID`. Find a Lot overrides the slider by defining its own
+     scrollSlider image. -->
+<Appearance version="1">
+  <Theme panel="#B3BCEA" panelBottom="#9FAAE0" page="#C6CEF3" inputBackground="#F4F6FF" border="#5A64B0"
+         text="#1C2257" secondaryText="#2E3576"
+         titleBar="#5560BC" titleBarBottom="#434DA6" titleText="#FFFFFF"
+         backTitleBar="#B3BCEA" backTitleText="#2E3576"
+         overlay="#14184080" error="#7D0D17" good="#0F4A22"
+         largeTitleSize="20" cornerRadius="10" fontSpacing="0"/>
+
+  <Image name="scrollUp" path="scroll/up.png" stateCount="4"/>
+  <Image name="scrollDown" path="scroll/down.png" stateCount="4"/>
+  <Image name="scrollSlider" path="scroll/slider.png"/>
+  <ScrollBar up="scrollUp" down="scrollDown" slider="scrollSlider"/>
+
+  <Font name="comicNeue" path="fonts/ComicNeue-Regular.ttf" size="32"/>
+  <Font name="comicNeueBold" path="fonts/ComicNeue-Bold.ttf" size="32"/>
+  <Fonts default="comicNeue" title="comicNeueBold"/>
+
+  <!-- One of these leads each panel. The rest of what they say uses Hudini's ready-made value, dim,
+       good, and warning styles. -->
+  <Style name="lead" textColor="text" font="title" fontSize="largeTitle"/>
+  <Style name="small" textColor="secondaryText" fontSize="caption"/>
+
+  <!-- The page a panel's rows sit on, with no line around it. -->
+  <Style name="box" backgroundColor="#C6CEF3" borderColor="#C6CEF3"/>
+
+  <!-- Buttons. primary is a window's way on, and a chosen button fills with the accent by itself. -->
+  <Style name="button" textColor="text" disabledTextColor="#8C95CC" backgroundColor="inputBackground" borderColor="border" fontSize="body"/>
+  <Style name="primary" textColor="highlightedText" backgroundColor="accent" borderColor="accent" font="title" fontSize="body"/>
+</Appearance>

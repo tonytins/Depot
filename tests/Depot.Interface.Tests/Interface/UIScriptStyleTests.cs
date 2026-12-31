@@ -48,7 +48,8 @@ public sealed class UIScriptStyleTests
     {
         var style = Style("""
             textColor="#202020" darkTextColor="#E0E0E0" darkSelectedTextColor="text" darkHighlightedTextColor="accent"
-            darkDisabledTextColor="disabledText" darkBackgroundColor="panel" darkBorderColor="border" darkFillColor="#102030"
+            darkDisabledTextColor="disabledText" darkBackgroundColor="panel" darkSelectedBackgroundColor="good" darkBorderColor="warning"
+            darkFillColor="#102030"
             """);
 
         Assert.Equal(UIStyleColor.Literal(new UIColor(0x20, 0x20, 0x20)), style.Colors.Text);
@@ -59,7 +60,8 @@ public sealed class UIScriptStyleTests
                 UIStyleColor.FromRole(UIColorRole.Accent),
                 UIStyleColor.FromRole(UIColorRole.DisabledText),
                 UIStyleColor.FromRole(UIColorRole.Panel),
-                UIStyleColor.FromRole(UIColorRole.Border),
+                UIStyleColor.FromRole(UIColorRole.Good),
+                UIStyleColor.FromRole(UIColorRole.Warning),
                 UIStyleColor.Literal(new UIColor(0x10, 0x20, 0x30))),
             style.Dark);
     }

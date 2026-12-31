@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The tutorial's look, for day and evening. -->
+<Appearance version="1">
+  <Theme cornerRadius="12"/>
+  <Theme mode="light" accent="#2F6B3A" panel="#FFF9E3" page="#FFFFFF"
+         inputBackground="#FFFFFF" border="#CDB673" text="#3A2E12"
+         secondaryText="#6B5A2E" titleBar="#F6D65B"/>
+  <Theme mode="dark" accent="#F2CF4A" panel="#2B2A1F" page="#353324"
+         inputBackground="#1E1D15" border="#5C5738" text="#FBF3D6"
+         secondaryText="#C4B98F" titleBar="#45401F"/>
+
+  <Style name="till" textColor="accent" font="title" fontSize="largeTitle"/>
+</Appearance>

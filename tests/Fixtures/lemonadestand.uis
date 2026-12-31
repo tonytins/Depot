@@ -29,7 +29,7 @@
 	<SetControlProperties "StandOpenArt"    image="StandOpenImg"   position=(296,6) size=(90,104)>
 	<SetControlProperties "StandClosedArt"  image="StandClosedImg" position=(296,6) size=(90,104)>
 
-	<Begin><SetSharedProperties font=12 color=(255,249,157)>
+	<Begin><SetSharedProperties font=12 color=(28,34,87)>
 
 		<AddText "PriceLabel"    id=1 position=(8,6)    size=(50,16) text="PriceLabelText">
 		<AddText "PriceValue"    id=3 position=(218,6)  size=(70,16)>
@@ -46,6 +46,6 @@
 	<AddButton "RestockButton" id=8 position=(114,56) size=(96,24) text="RestockText" font=12 tooltip="RestockTip">
 
 	<AddTextEdit "SignEntry" id=10 position=(60,88) size=(228,22) capacity=30 font=12
-		color=(255,249,157) backColor=(0,0,0) tooltip="SignTip">
+		color=(28,34,87) backColor=(244,246,255) tooltip="SignTip">
 
 <End>

@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The credits, a second shell, which takes the main menu's place. Its toolbar items switch its tabs, in
+     a bar along the top, as a window's do in its title bar. The page keeps its width in the middle of the
+     screen, and grows down it. The host fills in the font's license from its file. -->
+<UIScript version="1">
+  <Shell width="1024" height="768" minWidth="640" minHeight="420" modal="true"/>
+
+  <ToolbarItem name="peopleTab" title="People" tab="people"/>
+  <ToolbarItem name="librariesTab" title="Libraries" tab="libraries"/>
+  <ToolbarItem name="licenseTab" title="Font License" tab="license"/>
+
+  <Box name="page" x="212" y="24" width="600" height="642" style="page"
+       centerOffsetX="0" edgeOffsetTop="24" edgeOffsetBottom="72"/>
+
+  <Tab name="people">
+    <VStack name="peopleList" x="236" y="48" width="552" spacing="16" centerOffsetX="0">
+      <VStack name="madeBy" spacing="4">
+        <Text name="madeByHeading" style="heading" text="Hudini and its demos"/>
+        <Text name="madeByNames" style="figure" text="Tony Bark"/>
+      </VStack>
+      <VStack name="figtree" spacing="4">
+        <Text name="figtreeHeading" style="heading" text="Figtree, the font you're reading"/>
+        <Text name="figtreeNames" style="figure" text="Erik Kennedy"/>
+      </VStack>
+      <VStack name="comicNeue" spacing="4">
+        <Text name="comicNeueHeading" style="heading" text="Comic Neue, the font of the Sims style demo"/>
+        <Text name="comicNeueNames" style="figure" text="Craig Rozynski and Hrant Papazian"/>
+      </VStack>
+    </VStack>
+  </Tab>
+  <Tab name="libraries">
+    <VStack name="libraryList" x="236" y="48" width="552" spacing="16" centerOffsetX="0">
+      <VStack name="raylib" spacing="4">
+        <Text name="raylibHeading" style="heading" text="raylib"/>
+        <Text name="raylibAbout" style="figure" overflow="wrap" text="Opens the window, draws everything in it, and hears the mouse and the keyboard."/>
+      </VStack>
+      <VStack name="raylibSwift" spacing="4">
+        <Text name="raylibSwiftHeading" style="heading" text="raylib-swift"/>
+        <Text name="raylibSwiftAbout" style="figure" overflow="wrap" text="Lets Swift call raylib."/>
+      </VStack>
+      <VStack name="swiftCST" spacing="4">
+        <Text name="swiftCSTHeading" style="heading" text="SwiftCST"/>
+        <Text name="swiftCSTAbout" style="figure" overflow="wrap" text="Reads the string tables some of the demos take their words from."/>
+      </VStack>
+    </VStack>
+  </Tab>
+  <Tab name="license">
+    <TextArea name="licenseText" x="228" y="40" width="568" height="610" readOnly="true"
+              centerOffsetX="0" edgeOffsetTop="40" edgeOffsetBottom="88"/>
+  </Tab>
+
+  <Form name="leave" cancel="back">
+    <Button name="back" x="452" y="690" width="120" height="32" style="primary" text="Back"
+            centerOffsetX="0" edgeOffsetBottom="20"/>
+  </Form>
+</UIScript>

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The strip that chooses what the control panel shows. The host draws it over the lot, at the
+     bottom left, and selects the button of the mode that's showing. -->
+<UIScript version="1">
+  <Window width="252" height="44"/>
+
+  <Button name="live" x="6" y="6" width="78" height="32" style="button" text="Live"/>
+  <Button name="stats" x="87" y="6" width="78" height="32" style="button" text="Stats"/>
+  <Button name="options" x="168" y="6" width="78" height="32" style="button" text="Options"/>
+</UIScript>

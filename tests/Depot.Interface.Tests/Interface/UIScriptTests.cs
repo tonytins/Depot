@@ -19,17 +19,24 @@ public sealed class UIScriptTests
     [MemberData(nameof(HudiniExamples))]
     public void ReadsEveryHudiniExample(string file)
     {
-        var script = UIScript.Load(Path.Combine(Fixtures, file));
+        var path = Path.Combine(Fixtures, file);
+        var script = UIScript.Parse(File.ReadAllText(path), Examples.AppearanceFor(path));
 
         Assert.Equal(1, script.Version);
         Assert.Empty(script.IgnoredAttributes);
         Assert.NotEmpty(script.Controls);
     }
 
+    private static UIScript Example(params string[] file)
+    {
+        var path = Path.Combine([Fixtures, .. file]);
+        return UIScript.Parse(File.ReadAllText(path), Examples.AppearanceFor(path));
+    }
+
     [Fact]
     public void ReadsAPanelsMinimumAsHudiniDoes()
     {
-        var script = UIScript.Load(Path.Combine(Fixtures, "city", "status.uix"));
+        var script = Example("city", "status.uix");
 
         Assert.Equal(UIWindowRole.Panel, script.Window.Role);
         Assert.Equal(UIEdge.Bottom, script.Window.Edge);
@@ -40,22 +47,26 @@ public sealed class UIScriptTests
     [Fact]
     public void ReadsTheChatDialogAsHudiniDoes()
     {
-        var script = UIScript.Load(Path.Combine(Fixtures, "chatdialog.uix"));
+        var script = Example("chatdialog.uix");
 
-        Assert.Equal(new UISize(400, 255), script.Window.Size);
+        Assert.Equal(new UISize(400, 254), script.Window.Size);
         Assert.Equal(new UISize(350, 196), script.Window.MinimumSize);
-        Assert.Equal(UIStyleColor.Literal(new UIColor(0xFF, 0xF9, 0x9D)), script.Styles["history"].Colors.Text);
-        Assert.Equal(UIStyleSize.Points(14), script.Styles["entry"].FontSize);
 
         // The history shows its own scroll bar, where a slider and two buttons were before 2026-11-24.
-        Assert.Equal(["chatHistory", "chatEntry"], script.Controls.Select(control => control.Name));
-        Assert.Equal(new UIFrame(40, 45, 340, 150, null), script.Control("chatHistory")!.Frame);
+        Assert.Equal(["chatHistory", "chatEntry", "send"], script.Controls.Select(control => control.Name));
+        Assert.Equal(new UIFrame(14, 42, 372, 158, null), script.Control("chatHistory")!.Frame);
         Assert.Equal(1, script.Control("chatHistory")!.LegacyId);
 
         var entry = script.Control("chatEntry")!;
-        Assert.Equal(UIText.Literal("Type a message..."), entry.Placeholder);
+        Assert.Equal(UIText.Literal("Type a message"), entry.Placeholder);
         Assert.Equal(120, entry.MaximumLength);
-        Assert.Equal(new UIFrame(52, 216, 299, 22, null), entry.Frame);
+        Assert.Equal(new UIFrame(14, 210, 292, 30, null), entry.Frame);
+
+        // Its style is the appearance's, and Send's is ready-made, so the document declares neither.
+        Assert.Empty(script.Styles);
+        var form = Assert.Single(script.Forms);
+        Assert.Equal(("chatForm", "send", true), (form.Name, form.Submit, form.Clears));
+        Assert.Equal("chatForm", entry.Place.Form);
     }
 
     [Fact]

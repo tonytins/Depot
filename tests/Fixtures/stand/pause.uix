@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The pause menu, a drawer. The host stops its clock while it's open. The buttons for the windows bring them back
+     to the middle, whether they were closed, dragged off, or covered. It scrolls, since the screen can be short. -->
+<UIScript version="1">
+  <Drawer width="260" height="768" minWidth="220" minHeight="120" edge="left"/>
+
+  <Scroll name="page" x="0" y="0" width="259" height="768" edgeOffsetLeft="0" edgeOffsetRight="1" edgeOffsetTop="0" edgeOffsetBottom="0">
+    <VStack name="items" x="20" y="20" width="219" spacing="10" edgeOffsetLeft="20" edgeOffsetRight="20">
+      <Text name="title" style="till" text="Paused"/>
+      <Text name="about" style="dim" overflow="wrap"/>
+      <Button name="resume" height="36" style="primary" text="Resume"/>
+      <Button name="showStand" height="36" text="Show the Stand"/>
+      <Button name="showBook" height="36" text="The Book"/>
+      <Checkbox name="evening" height="28" text="Evening"/>
+      <Button name="leave" height="36" text="Back to Demos"/>
+    </VStack>
+  </Scroll>
+</UIScript>

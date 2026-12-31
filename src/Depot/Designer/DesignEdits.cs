@@ -38,6 +38,8 @@ public static class DesignEdits
         new("Text", 100, 20, "Text"),
         new("FormattedText", 160, 40, "Formatted text"),
         new("Button", 80, 24, "Button"),
+        new("Checkbox", 120, 20, "Checkbox"),
+        new("Popup", 140, 24, null),
         new("TextField", 140, 24, null),
         new("TextArea", 180, 100, null),
         new("List", 140, 120, null),

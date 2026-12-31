@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What the city has earned, and what it's working toward, a drawer on the left. The host draws the skyline
+     behind it and the road sign, and the document puts the words on the sign. Each milestone is a card on a page
+     that scrolls between the sign and the road: a dark box until it's earned and a white one after, around the
+     same stack. The host shows one box or the other, and hides the bar or the button that doesn't apply. -->
+<UIScript version="1">
+  <Drawer width="300" height="500" minWidth="260" minHeight="240" edge="left"/>
+
+  <Style name="signName" textColor="#FFFFFF" font="title" fontSize="28"/>
+  <Style name="signFigure" textColor="#FFFFFF" font="title" fontSize="body"/>
+  <Style name="lockedCard" backgroundColor="#1B2459E8" borderColor="#A9B6E4"/>
+  <Style name="lockedName" textColor="#FFFFFF" font="title" fontSize="body"/>
+  <Style name="lockedStatus" textColor="#DCE3FA" fontSize="body"/>
+  <Style name="progress" backgroundColor="#5A659C" borderColor="#5A659C" fillColor="#FFD23F"/>
+  <Style name="earnedCard" backgroundColor="#FFFFFF" borderColor="#17633A"/>
+  <Style name="earnedName" textColor="#17633A" font="title" fontSize="body"/>
+  <Style name="earnedStatus" textColor="#3B5546" fontSize="body"/>
+  <Style name="build" textColor="#FFFFFF" highlightedTextColor="#FFD23F" disabledTextColor="#D3E2D9" backgroundColor="#17633A" borderColor="#17633A" font="title" fontSize="body"/>
+
+  <Region name="sign" x="20" y="14" width="260" height="92" edgeOffsetLeft="20" edgeOffsetRight="20"/>
+  <Text name="cityName" x="32" y="28" width="236" height="32" edgeOffsetLeft="32" edgeOffsetRight="32" style="signName" alignment="center" overflow="shorten"/>
+  <Text name="population" x="32" y="72" width="236" height="16" edgeOffsetLeft="32" edgeOffsetRight="32" style="signFigure" alignment="center"/>
+
+  <Scroll name="page" x="0" y="114" width="300" height="334" edgeOffsetLeft="0" edgeOffsetRight="1" edgeOffsetTop="114" edgeOffsetBottom="52">
+    <Box name="clockTowerLocked" around="clockTower" padding="12" style="lockedCard"/>
+    <Box name="clockTowerEarned" around="clockTower" padding="12" style="earnedCard"/>
+    <Box name="gardenLocked" around="garden" padding="12" style="lockedCard"/>
+    <Box name="gardenEarned" around="garden" padding="12" style="earnedCard"/>
+    <Box name="stadiumLocked" around="stadium" padding="12" style="lockedCard"/>
+    <Box name="stadiumEarned" around="stadium" padding="12" style="earnedCard"/>
+    <Box name="seaportLocked" around="seaport" padding="12" style="lockedCard"/>
+    <Box name="seaportEarned" around="seaport" padding="12" style="earnedCard"/>
+
+    <VStack name="cards" x="32" y="18" width="236" spacing="34" edgeOffsetLeft="32" edgeOffsetRight="31">
+      <VStack name="clockTower" spacing="8">
+        <Text name="clockTowerName"/>
+        <Text name="clockTowerStatus"/>
+        <ProgressBar name="clockTowerProgress" height="6" style="progress"/>
+        <Button name="clockTowerBuild" height="26" style="build" text="Build Clock Tower"/>
+      </VStack>
+      <VStack name="garden" spacing="8">
+        <Text name="gardenName"/>
+        <Text name="gardenStatus"/>
+        <ProgressBar name="gardenProgress" height="6" style="progress"/>
+        <Button name="gardenBuild" height="26" style="build" text="Build Botanic Garden"/>
+      </VStack>
+      <VStack name="stadium" spacing="8">
+        <Text name="stadiumName"/>
+        <Text name="stadiumStatus"/>
+        <ProgressBar name="stadiumProgress" height="6" style="progress"/>
+        <Button name="stadiumBuild" height="26" style="build" text="Build Stadium"/>
+      </VStack>
+      <VStack name="seaport" spacing="8">
+        <Text name="seaportName"/>
+        <Text name="seaportStatus"/>
+        <ProgressBar name="seaportProgress" height="6" style="progress"/>
+        <Button name="seaportBuild" height="26" style="build" text="Build Seaport"/>
+      </VStack>
+    </VStack>
+  </Scroll>
+</UIScript>

@@ -4,17 +4,20 @@ Depot's tests read these: `Depot.Interface.Tests` reads every `.uix` and `appear
 tests draw every `.uix` and `.uis` file. They're covered by Hudini's BSD 3-Clause license, in [LICENSE](./LICENSE),
 not by Depot's GPL.
 
-The `.uix` files are Hudini's examples (`Demo/Sources/hudini-demo/Resources/` and its `city/` folder, Hudini
-commit `b4378f6`, and `city/tools.uix` from `4287c86`), which follow the
-[UIScript spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md), which Hudini keeps. Their lists
-and text areas show their own scroll bars, with no slider or buttons beside them to scroll them, and their sliders
-choose values. `city/tools.uix` holds a `<Grid>` of buttons, as grids are since 2026-12-10.
+The `.uix` files are Hudini's examples, from `Demo/Sources/hudini-demo/Resources/` at Hudini commit `a16839a`. They
+follow the [UIScript spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md), which Hudini keeps.
+Each folder is one of the demo's games, and its `appearance.xml` is the one its documents are read with, since they
+name styles and images from it:
 
-`pearos/appearance.xml` and `opal/appearance.xml` are the appearances of Hudini's PearOS and Opal demos, from the same
-commit, with `<Theme>` elements. The demos' own documents have menus, so they come here once Depot admits menus.
+- this folder, a social game;
+- `city/`, a city builder, whose main menu, milestones, and petition are shells, drawers, and stacks;
+- `stand/`, a lemonade stand, with a form;
+- `opal/` and `pearos/`, two desktops.
 
-The two `.uis` files, `debugbar.uis` and `lemonadestand.uis`, are Maxis interface scripts from Hudini's demo at
-`37aa4d3`, which Depot only shows.
+The desktops' other documents have menus, so they come here once Depot designs menus.
+
+The two `.uis` files, `debugbar.uis` and `lemonadestand.uis`, are Maxis interface scripts from the same demo, which
+Depot only shows.
 
 Refresh them by copying the files again when Hudini's examples change. A new file here is tested without a code
 change.

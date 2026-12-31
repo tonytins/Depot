@@ -13,7 +13,7 @@ namespace Depot.Interface;
 /// disagree. Depot still refuses what it can see is wrong with an element's place in the file, as Hudini does: a
 /// font named as a style's fonts are, a second <c>&lt;Fonts&gt;</c> or <c>&lt;ScrollBar&gt;</c>, and a second
 /// <c>&lt;Theme&gt;</c> for the same mode, or one for a mode Hudini doesn't have; see Hudini's
-/// <c>docs/design/2026-11-25-fonts.md</c> and its UISCRIPT.md's Themes.
+/// <c>docs/design/2026-11-25-fonts.md</c> and its spec's Themes.
 /// </remarks>
 public sealed class HudiniAppearance
 {
@@ -88,7 +88,7 @@ public sealed class HudiniAppearance
                     break;
                 case "Font":
                     // A style's font means the theme's fonts by these names.
-                    if (element["name"] is "interface" or "monospace")
+                    if (element["name"] is "interface" or "monospace" or "title")
                         throw new UIScriptException(
                             $"A <Font> can't be called \"{element["name"]}\", which a style's font already means.", element.Line);
                     Add(fonts, element);

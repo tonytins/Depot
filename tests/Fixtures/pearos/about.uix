@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- About PearOS, a modal window the desktop's own menu opens. -->
+<UIScript version="1">
+  <Window width="280" height="120"/>
+
+  <Style name="heading" textColor="accent" fontSize="title"/>
+  <Style name="note" textColor="secondaryText"/>
+
+  <Text name="heading" x="16" y="12" width="248" height="22" style="heading" text="PearOS"/>
+  <Text name="about" x="16" y="40" width="248" height="34" style="note"
+        text="A pretend desktop for trying&#10;Hudini's global menu bar."/>
+  <Button name="ok" x="196" y="82" width="68" height="28" text="OK"/>
+</UIScript>

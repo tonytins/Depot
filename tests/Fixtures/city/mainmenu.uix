@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The city's main menu, a shell: it takes the whole screen, and windows open over it. It has no style,
+     so the skyline the host draws shows behind it. It's modal, since there's no game under it to click or
+     to leave keys to, so Tab works at once and Escape quits.
+
+     The menu is centered down the screen, whatever its size, and the note stays in the corner. -->
+<UIScript version="1">
+  <Shell width="1024" height="768" minWidth="640" minHeight="420" modal="true"/>
+
+  <Form name="menu" cancel="quit">
+    <VStack name="items" x="72" y="211" width="320" spacing="4" centerOffsetY="0">
+      <Text name="gameName" height="64" style="gameName" text="Bridgeport"/>
+      <Text name="lead" height="38" style="figure" text="A small city, and it's yours."/>
+      <Button name="newCity" height="36" style="menuItem" alignment="left" text="New City"/>
+      <Button name="loadCity" height="36" style="menuItem" alignment="left" text="Load City (not in this demo)"/>
+      <Button name="settings" height="36" style="menuItem" alignment="left" text="Settings"/>
+      <Button name="credits" height="36" style="menuItem" alignment="left" text="Credits"/>
+      <Button name="quit" height="36" style="menuItem" alignment="left" text="Quit"/>
+    </VStack>
+  </Form>
+
+  <Text name="note" x="704" y="16" width="304" height="16" alignment="right" style="figure"
+        edgeOffsetRight="16" text="Made with Hudini"/>
+</UIScript>

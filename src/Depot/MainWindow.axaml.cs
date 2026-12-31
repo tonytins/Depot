@@ -852,8 +852,7 @@ public sealed partial class MainWindow : Window
             : Selection is null ? Words.Get(TextKeys.HintSelect)
             : "";
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
-        var shown = editable ? Selection : null;
-        inspector.Show(shown is { } element ? xml!.Children[element] : null, shown is { } inGrid && FrameEdit.IsInGrid(current!, inGrid));
+        inspector.Show(xml, editable ? Selection : null);
         RefreshMenus();
     }
 
@@ -1017,7 +1016,7 @@ public sealed partial class MainWindow : Window
     public IReadOnlyList<AppMenuGroup> Menus { get; }
 
     /// <summary>Where Hudini's guide to UIScript is, which Help opens.</summary>
-    public static readonly Uri GuideAddress = new("https://github.com/tonytins/Hudini/blob/main/docs/UISCRIPT.md");
+    public static readonly Uri GuideAddress = new("https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md");
 
     private AppMenuGroup MenuNamed(string title) => Menus.Single(group => group.Title == title);
 

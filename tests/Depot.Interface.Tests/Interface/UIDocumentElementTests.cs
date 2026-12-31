@@ -217,7 +217,7 @@ public sealed class UIDocumentElementTests
     [MemberData(nameof(UIDocumentTests.Documents), MemberType = typeof(UIDocumentTests))]
     public void EveryShippedElementMovedToTheFrontAndBackKeepsEveryElementAndComment(string file)
     {
-        var document = UIDocument.Load(Path.Combine(AppContext.BaseDirectory, file));
+        var document = Examples.Load(file);
         var moves = 0;
 
         // Each element moves among its siblings: those directly inside the root, or inside the same menu.
@@ -257,7 +257,7 @@ public sealed class UIDocumentElementTests
     [MemberData(nameof(UIDocumentTests.Documents), MemberType = typeof(UIDocumentTests))]
     public void AnElementAddedAnywhereInAShippedDocumentAndRemovedLeavesItAsItWas(string file)
     {
-        var document = UIDocument.Load(Path.Combine(AppContext.BaseDirectory, file));
+        var document = Examples.Load(file);
         var xml = document.Xml!;
 
         // A style anywhere directly inside the root, and a separator anywhere inside each menu.

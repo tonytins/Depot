@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- The city panel. Its title is the city's name, edited in place, and its toolbar items switch
      its tabs, as CityLimits' does: the city's figures, its ordinances, and its neighbours. The
-     tabs switch themselves; the game only toggles ordinances and fills in the figures. -->
+     tabs switch themselves, and the ordinances are checkboxes, some with a level to pick from a
+     pop-up list; the game fills the lists, adds up what's passed, and fills in the figures. The boxes are only the pale ground behind them. -->
 <UIScript version="1">
   <Window width="420" height="180"/>
 
@@ -10,39 +11,42 @@
   <ToolbarItem name="ordinancesTab" title="Ordinances" tab="ordinances"/>
   <ToolbarItem name="neighboursTab" title="Neighbours" tab="neighbours"/>
 
-  <Style name="label" textColor="accent"/>
-  <Style name="figure" textColor="text"/>
-  <Style name="quiet" textColor="secondaryText"/>
-  <Style name="toggle" textColor="text" selectedTextColor="accent"/>
-
   <Tab name="city">
-    <Text name="foundedLabel" x="12" y="14" width="120" height="14" style="label" text="Founded"/>
-    <Text name="founded" x="140" y="14" width="268" height="14" style="figure"/>
-    <Text name="populationLabel" x="12" y="38" width="120" height="14" style="label" text="Population"/>
-    <Text name="population" x="140" y="38" width="268" height="14" style="figure"/>
-    <Text name="zonesLabel" x="12" y="62" width="120" height="14" style="label" text="Zoned tiles"/>
-    <Text name="zones" x="140" y="62" width="268" height="14" style="figure"/>
-    <Text name="roadsLabel" x="12" y="86" width="120" height="14" style="label" text="Road tiles"/>
-    <Text name="roads" x="140" y="86" width="268" height="14" style="figure"/>
+    <Text name="population" x="14" y="10" width="392" height="22" style="largeHeading"/>
+    <Text name="founded" x="14" y="35" width="392" height="16" style="dim"/>
+    <Box name="figures" x="12" y="62" width="396" height="62" style="list"/>
+    <Text name="zonesLabel" x="24" y="72" width="120" height="16" style="dim" text="Zoned tiles"/>
+    <Text name="zones" x="152" y="72" width="244" height="16" style="value"/>
+    <Text name="roadsLabel" x="24" y="98" width="120" height="16" style="dim" text="Road tiles"/>
+    <Text name="roads" x="152" y="98" width="244" height="16" style="value"/>
   </Tab>
 
   <Tab name="ordinances">
-    <Button name="curfew" x="12" y="12" width="190" height="26" style="toggle" text="Youth curfew"/>
-    <Button name="rationing" x="218" y="12" width="190" height="26" style="toggle" text="Water rationing"/>
-    <Button name="clinics" x="12" y="46" width="190" height="26" style="toggle" text="Free clinics"/>
-    <Button name="carpools" x="218" y="46" width="190" height="26" style="toggle" text="Carpool lanes"/>
-    <Text name="ordinanceCost" x="12" y="88" width="396" height="14" style="figure"/>
-    <Text name="ordinanceNote" x="12" y="150" width="396" height="14" style="quiet" text="Click an ordinance to pass or repeal it."/>
+    <Box name="ordinanceList" x="12" y="12" width="396" height="109" style="list"/>
+    <Checkbox name="curfew" x="24" y="18" width="170" height="22" text="Youth curfew"/>
+    <Text name="curfewCost" x="340" y="22" width="56" height="14" style="cost" alignment="right"/>
+    <Checkbox name="rationing" x="24" y="43" width="170" height="22" text="Water rationing"/>
+    <Popup name="rationingLevel" x="204" y="43" width="132" height="22" style="button"/>
+    <Text name="rationingCost" x="340" y="47" width="56" height="14" style="cost" alignment="right"/>
+    <Checkbox name="clinics" x="24" y="68" width="170" height="22" text="Free clinics"/>
+    <Popup name="clinicsLevel" x="204" y="68" width="132" height="22" style="button"/>
+    <Text name="clinicsCost" x="340" y="72" width="56" height="14" style="cost" alignment="right"/>
+    <Checkbox name="carpools" x="24" y="93" width="170" height="22" text="Carpool lanes"/>
+    <Popup name="carpoolsLevel" x="204" y="93" width="132" height="22" style="button"/>
+    <Text name="carpoolsCost" x="340" y="97" width="56" height="14" style="cost" alignment="right"/>
+    <Text name="ordinanceCost" x="12" y="130" width="396" height="14" style="value"/>
+    <Text name="ordinanceNote" x="12" y="152" width="396" height="14" style="dim" text="Check an ordinance to pass it, and pick how far it goes."/>
   </Tab>
 
   <Tab name="neighbours">
-    <Text name="northLabel" x="12" y="14" width="120" height="14" style="label" text="North"/>
-    <Text name="north" x="140" y="14" width="268" height="14" style="figure" text="Millbrook, 2,300"/>
-    <Text name="eastLabel" x="12" y="38" width="120" height="14" style="label" text="East"/>
-    <Text name="east" x="140" y="38" width="268" height="14" style="figure" text="Port Ash, 11,800"/>
-    <Text name="southLabel" x="12" y="62" width="120" height="14" style="label" text="South"/>
-    <Text name="south" x="140" y="62" width="268" height="14" style="figure" text="Cedar Falls, 640"/>
-    <Text name="westLabel" x="12" y="86" width="120" height="14" style="label" text="West"/>
-    <Text name="west" x="140" y="86" width="268" height="14" style="quiet" text="No neighbour yet"/>
+    <Box name="neighbourList" x="12" y="12" width="396" height="106" style="list"/>
+    <Text name="northLabel" x="24" y="22" width="120" height="14" style="dim" text="North"/>
+    <Text name="north" x="152" y="22" width="244" height="14" style="value" text="Millbrook, 2,300"/>
+    <Text name="eastLabel" x="24" y="46" width="120" height="14" style="dim" text="East"/>
+    <Text name="east" x="152" y="46" width="244" height="14" style="value" text="Port Ash, 11,800"/>
+    <Text name="southLabel" x="24" y="70" width="120" height="14" style="dim" text="South"/>
+    <Text name="south" x="152" y="70" width="244" height="14" style="value" text="Cedar Falls, 640"/>
+    <Text name="westLabel" x="24" y="94" width="120" height="14" style="dim" text="West"/>
+    <Text name="west" x="152" y="94" width="244" height="14" style="dim" text="No neighbour yet"/>
   </Tab>
 </UIScript>

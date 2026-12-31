@@ -88,6 +88,7 @@ Depot fails, even if it works, if:
 | 2026-12-31 | `depot-render` shows drawers and shells through Hudini's `WindowManager`, and a drawer's picture has its handle. | Only a manager lays one out, and drawing them itself would be an approximation. |
 | 2026-12-31 | `depot-render` draws each document on black and on white, and works out what's clear from the difference. | raylib blends into a clear picture as if it were a screen, which left words thin over a shell, and let the canvas show through them on a window. raylib-swift doesn't have raylib's own setting for it. |
 | 2026-12-31 | A request names what to `reveal` rather than how far each page is scrolled. | Hudini scrolls to something by name, and doesn't let its host set how far. |
+| 2026-12-31 | The reader follows Hudini `a16839a`, and reads all of it but menus. Each thing says what it's in: the nearest tab, pane, form, page, stack, and grid. | Who places something decides which attributes it can have, and the inspector and the designer have to agree with the reader on that. Working it out once, while reading, keeps them from disagreeing. |
 
 ## What's not there yet
 
@@ -97,8 +98,6 @@ Depot fails, even if it works, if:
   doesn't pass it on yet.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
-- Stacks, boxes, checkboxes, popups, forms, scrolling pages, drawers, and shells, which Hudini has read since
-  2026-12-22, aren't read yet, so a document with them opens as text only. [The roadmap](ROADMAP.md) has them.
 - Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.
 - Windows packages are set up but haven't been built, since `depot-render` hasn't been built on Windows. There's no
   macOS package, which PupNet doesn't make, and the packages' icon is a placeholder.

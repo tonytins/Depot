@@ -182,7 +182,7 @@ public sealed class UIDocumentAttributeTests
     [MemberData(nameof(UIDocumentTests.Documents), MemberType = typeof(UIDocumentTests))]
     public void EveryShippedAttributeSetToANewValueAndBackLeavesTheDocumentAsItWas(string file)
     {
-        var document = UIDocument.Load(Path.Combine(AppContext.BaseDirectory, file));
+        var document = Examples.Load(file);
 
         for (var index = 0; index < document.Xml!.Children.Count; index++)
         {
@@ -203,7 +203,7 @@ public sealed class UIDocumentAttributeTests
     [MemberData(nameof(UIDocumentTests.Documents), MemberType = typeof(UIDocumentTests))]
     public void EveryShippedControlMovesWithOnlyItsXChanged(string file)
     {
-        var document = UIDocument.Load(Path.Combine(AppContext.BaseDirectory, file));
+        var document = Examples.Load(file);
 
         for (var index = 0; index < document.Xml!.Children.Count; index++)
         {

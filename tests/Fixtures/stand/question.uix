@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Asked before the day ends, from the tutorial. Enter and Escape both keep the stand open. -->
+<UIScript version="1">
+  <Window width="236" height="112"/>
+  <Text name="words" x="16" y="14" width="204" height="20"
+        style="heading" text="Close the stand?"/>
+  <Text name="made" x="16" y="38" width="204" height="16" style="dim"/>
+
+  <Form name="question" default="keep" cancel="keep">
+    <Button name="close" x="16" y="70" width="72" height="28" text="Close"/>
+    <Button name="keep" x="96" y="70" width="124" height="28"
+            text="Stay open"/>
+  </Form>
+</UIScript>

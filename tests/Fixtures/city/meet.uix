@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Who the mayor can meet, a drawer on the right with three tabs, which its toolbar items switch by themselves:
+     who's waiting, who has had an answer, and the advisors. The host fills the lists, and a click on someone
+     waiting opens their petition (petition.uix) in a window over the drawer. A list with nobody in it gives way
+     to a line of text. The advisors' portraits and words are the host's. -->
+<UIScript version="1">
+  <Drawer width="300" height="500" minWidth="260" minHeight="200" edge="right"/>
+
+  <ToolbarItem name="waitingTab" title="Waiting" tab="waitingPage"/>
+  <ToolbarItem name="answeredTab" title="Answered" tab="answeredPage"/>
+  <ToolbarItem name="advisorsTab" title="Advisors" tab="advisorsPage"/>
+
+  <Tab name="waitingPage">
+    <Text name="heading" x="12" y="12" width="276" height="16" edgeOffsetLeft="12" edgeOffsetRight="12" style="dim" text="Residents are waiting to see you."/>
+    <List name="waiting" x="12" y="36" width="276" height="452" edgeOffsetLeft="12" edgeOffsetRight="12" edgeOffsetTop="36" edgeOffsetBottom="12" style="list" selectable="true"/>
+    <Text name="nobody" x="12" y="12" width="276" height="16" text="Nobody else for now."/>
+  </Tab>
+
+  <Tab name="answeredPage">
+    <List name="answered" x="12" y="12" width="276" height="476" edgeOffsetLeft="12" edgeOffsetRight="12" edgeOffsetTop="12" edgeOffsetBottom="12" style="list"/>
+    <Text name="noAnswers" x="12" y="12" width="276" height="16" text="You haven't answered anyone yet."/>
+  </Tab>
+
+  <Tab name="advisorsPage">
+    <Scroll name="advisorsScroll" x="0" y="0" width="300" height="500" edgeOffsetLeft="1" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0">
+      <Box name="treasurerBox" around="treasurer" padding="10" style="list"/>
+      <Box name="plannerBox" around="planner" padding="10" style="list"/>
+      <Box name="sheriffBox" around="sheriff" padding="10" style="list"/>
+      <VStack name="advisors" x="22" y="22" width="256" spacing="30" edgeOffsetLeft="22" edgeOffsetRight="22">
+        <HStack name="treasurer" spacing="12">
+          <Visual name="treasurerPortrait" width="48" height="60"/>
+          <VStack name="treasurerSaid" spacing="4">
+            <Text name="treasurerName" style="heading" overflow="wrap"/>
+            <Text name="treasurerWords" overflow="wrap"/>
+          </VStack>
+        </HStack>
+        <HStack name="planner" spacing="12">
+          <Visual name="plannerPortrait" width="48" height="60"/>
+          <VStack name="plannerSaid" spacing="4">
+            <Text name="plannerName" style="heading" overflow="wrap"/>
+            <Text name="plannerWords" overflow="wrap"/>
+          </VStack>
+        </HStack>
+        <HStack name="sheriff" spacing="12">
+          <Visual name="sheriffPortrait" width="48" height="60"/>
+          <VStack name="sheriffSaid" spacing="4">
+            <Text name="sheriffName" style="heading" overflow="wrap"/>
+            <Text name="sheriffWords" overflow="wrap"/>
+          </VStack>
+        </HStack>
+      </VStack>
+    </Scroll>
+  </Tab>
+</UIScript>

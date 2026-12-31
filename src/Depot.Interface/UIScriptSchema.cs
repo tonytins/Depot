@@ -82,13 +82,32 @@ public sealed record UIAttributeInfo(
     IReadOnlyList<string>? Choices = null,
     string? RefersTo = null);
 
+/// <summary>Who decides where something goes, and so what it can say about its place.</summary>
+public enum UIPlacement
+{
+    /// <summary>It says for itself, against the window's edges.</summary>
+    Free,
+
+    /// <summary>It says for itself, on a scrolling page, which has no bottom to measure from.</summary>
+    OnPage,
+
+    /// <summary>Its stack places it, and it can ask for a size.</summary>
+    InStack,
+
+    /// <summary>Its grid places it, in a cell it fills.</summary>
+    InGrid,
+
+    /// <summary>It's a box, and the stack it's around gives it its place and size.</summary>
+    AroundStack,
+}
+
 /// <summary>
 /// Which attributes each UIScript element takes, as <see cref="UIScript"/> reads them, so an editor can offer every
-/// attribute an element can have and nothing it can't. A control takes only what its kind allows: a placeholder only
-/// on a text field or text area, an image only on a button.
+/// attribute an element can have and nothing it can't. A control takes only what its kind allows, such as a placeholder
+/// on a text field, and what's around something decides part of its place for it, as <see cref="UIPlacement"/> says.
 /// </summary>
 /// <remarks>
-/// It's the spec as Hudini keeps it (<c>docs/uiscript/UIX.md</c>), as of Hudini <c>4287c86</c>, which reads all of
+/// It's the spec as Hudini keeps it (<c>docs/uiscript/UIX.md</c>), as of Hudini <c>a16839a</c>, which reads all of
 /// it but submenus. Tests check it against the reader and every shipped document, so the two can't drift apart.
 /// </remarks>
 public static class UIScriptSchema
@@ -128,6 +147,34 @@ public static class UIScriptSchema
         new("edgeOffsetRight", UIAttributeGroup.Frame, UIAttributeKind.Number),
         new("edgeOffsetTop", UIAttributeGroup.Frame, UIAttributeKind.Number),
         new("edgeOffsetBottom", UIAttributeGroup.Frame, UIAttributeKind.Number),
+        new("centerOffsetX", UIAttributeGroup.Frame, UIAttributeKind.Number),
+        new("centerOffsetY", UIAttributeGroup.Frame, UIAttributeKind.Number),
+    ];
+
+    // The size of what takes the place of a window, and its background.
+    private static readonly UIAttributeInfo[] RootSize =
+    [
+        new("width", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
+        new("height", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
+        new("minWidth", UIAttributeGroup.Frame, UIAttributeKind.Number),
+        new("minHeight", UIAttributeGroup.Frame, UIAttributeKind.Number),
+    ];
+
+    private static readonly UIAttributeInfo RootStyle =
+        new("style", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Style");
+
+    // A stack is as tall as what's in it, so it takes no height.
+    private static readonly UIAttributeInfo[] Stack =
+    [
+        new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
+        .. Frame.Where(info => info.Name != "height"),
+        new("spacing", UIAttributeGroup.Appearance, UIAttributeKind.Number),
+    ];
+
+    private static readonly UIAttributeInfo[] Placeholder =
+    [
+        new("placeholder", UIAttributeGroup.Text, UIAttributeKind.Text),
+        new("placeholderString", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
     ];
 
     private static readonly UIAttributeInfo[] Control =
@@ -143,10 +190,12 @@ public static class UIScriptSchema
         new("pane", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Pane"),
     ];
 
+    private static readonly UIAttributeInfo Overflow =
+        new("overflow", UIAttributeGroup.Text, UIAttributeKind.Choice, Choices: ["wrap", "shorten"]);
+
     private static readonly UIAttributeInfo[] TextEntry =
     [
-        new("placeholder", UIAttributeGroup.Text, UIAttributeKind.Text),
-        new("placeholderString", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
+        .. Placeholder,
         new("maximumLength", UIAttributeGroup.Behaviour, UIAttributeKind.Integer),
         new("readOnly", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean),
     ];
@@ -166,22 +215,20 @@ public static class UIScriptSchema
             new("version", UIAttributeGroup.Identity, UIAttributeKind.Integer),
             new("requires", UIAttributeGroup.Identity, UIAttributeKind.Features),
         ],
-        ["Window"] =
-        [
-            new("width", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
-            new("height", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
-            new("minWidth", UIAttributeGroup.Frame, UIAttributeKind.Number),
-            new("minHeight", UIAttributeGroup.Frame, UIAttributeKind.Number),
-            new("resizable", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean),
-        ],
+        ["Window"] = [.. RootSize, new("resizable", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean)],
         ["Panel"] =
         [
-            new("width", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
-            new("height", UIAttributeGroup.Frame, UIAttributeKind.Number, IsRequired: true),
-            new("minWidth", UIAttributeGroup.Frame, UIAttributeKind.Number),
-            new("minHeight", UIAttributeGroup.Frame, UIAttributeKind.Number),
+            .. RootSize,
             new("edge", UIAttributeGroup.Frame, UIAttributeKind.Choice, IsRequired: true, Choices: ["top", "bottom"]),
+            RootStyle,
         ],
+        ["Drawer"] =
+        [
+            .. RootSize,
+            new("edge", UIAttributeGroup.Frame, UIAttributeKind.Choice, IsRequired: true, Choices: ["left", "right"]),
+            RootStyle,
+        ],
+        ["Shell"] = [.. RootSize, RootStyle, new("modal", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean)],
         ["StatusItem"] =
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
@@ -205,19 +252,43 @@ public static class UIScriptSchema
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
             new("fontSize", UIAttributeGroup.Text, UIAttributeKind.FontSize),
-            new("font", UIAttributeGroup.Text, UIAttributeKind.Choice, Choices: ["interface", "monospace"]),
+            new("font", UIAttributeGroup.Text, UIAttributeKind.Choice, Choices: ["interface", "monospace", "title"]),
             .. Colors,
         ],
         ["Visual"] =
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
-            new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, IsRequired: true, RefersTo: "Image"),
+            new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
             .. Frame,
+        ],
+        ["Box"] =
+        [
+            new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
+            .. Frame,
+            new("around", UIAttributeGroup.Frame, UIAttributeKind.Reference, RefersTo: "Stack"),
+            new("padding", UIAttributeGroup.Frame, UIAttributeKind.Number),
+            new("style", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Style"),
+        ],
+        ["VStack"] = Stack,
+        ["HStack"] =
+        [
+            .. Stack,
+            new("align", UIAttributeGroup.Appearance, UIAttributeKind.Choice, Choices: ["top", "center", "bottom"]),
+        ],
+        ["Scroll"] = [new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true), .. Frame],
+        ["Form"] =
+        [
+            new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
+            new("submit", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Button"),
+            new("default", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Button"),
+            new("cancel", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Button"),
+            new("clears", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean),
         ],
         ["Menu"] =
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
-            new("title", UIAttributeGroup.Text, UIAttributeKind.Text, IsRequired: true),
+            new("title", UIAttributeGroup.Text, UIAttributeKind.Text),
+            new("string", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
             new("hotkey", UIAttributeGroup.Behaviour, UIAttributeKind.Hotkey),
             new("role", UIAttributeGroup.Behaviour, UIAttributeKind.Choice, Choices: ["file", "edit", "view", "help"]),
         ],
@@ -225,7 +296,8 @@ public static class UIScriptSchema
         [
             new("menu", UIAttributeGroup.Identity, UIAttributeKind.Reference, IsRequired: true, RefersTo: "Menu"),
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
-            new("title", UIAttributeGroup.Text, UIAttributeKind.Text, IsRequired: true),
+            new("title", UIAttributeGroup.Text, UIAttributeKind.Text),
+            new("string", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
             new("hotkey", UIAttributeGroup.Behaviour, UIAttributeKind.Hotkey),
             new("shortcut", UIAttributeGroup.Behaviour, UIAttributeKind.Shortcut),
         ],
@@ -258,14 +330,22 @@ public static class UIScriptSchema
         [
             new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
         ],
-        ["Text"] = Control,
-        ["FormattedText"] = Control,
+        ["Text"] = [.. Control, Overflow],
+        ["FormattedText"] = [.. Control, Overflow],
         ["Region"] = Control,
         ["Button"] =
         [
             .. Control,
+            Overflow with { Choices = ["shorten"] },
             new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
         ],
+        ["Checkbox"] =
+        [
+            .. Control,
+            new("image", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
+            new("checkedImage", UIAttributeGroup.Appearance, UIAttributeKind.Reference, RefersTo: "Image"),
+        ],
+        ["Popup"] = [.. Control, .. Placeholder],
         ["TextField"] = [.. Control, .. TextEntry, new("secure", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean)],
         ["TextArea"] = [.. Control, .. TextEntry, new("follows", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean)],
         ["List"] = [.. Control, new("selectable", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean)],
@@ -285,7 +365,7 @@ public static class UIScriptSchema
 
     /// <summary>The controls: the elements drawn in the window, which take a frame, text, and a style.</summary>
     public static IReadOnlyList<string> Controls { get; } =
-        ["Text", "FormattedText", "Button", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Grid"];
+        ["Text", "FormattedText", "Button", "Checkbox", "Popup", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Grid"];
 
     /// <summary>The attributes <paramref name="element"/> takes, in the order an inspector shows them; none for an element UIScript doesn't read.</summary>
     public static IReadOnlyList<UIAttributeInfo> For(string element)
@@ -294,12 +374,54 @@ public static class UIScriptSchema
         return Attributes.TryGetValue(element, out var attributes) ? attributes : [];
     }
 
+    /// <summary>Who places the element at <paramref name="element"/>, from what's around it.</summary>
+    public static UIPlacement PlacementOf(FlatXmlDocument document, int element)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var children = document.Children;
+        if (children[element] is { Name: "Box" } box && box["around"] is not null)
+            return UIPlacement.AroundStack;
+
+        // A form has no place of its own, so what's in one is placed by what's around the form.
+        for (var at = children[element].Parent; at != FlatXmlDocument.RootIndex; at = children[at].Parent)
+        {
+            switch (children[at].Name)
+            {
+                case "Grid":
+                    return UIPlacement.InGrid;
+                case "VStack" or "HStack":
+                    return UIPlacement.InStack;
+                case "Scroll":
+                    return UIPlacement.OnPage;
+            }
+        }
+
+        return UIPlacement.Free;
+    }
+
     /// <summary>
-    /// The attributes a control of kind <paramref name="element"/> takes inside a grid: its own, but no position, size,
-    /// edge offset, or pane, since its cell places it and it shows with its grid.
+    /// The attributes the element at <paramref name="element"/> takes where it is: its kind's, but for the parts of its
+    /// place that are decided for it, and <c>pane</c> only on a control directly in the document.
     /// </summary>
-    public static IReadOnlyList<UIAttributeInfo> ForControlInGrid(string element) =>
-        [.. For(element).Where(info => info.Name != "pane" && !UIScript.GridPlacedAttributes.Contains(info.Name))];
+    public static IReadOnlyList<UIAttributeInfo> For(FlatXmlDocument document, int element)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        IReadOnlyList<string> decided = PlacementOf(document, element) switch
+        {
+            UIPlacement.InGrid or UIPlacement.AroundStack => UIScript.GridPlacedAttributes,
+            UIPlacement.InStack => UIScript.StackPlacedAttributes,
+            UIPlacement.OnPage => UIScript.PagePlacedAttributes,
+            _ => [],
+        };
+        var child = document.Children[element];
+        var isInside = child.Parent != FlatXmlDocument.RootIndex;
+        return
+        [
+            .. For(child.Name).Where(info => !decided.Contains(info.Name)
+                && !(info.Name == "pane" && isInside)
+                && !(info.Name == "padding" && child["around"] is null)),
+        ];
+    }
 
     /// <summary>One attribute of <paramref name="element"/>, or <see langword="null"/> when it doesn't take it.</summary>
     public static UIAttributeInfo? Find(string element, string attribute)
@@ -316,7 +438,7 @@ public static class UIScriptSchema
 
     private static IEnumerable<UIAttributeInfo> StyleColors(string prefix, UIAttributeGroup group)
     {
-        foreach (var color in (string[])["textColor", "selectedTextColor", "highlightedTextColor", "disabledTextColor", "backgroundColor", "borderColor", "fillColor"])
+        foreach (var color in (string[])["textColor", "selectedTextColor", "highlightedTextColor", "disabledTextColor", "backgroundColor", "selectedBackgroundColor", "borderColor", "fillColor"])
         {
             var name = prefix.Length == 0 ? color : prefix + char.ToUpperInvariant(color[0]) + color[1..];
             yield return new UIAttributeInfo(name, group, UIAttributeKind.Color);
