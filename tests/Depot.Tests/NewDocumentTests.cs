@@ -35,6 +35,8 @@ public sealed class NewDocumentTests : IDisposable
     [Theory]
     [InlineData(TextKeys.ItemNewWindow, BlankDocument.Window)]
     [InlineData(TextKeys.ItemNewPanel, BlankDocument.Panel)]
+    [InlineData(TextKeys.ItemNewDrawer, BlankDocument.Drawer)]
+    [InlineData(TextKeys.ItemNewShell, BlankDocument.Shell)]
     public void NewStartsAnUntitledDocumentThatsDesigned(string itemKey, string text) => TestApp.Run(() =>
     {
         FakeRenderer renderer = new();

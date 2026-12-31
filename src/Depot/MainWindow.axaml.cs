@@ -69,6 +69,7 @@ public sealed partial class MainWindow : Window
     private UIDocument? design;
     private int[] outlineRows = [];
     private Drag? drag;
+    private readonly PageScroll scroll = new();
     // The picture before, of the open document, so a draw's notes are logged when they appear, not at every redraw.
     private FrameMap? notedFrames;
 
@@ -396,6 +397,7 @@ public sealed partial class MainWindow : Window
         design = null;
         Selection = null;
         Shown = new();
+        scroll.Clear();
         loading = true;
         try
         {
@@ -520,11 +522,15 @@ public sealed partial class MainWindow : Window
             throw new ArgumentOutOfRangeException(nameof(element), element, "The document has no such element.");
         Selection = element;
 
-        // Something in a tab or pane that isn't shown is drawn once it's asked for; its outline follows the picture.
-        if (Design is { IsEditable: true } current && Shown.Selecting(current, element) is var shown && shown != Shown)
+        // Something in a tab or pane that isn't shown, or scrolled away, is drawn once it's asked for; its outline
+        // follows the picture.
+        if (Design is { IsEditable: true } current)
         {
+            var shown = Shown.Selecting(current, element);
+            var isElsewhere = shown != Shown;
             Shown = shown;
-            RequestPicture();
+            if ((element is { } onPage && scroll.Reveal(current, onPage, Map)) || isElsewhere)
+                RequestPicture();
         }
 
         ShowSelection();
@@ -544,18 +550,30 @@ public sealed partial class MainWindow : Window
 
         ReplaceEditorText(edited.Text);
         design = edited;
+        // The last picture still says where everything that didn't change is, so edits can go on from it until the next.
+        Map = Frames is { } frames && edited.IsEditable ? new DesignMap(edited, frames) : null;
         RedrawNow();
     }
 
-    /// <summary>Adds a control or part from the library, selects it, and says why if Hudini wouldn't read it.</summary>
-    public bool Add(string element) => Edit(current => DesignEdits.Add(current, element));
+    /// <summary>
+    /// Adds a control or part from the library, in or beside what's selected, selects it, and says why if Hudini
+    /// wouldn't read it.
+    /// </summary>
+    public bool Add(string element) => Edit(current => DesignEdits.Add(current, element, Selection));
 
-    /// <summary>Adds a button to the selected grid, or after the selected control in one, and selects it.</summary>
-    public bool AddToGrid() => Selection is { } element && Edit(current => DesignEdits.AddToGrid(current, element));
-
-    /// <summary>Moves the selected control or visual by whole pixels, as the arrow keys do.</summary>
+    /// <summary>
+    /// Moves the selection by whole pixels, as the arrow keys do. Something in a stack moves a place earlier or later
+    /// instead, by the arrows that run along the stack.
+    /// </summary>
     public bool Nudge(int dx, int dy)
     {
+        if (Selection is { } stacked && Design is { IsEditable: true } design && FrameEdit.Placement(design, stacked) == UIPlacement.InStack)
+        {
+            var isRow = design.Xml!.Children[design.Xml.Children[stacked].Parent].Name == "HStack";
+            var along = isRow ? dx : dy;
+            return along != 0 && (along > 0 ? BringForward() : SendBackward());
+        }
+
         if (Selection is not { } element || Map?.BoundsOf(element) is not { } bounds || Design?.Xml is not { } xml
             || !FrameEdit.IsMovable(Design, element))
         {
@@ -578,6 +596,12 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Moves the selected control or visual behind the one before it.</summary>
     public bool SendBackward() => Selection is { } element && Edit(current => DesignEdits.SendBackward(current, element));
+
+    /// <summary>Moves the selection into the nearest thing beside it that can hold it, such as a stack.</summary>
+    public bool MoveIn() => Selection is { } element && Edit(current => DesignEdits.MoveIn(current, element, Map));
+
+    /// <summary>Moves the selection out of what it's in, to just after it.</summary>
+    public bool MoveOut() => Selection is { } element && Edit(current => DesignEdits.MoveOut(current, element, Map));
 
     // Makes a designer edit, selecting what it says to, or says why Hudini wouldn't read the result.
     private bool Edit(Func<UIDocument, (UIDocument Document, int Element)> edit) =>
@@ -609,7 +633,10 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            Apply(value is null ? current.RemoveAttribute(element, attribute) : current.SetAttribute(element, attribute, value));
+            Apply(DesignEdits.SetAttribute(current, element, attribute, value, Map));
+            // Its page was scrolled to it by its old name.
+            if (attribute == "name" && scroll.Reveal(Design!, element, null))
+                RequestPicture();
             ShowPanels();
             return null;
         }
@@ -726,6 +753,7 @@ public sealed partial class MainWindow : Window
             Appearance = open.IsUis ? null : AppearancePath,
             Tab = shown.Tab,
             Pane = shown.Pane,
+            Reveal = !open.IsUis && Design is { } scrolled ? scroll.In(scrolled) : null,
             Output = Path.Combine(pictureFolder, "canvas.png"),
             DocumentId = documentId,
         });
@@ -838,8 +866,15 @@ public sealed partial class MainWindow : Window
         try
         {
             outlineRows = xml is null ? [] : [.. Enumerable.Range(0, xml.Children.Count)];
-            outline.ItemsSource = xml is null ? Array.Empty<string>() : xml.Children.Select(OutlineLabel).ToArray();
+            // New rows take the keyboard away from the old ones, so they're only made when the rows say something else.
+            string[] labels = xml is null ? [] : [.. xml.Children.Select(OutlineLabel)];
+            var hadKeyboard = outline.IsKeyboardFocusWithin;
+            var isChanged = outline.ItemsSource is not string[] shown || !shown.SequenceEqual(labels);
+            if (isChanged)
+                outline.ItemsSource = labels;
             outline.SelectedIndex = Selection is { } row ? Array.IndexOf(outlineRows, row) : -1;
+            if (isChanged && hadKeyboard)
+                Dispatcher.UIThread.Post(FocusOutline, DispatcherPriority.Loaded);
         }
         finally
         {
@@ -854,6 +889,15 @@ public sealed partial class MainWindow : Window
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
         inspector.Show(xml, editable ? Selection : null);
         RefreshMenus();
+    }
+
+    // Gives the keyboard to the selected row, once it's been made.
+    private void FocusOutline()
+    {
+        if (outline.SelectedIndex >= 0 && outline.ContainerFromIndex(outline.SelectedIndex) is { } row)
+            row.Focus();
+        else
+            outline.Focus();
     }
 
     /// <summary>An element as the outline lists it: its kind, and its name.</summary>
@@ -998,8 +1042,10 @@ public sealed partial class MainWindow : Window
             (Key.Z, true, true) or (Key.Y, true, _) => Redo,
             (Key.Delete or Key.Back, false, _) => () => DeleteSelection(),
             (Key.D, true, _) => () => DuplicateSelection(),
-            (Key.OemCloseBrackets, true, _) => () => BringForward(),
-            (Key.OemOpenBrackets, true, _) => () => SendBackward(),
+            (Key.OemCloseBrackets, true, false) => () => BringForward(),
+            (Key.OemOpenBrackets, true, false) => () => SendBackward(),
+            (Key.OemCloseBrackets, true, true) => () => MoveIn(),
+            (Key.OemOpenBrackets, true, true) => () => MoveOut(),
             (Key.Left, false, _) when sender == canvasHost => () => Nudge(-step, 0),
             (Key.Right, false, _) when sender == canvasHost => () => Nudge(step, 0),
             (Key.Up, false, _) when sender == canvasHost => () => Nudge(0, -step),
@@ -1030,8 +1076,10 @@ public sealed partial class MainWindow : Window
     {
         bool Writable() => document is { IsReadOnly: false };
         bool Editable() => Design is { IsEditable: true };
-        bool Selected() => Editable() && Selection is not null;
-        bool GridSelected() => Selected() && DesignEdits.GridOf(Design!, Selection!.Value) is not null;
+        // Menus are filled as the text changes, before a selection the text no longer has is let go of.
+        bool Selected() => Editable() && Selection < Design!.Xml!.Children.Count;
+        bool HasHolder() => Selected() && DesignEdits.HolderBeside(Design!, Selection!.Value) is not null;
+        bool IsHeld() => Selected() && DesignEdits.CanMoveOut(Design!, Selection!.Value);
         KeyGesture Ctrl(Key key, KeyModifiers more = KeyModifiers.None) => new(key, KeyModifiers.Control | more);
 
         return
@@ -1040,6 +1088,8 @@ public sealed partial class MainWindow : Window
             [
                 new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => _ = NewAsync(BlankDocument.Window), Ctrl(Key.N)),
                 new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => _ = NewAsync(BlankDocument.Panel), Ctrl(Key.N, KeyModifiers.Shift)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => _ = NewAsync(BlankDocument.Drawer)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => _ = NewAsync(BlankDocument.Shell)),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
@@ -1060,13 +1110,17 @@ public sealed partial class MainWindow : Window
             [
                 .. DesignEdits.Library.Select(control => new MenuCommand(control.Element, () => Add(control.Element), IsEnabled: Editable)),
                 new MenuSeparator(),
+                .. DesignEdits.Layout.Select(item => new MenuCommand(item.Element, () => Add(item.Element), IsEnabled: Editable)),
+                new MenuSeparator(),
                 .. DesignEdits.Parts.Select(part => new MenuCommand(part.Title, () => Add(part.Element), IsEnabled: Editable)),
-                new MenuCommand(Words.Get(TextKeys.PartGridButton), () => AddToGrid(), IsEnabled: GridSelected),
             ]),
             new(Words.Get(TextKeys.MenuArrange),
             [
                 new MenuCommand(Words.Get(TextKeys.ItemBringForward), () => BringForward(), Ctrl(Key.OemCloseBrackets), Selected),
                 new MenuCommand(Words.Get(TextKeys.ItemSendBackward), () => SendBackward(), Ctrl(Key.OemOpenBrackets), Selected),
+                new MenuSeparator(),
+                new MenuCommand(Words.Get(TextKeys.ItemMoveIn), () => MoveIn(), Ctrl(Key.OemCloseBrackets, KeyModifiers.Shift), HasHolder),
+                new MenuCommand(Words.Get(TextKeys.ItemMoveOut), () => MoveOut(), Ctrl(Key.OemOpenBrackets, KeyModifiers.Shift), IsHeld),
             ]),
             new(Words.Get(TextKeys.MenuView),
             [

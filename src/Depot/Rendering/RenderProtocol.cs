@@ -71,6 +71,9 @@ public sealed record RenderRequest
     /// <summary>The pane to show, by name; the document's first without one.</summary>
     public string? Pane { get; init; }
 
+    /// <summary>What to bring into view on its scrolling page, by name, one after another.</summary>
+    public IReadOnlyList<string>? Reveal { get; init; }
+
     /// <summary>Where to write the PNG.</summary>
     public required string Output { get; init; }
 
@@ -85,16 +88,17 @@ public sealed record RenderRequest
 /// <summary>A rectangle in the picture, in pixels from its top-left corner.</summary>
 public sealed record FrameRect(float X, float Y, float Width, float Height);
 
-/// <summary>One visual or control, and where Hudini draws it.</summary>
-/// <param name="Element">Its element in the document, such as <c>Button</c> or <c>Visual</c>.</param>
+/// <summary>One thing with a place in the picture, and where Hudini draws it.</summary>
+/// <param name="Element">Its element in the document, such as <c>Button</c> or <c>VStack</c>.</param>
 /// <param name="Hidden">
-/// Whether the picture doesn't show it: it starts hidden, or it's in a tab, pane, or grid that isn't shown, or in a grid
-/// with no cell for it.
+/// Whether the picture doesn't show it: it starts hidden, it's in a tab, pane, or grid that isn't shown, it's in a grid
+/// with no cell for it, or its page is scrolled away from it.
 /// </param>
-public sealed record FrameElement(string Name, string Element, FrameRect Frame, bool Hidden);
+/// <param name="Clip">The part of <paramref name="Frame"/> its scrolling page shows, or <see langword="null"/> when none of it is cut off.</param>
+public sealed record FrameElement(string Name, string Element, FrameRect Frame, bool Hidden, FrameRect? Clip = null);
 
 /// <summary>Where Hudini placed everything a document draws, as depot-render reports it.</summary>
-/// <param name="Kind"><c>window</c> or <c>panel</c>.</param>
+/// <param name="Kind"><c>window</c>, <c>panel</c>, <c>drawer</c>, or <c>shell</c>.</param>
 /// <param name="Sidebar">Where a window's sidebar is drawn, or <see langword="null"/> without one.</param>
 /// <param name="Tab">The tab shown, or <see langword="null"/> for a document without tabs.</param>
 /// <param name="Pane">The pane shown, or <see langword="null"/> for a document without panes.</param>

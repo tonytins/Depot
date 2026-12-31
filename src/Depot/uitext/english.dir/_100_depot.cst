@@ -36,6 +36,8 @@ item open ^Open…^
 item new ^New^
 item new window ^New Window^
 item new panel ^New Panel^
+item new drawer ^New Drawer^
+item new shell ^New Shell^
 item save ^Save^
 item save as ^Save As…^
 item close window ^Close Window^
@@ -46,6 +48,8 @@ item duplicate ^Duplicate^
 item delete ^Delete^
 item bring forward ^Bring Forward^
 item send backward ^Send Backward^
+item move in ^Move In^
+item move out ^Move Out^
 item look ^Look^
 item appearance ^Appearance^
 item choose appearance ^Choose an Appearance…^
@@ -56,7 +60,6 @@ item guide ^UIScript Guide^
 part picture ^Picture^
 part toolbar item ^Toolbar Item^
 part title field ^Title Field^
-part grid button ^Button in Grid^
 
 // The looks the canvas draws in
 look depot ^Depot^

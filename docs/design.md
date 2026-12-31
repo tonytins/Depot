@@ -89,6 +89,10 @@ Depot fails, even if it works, if:
 | 2026-12-31 | `depot-render` draws each document on black and on white, and works out what's clear from the difference. | raylib blends into a clear picture as if it were a screen, which left words thin over a shell, and let the canvas show through them on a window. raylib-swift doesn't have raylib's own setting for it. |
 | 2026-12-31 | A request names what to `reveal` rather than how far each page is scrolled. | Hudini scrolls to something by name, and doesn't let its host set how far. |
 | 2026-12-31 | The reader follows Hudini `a16839a`, and reads all of it but menus. Each thing says what it's in: the nearest tab, pane, form, page, stack, and grid. | Who places something decides which attributes it can have, and the inspector and the designer have to agree with the reader on that. Working it out once, while reading, keeps them from disagreeing. |
+| 2026-12-31 | Something new goes in what's selected, or beside it, rather than always directly in the document. "Button in Grid" is gone, since adding a button with a grid selected does it. A new stack, page, or form is empty. | One rule for grids, stacks, forms, pages, tabs, and panes. A window made of stacks would otherwise need everything moved in after it's added. |
+| 2026-12-31 | Move In and Move Out put something in what's beside it, and take it out, for stacks, grids, forms, pages, tabs, and panes alike. What leaves a stack keeps the place it was drawn at. | Two commands work from the keyboard and need no list to choose from. Dragging into a stack comes with the new window. |
+| 2026-12-31 | A drag changes the edge or centre offset where there is one, and the position with it. | Hudini places it by the offset, so changing only the position did nothing. The position is for readers from before offsets. |
+| 2026-12-31 | Renaming something in the inspector renames what refers to it in the document, and a copy of a stack or form refers to its own contents. | Hudini refuses a name nothing has, so a stack with a box around it couldn't be renamed. |
 
 ## What's not there yet
 
@@ -96,6 +100,9 @@ Depot fails, even if it works, if:
 - String references show their table and index; Depot doesn't read string tables yet.
 - Toolbar items and the title field are selected from the outline. Hudini now reports where it draws them, and `depot-render`
   doesn't pass it on yet.
+- A scrolling page on the canvas is scrolled by selecting something on it, not with the wheel. Hudini has no public way for
+  a host to say how far a page is scrolled.
+- Things are moved into a stack with Move In, not by dragging them there.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
 - Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.

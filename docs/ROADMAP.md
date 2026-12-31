@@ -13,7 +13,7 @@ Releases ship when they work, not on a date.
 
 - [x] Phase 1: Guidance. The rules for working on Depot, and how it looks and behaves, brought up to date.
 - [x] Phase 2: Mockups. The main window, a welcome window, and working with stacks, to choose from.
-- [ ] Phase 3: Catching up with Hudini. Its newest version, and the elements Depot doesn't read: `<HStack>`, `<VStack>`,
+- [x] Phase 3: Catching up with Hudini. Its newest version, and the elements Depot didn't read: `<HStack>`, `<VStack>`,
   `<Box>`, `<Checkbox>`, `<Popup>`, `<Form>`, `<Scroll>`, `<Drawer>`, and `<Shell>`.
 - [ ] Phase 4: The new window, built from the mockups that were chosen.
 - [ ] Phase 5: Dress Up Zack. The interface of [an old game](https://github.com/tonytins/dressupzack), made again in Depot

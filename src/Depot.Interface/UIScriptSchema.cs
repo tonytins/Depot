@@ -367,6 +367,14 @@ public static class UIScriptSchema
     public static IReadOnlyList<string> Controls { get; } =
         ["Text", "FormattedText", "Button", "Checkbox", "Popup", "TextField", "TextArea", "List", "ProgressBar", "Slider", "Region", "Grid"];
 
+    /// <summary>
+    /// The elements that hold others and lay them out, or stand behind them. None is a control, and only a box is drawn.
+    /// </summary>
+    public static IReadOnlyList<string> Layout { get; } = ["VStack", "HStack", "Box", "Scroll", "Form"];
+
+    /// <summary>The elements that say what a document is, one to each.</summary>
+    public static IReadOnlyList<string> Roots { get; } = ["Window", "Panel", "Drawer", "Shell"];
+
     /// <summary>The attributes <paramref name="element"/> takes, in the order an inspector shows them; none for an element UIScript doesn't read.</summary>
     public static IReadOnlyList<UIAttributeInfo> For(string element)
     {
@@ -382,8 +390,17 @@ public static class UIScriptSchema
         if (children[element] is { Name: "Box" } box && box["around"] is not null)
             return UIPlacement.AroundStack;
 
+        return PlacementInside(document, children[element].Parent);
+    }
+
+    /// <summary>Who places what's directly inside <paramref name="parent"/>, or inside the document for the root.</summary>
+    public static UIPlacement PlacementInside(FlatXmlDocument document, int parent)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        var children = document.Children;
+
         // A form has no place of its own, so what's in one is placed by what's around the form.
-        for (var at = children[element].Parent; at != FlatXmlDocument.RootIndex; at = children[at].Parent)
+        for (var at = parent; at != FlatXmlDocument.RootIndex; at = children[at].Parent)
         {
             switch (children[at].Name)
             {
@@ -399,6 +416,38 @@ public static class UIScriptSchema
         return UIPlacement.Free;
     }
 
+    /// <summary>The attributes something placed by <paramref name="placement"/> can't have, since they're decided for it.</summary>
+    public static IReadOnlyList<string> DecidedBy(UIPlacement placement) => placement switch
+    {
+        UIPlacement.InGrid or UIPlacement.AroundStack => UIScript.GridPlacedAttributes,
+        UIPlacement.InStack => UIScript.StackPlacedAttributes,
+        UIPlacement.OnPage => UIScript.PagePlacedAttributes,
+        _ => [],
+    };
+
+    /// <summary>
+    /// Whether a <paramref name="child"/> can go in <paramref name="parent"/>, by what each is and what's around the
+    /// parent. How many it already holds isn't looked at, so a full grid still says it can.
+    /// </summary>
+    public static bool CanHold(FlatXmlDocument document, int parent, string child)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(child);
+        if (parent == FlatXmlDocument.RootIndex)
+            return Attributes.ContainsKey(child);
+
+        string? form = null, page = null;
+        for (var at = parent; at != FlatXmlDocument.RootIndex; at = document.Children[at].Parent)
+        {
+            if (document.Children[at].Name == "Form")
+                form ??= document.Children[at]["name"] ?? "";
+            else if (document.Children[at].Name == "Scroll")
+                page ??= document.Children[at]["name"] ?? "";
+        }
+
+        return UIScript.WhyNotIn(document.Children[parent].Name, child, new UIPlace(Form: form, Scroll: page)) is null;
+    }
+
     /// <summary>
     /// The attributes the element at <paramref name="element"/> takes where it is: its kind's, but for the parts of its
     /// place that are decided for it, and <c>pane</c> only on a control directly in the document.
@@ -406,13 +455,7 @@ public static class UIScriptSchema
     public static IReadOnlyList<UIAttributeInfo> For(FlatXmlDocument document, int element)
     {
         ArgumentNullException.ThrowIfNull(document);
-        IReadOnlyList<string> decided = PlacementOf(document, element) switch
-        {
-            UIPlacement.InGrid or UIPlacement.AroundStack => UIScript.GridPlacedAttributes,
-            UIPlacement.InStack => UIScript.StackPlacedAttributes,
-            UIPlacement.OnPage => UIScript.PagePlacedAttributes,
-            _ => [],
-        };
+        var decided = DecidedBy(PlacementOf(document, element));
         var child = document.Children[element];
         var isInside = child.Parent != FlatXmlDocument.RootIndex;
         return

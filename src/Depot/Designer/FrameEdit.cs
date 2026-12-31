@@ -1,59 +1,60 @@
 using System.Globalization;
 using Depot.Interface;
+using Depot.Interface.Xml;
 using Depot.Rendering;
 
 namespace Depot.Designer;
 
-/// <summary>Writes a frame change into a document's <c>x</c>, <c>y</c>, <c>width</c>, and <c>height</c>.</summary>
+/// <summary>
+/// Writes a frame change into a document: into <c>x</c>, <c>y</c>, <c>width</c>, and <c>height</c>, and into the edge
+/// and centre offsets that take their place.
+/// </summary>
 public static class FrameEdit
 {
-    /// <summary>Whether an element has a frame the designer can move and resize: a control Hudini draws, or a visual.</summary>
-    public static bool IsFramed(string element) => element == "Visual" || UIScriptSchema.Controls.Contains(element);
+    /// <summary>Whether an element has a place of its own on the canvas: a control, a visual, a box, a stack, or a scrolling page.</summary>
+    public static bool IsFramed(string element) =>
+        element is "Visual" or "Box" or "Scroll" || IsStack(element) || UIScriptSchema.Controls.Contains(element);
+
+    /// <summary>Whether an element is a stack, which is as tall as what's in it.</summary>
+    public static bool IsStack(string element) => element is "VStack" or "HStack";
 
     /// <summary>
-    /// Whether the designer can move and resize an element of <paramref name="document"/>: a control or visual, but
-    /// not a control in a grid, whose cell places and sizes it.
+    /// Whether the designer can move an element of <paramref name="document"/>: one with a place of its own, which
+    /// nothing around it decides.
     /// </summary>
-    public static bool IsMovable(UIDocument document, int element)
-    {
-        ArgumentNullException.ThrowIfNull(document);
-        var children = document.Xml?.Children;
-        if (children is null || element < 0 || element >= children.Count || !IsFramed(children[element].Name))
-            return false;
-        return !IsInGrid(document, element);
-    }
+    public static bool IsMovable(UIDocument document, int element) =>
+        Placement(document, element) is UIPlacement.Free or UIPlacement.OnPage;
 
-    /// <summary>The handles an element of <paramref name="document"/> can be resized by; none for a control in a grid.</summary>
+    /// <summary>
+    /// The handles an element of <paramref name="document"/> can be resized by: every one for something that places
+    /// itself; the right and bottom edges and their corner for the document's window, whose top left stays where the
+    /// game puts it, and for something in a stack, which places it; only the sides for a stack, whose contents decide its
+    /// height; and none for what a grid or another stack sizes.
+    /// </summary>
     public static IReadOnlyList<Handle> HandlesFor(UIDocument document, int element)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var children = document.Xml?.Children;
-        if (children is null || element < 0 || element >= children.Count || IsInGrid(document, element))
-            return [];
-        return HandlesFor(children[element].Name);
+        if (document.Xml?.Children is { } children && element >= 0 && element < children.Count && UIScriptSchema.Roots.Contains(children[element].Name))
+            return Growing;
+        return Placement(document, element) switch
+        {
+            UIPlacement.Free or UIPlacement.OnPage => IsStack(document.Xml!.Children[element].Name) ? [Handle.Right, Handle.Left] : FrameDrag.Handles,
+            UIPlacement.InStack => IsStack(document.Xml!.Children[element].Name) ? [Handle.Right] : Growing,
+            _ => [],
+        };
     }
 
-    /// <summary>Whether an element sits in a <c>&lt;Grid&gt;</c>, which places it.</summary>
-    public static bool IsInGrid(UIDocument document, int element)
+    // What keeps its top left corner grows from the other sides.
+    private static readonly Handle[] Growing = [Handle.Right, Handle.BottomRight, Handle.Bottom];
+
+    /// <summary>Who places an element, or <see langword="null"/> for one with no place on the canvas, such as a style.</summary>
+    public static UIPlacement? Placement(UIDocument document, int element)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var children = document.Xml?.Children;
-        if (children is null || element < 0 || element >= children.Count)
-            return false;
-        var parent = children[element].Parent;
-        return parent >= 0 && parent < children.Count && children[parent].Name == "Grid";
+        return document.Xml is { } xml && element >= 0 && element < xml.Children.Count && IsFramed(xml.Children[element].Name)
+            ? UIScriptSchema.PlacementOf(xml, element)
+            : null;
     }
-
-    /// <summary>
-    /// The handles an element can be resized by: every one for a control or visual; the right and bottom edges and
-    /// their corner for the window or panel, whose top left stays where the game puts it; none for anything else.
-    /// </summary>
-    public static IReadOnlyList<Handle> HandlesFor(string element) => element switch
-    {
-        "Window" or "Panel" => [Handle.Right, Handle.BottomRight, Handle.Bottom],
-        _ when IsFramed(element) => FrameDrag.Handles,
-        _ => [],
-    };
 
     /// <summary>
     /// Moves and resizes an element by <paramref name="change"/>, writing only the attributes that change. A size the
@@ -73,23 +74,40 @@ public static class FrameEdit
             throw new ArgumentOutOfRangeException(nameof(element), element, "The document has no such element.");
         var target = children[element];
         if (HandlesFor(document, element).Count == 0)
-            throw new ArgumentException($"<{target.Name}> has no frame to move or resize, or its grid places it.", nameof(element));
+            throw new ArgumentException($"<{target.Name}> has no frame to move or resize, or what it's in places it.", nameof(element));
 
-        // The window and the panel don't move; they only grow and shrink.
-        if (!IsFramed(target.Name))
+        // The window, and what a stack places, don't move; they only grow and shrink.
+        if (!IsMovable(document, element))
             change = change with { X = 0, Y = 0 };
+        if (IsStack(target.Name))
+            change = change with { Height = 0 };
 
-        var edited = document;
-        foreach (var (attribute, by, fallback) in (ReadOnlySpan<(string, float, float)>)
-                 [("x", change.X, 0), ("y", change.Y, 0), ("width", change.Width, drawn.Width), ("height", change.Height, drawn.Height)])
+        List<KeyValuePair<string, string?>> changes =
+        [
+            .. Along(target, "x", "width", "edgeOffsetLeft", "edgeOffsetRight", "centerOffsetX", change.X, change.Width, drawn.Width),
+            .. Along(target, "y", "height", "edgeOffsetTop", "edgeOffsetBottom", "centerOffsetY", change.Y, change.Height, drawn.Height),
+        ];
+        return document.SetAttributes(element, changes);
+    }
+
+    // One axis of a change: how far the near edge moves, and how much the size grows. An edge or centre offset takes
+    // the position's place, so it's what has to change; the position is kept in step, for readers from before offsets.
+    private static IEnumerable<KeyValuePair<string, string?>> Along(
+        FlatXmlElement target, string position, string size, string near, string far, string centre, float moved, float grown, float drawnSize)
+    {
+        KeyValuePair<string, string?>? Add(string attribute, float by, float? fallback = null) =>
+            by != 0 && (Number(target[attribute]) ?? fallback) is { } current ? new(attribute, Write(current + by)) : null;
+
+        // Between two edges the size is what's left, so writing one would say nothing.
+        var isStretched = target[near] is not null && target[far] is not null;
+        return new[]
         {
-            if (by == 0)
-                continue;
-            var current = Number(target[attribute]) ?? fallback;
-            edited = edited.SetAttribute(element, attribute, Write(current + by));
-        }
-
-        return edited;
+            Add(position, moved, 0),
+            Add(near, moved),
+            Add(far, -(moved + grown)),
+            Add(centre, moved + (grown / 2)),
+            Add(size, grown, isStretched ? null : drawnSize),
+        }.OfType<KeyValuePair<string, string?>>();
     }
 
     /// <summary>A number as a document writes it: whole numbers without a point, others to three places.</summary>

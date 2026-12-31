@@ -12,8 +12,8 @@ public sealed record ShownParts(string? Tab = null, string? Pane = null)
 {
     /// <summary>
     /// What to show once <paramref name="element"/> is selected: the tab it's in, or names with a toolbar item's
-    /// <c>tab</c>, or is; and the pane it's in, names with a control's <c>pane</c>, or is. A control in a grid shows
-    /// where its grid does. Anything else leaves what's shown as it was.
+    /// <c>tab</c>, or is; and the pane it's in, names with a control's <c>pane</c>, or is, however deep in stacks,
+    /// forms, pages, and grids it sits. Anything else leaves what's shown as it was.
     /// </summary>
     public ShownParts Selecting(UIDocument document, int? element)
     {
@@ -21,21 +21,19 @@ public sealed record ShownParts(string? Tab = null, string? Pane = null)
         if (element is not { } index || document.Xml is not { } xml || index < 0 || index >= xml.Children.Count)
             return this;
 
-        var selected = xml.Children[index];
-        var parent = selected.Parent >= 0 && selected.Parent < xml.Children.Count ? xml.Children[selected.Parent] : null;
-        if (parent?.Name == "Grid")
-            return Selecting(document, selected.Parent);
-
-        var tab = selected.Name switch
+        var tab = xml.Children[index].Name == "ToolbarItem" ? xml.Children[index]["tab"] : null;
+        string? pane = null;
+        for (var at = index; at != UIDocument.Root; at = xml.Children[at].Parent)
         {
-            "Tab" => selected["name"],
-            "ToolbarItem" => selected["tab"],
-            _ => parent?.Name == "Tab" ? parent["name"] : null,
-        };
-        var pane = selected.Name == "Pane" ? selected["name"]
-            : parent?.Name == "Pane" ? parent["name"]
-            : FrameEdit.IsFramed(selected.Name) ? selected["pane"]
-            : null;
+            var around = xml.Children[at];
+            if (around.Name == "Tab")
+                tab ??= around["name"];
+            else if (around.Name == "Pane")
+                pane ??= around["name"];
+            else if (UIScriptSchema.Controls.Contains(around.Name))
+                pane ??= around["pane"];
+        }
+
         return new ShownParts(tab ?? Tab, pane ?? Pane);
     }
 

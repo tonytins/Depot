@@ -39,6 +39,8 @@ public static class TextKeys
     public const string ItemNew = "item new";
     public const string ItemNewWindow = "item new window";
     public const string ItemNewPanel = "item new panel";
+    public const string ItemNewDrawer = "item new drawer";
+    public const string ItemNewShell = "item new shell";
     public const string ItemSave = "item save";
     public const string ItemSaveAs = "item save as";
     public const string ItemCloseWindow = "item close window";
@@ -49,6 +51,8 @@ public static class TextKeys
     public const string ItemDelete = "item delete";
     public const string ItemBringForward = "item bring forward";
     public const string ItemSendBackward = "item send backward";
+    public const string ItemMoveIn = "item move in";
+    public const string ItemMoveOut = "item move out";
     public const string ItemLook = "item look";
     public const string ItemAppearance = "item appearance";
     public const string ItemChooseAppearance = "item choose appearance";
@@ -59,7 +63,6 @@ public static class TextKeys
     public const string PartPicture = "part picture";
     public const string PartToolbarItem = "part toolbar item";
     public const string PartTitleField = "part title field";
-    public const string PartGridButton = "part grid button";
 
     // The looks the canvas draws in
     public const string LookDepot = "look depot";

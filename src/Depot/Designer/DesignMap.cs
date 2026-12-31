@@ -15,7 +15,8 @@ namespace Depot.Designer;
 /// </remarks>
 public sealed class DesignMap
 {
-    private readonly List<(int Element, FrameRect Bounds)> drawn = [];
+    private readonly List<(int Element, FrameRect Bounds, FrameRect Shown)> drawn = [];
+    private readonly HashSet<int> cutOff = [];
     private readonly FrameMap frames;
 
     /// <summary>Maps <paramref name="document"/> as depot-render reported drawing it.</summary>
@@ -32,22 +33,27 @@ public sealed class DesignMap
         for (var index = 0; index < children.Count; index++)
         {
             var element = children[index];
-            if (element.Name is "Window" or "Panel")
+            if (UIScriptSchema.Roots.Contains(element.Name))
                 Window ??= index;
             else if (FrameEdit.IsFramed(element.Name) && element["name"] is { } name)
                 byName.TryAdd((element.Name, name), index);
         }
 
-        // In the order Hudini drew them, visuals then controls, so later entries are in front. A grid's controls come
-        // after it, in front of it, so a click between them picks the grid.
+        // In the order Hudini drew them, so later entries are in front: boxes, stacks, visuals, and controls, then each
+        // scrolling page and what's on it. What holds something comes before it, so a click between a grid's or a
+        // stack's contents picks the grid or the stack.
         foreach (var element in frames.Elements)
         {
-            if (!element.Hidden && byName.TryGetValue((element.Element, element.Name), out var index))
-                drawn.Add((index, element.Frame));
+            if (!byName.TryGetValue((element.Element, element.Name), out var index))
+                continue;
+            if (element.Hidden || element.Clip is not null)
+                cutOff.Add(index);
+            if (!element.Hidden)
+                drawn.Add((index, element.Frame, element.Clip ?? element.Frame));
         }
     }
 
-    /// <summary>The <c>&lt;Window&gt;</c> or <c>&lt;Panel&gt;</c> element's index, selected by clicking its background.</summary>
+    /// <summary>The index of the document's <c>&lt;Window&gt;</c>, or what it has in its place, selected by clicking its background.</summary>
     public int? Window { get; }
 
     /// <summary>The window's content on the canvas: below its title bar, or all of a panel.</summary>
@@ -61,12 +67,15 @@ public sealed class DesignMap
     {
         for (var index = drawn.Count - 1; index >= 0; index--)
         {
-            if (drawn[index].Bounds.Contains(x, y))
+            if (drawn[index].Shown.Contains(x, y))
                 return drawn[index].Element;
         }
 
         return new FrameRect(0, 0, frames.Width, frames.Height).Contains(x, y) ? Window : null;
     }
+
+    /// <summary>Whether all of an element shows, rather than being hidden or cut off by its scrolling page.</summary>
+    public bool IsWhole(int element) => BoundsOf(element) is not null && !cutOff.Contains(element);
 
     /// <summary>Where an element was drawn, or <see langword="null"/> for one that isn't drawn, such as a style.</summary>
     public FrameRect? BoundsOf(int element)
@@ -74,7 +83,7 @@ public sealed class DesignMap
         if (element == Window)
             return Content;
 
-        foreach (var (index, bounds) in drawn)
+        foreach (var (index, bounds, _) in drawn)
         {
             if (index == element)
                 return bounds;

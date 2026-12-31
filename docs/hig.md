@@ -32,15 +32,18 @@ When two disagree, the earlier one wins.
 - **One thing is selected everywhere.** Choosing something on the canvas or in the outline chooses it in both, and shows it
   in the inspector.
 - **The selection's blue is only for the selection.** It isn't the accent, so it reads over any game's colours.
-- **What's selected is what's shown.** Selecting something in another tab or pane shows that one.
+- **What's selected is what's shown.** Selecting something in another tab or pane shows that one,
+  and selecting something further down a page scrolls to it.
 - **Everything can be reached.** What can't be clicked on the canvas, such as a style, can be chosen in the outline.
 
 ## Changing
 
 - **Follow the pointer at once.** The picture can catch up.
 - **One action is one step of undo:** a whole drag, not each pixel.
-- **Move things the way they're placed.** What has a position is dragged. What's in a grid is moved a cell earlier or later,
-  and has no handles, since the grid decides where it goes.
+- **Move things the way they're placed.** What has a position is dragged. What's in a grid or a stack is moved a place
+  earlier or later, since the grid or stack decides where it goes. In a stack it can still be given a size.
+- **Add where someone is working.** Something new goes in what's selected if that can hold it, or else beside it.
+- **Keep the place it was drawn at.** Something leaving a stack, a grid, or a page stays where it was on the canvas.
 - **A field counts when it's left, or on Enter.** An empty one takes the attribute away.
 - **Start with something that works.** A new control has a size, a name, and words, and a new grid has buttons in it.
 

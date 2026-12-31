@@ -3,6 +3,10 @@ using Depot.Interface.Xml;
 
 namespace Depot.Interface;
 
+/// <summary>An element to add to a document, where <see cref="UIDocument.InsertElement"/> takes them.</summary>
+public sealed record UINewElement(
+    int Index, string Name, IReadOnlyList<KeyValuePair<string, string>> Attributes, int Parent = UIDocument.Root);
+
 /// <summary>
 /// A <c>.uix</c> document as an editor holds it: its exact text, where each element and attribute sits in that text,
 /// and what Hudini reads from it, short of what Depot doesn't design yet (<see cref="UIScriptSchema.NotDesigned"/>).
@@ -142,6 +146,54 @@ public sealed class UIDocument
         Finish(FlatXmlEditor.RemoveAttribute(Text, Editable(), element, name));
 
     /// <summary>
+    /// Sets or removes several attributes of an element at once, for a change that Hudini would refuse halfway through,
+    /// such as a box giving up its place to go around a stack.
+    /// </summary>
+    /// <param name="element">The element's index in <see cref="Xml"/>'s children, or <see cref="Root"/>.</param>
+    /// <param name="changes">Each attribute's new value, or <see langword="null"/> to remove it, made in order.</param>
+    /// <returns>The edited document; this one is unchanged.</returns>
+    /// <exception cref="InvalidOperationException">The document can only be edited as text; see <see cref="Problem"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">There's no such element.</exception>
+    /// <exception cref="UIScriptException">Hudini would refuse the result.</exception>
+    public UIDocument SetAttributes(int element, IReadOnlyList<KeyValuePair<string, string?>> changes)
+    {
+        ArgumentNullException.ThrowIfNull(changes);
+        return Finish(Rewrite(Text, Editable(), element, changes).Text);
+    }
+
+    /// <summary>
+    /// Changes an element's name, and every attribute that names it, such as a button's <c>style</c> or a box's
+    /// <c>around</c>, which would otherwise name nothing.
+    /// </summary>
+    /// <param name="element">The element's index in <see cref="Xml"/>'s children.</param>
+    /// <returns>The edited document; this one is unchanged.</returns>
+    /// <exception cref="InvalidOperationException">The document can only be edited as text; see <see cref="Problem"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">There's no such element.</exception>
+    /// <exception cref="UIScriptException">Hudini would refuse the result, such as a name that's taken.</exception>
+    public UIDocument Rename(int element, string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        var xml = Editable();
+        ArgumentOutOfRangeException.ThrowIfNegative(element);
+        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(element, xml.Children.Count);
+        var renamed = xml.Children[element];
+        var kind = renamed.Name is "VStack" or "HStack" ? "Stack" : renamed.Name;
+        var text = Text;
+        for (var index = 0; index < xml.Children.Count; index++)
+        {
+            KeyValuePair<string, string?>[] naming =
+            [
+                .. UIScriptSchema.For(xml.Children[index].Name)
+                    .Where(info => info.RefersTo == kind && renamed["name"] is { } old && xml.Children[index][info.Name] == old)
+                    .Select(info => new KeyValuePair<string, string?>(info.Name, name)),
+            ];
+            (text, xml) = Rewrite(text, xml, index, naming);
+        }
+
+        return Finish(Rewrite(text, xml, element, [new("name", name)]).Text);
+    }
+
+    /// <summary>
     /// Adds an element, written as <c>&lt;Name a="1"/&gt;</c>, inside <paramref name="parent"/> so that its index
     /// becomes <paramref name="index"/>: right after the element before it, on a line of its own with the same
     /// indentation as its neighbours, or on their line when they share one. A comment above the element now after it
@@ -159,7 +211,31 @@ public sealed class UIDocument
     /// <exception cref="ArgumentException">A name isn't one, or an attribute is given twice.</exception>
     /// <exception cref="UIScriptException">Hudini would refuse the result, such as a second window.</exception>
     public UIDocument InsertElement(int index, string name, IReadOnlyList<KeyValuePair<string, string>> attributes, int parent = Root) =>
-        Finish(FlatXmlEditor.InsertElement(Text, Editable(), index, name, attributes, parent));
+        InsertElements([new UINewElement(index, name, attributes, parent)]);
+
+    /// <summary>
+    /// Adds several elements as one change, such as a stack and what's in it, for ones Hudini wouldn't read without the
+    /// others. Each is added as <see cref="InsertElement"/> does, in order, and its indices count those before it.
+    /// </summary>
+    /// <returns>The edited document; this one is unchanged.</returns>
+    /// <exception cref="InvalidOperationException">The document can only be edited as text; see <see cref="Problem"/>.</exception>
+    /// <exception cref="ArgumentOutOfRangeException">There's no such parent, or an index isn't a place inside it.</exception>
+    /// <exception cref="ArgumentException">A name isn't one, or an attribute is given twice.</exception>
+    /// <exception cref="UIScriptException">Hudini would refuse the result.</exception>
+    public UIDocument InsertElements(IReadOnlyList<UINewElement> elements)
+    {
+        ArgumentNullException.ThrowIfNull(elements);
+        var (text, xml) = (Text, Editable());
+        foreach (var added in elements)
+        {
+            // The text between two of them is only read as XML.
+            if (!ReferenceEquals(text, Text))
+                xml = FlatXml.Parse(text, allowNesting: true);
+            text = FlatXmlEditor.InsertElement(text, xml, added.Index, added.Name, added.Attributes, added.Parent);
+        }
+
+        return Finish(text);
+    }
 
     /// <summary>
     /// Removes the element at <paramref name="index"/>, everything inside it, and the comments that describe it (those
@@ -185,35 +261,26 @@ public sealed class UIDocument
 
     /// <summary>
     /// Moves the element at <paramref name="element"/>, with everything inside it, into <paramref name="parent"/>,
-    /// after everything already there, such as an item into a menu or a control into a pane or a tab. Its lines are
-    /// indented as the parent's children are, and a <c>menu</c> or <c>pane</c> that named the parent from outside
-    /// goes, as does a <c>pane</c> on a control moving into a tab.
+    /// after everything already there, such as an item into a menu or a control into a stack or a tab. Its lines are
+    /// indented as the parent's children are. What it said about its place that the parent now decides goes, as does a
+    /// <c>menu</c> or <c>pane</c> that named one from outside.
     /// </summary>
+    /// <param name="place">What to write about its place where it's going, once the rest is gone.</param>
     /// <returns>The edited document, and the element's index in it; this one is unchanged.</returns>
     /// <exception cref="InvalidOperationException">The document can only be edited as text; see <see cref="Problem"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">There's no such element or parent, or the parent is inside the element.</exception>
     /// <exception cref="UIScriptException">Hudini would refuse the result, such as a pane inside a pane.</exception>
-    public (UIDocument Document, int Element) MoveInto(int element, int parent)
+    public (UIDocument Document, int Element) MoveInto(int element, int parent, IReadOnlyList<KeyValuePair<string, string?>>? place = null)
     {
         var xml = Editable();
         var text = Text;
 
-        // Inside its menu or pane, an element doesn't also name one from outside, so that attribute goes first. The
-        // text between the two steps is only read as XML, since it can lack something UIScript needs.
+        // The text between the steps is only read as XML, since it can lack something UIScript needs.
         if (element >= 0 && element < xml.Children.Count && parent >= 0 && parent < xml.Children.Count)
         {
-            // A tab names no attribute, but a control in one can't be in a pane, so a pane it named goes.
-            var naming = xml.Children[parent].Name switch
-            {
-                "Menu" => "menu",
-                "Pane" or "Tab" => "pane",
-                _ => null,
-            };
-            if (naming is not null && xml.Children[element][naming] is not null)
-            {
-                text = FlatXmlEditor.RemoveAttribute(text, xml, element, naming);
-                xml = FlatXml.Parse(text, allowNesting: true);
-            }
+            List<KeyValuePair<string, string?>> changes = [new(xml.Children[parent].Name == "Menu" ? "menu" : "pane", null)];
+            changes.AddRange(UIScriptSchema.DecidedBy(UIScriptSchema.PlacementInside(xml, parent)).Select(name => new KeyValuePair<string, string?>(name, null)));
+            (text, xml) = Rewrite(text, xml, element, [.. changes, .. place ?? []]);
         }
 
         var (moved, index) = FlatXmlEditor.MoveInto(text, xml, element, parent);
@@ -224,14 +291,34 @@ public sealed class UIDocument
     /// Moves the element at <paramref name="element"/>, with everything inside it, out of its parent to just after
     /// it, such as a control out of a pane.
     /// </summary>
+    /// <param name="place">What to write about its place, for something its parent placed until now.</param>
     /// <returns>The edited document, and the element's index in it; this one is unchanged.</returns>
     /// <exception cref="InvalidOperationException">The document can only be edited as text; see <see cref="Problem"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">There's no such element, or it's directly inside the root.</exception>
     /// <exception cref="UIScriptException">Hudini would refuse the result, such as a menu item outside any menu.</exception>
-    public (UIDocument Document, int Element) MoveOut(int element)
+    public (UIDocument Document, int Element) MoveOut(int element, IReadOnlyList<KeyValuePair<string, string?>>? place = null)
     {
-        var (text, moved) = FlatXmlEditor.MoveOut(Text, Editable(), element);
+        var (placed, xml) = place is null ? (Text, Editable()) : Rewrite(Text, Editable(), element, place);
+        var (text, moved) = FlatXmlEditor.MoveOut(placed, xml, element);
         return (Finish(text), moved);
+    }
+
+    // Changes an element's attributes one after another, reading the text between them only as XML.
+    private static (string Text, FlatXmlDocument Xml) Rewrite(
+        string text, FlatXmlDocument xml, int element, IReadOnlyList<KeyValuePair<string, string?>> changes)
+    {
+        foreach (var (name, value) in changes)
+        {
+            var edited = value is null
+                ? FlatXmlEditor.RemoveAttribute(text, xml, element, name)
+                : FlatXmlEditor.SetAttribute(text, xml, element, name, value);
+            if (ReferenceEquals(edited, text))
+                continue;
+            text = edited;
+            xml = FlatXml.Parse(text, allowNesting: true);
+        }
+
+        return (text, xml);
     }
 
     public override string ToString() => Text;

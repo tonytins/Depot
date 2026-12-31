@@ -79,27 +79,40 @@ public sealed class MenuTests : IDisposable
     });
 
     [Fact]
-    public void AGridButtonIsAddedOnlyToAGridAndUndoTakesItBack() => TestApp.Run(() =>
+    public void InsertPutsAButtonInTheSelectedGridAndUndoTakesItBack() => TestApp.Run(() =>
     {
         MainWindow window = new(rendererPath: null);
         window.Open(folder.File("budget.uix", Budget));
-        var addItem = Command(window, TextKeys.MenuInsert, TextKeys.PartGridButton);
-        window.Select(1);
-        Assert.False(IsOn(addItem));
-
         Insert(window, "Grid").Run();
         var grid = window.Selection!.Value;
-        Assert.True(IsOn(addItem));
         var before = window.Text;
 
-        addItem.Run();
+        Insert(window, "Button").Run();
 
         // The window, the button, the grid, its three buttons, then the new one.
         Assert.Equal(grid + DesignEdits.NewGridControls + 1, window.Selection);
         Assert.Contains("text=\"Button 4\"", window.Text);
-        Assert.True(IsOn(addItem));
         window.Undo();
         Assert.Equal(before, window.Text);
+    });
+
+    [Fact]
+    public void MoveInAndOutAreOffWithNowhereToGo() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.Open(folder.File("budget.uix", Budget));
+        window.Select(1);
+        Assert.False(Enabled(window, TextKeys.MenuArrange, TextKeys.ItemMoveIn));
+        Assert.False(Enabled(window, TextKeys.MenuArrange, TextKeys.ItemMoveOut));
+
+        window.Select(null);
+        Insert(window, "VStack").Run();
+        window.Select(1);
+        Assert.True(Enabled(window, TextKeys.MenuArrange, TextKeys.ItemMoveIn));
+        Command(window, TextKeys.MenuArrange, TextKeys.ItemMoveIn).Run();
+
+        Assert.True(Enabled(window, TextKeys.MenuArrange, TextKeys.ItemMoveOut));
+        Assert.False(Enabled(window, TextKeys.MenuArrange, TextKeys.ItemMoveIn));
     });
 
     [Fact]

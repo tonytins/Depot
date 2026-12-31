@@ -13,6 +13,7 @@ public sealed class DesignEditsTests
     public void TheLibraryOffersOnlyWhatHudiniDraws()
     {
         Assert.Equal(UIScriptSchema.Controls, DesignEdits.Library.Select(control => control.Element));
+        Assert.Equal(UIScriptSchema.Layout, DesignEdits.Layout.Select(item => item.Element));
         Assert.DoesNotContain(DesignEdits.Parts, part => UIScriptSchema.NotDesigned.Contains(part.Element));
     }
 
@@ -83,20 +84,25 @@ public sealed class DesignEditsTests
     public void AButtonIsAddedAfterTheSelectedControlOrAtTheGridsEnd()
     {
         // The window is 0, the grid 1, road 2, and park 3.
-        var (afterRoad, added) = DesignEdits.AddToGrid(Window(Tools), 2);
+        var (afterRoad, added) = DesignEdits.Add(Window(Tools), "Button", 2);
         Assert.Equal(3, added);
         Assert.Equal(("button", "Button 3"), (afterRoad.Xml!.Children[added]["name"], afterRoad.Xml.Children[added]["text"]));
         Assert.Equal([2, 3, 4], afterRoad.Xml.ChildrenOf(1));
         Assert.Equal("tools", afterRoad.Script!.Control("button")!.InGrid);
 
-        var (atEnd, last) = DesignEdits.AddToGrid(Window(Tools), 1);
+        var (atEnd, last) = DesignEdits.Add(Window(Tools), "Button", 1);
         Assert.Equal(4, last);
         Assert.Equal("button", atEnd.Xml!.Children[last]["name"]);
     }
 
     [Fact]
-    public void OnlyAGridOrAControlInOneTakesAButton() =>
-        Assert.Throws<ArgumentException>(() => DesignEdits.AddToGrid(Window(Tools), 0));
+    public void WhatAGridCantHoldGoesBesideIt()
+    {
+        var (document, element) = DesignEdits.Add(Window(Tools), "Grid", 2);
+
+        Assert.Equal(UIDocument.Root, document.Xml!.Children[element].Parent);
+        Assert.NotNull(document.Xml.Children[element]["x"]);
+    }
 
     [Fact]
     public void AFullGridTakesNoMore()
@@ -104,9 +110,9 @@ public sealed class DesignEditsTests
         // Five cells across and two down; it holds two, so eight more fill it.
         var document = Window(Tools);
         for (var more = 0; more < 8; more++)
-            (document, _) = DesignEdits.AddToGrid(document, 1);
+            (document, _) = DesignEdits.Add(document, "Button", 1);
 
-        Assert.Throws<UIScriptException>(() => DesignEdits.AddToGrid(document, 1));
+        Assert.Throws<UIScriptException>(() => DesignEdits.Add(document, "Button", 1));
     }
 
     [Fact]
