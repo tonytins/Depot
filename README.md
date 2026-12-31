@@ -42,6 +42,9 @@ won't read, which the status bar then warns of. The status bar also says what Hu
 why a document can't be drawn; while it can't, the last picture stays, faded. The log keeps what Hudini
 ignored or couldn't find as it appears, and what `depot-render` says on standard error.
 
+When another program changes a document or script that's open, Depot shows the new one once you're back, and Undo brings
+back the old. If it was changed in Depot too, Depot asks which to go on with, and doesn't save over the other until then.
+
 ### Games
 
 File ▸ New Game… makes a game: a folder named after it, with a screen, its script, an appearance, and the `game.xml` that

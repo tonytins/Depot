@@ -103,7 +103,23 @@ public sealed class DocumentFile
         return new DocumentFile(full, text, hasMark);
     }
 
-    /// <summary>Writes <paramref name="text"/> to the file, replacing it only once all of it is written.</summary>
+    /// <summary>
+    /// The document as its file is now, if another program has changed it since it was opened or saved here, or made one
+    /// that was still to come. <see langword="null"/> if it's the same, or gone, since saving only makes it again.
+    /// </summary>
+    /// <exception cref="DocumentException">It can't be read now.</exception>
+    public DocumentFile? ChangedOutside()
+    {
+        if (Path is null || !File.Exists(Path))
+            return null;
+        var now = Open(Path);
+        return IsToCome || now.Text != Text ? now : null;
+    }
+
+    /// <summary>
+    /// Writes <paramref name="text"/> to the file, replacing it only once all of it is written, and never when another
+    /// program has changed it.
+    /// </summary>
     /// <exception cref="InvalidOperationException">The document is read-only, or untitled, which Save As saves.</exception>
     /// <exception cref="DocumentException">The file couldn't be written; it's left as it was.</exception>
     public void Save(string text)
@@ -114,7 +130,12 @@ public sealed class DocumentFile
         if (Path is null)
             throw new InvalidOperationException("An untitled document has no file to save to; save it with SaveAs.");
 
-        Write(Path, text, HasByteOrderMark, replaces: !IsToCome);
+        var changed = ChangedOutside();
+        if (changed is not null && changed.Text != text)
+            throw new DocumentException(Words.Get(TextKeys.DocumentChangedOutside, Name));
+        // Changed to the same thing, there's nothing to write.
+        if (changed is null)
+            Write(Path, text, HasByteOrderMark, replaces: !IsToCome);
         (Text, IsToCome) = (text, false);
     }
 

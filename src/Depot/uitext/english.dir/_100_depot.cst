@@ -171,6 +171,7 @@ status uis ^Opened %s in read only mode.^
 status saved ^Saved %s.^
 status saved unreadable ^Saved %s, but Depot can't design it as it is: %s^
 status saved all ^Saved everything.^
+status changed outside ^Another program changed %s. This is how it is now.^
 status opened game ^Opened %s.^
 status opened outside ^%s was opened in another program.^
 status open outside failed ^Couldn't open %s in another program.^
@@ -243,6 +244,11 @@ unsaved save ^Save^
 unsaved dont save ^Don't Save^
 unsaved cancel ^Cancel^
 unsaved this document ^this document^
+changed title ^Changed by Another Program^
+changed question ^%s was changed here and by another program.^
+changed note ^Keep yours, and saving replaces the other changes. Use theirs, and Undo brings yours back.^
+changed use theirs ^Use Theirs^
+changed keep mine ^Keep Mine^
 
 // Documents
 document missing ^There's no file at %s.^
@@ -250,6 +256,7 @@ document too large ^%s is %s bytes; Depot opens documents up to %s.^
 document unreadable ^Couldn't read %s: %s^
 document not utf8 ^%s isn't UTF-8 text, so Depot can't open it.^
 document unsaved ^Couldn't save %s: %s^
+document changed outside ^%s was changed by another program, so it wasn't saved.^
 document untitled ^Untitled.uix^
 document not uis ^Depot doesn't write .uis files, so %s can't be saved; save it as a .uix file.^
 // Games

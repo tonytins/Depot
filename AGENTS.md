@@ -149,6 +149,7 @@ Hudini keeps [the UIScript spec](https://github.com/tonytins/Hudini/blob/main/do
 - **Save exactly what's written,** through a temporary file, so a failed save leaves the file as it was. Comments,
   spacing, and the order of attributes stay as they were.
 - **Ask before unsaved changes are lost,** by closing or by opening another document.
+- **Never save over another program's change** without asking. `DocumentFile.Save` refuses, and `MainWindow.Outside` asks.
 - **Report every failure and carry on.** Don't swallow one, substitute a silent default, or show success for something
   that didn't happen.
 - **Check what crosses a boundary:** files, what's typed in a field, `depot-render`'s answers, and sizes, before using

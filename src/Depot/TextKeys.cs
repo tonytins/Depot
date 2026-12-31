@@ -174,6 +174,7 @@ public static class TextKeys
     public const string StatusSaved = "status saved";
     public const string StatusSavedUnreadable = "status saved unreadable";
     public const string StatusSavedAll = "status saved all";
+    public const string StatusChangedOutside = "status changed outside";
     public const string StatusOpenedGame = "status opened game";
     public const string StatusOpenedOutside = "status opened outside";
     public const string StatusOpenOutsideFailed = "status open outside failed";
@@ -246,6 +247,11 @@ public static class TextKeys
     public const string UnsavedDontSave = "unsaved dont save";
     public const string UnsavedCancel = "unsaved cancel";
     public const string UnsavedThisDocument = "unsaved this document";
+    public const string ChangedTitle = "changed title";
+    public const string ChangedQuestion = "changed question";
+    public const string ChangedNote = "changed note";
+    public const string ChangedUseTheirs = "changed use theirs";
+    public const string ChangedKeepMine = "changed keep mine";
 
     // Documents
     public const string DocumentMissing = "document missing";
@@ -253,6 +259,7 @@ public static class TextKeys
     public const string DocumentUnreadable = "document unreadable";
     public const string DocumentNotUtf8 = "document not utf8";
     public const string DocumentUnsaved = "document unsaved";
+    public const string DocumentChangedOutside = "document changed outside";
     public const string DocumentUntitled = "document untitled";
     public const string DocumentNotUis = "document not uis";
 

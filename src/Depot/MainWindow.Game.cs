@@ -51,8 +51,12 @@ public sealed partial class MainWindow
         add.Click += (_, _) => ShowFlyout(
             [.. NewEntries(), new Menus.MenuSeparator(), new Menus.MenuCommand(Words.Get(TextKeys.ItemAddPictures), () => _ = ChooseAndAddPicturesAsync())],
             add, PlacementMode.BottomEdgeAlignedRight);
-        // Its files may have been changed by something else while someone was away.
-        Activated += (_, _) => ReadGameAgain();
+        // Something else may have changed the files while someone was away.
+        Activated += (_, _) =>
+        {
+            _ = NoticeChangesAsync();
+            ReadGameAgain();
+        };
     }
 
     /// <summary>Opens a game, given its folder or its <c>game.xml</c>, or a document.</summary>
@@ -162,11 +166,6 @@ public sealed partial class MainWindow
             ShowStatus(exception.Message, isProblem: true);
         }
 
-        // A script made elsewhere while the document was open, and nothing written here.
-        foreach (var each in tabs.Where(each => each is { Script: { IsToCome: true, Path: { } beside }, HasUnsavedScript: false } && File.Exists(beside)))
-            GiveScript(each);
-        if (scriptEditor.Document != tab.ScriptText)
-            ShowScript();
         FindFiles();
         ShowTitle();
     }

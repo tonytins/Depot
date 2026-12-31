@@ -18,6 +18,7 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
   sizes at or past a limit?
 - **Work:** Can the change lose someone's work? Does saving still write the text exactly, and leave the file as it was
   when it fails? Is every edit a change to the text that Undo takes back? Are unsaved changes still asked about?
+  Can it save over what another program changed?
 - **Failures:** Is every new failure reported, with Depot carrying on? Can `depot-render` hang Depot, or a late answer be
   shown for the wrong document?
 - **Faithfulness:** Is the canvas still drawn by Hudini, and does the selection still come from the frame map?

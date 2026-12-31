@@ -143,7 +143,7 @@ public sealed class GameTests : IDisposable
         // Someone else's, made in the meantime, isn't replaced.
         folder.File("credits.lua", "theirs");
         Assert.False(window.Save());
-        Assert.Matches(Said.Pattern(TextKeys.DocumentUnsaved), window.Get<TextBlock>("Status").Text!);
+        Assert.Equal(Words.Get(TextKeys.DocumentChangedOutside, "credits.lua"), window.Get<TextBlock>("Status").Text);
         Assert.Equal("theirs", File.ReadAllText(At("credits.lua")));
 
         File.Delete(At("credits.lua"));

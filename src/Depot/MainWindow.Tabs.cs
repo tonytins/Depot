@@ -149,6 +149,7 @@ public sealed partial class MainWindow
     /// <returns>Whether everything with a file was saved.</returns>
     public bool SaveAll()
     {
+        TakeChanges();
         string? problem = null;
         foreach (var each in tabs.Where(each => each is { HasUnsavedChanges: true, File.IsUntitled: false }))
         {
@@ -160,7 +161,10 @@ public sealed partial class MainWindow
         FindFiles();
         ShowEdited();
         if (problem is not null)
+        {
             ShowStatus(problem, isProblem: true);
+            _ = NoticeChangesAsync();
+        }
         else
             ShowStatus(Words.Get(TextKeys.StatusSavedAll), isProblem: false);
         return problem is null;

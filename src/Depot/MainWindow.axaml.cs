@@ -513,11 +513,13 @@ public sealed partial class MainWindow : Window
         // An untitled document is saved with Save As.
         if (Document is not { IsReadOnly: false, IsUntitled: false } open)
             return false;
+        TakeChanges();
         string[] changed = [.. tab.UnsavedNames];
         if (SaveTab(tab) is { } problem)
         {
             ShowEdited();
             ShowStatus(problem, isProblem: true);
+            _ = NoticeChangesAsync();
             return false;
         }
 
@@ -802,7 +804,10 @@ public sealed partial class MainWindow : Window
         ShowSize();
         if (drag is null && carried is null)
         {
-            ShowStatus(Describe(reply.Frames!, Document), isProblem: false);
+            var described = Describe(reply.Frames!, Document);
+            ShowStatus(described.Length == 0 && takenIn is { } taken && request.Document == Text ? taken : described, isProblem: false);
+            if (request.Document == Text)
+                takenIn = null;
             ShowSelection();
         }
 

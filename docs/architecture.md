@@ -39,7 +39,7 @@ The app, in C# with Avalonia, for Linux, macOS, and Windows.
 
 | Where | Holds |
 | --- | --- |
-| `MainWindow` | The outline, the canvas over the text or the log, and the inspector over the elements to add, and what joins them. `MainWindow.Canvas` has the zoom, the backdrop, dragging, and the designer's commands, `MainWindow.Tabs` the documents open, `MainWindow.Game` the game they're in and its files, `MainWindow.Script` their scripts, `MainWindow.Play` playing it, and `MainWindow.Menus` the menus |
+| `MainWindow` | The outline, the canvas over the text or the log, and the inspector over the elements to add, and what joins them. `MainWindow.Canvas` has the zoom, the backdrop, dragging, and the designer's commands, `MainWindow.Tabs` the documents open, `MainWindow.Game` the game they're in and its files, `MainWindow.Script` their scripts, `MainWindow.Play` playing it, `MainWindow.Outside` what other programs change, and `MainWindow.Menus` the menus |
 | `WelcomeWindow` | What Depot starts with when it isn't given a document. It says what was chosen, and `App` opens the main window with it |
 | `Designer/` | `DesignMap`, where each element was drawn; `FrameDrag` and `FrameEdit`, moving and resizing; `DropPlace`, where something dragged would go; `CanvasOverlay`, what's drawn over the canvas; `DesignEdits`, adding, arranging, duplicating, deleting, and moving in and out of stacks, forms, and pages; `ScriptEdits`, where a script answers a control, over `LuaTokens`; `ShownParts`, which tab and pane is showing; `PageScroll`, how far each page is scrolled; `LineMark`, which marks the selection's line in the text; and `InspectorPanel` |
 | `Parts/` | `PartPicture`, the picture of each kind of element; `AddTray`, the tiles that add them, and `Grain`, their texture; `OutlineRow`; and `FileRow`, a row of a game's files |
@@ -52,7 +52,7 @@ The app, in C# with Avalonia, for Linux, macOS, and Windows.
 | `App.axaml` | The look: colours and sizes, by role, for light and dark |
 | `Words`, `TextKeys`, `uitext/` | The words people read. `uitext/english.dir/_100_depot.cst` has them, and `TextKeys` names them |
 | `GameDialog`, `NewGameDialog` | A game's settings, and what a new one is called and where it goes |
-| `UnsavedDialog`, `OpenDialog`, `StartupArguments`, `Program` | Asking about unsaved changes and which document to open, the command line, and starting |
+| `ChangedDialog`, `UnsavedDialog`, `OpenDialog`, `StartupArguments`, `Program` | Asking about changes made here and by another program, unsaved changes, and which document to open, the command line, and starting |
 
 ## `src/Depot.Interface`
 

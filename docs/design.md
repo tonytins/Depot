@@ -115,10 +115,11 @@ Depot fails, even if it works, if:
 | 2026-12-31 | Play saves everything first, and a game that can't be saved isn't played. Otherwise, Depot saves only when it's asked. | The player reads the folder. Playing what was last saved, or a copy, would be a game that isn't the one on screen. |
 | 2026-12-31 | Depot stops a game by closing its standard input, and by force after three seconds. | It works the same on every system, lets the game save what it remembers, and ends the game if Depot is gone. |
 | 2026-12-31 | A new game is a folder that already plays, with one button its script answers. It's written under a hidden name and moved into place once it's whole, and never into a folder that's there. | Something small that works shows how the parts fit, and is easier to change than an empty folder is to fill. A failure leaves nothing behind. |
+| 2026-12-31 | A file another program has changed is taken in as an edit when there are no unsaved changes to it, and asked about when there are. Saving compares the file with what was opened, and refuses to replace anything else. | Games are worked on in several programs at once. Comparing text, not times, means a file that was only touched isn't asked about. As an edit, either choice can be undone. |
 
 ## What's not there yet
 
-- A document or script changed by another program while it's open isn't noticed, and saving it in Depot replaces that change.
+- An appearance chosen for a document by itself isn't read again when another program changes it. A game's is.
 - Renaming a control doesn't rename it in the script.
 - Two games with the same `id`, such as two made with the same name in different places, share what they remember.
 - JPEG pictures aren't listed in a game, since raylib isn't built to read them.

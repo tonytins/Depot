@@ -45,6 +45,9 @@ public sealed class OpenDocument
     /// <summary>Gives the document its script, or takes it away.</summary>
     public void SetScript(DocumentFile? script) => (Script, ScriptText) = (script, new TextDocument(script?.Text ?? ""));
 
+    /// <summary>Goes on with the same script and history, as a change to the file as it is now.</summary>
+    public void FollowScript(DocumentFile now) => Script = now;
+
     /// <summary>Whether the document's text differs from what's saved.</summary>
     public bool HasUnsavedText => File is { IsReadOnly: false } file && Text.Text != file.Text;
 

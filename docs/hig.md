@@ -77,7 +77,8 @@ When two disagree, the earlier one wins.
 - **The status bar** has what just happened, and what's wrong with the document now.
 - **The log** keeps what Hudini left out, and what `depot-render` says.
 - **The inspector and the canvas** say why they're empty, in the space they'd fill.
-- **A dialog** is only for a question that has to be answered before going on, such as unsaved changes.
+- **A dialog** is only for a question that has to be answered before going on, such as unsaved changes, or a file
+  that was changed here and by another program.
 
 Put a problem where it happened. Say it once.
 
