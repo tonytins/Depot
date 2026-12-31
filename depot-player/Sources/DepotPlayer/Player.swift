@@ -54,9 +54,11 @@ public final class Player {
     }
 
     /// Plays until the window is closed, or the game quits.
-    public func run() {
+    ///
+    /// - Parameter shouldStop: Asked on every frame, for ending the game from outside. What it remembers is saved.
+    public func run(until shouldStop: () -> Bool = { false }) {
         var lastSave = GetTime()
-        while isOpen, !session.isOver, !WindowShouldClose() {
+        while isOpen, !session.isOver, !WindowShouldClose(), !shouldStop() {
             session.windows.update()
             if GetTime() - lastSave >= Self.saveInterval {
                 session.save()

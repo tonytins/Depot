@@ -121,6 +121,9 @@ public sealed partial class MainWindow
             ]),
             new(Words.Get(TextKeys.MenuGame),
             [
+                new MenuCommand(Words.Get(TextKeys.ItemPlay), () => Play(), new KeyGesture(Key.F5), () => Game is not null && !IsPlaying),
+                new MenuCommand(Words.Get(TextKeys.ItemStop), StopPlaying, new KeyGesture(Key.F5, KeyModifiers.Shift), () => IsPlaying),
+                new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemAddPictures), () => _ = ChooseAndAddPicturesAsync(), IsEnabled: () => Game is not null),
                 new MenuCommand(Words.Get(TextKeys.ItemGameSettings), () => _ = ChangeGameAsync(), IsEnabled: () => Game is not null),
                 new MenuCommand(Words.Get(TextKeys.ItemOpenFolder), () => _ = OpenFolderAsync(), IsEnabled: () => Game is not null),

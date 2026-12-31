@@ -31,6 +31,8 @@ When two disagree, the earlier one wins.
   script, and the log.
 - The pane under the canvas can have the whole middle, for writing something long, and goes back to the height it had.
 - The text can be put away, and the canvas gets its room. A mistake in it then has a button that goes to its line.
+- Play is a raised button like the others, with a green triangle, and Stop takes its place with a red square. The accent is
+  for state, and playing a game changes nothing in Depot.
 - Every command is in the menus, with its shortcut beside it. That's where people find one.
 - The welcome window has what someone was doing at the left, and what they could start at the right. A document that's gone
   says so and stays on the list until it's taken off.

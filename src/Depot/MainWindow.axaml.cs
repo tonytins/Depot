@@ -145,8 +145,10 @@ public sealed partial class MainWindow : Window
         outline = this.Get<ListBox>("Outline");
         inspectorHint = this.Get<TextBlock>("InspectorHint");
         inspector = this.Get<InspectorPanel>("InspectorView");
+        playButton = this.Get<Button>("PlayButton");
         renderOwner = owner;
         AttachGame();
+        AttachPlayer();
         AttachScript();
 
         this.Get<WindowTitleBar>("TitleBar").Attach(this, TitleBars.Merges());
@@ -170,6 +172,8 @@ public sealed partial class MainWindow : Window
                      (Key.Tab, KeyModifiers.Control, () => GoToNext(1)),
                      (Key.Tab, KeyModifiers.Control | KeyModifiers.Shift, () => GoToNext(-1)),
                      (Key.E, KeyModifiers.Control | KeyModifiers.Shift, () => IsPaneExpanded = !IsPaneExpanded),
+                     (Key.F5, KeyModifiers.None, () => Play()),
+                     (Key.F5, KeyModifiers.Shift, StopPlaying),
                      (Key.Q, KeyModifiers.Control, Close),
                  ])
         {
@@ -258,6 +262,7 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             renderOwner?.Dispose();
+            StopPlaying();
             foreach (var each in tabs)
                 each.Picture?.Dispose();
             log.Buffer.Added -= follow;
@@ -999,17 +1004,23 @@ public sealed partial class MainWindow : Window
     private void ShowMistakeButton()
     {
         var line = Design?.Problem?.Line;
-        showLineButton.IsVisible = line is not null && ShownPane != BottomPane.Text;
-        if (line is { } number)
+        showLineButton.IsVisible = (line is not null && ShownPane != BottomPane.Text) || mistakeShown is not null;
+        // What's wrong with the document is why it can't be designed, so it comes first.
+        if (line is { } number && ShownPane != BottomPane.Text)
             showLineButton.Content = Words.Get(TextKeys.StatusShowLine, number);
+        else if (mistakeShown is { } mistake)
+            showLineButton.Content = Words.Get(TextKeys.StatusShowScriptLine, Path.GetFileName(mistake.Path), mistake.Line);
     }
 
     private void ShowMistake()
     {
-        if (Design?.Problem?.Line is not { } line)
+        if (Design?.Problem?.Line is not { } line || ShownPane == BottomPane.Text)
+        {
+            GoToPlayMistake();
             return;
-        if (ShownPane != BottomPane.Text)
-            Toggle(BottomPane.Text);
+        }
+
+        Toggle(BottomPane.Text);
         editor.TextArea.Caret.Line = Math.Clamp(line, 1, editor.Document.LineCount);
         editor.TextArea.Caret.Column = 1;
         editor.ScrollTo(line, 1);

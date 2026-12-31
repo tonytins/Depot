@@ -28,6 +28,7 @@ public sealed partial class MainWindow
         {
             if (loading)
                 return;
+            ForgetMistakeIn(tab.Script?.Path);
             ShowScriptHint();
             ShowScriptPlaces();
             ShowEdited();

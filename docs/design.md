@@ -112,6 +112,8 @@ Depot fails, even if it works, if:
 | 2026-12-31 | A script shares the pane under the canvas with the text and the log, and that pane can have the whole middle. It's in its document's tab, and is saved with it. | What a button does is written beside the button. The two are one thing to whoever makes them, so there's no telling which of two tabs is unsaved. |
 | 2026-12-31 | Depot finds where a script answers a control by splitting it into words, not by reading Lua, and writes a place for one only when asked. | It has to find a function and a name in it, in a script that's often half typed. The player says what's wrong with a script. |
 | 2026-12-31 | A game open in Depot decides the look and the appearance, from its `game.xml`, which Game Settings changes. | The canvas has to show what the game will. A look chosen for looking at would make it show something else. |
+| 2026-12-31 | Play saves everything first, and a game that can't be saved isn't played. Otherwise, Depot saves only when it's asked. | The player reads the folder. Playing what was last saved, or a copy, would be a game that isn't the one on screen. |
+| 2026-12-31 | Depot stops a game by closing its standard input, and by force after three seconds. | It works the same on every system, lets the game save what it remembers, and ends the game if Depot is gone. |
 
 ## What's not there yet
 

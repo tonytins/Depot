@@ -16,6 +16,9 @@ struct DepotPlayerCommand: ParsableCommand {
     @Option(help: "The folder to keep what games remember in, instead of the usual one.", completion: .directory)
     var memory: String?
 
+    @Flag(help: "End the game when standard input ends, for a program that plays it.")
+    var untilInputEnds = false
+
     func run() throws {
         try MainActor.assumeIsolated {
             do {
@@ -30,12 +33,27 @@ struct DepotPlayerCommand: ParsableCommand {
                     report: Self.note
                 )
                 defer { player.close() }
-                player.run()
+                if untilInputEnds {
+                    let ended = Self.inputEnd()
+                    player.run { ended.wait(timeout: .now()) == .success }
+                } else {
+                    player.run()
+                }
             } catch {
                 Self.note(error.localizedDescription)
                 throw ExitCode.failure
             }
         }
+    }
+
+    // Signalled once standard input ends. Reading waits, so it's done away from the game.
+    private static func inputEnd() -> DispatchSemaphore {
+        let ended = DispatchSemaphore(value: 0)
+        DispatchQueue.global().async {
+            while !FileHandle.standardInput.availableData.isEmpty {}
+            ended.signal()
+        }
+        return ended
     }
 
     // Something wrong, or left out, on standard error.

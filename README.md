@@ -58,6 +58,10 @@ selection, and goes to it. Add to Script writes a place for one that nothing ans
 middle, and Ctrl+Shift+E does too. A script's file is made when something in it is first saved. Save saves a document and
 its script together, and Undo takes back whichever was worked on last.
 
+Play (F5) saves everything that's changed and plays the game in a window of its own, with `depot-player`. Stop (Shift+F5)
+ends it, and what it remembers is saved. What its scripts print, and what goes wrong, is in the log. The first mistake in a
+script marks it in the files, and the status bar has a button that goes to its line.
+
 ### On the canvas
 
 
@@ -100,7 +104,7 @@ is read without one, as Hudini reads it.
 
 Depot draws with `depot-render`, which it looks for in this order: the path in `DEPOT_RENDER`, beside Depot itself,
 the newer of `depot-render/.build/release` and `depot-render/.build/debug` in the checkout Depot runs from, and the
-`PATH`. Without it, Depot edits text but can't draw.
+`PATH`. Without it, Depot edits text but can't draw. It looks for `depot-player` the same way, with `DEPOT_PLAYER`.
 
 ## Layout
 
@@ -152,7 +156,7 @@ for p in depot-core depot-render depot-player; do (cd $p && swift build && swift
 
 ## Packages
 
-[PupNet Deploy](https://github.com/kuiperzone/PupNet-Deploy) packages Depot with `depot-render` beside it, built
+[PupNet Deploy](https://github.com/kuiperzone/PupNet-Deploy) packages Depot with `depot-render` and `depot-player` beside it, built
 with Swift's runtime inside, so nothing else needs installing. Its version comes from GitInfo: `GitInfo.txt` plus
 the commits since it changed.
 
@@ -169,7 +173,7 @@ build `depot-render` for another one. Packaging needs what building does, plus:
 - For Windows, [Inno Setup](https://jrsoftware.org/isinfo.php)'s `iscc` on the `PATH` for an installer, and
   PowerShell. Windows packages haven't been built yet: `depot-render` hasn't been built on Windows.
 
-PupNet has no macOS package. `DEPOT_RENDER_SCRATCH` sets where `depot-render` is built for a package, such as a
+PupNet has no macOS package. `DEPOT_SWIFT_SCRATCH` sets where the Swift programs are built for a package, such as a
 folder outside a checkout shared with another system. The icon in `deploy` is a placeholder.
 
 ## Example

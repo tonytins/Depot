@@ -19,6 +19,7 @@
         <Button x:Name="RedoButton" Classes="raised" Content="{local:Words 'bar redo'}" IsEnabled="False" ToolTip.Tip="{local:Words 'bar redo tip'}"/>
       </local:WindowTitleBar.Start>
       <local:WindowTitleBar.End>
+        <Button x:Name="PlayButton" Classes="raised" IsVisible="False" MinWidth="72"/>
         <Button x:Name="AppearanceButton" Classes="raised" Content="{local:Words 'bar no appearance'}"
                 ToolTip.Tip="{local:Words 'bar appearance tip'}"/>
       </local:WindowTitleBar.End>

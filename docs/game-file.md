@@ -53,6 +53,8 @@ swift run depot-player ../examples/dress-up-zack
 The window opens at the size the shell was designed at, with room for its bar, and gets no smaller than the shell's
 `minWidth` and `minHeight`. Its tabs work by themselves, and [its scripts](scripts.md) do the rest.
 
+`--until-input-ends` ends the game when standard input does, saving what it remembers. It's how Depot plays one.
+
 `--memory <folder>` keeps what games remember in another folder, such as to try one from the beginning.
 
 What scripts print is on standard output, and what's wrong or left out is on standard error. The exit status is 1 when the

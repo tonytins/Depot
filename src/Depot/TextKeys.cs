@@ -22,6 +22,10 @@ public static class TextKeys
     public const string BarAppearance = "bar appearance";
     public const string BarAppearanceTip = "bar appearance tip";
     public const string BarGameAppearanceTip = "bar game appearance tip";
+    public const string BarPlay = "bar play";
+    public const string BarStop = "bar stop";
+    public const string BarPlayTip = "bar play tip";
+    public const string BarStopTip = "bar stop tip";
     public const string WindowMinimize = "window minimize";
     public const string WindowMaximize = "window maximize";
     public const string WindowRestore = "window restore";
@@ -70,6 +74,8 @@ public static class TextKeys
     public const string ItemNextTab = "item next tab";
     public const string ItemPreviousTab = "item previous tab";
     public const string ItemAddPictures = "item add pictures";
+    public const string ItemPlay = "item play";
+    public const string ItemStop = "item stop";
     public const string ItemGameSettings = "item game settings";
     public const string ItemOpenFolder = "item open folder";
 
@@ -195,6 +201,12 @@ public static class TextKeys
     public const string StatusTabPane = "status tab pane";
     public const string StatusShowLine = "status show line";
     public const string StatusShowLineTip = "status show line tip";
+    public const string StatusShowScriptLine = "status show script line";
+    public const string StatusPlaying = "status playing";
+    public const string StatusPlayed = "status played";
+    public const string StatusPlayerMissing = "status player missing";
+    public const string StatusPlayerFailed = "status player failed";
+    public const string StatusPlayerQuit = "status player quit";
 
     // The welcome window
     public const string WelcomeRecent = "welcome recent";

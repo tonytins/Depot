@@ -19,6 +19,10 @@ bar no appearance ^No Appearance ▾^
 bar appearance ^Appearance: %s ▾^
 bar appearance tip ^What the canvas is drawn with: a look, and the Hudini appearance a game reads its windows with^
 bar game appearance tip ^What the game is played with. Game Settings changes it.^
+bar play ^Play^
+bar stop ^Stop^
+bar play tip ^Save what's changed and play the game (F5)^
+bar stop tip ^End the game being played (Shift+F5)^
 window minimize ^Minimize^
 window maximize ^Maximize^
 window restore ^Restore^
@@ -67,6 +71,8 @@ item expand pane ^Expand the Lower Pane^
 item next tab ^Next Tab^
 item previous tab ^Previous Tab^
 item add pictures ^Add Pictures…^
+item play ^Play^
+item stop ^Stop^
 item game settings ^Game Settings…^
 item open folder ^Open the Game's Folder^
 
@@ -192,6 +198,12 @@ status pane ^Showing the %s pane.^
 status tab pane ^Showing the %s tab and the %s pane.^
 status show line ^Show Line %s^
 status show line tip ^Show the text where the mistake is^
+status show script line ^Show %s, Line %s^
+status playing ^Playing %s.^
+status played ^%s has ended.^
+status player missing ^Unable to locate depot-player. Try building and placing it beside Depot, or name it with %s.^
+status player failed ^Couldn't play %s: %s^
+status player quit ^it stopped without saying why (%s)^
 
 // The welcome window
 welcome recent ^Recent^

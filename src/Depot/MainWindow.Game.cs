@@ -87,6 +87,8 @@ public sealed partial class MainWindow
     public void Show(GameFile opened)
     {
         ArgumentNullException.ThrowIfNull(opened);
+        StopPlaying();
+        ForgetMistakes();
         OpenDocument[] closing = [.. tabs];
         tabs.Clear();
         Game = opened;
@@ -126,6 +128,7 @@ public sealed partial class MainWindow
         filesPane.IsVisible = isOpen;
         this.Get<GridSplitter>("FilesSplitter").IsVisible = isOpen;
         scriptToggle.IsVisible = isOpen;
+        playButton.IsVisible = isOpen;
         ShowTitle();
         RefreshMenus();
     }
@@ -258,6 +261,7 @@ public sealed partial class MainWindow
         {
             File = entry,
             Changed = entry.Kind == GameFileKind.Picture ? ChangedAt(entry.Path) : default,
+            Mistake = mistakes.TryGetValue(entry.Path, out var mistake) ? Words.Get(TextKeys.FilesMistake, mistake.Line, mistake.What) : null,
             IsUnsaved = entry.Kind switch
             {
                 GameFileKind.Document => TabOf(entry.Path)?.HasUnsavedText == true,
