@@ -21,7 +21,7 @@ public sealed class App : Application
         base.OnFrameworkInitializationCompleted();
     }
 
-    // Depot [--appearance appearance.xml] document.uix: reads with the appearance, and opens the document. One that can't
+    // Depot [--appearance appearance.xml] document.uix, or a game's folder: reads with the appearance, and opens the document. One that can't
     // be opened says why over an untitled window.
     private static MainWindow Open(string document, string? appearance)
     {
@@ -29,7 +29,8 @@ public sealed class App : Application
         if (appearance is not null)
             window.UseAppearance(appearance);
         window.New(BlankDocument.Window);
-        window.Open(document);
+        // Nothing in the untitled window is lost, so nothing's asked.
+        _ = window.OpenAnyAsync(document);
         return window;
     }
 
@@ -47,7 +48,10 @@ public sealed class App : Application
             desktop.MainWindow = window;
             // Shown first, since Depot quits once its last window closes.
             window.Show();
-            window.Show(choice.Document);
+            if (choice.Game is { } game)
+                window.Show(game);
+            else
+                window.Show(choice.Document!);
             welcome.Close();
         };
         return welcome;

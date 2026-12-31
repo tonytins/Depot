@@ -35,7 +35,7 @@ public sealed class MenuTests : IDisposable
     private static bool Enabled(MainWindow window, string menuKey, string itemKey) => IsOn(Command(window, menuKey, itemKey));
 
     private static readonly string[] MenuTitles =
-        [.. new[] { TextKeys.MenuFile, TextKeys.MenuEdit, TextKeys.MenuInsert, TextKeys.MenuArrange, TextKeys.MenuView, TextKeys.MenuHelp }.Select(key => Words.Get(key))];
+        [.. new[] { TextKeys.MenuFile, TextKeys.MenuEdit, TextKeys.MenuInsert, TextKeys.MenuArrange, TextKeys.MenuView, TextKeys.MenuGame, TextKeys.MenuHelp }.Select(key => Words.Get(key))];
 
     [Fact]
     public void TheMenusAreTheStandardOnesAndDepotsOwn() => TestApp.Run(() =>

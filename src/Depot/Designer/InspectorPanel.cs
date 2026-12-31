@@ -29,6 +29,8 @@ public sealed class InspectorPanel : StackPanel
     private readonly DockPanel header;
     private readonly TextBlock place = new() { Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel placeRows;
+    private readonly StackPanel scriptRows = new() { Spacing = 4, IsVisible = false };
+    private readonly Dictionary<string, Button> scriptButtons = new(StringComparer.Ordinal);
 
     public InspectorPanel()
     {
@@ -58,6 +60,57 @@ public sealed class InspectorPanel : StackPanel
 
     /// <summary>Moves the element a place earlier, for -1, or later, for 1.</summary>
     public Action<int>? MovePlace { get; set; }
+
+    /// <summary>Goes to where the script answers the element in a function, or adds a place for it to.</summary>
+    public Action<string>? GoToScript { get; set; }
+
+    /// <summary>The buttons that go to the script, by the function each goes to.</summary>
+    public IReadOnlyDictionary<string, Button> ScriptButtons => scriptButtons;
+
+    /// <summary>
+    /// Shows the functions that hear the element, each with the line that answers it, or a way to add one. None of them
+    /// hides the section.
+    /// </summary>
+    public void ShowScript(IReadOnlyList<(string Function, int? Line)> places)
+    {
+        ArgumentNullException.ThrowIfNull(places);
+        scriptRows.IsVisible = places.Count > 0;
+        // The buttons stay the same ones while they can, so one keeps the keyboard.
+        if (!scriptButtons.Keys.SequenceEqual(places.Select(place => place.Function)))
+        {
+            scriptButtons.Clear();
+            scriptRows.Children.Clear();
+            scriptRows.Children.Add(Heading(Words.Get(TextKeys.InspectorScript)));
+            foreach (var (function, _) in places)
+                scriptRows.Children.Add(ScriptRow(function));
+        }
+
+        foreach (var (function, line) in places)
+        {
+            var (button, label) = (scriptButtons[function], Words.Get(LabelKey(function)));
+            button.Content = line is { } number ? Words.Get(TextKeys.InspectorScriptLine, number) : Words.Get(TextKeys.InspectorAddToScript);
+            AutomationProperties.SetName(button, $"{label}, {button.Content}");
+        }
+    }
+
+    private Grid ScriptRow(string function)
+    {
+        TextBlock label = new() { Text = Words.Get(LabelKey(function)), Classes = { "caption" }, VerticalAlignment = VerticalAlignment.Center };
+        ToolTip.SetTip(label, function);
+        Button go = new() { Classes = { "raised", "small" } };
+        go.Click += (_, _) => GoToScript?.Invoke(function);
+        scriptButtons[function] = go;
+        Grid.SetColumn(go, 1);
+        return new Grid { ColumnDefinitions = new("*,Auto"), Children = { label, go } };
+    }
+
+    private static string LabelKey(string function) => function switch
+    {
+        "on_press" => TextKeys.InspectorOnPress,
+        "on_change" => TextKeys.InspectorOnChange,
+        "on_submit" => TextKeys.InspectorOnSubmit,
+        _ => throw new ArgumentOutOfRangeException(nameof(function), function, "Nothing in a document is heard by it."),
+    };
 
     private static Button MoveButton() => new() { Classes = { "raised" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
 
@@ -171,6 +224,8 @@ public sealed class InspectorPanel : StackPanel
                 AddHeading(GroupTitle(group));
             foreach (var info in members)
                 AddField(info);
+            if (group == UIAttributeGroup.Identity)
+                Children.Add(scriptRows);
             if (group == UIAttributeGroup.Identity && isPlaced)
             {
                 AddHeading(Words.Get(TextKeys.GroupPlace));
@@ -236,8 +291,9 @@ public sealed class InspectorPanel : StackPanel
         _ => throw new ArgumentOutOfRangeException(nameof(group), group, "There's no such group."),
     });
 
-    private void AddHeading(string text) =>
-        Children.Add(new TextBlock { Text = text, Classes = { "heading" }, Margin = new(0, 10, 0, 2) });
+    private void AddHeading(string text) => Children.Add(Heading(text));
+
+    private static TextBlock Heading(string text) => new() { Text = text, Classes = { "heading" }, Margin = new(0, 10, 0, 2) };
 
     private void AddField(UIAttributeInfo info)
     {

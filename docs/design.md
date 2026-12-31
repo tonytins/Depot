@@ -109,11 +109,15 @@ Depot fails, even if it works, if:
 | 2026-12-31 | A script that fails is reported, and the game goes on. | Someone playing can still use the rest, and close it. Someone making it sees the file and line. |
 | 2026-12-31 | A script naming something its document doesn't have is an error. | Hudini does nothing for a name it doesn't know, which would hide a typing mistake. |
 | 2026-12-31 | Several documents can be open in one window, each in a tab. Opening or starting one adds a tab, rather than taking the last one's place. Closing the window asks once about all of them. | A game is several documents, and going between two of them meant closing one. A lone document shows no tab, so it looks as it did. |
+| 2026-12-31 | A script shares the pane under the canvas with the text and the log, and that pane can have the whole middle. It's in its document's tab, and is saved with it. | What a button does is written beside the button. The two are one thing to whoever makes them, so there's no telling which of two tabs is unsaved. |
+| 2026-12-31 | Depot finds where a script answers a control by splitting it into words, not by reading Lua, and writes a place for one only when asked. | It has to find a function and a name in it, in a script that's often half typed. The player says what's wrong with a script. |
+| 2026-12-31 | A game open in Depot decides the look and the appearance, from its `game.xml`, which Game Settings changes. | The canvas has to show what the game will. A look chosen for looking at would make it show something else. |
 
 ## What's not there yet
 
-- The canvas can't show a light game in the look it plays in. Its light look is Depot Light, and a game's is Hudini's light
-  standard one, so what the game's appearance doesn't set can differ.
+- A document or script changed by another program while it's open isn't noticed, and saving it in Depot replaces that change.
+- Renaming a control doesn't rename it in the script.
+- JPEG pictures aren't listed in a game, since raylib isn't built to read them.
 - Text is drawn in raylib's default font, since a game loads its own and Depot doesn't know which.
 - String references show their table and index; Depot doesn't read string tables yet.
 - Toolbar items and the title field are selected from the outline. Hudini now reports where it draws them, and `depot-render`

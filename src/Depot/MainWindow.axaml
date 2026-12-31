@@ -35,17 +35,30 @@
     <Grid ColumnDefinitions="232,1,*,1,280">
       <Grid.Styles>
         <!-- Text over one line of a list, not a heading for a pane. -->
-        <Style Selector="ListBox#Outline ListBoxItem">
+        <Style Selector="ListBox#Outline ListBoxItem, ListBox#Files ListBoxItem">
           <Setter Property="Padding" Value="8,0"/>
           <Setter Property="MinHeight" Value="22"/>
           <Setter Property="Height" Value="22"/>
           <Setter Property="CornerRadius" Value="4"/>
         </Style>
       </Grid.Styles>
-      <DockPanel Grid.Column="0">
+      <!-- A game's files, when one is open, over the outline. -->
+      <Grid x:Name="Left" Grid.Column="0" RowDefinitions="0,0,*">
+      <DockPanel x:Name="FilesPane" IsVisible="False">
+        <DockPanel DockPanel.Dock="Top" Margin="12,5,8,2">
+          <Button x:Name="FilesButton" DockPanel.Dock="Right" Classes="raised small" Content="+" Padding="8,1"
+                  ToolTip.Tip="{local:Words 'files add tip'}" AutomationProperties.Name="{local:Words 'files add'}"/>
+          <TextBlock Text="{local:Words 'pane files'}" Classes="heading caption" VerticalAlignment="Center"/>
+        </DockPanel>
+        <ListBox x:Name="Files" Margin="6,0,6,6" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+      </DockPanel>
+      <Border Grid.Row="1" Classes="edge"/>
+      <GridSplitter x:Name="FilesSplitter" Grid.Row="1" ResizeDirection="Rows" Height="7" Margin="0,-3" IsVisible="False"/>
+      <DockPanel Grid.Row="2">
         <TextBlock DockPanel.Dock="Top" Text="{local:Words 'pane outline'}" Classes="heading caption" Margin="12,9,12,5"/>
         <ListBox x:Name="Outline" Margin="6,0,6,6" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
       </DockPanel>
+      </Grid>
       <Border Grid.Column="1" Classes="edge"/>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" Width="7" Margin="-3,0"/>
       <DockPanel Grid.Column="2">
@@ -56,7 +69,7 @@
         </ScrollViewer>
       </Border>
       <Grid x:Name="Centre" RowDefinitions="*,Auto,1,220">
-        <Panel Grid.Row="0" Background="{DynamicResource canvasBackground}">
+        <Panel x:Name="CanvasPane" Grid.Row="0" Background="{DynamicResource canvasBackground}">
           <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <!-- The picture and, over it, the selection; the host takes the pointer and the keyboard. -->
             <Panel x:Name="CanvasHost" Margin="24" Focusable="True" Background="Transparent"
@@ -83,8 +96,15 @@
               <Button x:Name="ZoomButton" Classes="raised small" ToolTip.Tip="{local:Words 'canvas bar zoom tip'}"/>
               <ToggleButton x:Name="TextToggle" Classes="raised small" Content="{local:Words 'canvas bar text'}" IsChecked="True" Margin="6,0,0,0"
                             ToolTip.Tip="{local:Words 'canvas bar text tip'}"/>
+              <ToggleButton x:Name="ScriptToggle" Classes="raised small" Content="{local:Words 'canvas bar script'}" IsVisible="False"
+                            ToolTip.Tip="{local:Words 'canvas bar script tip'}"/>
               <ToggleButton x:Name="LogToggle" Classes="raised small" Content="{local:Words 'canvas bar log'}"
                             ToolTip.Tip="{local:Words 'canvas bar log tip'}"/>
+              <ToggleButton x:Name="ExpandToggle" Classes="raised small" Padding="6,2" ToolTip.Tip="{local:Words 'canvas bar expand tip'}"
+                            AutomationProperties.Name="{local:Words 'canvas bar expand'}">
+                <Path Width="12" Height="12" Stroke="{DynamicResource text}" StrokeThickness="1.4" StrokeLineCap="Round" StrokeJoin="Round"
+                      Data="M1.5,4.5 L6,1 L10.5,4.5 M6,1.5 V10.5 M1.5,7.5 L6,11 L10.5,7.5"/>
+              </ToggleButton>
             </StackPanel>
             <!-- When they don't fit, the last ones show, since they're the nearest to what's selected. -->
             <ScrollViewer x:Name="CrumbScroll" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" Margin="0,0,8,0">
@@ -101,6 +121,14 @@
                          ShowLineNumbers="True"
                          IsReadOnly="True"
                          Padding="4,4,0,0"/>
+          <ae:TextEditor x:Name="ScriptEditor"
+                         FontFamily="Cascadia Code,Fira Code,JetBrains Mono,DejaVu Sans Mono,Menlo,Consolas,monospace"
+                         FontSize="13"
+                         ShowLineNumbers="True"
+                         IsReadOnly="True"
+                         IsVisible="False"
+                         Padding="4,4,0,0"/>
+          <TextBlock x:Name="ScriptHint" Classes="secondary" IsVisible="False" IsHitTestVisible="False" TextWrapping="Wrap" Margin="48,5,24,0"/>
           <ae:TextEditor x:Name="LogView"
                          FontFamily="Cascadia Code,Fira Code,JetBrains Mono,DejaVu Sans Mono,Menlo,Consolas,monospace"
                          FontSize="12"

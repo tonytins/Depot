@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Platform.Storage;
+using Depot.Documents;
 
 namespace Depot;
 
@@ -17,6 +18,8 @@ public static class OpenDialog
             AllowMultiple = false,
             FileTypeFilter =
             [
+                // macOS picks files by their extension alone.
+                new FilePickerFileType(Words.Get(TextKeys.FilesDepot)) { Patterns = [OperatingSystem.IsMacOS() ? "*.xml" : GameFile.FileName, "*.uix", "*.uis"] },
                 new FilePickerFileType(Words.Get(TextKeys.FilesInterface)) { Patterns = ["*.uix", "*.uis"] },
                 new FilePickerFileType(Words.Get(TextKeys.FilesUix)) { Patterns = ["*.uix"] },
                 new FilePickerFileType(Words.Get(TextKeys.FilesUis)) { Patterns = ["*.uis"] },

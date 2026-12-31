@@ -7,6 +7,7 @@
 app name ^Depot^
 title document ^%s^
 title document edited ^%s (edited)^
+title in game ^%s in %s^
 
 // The title bar
 bar menu tip ^Menu^
@@ -17,6 +18,7 @@ bar redo tip ^Redo what was undone (Ctrl+Shift+Z)^
 bar no appearance ^No Appearance ▾^
 bar appearance ^Appearance: %s ▾^
 bar appearance tip ^What the canvas is drawn with: a look, and the Hudini appearance a game reads its windows with^
+bar game appearance tip ^What the game is played with. Game Settings changes it.^
 window minimize ^Minimize^
 window maximize ^Maximize^
 window restore ^Restore^
@@ -28,6 +30,7 @@ menu edit ^Edit^
 menu insert ^Insert^
 menu arrange ^Arrange^
 menu view ^View^
+menu game ^Game^
 menu help ^Help^
 item open ^Open…^
 item open other ^Open Other…^
@@ -58,9 +61,14 @@ item guide ^UIScript Guide^
 item zoom ^Zoom^
 item backdrop ^Backdrop^
 item show text ^Text^
+item show script ^Script^
 item show log ^Log^
+item expand pane ^Expand the Lower Pane^
 item next tab ^Next Tab^
 item previous tab ^Previous Tab^
+item add pictures ^Add Pictures…^
+item game settings ^Game Settings…^
+item open folder ^Open the Game's Folder^
 
 // What Add and Insert offer besides controls, which go by their element's name
 part picture ^Picture^
@@ -71,9 +79,19 @@ part title field ^Title Field^
 look depot ^Depot^
 look depot light ^Depot Light^
 look standard ^Hudini Standard^
+look standard light ^Hudini Standard Light^
 
 // The panes
 pane outline ^Outline^
+pane files ^Files^
+files add ^Add^
+files add tip ^Add a document or pictures to the game^
+files documents ^Documents^
+files pictures ^Pictures^
+files fonts ^Fonts^
+files appearance group ^Appearance^
+files start ^Start^
+files mistake ^A mistake on line %s: %s^
 pane inspector ^Inspector^
 pane add ^Add^
 tray tip ^Add a %s, or drag it to its place^
@@ -87,6 +105,13 @@ canvas bar backdrop ^Backdrop^
 canvas bar backdrop tip ^What stands in for the game behind a shell^
 canvas bar text ^Text^
 canvas bar text tip ^Show or hide the document's text^
+canvas bar script ^Script^
+canvas bar script tip ^Show or hide the document's script^
+canvas bar expand tip ^Give this pane the whole middle, or put it back under the canvas^
+canvas bar expand ^Expand the Lower Pane^
+script none yet ^%s has no script. Typing here starts one.^
+script unsaved document ^A document can have a script once it's saved in the game's folder.^
+script uis ^Depot writes no scripts for .uis files.^
 canvas bar log ^Log^
 canvas bar log tip ^Show or hide what Hudini said about the document^
 zoom fit ^Fit^
@@ -126,6 +151,12 @@ inspector width in column ^As wide as the stack^
 inspector width in row ^Shares the room^
 inspector height of words ^Fits its words^
 inspector select first ^Select an element of a document Hudini reads first.^
+inspector script ^Script^
+inspector on press ^When it's pressed^
+inspector on change ^When it changes^
+inspector on submit ^When it's submitted^
+inspector script line ^Line %s^
+inspector add to script ^Add to Script^
 
 // The status bar
 status start ^Open a document.^
@@ -133,6 +164,14 @@ status uis ^Opened %s in read only mode.^
 status saved ^Saved %s.^
 status saved unreadable ^Saved %s, but Depot can't design it as it is: %s^
 status saved all ^Saved everything.^
+status opened game ^Opened %s.^
+status opened outside ^%s was opened in another program.^
+status open outside failed ^Couldn't open %s in another program.^
+status script exists ^%s already has a script, %s, which isn't this one's. Nothing was saved.^
+status pictures added ^Added %s.^
+status pictures added many ^Added %s pictures.^
+status pictures failed ^Couldn't add the pictures: %s^
+status folder unreadable ^Couldn't list the game's files: %s^
 status save as open ^%s is open in another tab, so it wasn't replaced.^
 status refused ^Hudini wouldn't read that: %s^
 status appearance refused ^Depot can't use the appearance %s: %s Keeping %s.^
@@ -172,10 +211,13 @@ welcome missing ^Not found^
 choose document ^Open a Document^
 choose appearance ^Choose a Hudini Appearance^
 choose save as ^Save the Document As^
+choose pictures ^Add Pictures^
 files interface ^Interface documents^
 files uix ^UIScript^
 files uis ^Maxis interface scripts^
 files appearance ^Hudini appearances^
+files pictures type ^Pictures^
+files depot ^Games and interface documents^
 
 // Unsaved changes
 unsaved title ^Unsaved Changes^
@@ -191,10 +233,33 @@ unsaved this document ^this document^
 document missing ^There's no file at %s.^
 document too large ^%s is %s bytes; Depot opens documents up to %s.^
 document unreadable ^Couldn't read %s: %s^
-document not utf8 ^%s isn't UTF-8, which UIScript documents are.^
+document not utf8 ^%s isn't UTF-8 text, so Depot can't open it.^
 document unsaved ^Couldn't save %s: %s^
 document untitled ^Untitled.uix^
 document not uis ^Depot doesn't write .uis files, so %s can't be saved; save it as a .uix file.^
+// Games
+game unreadable ^game.xml, line %s: %s^
+game not a game ^%s has no game.xml, so it isn't a game.^
+game too new ^game.xml is version %s, and Depot reads up to %s. A newer Depot made it.^
+game root ^its root element must be <Game>, not <%s>^
+game version ^<Game> needs a version, such as version="1"^
+game name ^<Game> needs a name^
+game id ^<Game> needs an id of up to 100 letters, digits, dots, dashes, and underscores, starting with a letter or digit^
+game start ^<Game> needs a start, the document it opens with^
+game mode ^mode is "%s", and has to be light or dark^
+game outside ^%s is "%s", and has to be a file in the game's folder^
+game missing ^%s is "%s", which isn't in the game's folder^
+game settings title ^Game Settings^
+game label name ^Name^
+game label start ^Starts with^
+game label appearance ^Appearance^
+game label mode ^Mode^
+game no appearance ^None^
+game dark ^Dark^
+game light ^Light^
+game settings save ^Save^
+game settings cancel ^Cancel^
+game needs name ^A game needs a name.^
 
 // depot-render
 renderer failed before ^This conversation with depot-render has already failed.^

@@ -25,6 +25,9 @@ public sealed class DocumentFile
     /// <summary>The file, as a full path, or <see langword="null"/> for an untitled document.</summary>
     public string? Path { get; }
 
+    /// <summary>Whether the file is still to be made, by the first save.</summary>
+    public bool IsToCome { get; private set; }
+
     /// <summary>Whether it's an untitled document, which has no file yet.</summary>
     public bool IsUntitled => Path is null;
 
@@ -48,6 +51,16 @@ public sealed class DocumentFile
     {
         ArgumentNullException.ThrowIfNull(text);
         return new DocumentFile(null, text, hasByteOrderMark: false);
+    }
+
+    /// <summary>
+    /// An empty file that's made at <paramref name="path"/> when it's first saved, such as the script of a document that
+    /// has none. If something else has made one there by then, the save is refused.
+    /// </summary>
+    public static DocumentFile ToCome(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        return new DocumentFile(System.IO.Path.GetFullPath(path), "", hasByteOrderMark: false) { IsToCome = true };
     }
 
     /// <summary>Opens a document.</summary>
@@ -101,8 +114,8 @@ public sealed class DocumentFile
         if (Path is null)
             throw new InvalidOperationException("An untitled document has no file to save to; save it with SaveAs.");
 
-        Write(Path, text, HasByteOrderMark);
-        Text = text;
+        Write(Path, text, HasByteOrderMark, replaces: !IsToCome);
+        (Text, IsToCome) = (text, false);
     }
 
     /// <summary>
@@ -123,7 +136,7 @@ public sealed class DocumentFile
         if (IsUisPath(full))
             throw new DocumentException(Words.Get(TextKeys.DocumentNotUis, System.IO.Path.GetFileName(full)));
 
-        Write(full, text, HasByteOrderMark);
+        Write(full, text, HasByteOrderMark, replaces: true);
         return new DocumentFile(full, text, HasByteOrderMark);
     }
 
@@ -141,7 +154,7 @@ public sealed class DocumentFile
         string.Equals(System.IO.Path.GetExtension(path), ".uis", StringComparison.OrdinalIgnoreCase);
 
     // Writes through a temporary file beside the target, so a failed write leaves whatever was there as it was.
-    private static void Write(string path, string text, bool byteOrderMark)
+    private static void Write(string path, string text, bool byteOrderMark, bool replaces)
     {
         var name = System.IO.Path.GetFileName(path);
         var folder = System.IO.Path.GetDirectoryName(path)!;
@@ -155,7 +168,7 @@ public sealed class DocumentFile
                 stream.Write(StrictUtf8.GetBytes(text));
             }
 
-            File.Move(temporary, path, overwrite: true);
+            File.Move(temporary, path, overwrite: replaces);
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or EncoderFallbackException)
         {

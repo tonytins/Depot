@@ -22,10 +22,14 @@ When two disagree, the earlier one wins.
 
 - The outline is at the left, the canvas in the middle over the text, and the inspector at the right over the elements to
   add.
+- In a game, its files are over the outline, since choosing one is what fills the rest. A script is listed under its
+  document, and shares a tab with it.
 - Each document open has a tab over the canvas, once there's more than one. A dot marks one that isn't saved. Going to
   another tab and back loses nothing: not Undo, the selection, or the place in the text.
 - The title bar is the toolbar. It has what's used constantly, and what's in use, which is the appearance.
-- The bar under the canvas is about what's shown: what the selection is in, the zoom, the backdrop, the text, and the log.
+- The bar under the canvas is about what's shown: what the selection is in, the zoom, the backdrop, the text, the
+  script, and the log.
+- The pane under the canvas can have the whole middle, for writing something long, and goes back to the height it had.
 - The text can be put away, and the canvas gets its room. A mistake in it then has a button that goes to its line.
 - Every command is in the menus, with its shortcut beside it. That's where people find one.
 - The welcome window has what someone was doing at the left, and what they could start at the right. A document that's gone
@@ -54,6 +58,7 @@ When two disagree, the earlier one wins.
 ## Changing
 
 - **Follow the pointer at once.** The picture can catch up.
+- **Undo is about what was worked on last,** the document or its script. The canvas is always about the document.
 - **One action is one step of undo:** a whole drag, not each pixel.
 - **Move things the way they're placed.** What has a position goes where it's dragged. What's in a grid or a stack goes between two
   others, since the grid or stack decides where it goes. In a stack it can still be given a size.

@@ -311,7 +311,7 @@ public sealed partial class MainWindow
         Avalonia.Controls.Canvas.SetLeft(hand, at.X + 12);
         Avalonia.Controls.Canvas.SetTop(hand, at.Y + 10);
         // Only where the canvas can be seen, not where it's scrolled out of the way under a pane.
-        CarryOver(element, new Rect(canvasScroll.Bounds.Size).Contains(e.GetPosition(canvasScroll)) ? OnPicture(e) : null);
+        CarryOver(element, !isPaneExpanded && new Rect(canvasScroll.Bounds.Size).Contains(e.GetPosition(canvasScroll)) ? OnPicture(e) : null);
     }
 
     private void OnTrayDropped(string element)

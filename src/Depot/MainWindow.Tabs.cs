@@ -25,17 +25,15 @@ public sealed partial class MainWindow
     public IReadOnlyList<OpenDocument> Tabs => tabs;
 
     /// <summary>The names of what has changes that aren't saved, in every tab.</summary>
-    public IReadOnlyList<string> UnsavedNames => [.. tabs.Where(each => each.HasUnsavedChanges).Select(each => each.File!.Name)];
+    public IReadOnlyList<string> UnsavedNames => [.. tabs.SelectMany(each => each.UnsavedNames)];
 
-    // Two names for a file are told apart as the system's own files are.
-    private static readonly StringComparison Paths = OperatingSystem.IsLinux() ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
-
-    private OpenDocument? TabOf(string path) => tabs.Find(each => string.Equals(each.File?.Path, path, Paths));
+    private OpenDocument? TabOf(string path) => tabs.Find(each => string.Equals(each.File?.Path, path, FilePaths.Comparison));
 
     // Opens a document in a tab of its own, in place of an untitled one nobody has touched.
     private void AddTab(DocumentFile file, string status)
     {
         OpenDocument added = new(file);
+        GiveScript(added);
         var at = tabs.IndexOf(tab) + 1;
         var untouched = tab is { File.IsUntitled: true, HasUnsavedChanges: false, Text.UndoStack: { CanUndo: false, CanRedo: false } } ? tab : null;
         tabs.Insert(at, added);
@@ -56,6 +54,7 @@ public sealed partial class MainWindow
         // What was typed last is read when its tab is shown again.
         redraw.Stop();
         tab.Left = (editor.CaretOffset, editor.TextArea.TextView.ScrollOffset);
+        tab.ScriptLeft = (scriptEditor.CaretOffset, scriptEditor.TextArea.TextView.ScrollOffset);
         tab = next;
         loading = true;
         try
@@ -63,6 +62,7 @@ public sealed partial class MainWindow
             editor.Document = next.Text;
             editor.IsReadOnly = next.File is not { IsReadOnly: false };
             editor.CaretOffset = Math.Min(next.Left.Caret, next.Text.TextLength);
+            ShowScript();
         }
         finally
         {
@@ -76,6 +76,8 @@ public sealed partial class MainWindow
                 return;
             editor.ScrollToVerticalOffset(next.Left.Scroll.Y);
             editor.ScrollToHorizontalOffset(next.Left.Scroll.X);
+            scriptEditor.ScrollToVerticalOffset(next.ScriptLeft.Scroll.Y);
+            scriptEditor.ScrollToHorizontalOffset(next.ScriptLeft.Scroll.X);
         }, DispatcherPriority.Loaded);
 
         canvas.Source = next.Picture;
@@ -89,6 +91,7 @@ public sealed partial class MainWindow
         RequestPicture();
         ShowSelection();
         ShowPanels();
+        ChooseShownFile();
     }
 
     /// <summary>Goes to the tab after the one shown, or before it for -1, and around at the ends.</summary>
@@ -130,10 +133,10 @@ public sealed partial class MainWindow
         RefreshMenus();
     }
 
-    // Close Tab, which with the last one closes the window, as there's nothing left in it.
+    // Close Tab, which with the last one closes the window, as there's nothing left in it but a game's files.
     private async Task CloseShownAsync()
     {
-        if (tabs.Count <= 1)
+        if (tabs.Count == 0 || (tabs.Count == 1 && Game is null))
             Close();
         else
             await CloseTabAsync(tab);
@@ -154,6 +157,7 @@ public sealed partial class MainWindow
             problem ??= refused;
         }
 
+        FindFiles();
         ShowEdited();
         if (problem is not null)
             ShowStatus(problem, isProblem: true);
@@ -162,12 +166,16 @@ public sealed partial class MainWindow
         return problem is null;
     }
 
-    // Writes a tab's text to its file, giving the reason it couldn't, or null.
+    // Writes a tab's text to its file, and its script to its own, giving the reason it couldn't, or null.
     private static string? SaveTab(OpenDocument saving)
     {
         try
         {
-            saving.File!.Save(saving.Text.Text);
+            // Asked to save with nothing changed, the document is what's meant.
+            if (saving.HasUnsavedText || !saving.HasUnsavedScript)
+                saving.File!.Save(saving.Text.Text);
+            if (saving.HasUnsavedScript)
+                saving.Script!.Save(saving.ScriptText.Text);
             return null;
         }
         catch (DocumentException exception)
@@ -182,7 +190,7 @@ public sealed partial class MainWindow
         OpenDocument[] unsaved = [.. leaving.Where(each => each.HasUnsavedChanges)];
         if (unsaved.Length == 0)
             return true;
-        var choice = await new UnsavedDialog([.. unsaved.Select(each => each.File!.Name)]).ShowDialog<UnsavedChoice>(this);
+        var choice = await new UnsavedDialog([.. unsaved.SelectMany(each => each.UnsavedNames)]).ShowDialog<UnsavedChoice>(this);
         if (choice != UnsavedChoice.Save)
             return choice == UnsavedChoice.DontSave;
         foreach (var each in unsaved)
@@ -198,6 +206,7 @@ public sealed partial class MainWindow
     // A lone document needs no tab, and looks as it would without any.
     private void ShowTabs()
     {
+        ShowFiles();
         TabRow[] rows = tabs.Count < 2 ? [] : [.. tabs.Select(each => new TabRow(each.Id, KindOf(each), each.File!.Name, each == tab, each.HasUnsavedChanges))];
         if (rows.SequenceEqual(tabRows))
             return;

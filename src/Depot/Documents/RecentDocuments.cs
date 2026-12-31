@@ -7,7 +7,8 @@ namespace Depot.Documents;
 /// <param name="Opened">When it was last opened or saved.</param>
 /// <param name="Kind">What it is, such as <c>Window</c> or <c>Shell</c>, or <see langword="null"/> when that couldn't be read.</param>
 /// <param name="Appearance">The appearance it was read with, which a game's documents often can't be read without.</param>
-public sealed record RecentDocument(string Path, DateTimeOffset Opened, string? Kind = null, string? Appearance = null);
+/// <param name="Name">What a game is called, or <see langword="null"/> for a document, which goes by its file's name.</param>
+public sealed record RecentDocument(string Path, DateTimeOffset Opened, string? Kind = null, string? Appearance = null, string? Name = null);
 
 /// <summary>
 /// The documents opened lately, newest first, kept in a small JSON file of Depot's own, so the welcome window can offer
@@ -25,9 +26,6 @@ public sealed class RecentDocuments(string file)
 
     private static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase, WriteIndented = true };
 
-    // Two names for a file are told apart as the system's own files are.
-    private static readonly StringComparer Paths = OperatingSystem.IsLinux() ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
-
     /// <summary>The list in the folder the system gives a program for its own data.</summary>
     public static RecentDocuments ForThisUser() =>
         new(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData, Environment.SpecialFolderOption.DoNotVerify), "Depot", "recent.json"));
@@ -42,7 +40,7 @@ public sealed class RecentDocuments(string file)
                 return [];
             var read = JsonSerializer.Deserialize<List<RecentDocument?>>(File.ReadAllText(file), Json) ?? [];
             // It can be edited by hand, so each is checked.
-            return [.. read.OfType<RecentDocument>().Where(each => Path.IsPathFullyQualified(each.Path ?? "")).DistinctBy(each => each.Path, Paths).Take(Most)];
+            return [.. read.OfType<RecentDocument>().Where(each => Path.IsPathFullyQualified(each.Path ?? "")).DistinctBy(each => each.Path, FilePaths.Comparer).Take(Most)];
         }
         catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
         {
@@ -55,12 +53,12 @@ public sealed class RecentDocuments(string file)
     public string? Add(RecentDocument document)
     {
         ArgumentNullException.ThrowIfNull(document);
-        return Write([document, .. Read().Where(each => !Paths.Equals(each.Path, document.Path)).Take(Most - 1)]);
+        return Write([document, .. Read().Where(each => !FilePaths.Comparer.Equals(each.Path, document.Path)).Take(Most - 1)]);
     }
 
     /// <summary>Takes a document off the list. Its file stays where it is.</summary>
     /// <returns>Why the list couldn't be changed, or <see langword="null"/>.</returns>
-    public string? Remove(string path) => Write([.. Read().Where(each => !Paths.Equals(each.Path, path))]);
+    public string? Remove(string path) => Write([.. Read().Where(each => !FilePaths.Comparer.Equals(each.Path, path))]);
 
     // Through a file beside it, so quitting halfway leaves the old list.
     private string? Write(List<RecentDocument> documents)

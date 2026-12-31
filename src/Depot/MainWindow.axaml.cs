@@ -29,7 +29,8 @@ namespace Depot;
 /// designs it, over the document's text or the log, and at the right the inspector over the tray of things to add.
 /// Every change, typed or designed, is a change to the text, so Undo takes any of them back.
 /// </summary>
-/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, and MainWindow.Menus.cs the menus.</remarks>
+/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, MainWindow.Game.cs the game they're in, MainWindow.Script.cs their scripts, and
+/// MainWindow.Menus.cs the menus.</remarks>
 public sealed partial class MainWindow : Window
 {
     /// <summary>How long typing pauses before the canvas redraws.</summary>
@@ -84,6 +85,7 @@ public sealed partial class MainWindow : Window
     private int[] outlineRows = [];
     private CanvasLook look = CanvasLook.Depot;
     private GridLength paneHeight;
+    private bool isPaneExpanded;
     // The selection is following the text, or the text the selection, so neither sets the other off again.
     private bool syncingText;
 
@@ -128,6 +130,12 @@ public sealed partial class MainWindow : Window
         tabPane = this.Get<Border>("TabPane");
         tabStrip = this.Get<StackPanel>("TabStrip");
         sizeText = this.Get<TextBlock>("SizeText");
+        scriptEditor = this.Get<TextEditor>("ScriptEditor");
+        scriptHint = this.Get<TextBlock>("ScriptHint");
+        scriptToggle = this.Get<ToggleButton>("ScriptToggle");
+        expandToggle = this.Get<ToggleButton>("ExpandToggle");
+        filesPane = this.Get<DockPanel>("FilesPane");
+        files = this.Get<ListBox>("Files");
         showLineButton = this.Get<Button>("ShowLineButton");
         tray = this.Get<AddTray>("Tray");
         hand = this.Get<Border>("Hand");
@@ -138,6 +146,8 @@ public sealed partial class MainWindow : Window
         inspectorHint = this.Get<TextBlock>("InspectorHint");
         inspector = this.Get<InspectorPanel>("InspectorView");
         renderOwner = owner;
+        AttachGame();
+        AttachScript();
 
         this.Get<WindowTitleBar>("TitleBar").Attach(this, TitleBars.Merges());
 
@@ -159,6 +169,7 @@ public sealed partial class MainWindow : Window
                      (Key.W, KeyModifiers.Control | KeyModifiers.Shift, Close),
                      (Key.Tab, KeyModifiers.Control, () => GoToNext(1)),
                      (Key.Tab, KeyModifiers.Control | KeyModifiers.Shift, () => GoToNext(-1)),
+                     (Key.E, KeyModifiers.Control | KeyModifiers.Shift, () => IsPaneExpanded = !IsPaneExpanded),
                      (Key.Q, KeyModifiers.Control, Close),
                  ])
         {
@@ -170,10 +181,12 @@ public sealed partial class MainWindow : Window
         menuButton.Click += (_, _) => ShowFlyout(Menus, menuButton, PlacementMode.BottomEdgeAlignedLeft);
         undoButton.Click += (_, _) => Undo();
         redoButton.Click += (_, _) => Redo();
-        appearanceButton.Click += (_, _) => ShowFlyout([.. AppearanceEntries(), new MenuSeparator(), .. LookEntries()], appearanceButton, PlacementMode.BottomEdgeAlignedRight);
+        appearanceButton.Click += (_, _) => ShowAppearanceChoices();
         zoomButton.Click += (_, _) => ShowFlyout(ZoomEntries(), zoomButton, PlacementMode.TopEdgeAlignedRight);
         backdropButton.Click += (_, _) => ShowFlyout(BackdropEntries(), backdropButton, PlacementMode.TopEdgeAlignedRight);
         textToggle.Click += (_, _) => Toggle(BottomPane.Text);
+        scriptToggle.Click += (_, _) => Toggle(BottomPane.Script);
+        expandToggle.Click += (_, _) => IsPaneExpanded = !IsPaneExpanded;
         logToggle.Click += (_, _) => Toggle(BottomPane.Log);
         showLineButton.Click += (_, _) => ShowMistake();
 
@@ -193,11 +206,8 @@ public sealed partial class MainWindow : Window
             redraw.Start();
         };
 
-        // XML highlighting, in colors that follow Depot's light or dark look.
-        RegistryOptions highlightOptions = new(HighlightTheme());
-        var highlighting = editor.InstallTextMate(highlightOptions);
-        highlighting.SetGrammar(highlightOptions.GetScopeByLanguageId(highlightOptions.GetLanguageByExtension(".xml").Id));
-        ActualThemeVariantChanged += (_, _) => highlighting.SetTheme(highlightOptions.LoadTheme(HighlightTheme()));
+        Highlight(editor, ".xml");
+        Highlight(scriptEditor, ".lua");
 
         if (render is not null)
         {
@@ -273,8 +283,8 @@ public sealed partial class MainWindow : Window
     /// <summary>The text being edited.</summary>
     public string Text => editor.Text;
 
-    /// <summary>Whether the text differs from what's saved.</summary>
-    public bool HasUnsavedChanges => Document is { IsReadOnly: false } && editor.Text != Document.Text;
+    /// <summary>Whether the document or its script differs from what's saved.</summary>
+    public bool HasUnsavedChanges => tab.HasUnsavedChanges;
 
     /// <summary>The look the canvas draws in.</summary>
     public CanvasLook Look
@@ -347,10 +357,10 @@ public sealed partial class MainWindow : Window
         appearance = loaded;
         AppearancePath = fullPath;
         RefreshMenus();
-        appearanceButton.Content = fullPath is null
+        appearanceButton.Content = Game is not null ? Words.Get(TextKeys.ItemGameSettings) : fullPath is null
             ? Words.Get(TextKeys.BarNoAppearance)
             : Words.Get(TextKeys.BarAppearance, Path.GetFileName(fullPath));
-        ToolTip.SetTip(appearanceButton, fullPath ?? Words.Get(TextKeys.BarAppearanceTip));
+        ToolTip.SetTip(appearanceButton, Game is not null ? Words.Get(TextKeys.BarGameAppearanceTip) : fullPath ?? Words.Get(TextKeys.BarAppearanceTip));
         tab.Design = null;
         RequestPicture();
         ShowPanels();
@@ -426,7 +436,8 @@ public sealed partial class MainWindow : Window
     // only logged.
     private void Remember()
     {
-        if (Recent is null || Document is not { Path: { } path })
+        // What's in a game is found through the game.
+        if (Recent is null || Document is not { Path: { } path } || Game?.Holds(path) == true)
             return;
         var kind = Design?.Xml is { } xml && RootOf(xml) is { } root ? xml.Children[root].Name : null;
         if (Recent.Add(new RecentDocument(path, DateTimeOffset.Now, kind, Document.IsUis ? null : AppearancePath)) is { } problem)
@@ -461,7 +472,10 @@ public sealed partial class MainWindow : Window
 
         try
         {
+            // Its script goes along, beside the copy.
+            var script = ScriptGoingTo(path);
             tab.File = open.SaveAs(path, editor.Text);
+            script?.Save(tab.ScriptText.Text);
         }
         catch (DocumentException exception)
         {
@@ -469,11 +483,15 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
+        GiveScript(tab);
+        ShowScript();
+        FindFiles();
+
         ShowEdited();
         // The document has a folder now, or a different one, where its images are found.
         RequestPicture();
         Remember();
-        ShowSaved(Document);
+        ShowSaved(Document!.Name);
         return true;
     }
 
@@ -490,24 +508,27 @@ public sealed partial class MainWindow : Window
         // An untitled document is saved with Save As.
         if (Document is not { IsReadOnly: false, IsUntitled: false } open)
             return false;
+        string[] changed = [.. tab.UnsavedNames];
         if (SaveTab(tab) is { } problem)
         {
+            ShowEdited();
             ShowStatus(problem, isProblem: true);
             return false;
         }
 
+        FindFiles();
         ShowEdited();
-        ShowSaved(open);
+        ShowSaved(changed.Length > 0 ? string.Join(", ", changed) : open.Name);
         return true;
     }
 
     // Says a document was saved, and warns if Hudini wouldn't read what was.
-    private void ShowSaved(DocumentFile saved)
+    private void ShowSaved(string saved)
     {
         if (Design?.Problem is { } problem)
-            ShowStatus(Words.Get(TextKeys.StatusSavedUnreadable, saved.Name, problem.Message), isProblem: true);
+            ShowStatus(Words.Get(TextKeys.StatusSavedUnreadable, saved, problem.Message), isProblem: true);
         else
-            ShowStatus(Words.Get(TextKeys.StatusSaved, saved.Name), isProblem: false);
+            ShowStatus(Words.Get(TextKeys.StatusSaved, saved), isProblem: false);
     }
 
     // Save, as the menu and Ctrl+S have it: an untitled document asks where it goes.
@@ -534,6 +555,8 @@ public sealed partial class MainWindow : Window
         {
             Title = Words.Get(TextKeys.ChooseSaveAs),
             SuggestedFileName = Document?.Name,
+            // A new document in a game belongs in the game.
+            SuggestedStartLocation = Document is { IsUntitled: true } && Game is not null ? await StorageProvider.TryGetFolderFromPathAsync(Game.Folder) : null,
             DefaultExtension = "uix",
             ShowOverwritePrompt = true,
             // macOS knows no type for .uix, so its panel doesn't see the extension in a typed name and adds it again
@@ -543,9 +566,18 @@ public sealed partial class MainWindow : Window
         return file?.TryGetLocalPath();
     }
 
-    /// <summary>Undoes the last change to the text, typed or designed, and redraws.</summary>
+    /// <summary>
+    /// Undoes the last change to the text, typed or designed, and redraws; or the last to the script, when that's what
+    /// was being written.
+    /// </summary>
     public void Undo()
     {
+        if (IsWritingScript)
+        {
+            scriptEditor.Undo();
+            return;
+        }
+
         if (!editor.CanUndo)
             return;
         editor.Undo();
@@ -555,6 +587,12 @@ public sealed partial class MainWindow : Window
     /// <summary>Redoes what <see cref="Undo"/> undid, and redraws.</summary>
     public void Redo()
     {
+        if (IsWritingScript)
+        {
+            scriptEditor.Redo();
+            return;
+        }
+
         if (!editor.CanRedo)
             return;
         editor.Redo();
@@ -604,7 +642,8 @@ public sealed partial class MainWindow : Window
         if (Document is not { IsReadOnly: false })
             throw new InvalidOperationException("Open a UIScript document before designing one.");
 
-        ReplaceEditorText(edited.Text);
+        isInScript = false;
+        ReplaceText(editor.Document, edited.Text);
         tab.Design = edited;
         // The last picture still says where everything that didn't change is, so edits can go on from it until the next.
         tab.Map = Frames is { } frames && edited.IsEditable ? new DesignMap(edited, frames) : null;
@@ -633,12 +672,12 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>
-    /// Puts edited text in the editor by replacing only what changed, so the editor keeps its place and its Undo
+    /// Puts edited text in an editor by replacing only what changed, so the editor keeps its place and its Undo
     /// takes the change back.
     /// </summary>
-    private void ReplaceEditorText(string text)
+    private static void ReplaceText(AvaloniaEdit.Document.TextDocument document, string text)
     {
-        var current = editor.Text;
+        var current = document.Text;
         var prefix = 0;
         var limit = Math.Min(current.Length, text.Length);
         while (prefix < limit && current[prefix] == text[prefix])
@@ -647,7 +686,7 @@ public sealed partial class MainWindow : Window
         while (suffix < limit - prefix && current[^(suffix + 1)] == text[^(suffix + 1)])
             suffix++;
 
-        editor.Document.Replace(prefix, current.Length - prefix - suffix, text.Substring(prefix, text.Length - prefix - suffix));
+        document.Replace(prefix, current.Length - prefix - suffix, text.Substring(prefix, text.Length - prefix - suffix));
     }
 
     private void RedrawNow()
@@ -660,7 +699,7 @@ public sealed partial class MainWindow : Window
     private async Task ChooseAndOpenAsync()
     {
         if (await OpenDialog.AskAsync(this) is { } path)
-            Open(path);
+            await OpenAnyAsync(path);
     }
 
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
@@ -820,8 +859,7 @@ public sealed partial class MainWindow : Window
 
         var editable = current is { IsEditable: true };
         tray.IsEnabled = editable;
-        undoButton.IsEnabled = editor.CanUndo && Document is { IsReadOnly: false };
-        redoButton.IsEnabled = editor.CanRedo && Document is { IsReadOnly: false };
+        (undoButton.IsEnabled, redoButton.IsEnabled) = (CanUndo, CanRedo);
 
         syncingOutline = true;
         try
@@ -849,6 +887,7 @@ public sealed partial class MainWindow : Window
             : "";
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
         inspector.Show(xml, editable ? Selection : null, appearance);
+        ShowScriptPlaces();
         ShowCrumbs(xml);
         ShowBackdrop();
         ShowTabs();
@@ -900,29 +939,57 @@ public sealed partial class MainWindow : Window
     /// <summary>What's under the canvas: the text, the log, or nothing, which leaves the canvas all the room.</summary>
     public BottomPane ShownPane { get; private set; } = BottomPane.Text;
 
+    /// <summary>
+    /// Whether the pane under the canvas has the whole middle, for writing something long. Putting the pane away brings
+    /// the canvas back.
+    /// </summary>
+    public bool IsPaneExpanded
+    {
+        get => isPaneExpanded;
+        set
+        {
+            // The room is for a pane, so asking for it with none there shows the text.
+            if (value && ShownPane == BottomPane.None)
+                Toggle(BottomPane.Text);
+            if (value != isPaneExpanded)
+                LayOutPane(ShownPane, value);
+        }
+    }
+
     /// <summary>Shows a pane under the canvas in place of the one there, or puts it away if it's the one there.</summary>
     public void Toggle(BottomPane pane)
     {
-        var wasShown = ShownPane != BottomPane.None;
-        ShownPane = ShownPane == pane ? BottomPane.None : pane;
-        var isShown = ShownPane != BottomPane.None;
-        var (splitter, row) = (centre.RowDefinitions[2], centre.RowDefinitions[3]);
-        if (wasShown && !isShown)
-        {
-            paneHeight = row.Height;
-            (splitter.Height, row.Height) = (new GridLength(0), new GridLength(0));
-        }
-        else if (!wasShown && isShown)
-        {
-            (splitter.Height, row.Height) = (new GridLength(1), paneHeight);
-        }
+        var next = ShownPane == pane ? BottomPane.None : pane;
+        LayOutPane(next, isPaneExpanded && next != BottomPane.None);
+    }
 
-        this.Get<GridSplitter>("PaneSplitter").IsVisible = isShown;
+    private void LayOutPane(BottomPane pane, bool isExpanded)
+    {
+        var (room, edge, row) = (centre.RowDefinitions[0], centre.RowDefinitions[2], centre.RowDefinitions[3]);
+        // How tall someone made it, for when it's back under the canvas.
+        if (ShownPane != BottomPane.None && !isPaneExpanded)
+            paneHeight = row.Height;
+        (ShownPane, isPaneExpanded) = (pane, isExpanded);
+        var isShown = pane != BottomPane.None;
+        var isUnder = isShown && !isExpanded;
+        room.Height = isExpanded ? new GridLength(0) : GridLength.Star;
+        edge.Height = new GridLength(isUnder ? 1 : 0);
+        row.Height = isUnder ? paneHeight : isShown ? GridLength.Star : new GridLength(0);
+
+        this.Get<Panel>("CanvasPane").IsVisible = !isExpanded;
+        this.Get<GridSplitter>("PaneSplitter").IsVisible = isUnder;
         this.Get<Panel>("PaneHolder").IsVisible = isShown;
-        editor.IsVisible = ShownPane == BottomPane.Text;
-        logView.IsVisible = ShownPane == BottomPane.Log;
-        textToggle.IsChecked = ShownPane == BottomPane.Text;
-        logToggle.IsChecked = ShownPane == BottomPane.Log;
+        editor.IsVisible = pane == BottomPane.Text;
+        scriptEditor.IsVisible = pane == BottomPane.Script;
+        logView.IsVisible = pane == BottomPane.Log;
+        textToggle.IsChecked = pane == BottomPane.Text;
+        scriptToggle.IsChecked = pane == BottomPane.Script;
+        logToggle.IsChecked = pane == BottomPane.Log;
+        expandToggle.IsChecked = isExpanded;
+        if (pane != BottomPane.Script)
+            isInScript = false;
+        ShowScriptHint();
+        ShowEdited();
         ShowMistakeButton();
         ShowSelectedLine();
         RefreshMenus();
@@ -1023,13 +1090,30 @@ public sealed partial class MainWindow : Window
     {
         ShowTabs();
         RefreshMenus();
-        undoButton.IsEnabled = editor.CanUndo && Document is { IsReadOnly: false };
-        redoButton.IsEnabled = editor.CanRedo && Document is { IsReadOnly: false };
+        (undoButton.IsEnabled, redoButton.IsEnabled) = (CanUndo, CanRedo);
         ShowTitle();
     }
 
-    private void ShowTitle() => Title = Document is null ? Words.Get(TextKeys.AppName)
-        : Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, Document.Name);
+    private bool CanUndo => IsWritingScript ? scriptEditor.CanUndo : editor.CanUndo && Document is { IsReadOnly: false };
+
+    private bool CanRedo => IsWritingScript ? scriptEditor.CanRedo : editor.CanRedo && Document is { IsReadOnly: false };
+
+    private void ShowTitle()
+    {
+        var shown = Document is null ? Game?.Name ?? Words.Get(TextKeys.AppName)
+            : Game?.Holds(Document.Path) == true ? Words.Get(TextKeys.TitleInGame, Document.Name, Game.Name)
+            : Document.Name;
+        Title = Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, shown);
+    }
+
+    // Highlighting in colors that follow Depot's light or dark look.
+    private void Highlight(TextEditor shown, string extension)
+    {
+        RegistryOptions options = new(HighlightTheme());
+        var highlighting = shown.InstallTextMate(options);
+        highlighting.SetGrammar(options.GetScopeByLanguageId(options.GetLanguageByExtension(extension).Id));
+        ActualThemeVariantChanged += (_, _) => highlighting.SetTheme(options.LoadTheme(HighlightTheme()));
+    }
 
     private ThemeName HighlightTheme() => ActualThemeVariant == ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
 }
@@ -1042,6 +1126,9 @@ public enum BottomPane
 
     /// <summary>The document's text.</summary>
     Text,
+
+    /// <summary>The document's script, in a game.</summary>
+    Script,
 
     /// <summary>What Hudini and <c>depot-render</c> said.</summary>
     Log,

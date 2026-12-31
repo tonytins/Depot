@@ -30,8 +30,41 @@ public sealed class OpenDocument
     /// <summary>The text being edited, with its history.</summary>
     public TextDocument Text { get; }
 
-    /// <summary>Whether the text differs from what's saved.</summary>
-    public bool HasUnsavedChanges => File is { IsReadOnly: false } file && Text.Text != file.Text;
+    /// <summary>
+    /// The document's script, which may not have a file yet, or <see langword="null"/> when it can't have one: outside a
+    /// game, or before it's saved.
+    /// </summary>
+    public DocumentFile? Script { get; private set; }
+
+    /// <summary>The script being edited, with a history of its own.</summary>
+    public TextDocument ScriptText { get; private set; } = new();
+
+    /// <summary>Why its script couldn't be opened, or <see langword="null"/>.</summary>
+    public string? ScriptProblem { get; set; }
+
+    /// <summary>Gives the document its script, or takes it away.</summary>
+    public void SetScript(DocumentFile? script) => (Script, ScriptText) = (script, new TextDocument(script?.Text ?? ""));
+
+    /// <summary>Whether the document's text differs from what's saved.</summary>
+    public bool HasUnsavedText => File is { IsReadOnly: false } file && Text.Text != file.Text;
+
+    /// <summary>Whether the script differs from what's saved.</summary>
+    public bool HasUnsavedScript => Script is { } script && ScriptText.Text != script.Text;
+
+    /// <summary>Whether the document or its script differs from what's saved.</summary>
+    public bool HasUnsavedChanges => HasUnsavedText || HasUnsavedScript;
+
+    /// <summary>The names of what has changes that aren't saved.</summary>
+    public IEnumerable<string> UnsavedNames
+    {
+        get
+        {
+            if (HasUnsavedText)
+                yield return File!.Name;
+            if (HasUnsavedScript)
+                yield return Script!.Name;
+        }
+    }
 
     /// <summary>The text as it was last read.</summary>
     public UIDocument? Design { get; set; }
@@ -59,4 +92,7 @@ public sealed class OpenDocument
 
     /// <summary>Where the caret was in the text, and how far it was scrolled, when it was last left.</summary>
     public (int Caret, Vector Scroll) Left { get; set; }
+
+    /// <summary>The same, for its script.</summary>
+    public (int Caret, Vector Scroll) ScriptLeft { get; set; }
 }

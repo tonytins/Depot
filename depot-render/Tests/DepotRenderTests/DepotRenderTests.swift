@@ -205,6 +205,7 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
 @Test func themesAreNamedAsOnTheCommandLine() throws {
     #expect(ThemeName(rawValue: "depot-light") == .depotLight)
     #expect(ThemeName.depotLight.theme.panel == InterfaceTheme.depotLight.panel)
+    #expect(ThemeName(rawValue: "standard-light")?.theme.isDark == false)
     let read = try RenderRequest(document: #"<UIScript version="1"><Window width="10" height="10"/></UIScript>"#, output: "o.png").resolve()
     #expect(read.look.panel == DepotLooks.theme(.dark).panel)
 }
@@ -223,7 +224,7 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     #expect(explain("not json") == "The request isn't a JSON object on one line.")
     #expect(explain(#"{"path":"a.uix"}"#) == "The request has no output.")
     #expect(explain(#"{"path":"a.uix","output":"o.png","theme":"pink"}"#)
-        == "The request's theme isn't one depot-render knows; it takes standard, depot, depot-light.")
+        == "The request's theme isn't one depot-render knows; it takes standard, standard-light, depot, depot-light.")
 }
 
 // MARK: Appearances

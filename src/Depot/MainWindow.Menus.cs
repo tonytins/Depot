@@ -18,12 +18,29 @@ public sealed partial class MainWindow
 
     private List<MenuEntry> AppearanceEntries() =>
     [
-        new MenuCommand(Words.Get(TextKeys.ItemChooseAppearance), () => _ = ChooseAppearanceAsync()),
-        new MenuCommand(Words.Get(TextKeys.ItemNoAppearance), () => UseAppearance(null), IsEnabled: () => AppearancePath is not null),
+        // A game says what its documents are read with, so it's changed there.
+        new MenuCommand(Words.Get(TextKeys.ItemChooseAppearance), () => _ = ChooseAppearanceAsync(), IsEnabled: () => Game is null),
+        new MenuCommand(Words.Get(TextKeys.ItemNoAppearance), () => UseAppearance(null), IsEnabled: () => AppearancePath is not null && Game is null),
+    ];
+
+    private void ShowAppearanceChoices()
+    {
+        if (Game is null)
+            ShowFlyout([.. AppearanceEntries(), new MenuSeparator(), .. LookEntries()], appearanceButton, PlacementMode.BottomEdgeAlignedRight);
+        else
+            _ = ChangeGameAsync();
+    }
+
+    private MenuCommand[] NewEntries() =>
+    [
+        new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => New(BlankDocument.Window), new KeyGesture(Key.N, KeyModifiers.Control)),
+        new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => New(BlankDocument.Panel), new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift)),
+        new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => New(BlankDocument.Drawer)),
+        new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => New(BlankDocument.Shell)),
     ];
 
     private MenuCommand[] LookEntries() =>
-        [.. Enum.GetValues<CanvasLook>().Select(look => new MenuCommand(look.Title(), () => Look = look, IsChecked: () => Look == look))];
+        [.. Enum.GetValues<CanvasLook>().Select(look => new MenuCommand(look.Title(), () => Look = look, IsEnabled: () => Game is null, IsChecked: () => Look == look))];
 
     private MenuCommand[] ZoomEntries() =>
     [
@@ -51,10 +68,7 @@ public sealed partial class MainWindow
         [
             new(Words.Get(TextKeys.MenuFile),
             [
-                new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => New(BlankDocument.Window), Ctrl(Key.N)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => New(BlankDocument.Panel), Ctrl(Key.N, KeyModifiers.Shift)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => New(BlankDocument.Drawer)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => New(BlankDocument.Shell)),
+                .. NewEntries(),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
@@ -67,8 +81,8 @@ public sealed partial class MainWindow
             ]),
             new(Words.Get(TextKeys.MenuEdit),
             [
-                new MenuCommand(Words.Get(TextKeys.ItemUndo), Undo, Ctrl(Key.Z), () => Writable() && editor.CanUndo),
-                new MenuCommand(Words.Get(TextKeys.ItemRedo), Redo, Ctrl(Key.Z, KeyModifiers.Shift), () => Writable() && editor.CanRedo),
+                new MenuCommand(Words.Get(TextKeys.ItemUndo), Undo, Ctrl(Key.Z), () => CanUndo),
+                new MenuCommand(Words.Get(TextKeys.ItemRedo), Redo, Ctrl(Key.Z, KeyModifiers.Shift), () => CanRedo),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemDuplicate), () => DuplicateSelection(), Ctrl(Key.D), Selected),
                 new MenuCommand(Words.Get(TextKeys.ItemDelete), () => DeleteSelection(), new KeyGesture(Key.Delete), Selected),
@@ -98,10 +112,18 @@ public sealed partial class MainWindow
                 new AppMenuGroup(Words.Get(TextKeys.ItemBackdrop), BackdropEntries()),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemShowText), () => Toggle(BottomPane.Text), IsChecked: () => ShownPane == BottomPane.Text),
+                new MenuCommand(Words.Get(TextKeys.ItemShowScript), () => Toggle(BottomPane.Script), IsEnabled: () => Game is not null, IsChecked: () => ShownPane == BottomPane.Script),
                 new MenuCommand(Words.Get(TextKeys.ItemShowLog), () => Toggle(BottomPane.Log), IsChecked: () => ShownPane == BottomPane.Log),
+                new MenuCommand(Words.Get(TextKeys.ItemExpandPane), () => IsPaneExpanded = !IsPaneExpanded, Ctrl(Key.E, KeyModifiers.Shift), IsChecked: () => IsPaneExpanded),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemNextTab), () => GoToNext(1), Ctrl(Key.Tab), () => tabs.Count > 1),
                 new MenuCommand(Words.Get(TextKeys.ItemPreviousTab), () => GoToNext(-1), Ctrl(Key.Tab, KeyModifiers.Shift), () => tabs.Count > 1),
+            ]),
+            new(Words.Get(TextKeys.MenuGame),
+            [
+                new MenuCommand(Words.Get(TextKeys.ItemAddPictures), () => _ = ChooseAndAddPicturesAsync(), IsEnabled: () => Game is not null),
+                new MenuCommand(Words.Get(TextKeys.ItemGameSettings), () => _ = ChangeGameAsync(), IsEnabled: () => Game is not null),
+                new MenuCommand(Words.Get(TextKeys.ItemOpenFolder), () => _ = OpenFolderAsync(), IsEnabled: () => Game is not null),
             ]),
             new(Words.Get(TextKeys.MenuHelp),
             [

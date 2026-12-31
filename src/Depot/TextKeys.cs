@@ -10,6 +10,7 @@ public static class TextKeys
     public const string AppName = "app name";
     public const string TitleDocument = "title document";
     public const string TitleDocumentEdited = "title document edited";
+    public const string TitleInGame = "title in game";
 
     // The title bar
     public const string BarMenuTip = "bar menu tip";
@@ -20,6 +21,7 @@ public static class TextKeys
     public const string BarNoAppearance = "bar no appearance";
     public const string BarAppearance = "bar appearance";
     public const string BarAppearanceTip = "bar appearance tip";
+    public const string BarGameAppearanceTip = "bar game appearance tip";
     public const string WindowMinimize = "window minimize";
     public const string WindowMaximize = "window maximize";
     public const string WindowRestore = "window restore";
@@ -31,6 +33,7 @@ public static class TextKeys
     public const string MenuInsert = "menu insert";
     public const string MenuArrange = "menu arrange";
     public const string MenuView = "menu view";
+    public const string MenuGame = "menu game";
     public const string MenuHelp = "menu help";
     public const string ItemOpen = "item open";
     public const string ItemOpenOther = "item open other";
@@ -61,9 +64,14 @@ public static class TextKeys
     public const string ItemZoom = "item zoom";
     public const string ItemBackdrop = "item backdrop";
     public const string ItemShowText = "item show text";
+    public const string ItemShowScript = "item show script";
     public const string ItemShowLog = "item show log";
+    public const string ItemExpandPane = "item expand pane";
     public const string ItemNextTab = "item next tab";
     public const string ItemPreviousTab = "item previous tab";
+    public const string ItemAddPictures = "item add pictures";
+    public const string ItemGameSettings = "item game settings";
+    public const string ItemOpenFolder = "item open folder";
 
     // What Add and Insert offer besides controls, which go by their element's name
     public const string PartPicture = "part picture";
@@ -74,9 +82,19 @@ public static class TextKeys
     public const string LookDepot = "look depot";
     public const string LookDepotLight = "look depot light";
     public const string LookStandard = "look standard";
+    public const string LookStandardLight = "look standard light";
 
     // The panes
     public const string PaneOutline = "pane outline";
+    public const string PaneFiles = "pane files";
+    public const string FilesAdd = "files add";
+    public const string FilesAddTip = "files add tip";
+    public const string FilesDocuments = "files documents";
+    public const string FilesPictures = "files pictures";
+    public const string FilesFonts = "files fonts";
+    public const string FilesAppearanceGroup = "files appearance group";
+    public const string FilesStart = "files start";
+    public const string FilesMistake = "files mistake";
     public const string PaneInspector = "pane inspector";
     public const string PaneAdd = "pane add";
     public const string TrayTip = "tray tip";
@@ -96,6 +114,13 @@ public static class TextKeys
     public const string CanvasBarBackdropTip = "canvas bar backdrop tip";
     public const string CanvasBarText = "canvas bar text";
     public const string CanvasBarTextTip = "canvas bar text tip";
+    public const string CanvasBarScript = "canvas bar script";
+    public const string CanvasBarScriptTip = "canvas bar script tip";
+    public const string CanvasBarExpandTip = "canvas bar expand tip";
+    public const string CanvasBarExpand = "canvas bar expand";
+    public const string ScriptNoneYet = "script none yet";
+    public const string ScriptUnsavedDocument = "script unsaved document";
+    public const string ScriptUis = "script uis";
     public const string CanvasBarLog = "canvas bar log";
     public const string CanvasBarLogTip = "canvas bar log tip";
     public const string ZoomFit = "zoom fit";
@@ -129,6 +154,12 @@ public static class TextKeys
     public const string InspectorWidthInRow = "inspector width in row";
     public const string InspectorHeightOfWords = "inspector height of words";
     public const string InspectorSelectFirst = "inspector select first";
+    public const string InspectorScript = "inspector script";
+    public const string InspectorOnPress = "inspector on press";
+    public const string InspectorOnChange = "inspector on change";
+    public const string InspectorOnSubmit = "inspector on submit";
+    public const string InspectorScriptLine = "inspector script line";
+    public const string InspectorAddToScript = "inspector add to script";
 
     // The status bar
     public const string StatusStart = "status start";
@@ -136,6 +167,14 @@ public static class TextKeys
     public const string StatusSaved = "status saved";
     public const string StatusSavedUnreadable = "status saved unreadable";
     public const string StatusSavedAll = "status saved all";
+    public const string StatusOpenedGame = "status opened game";
+    public const string StatusOpenedOutside = "status opened outside";
+    public const string StatusOpenOutsideFailed = "status open outside failed";
+    public const string StatusScriptExists = "status script exists";
+    public const string StatusPicturesAdded = "status pictures added";
+    public const string StatusPicturesAddedMany = "status pictures added many";
+    public const string StatusPicturesFailed = "status pictures failed";
+    public const string StatusFolderUnreadable = "status folder unreadable";
     public const string StatusSaveAsOpen = "status save as open";
     public const string StatusRefused = "status refused";
     public const string StatusAppearanceRefused = "status appearance refused";
@@ -175,10 +214,13 @@ public static class TextKeys
     public const string ChooseDocument = "choose document";
     public const string ChooseAppearance = "choose appearance";
     public const string ChooseSaveAs = "choose save as";
+    public const string ChoosePictures = "choose pictures";
     public const string FilesInterface = "files interface";
     public const string FilesUix = "files uix";
     public const string FilesUis = "files uis";
     public const string FilesAppearance = "files appearance";
+    public const string FilesPicturesType = "files pictures type";
+    public const string FilesDepot = "files depot";
 
     // Unsaved changes
     public const string UnsavedTitle = "unsaved title";
@@ -198,6 +240,30 @@ public static class TextKeys
     public const string DocumentUnsaved = "document unsaved";
     public const string DocumentUntitled = "document untitled";
     public const string DocumentNotUis = "document not uis";
+
+    // Games
+    public const string GameUnreadable = "game unreadable";
+    public const string GameNotAGame = "game not a game";
+    public const string GameTooNew = "game too new";
+    public const string GameRoot = "game root";
+    public const string GameVersion = "game version";
+    public const string GameName = "game name";
+    public const string GameId = "game id";
+    public const string GameStart = "game start";
+    public const string GameMode = "game mode";
+    public const string GameOutside = "game outside";
+    public const string GameMissing = "game missing";
+    public const string GameSettingsTitle = "game settings title";
+    public const string GameLabelName = "game label name";
+    public const string GameLabelStart = "game label start";
+    public const string GameLabelAppearance = "game label appearance";
+    public const string GameLabelMode = "game label mode";
+    public const string GameNoAppearance = "game no appearance";
+    public const string GameDark = "game dark";
+    public const string GameLight = "game light";
+    public const string GameSettingsSave = "game settings save";
+    public const string GameSettingsCancel = "game settings cancel";
+    public const string GameNeedsName = "game needs name";
 
     // depot-render
     public const string RendererFailedBefore = "renderer failed before";

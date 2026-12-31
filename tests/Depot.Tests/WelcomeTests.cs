@@ -105,7 +105,7 @@ public sealed class WelcomeTests : IDisposable
         Click(welcome.Get<Button>("OpenButton"));
 
         var choice = Assert.Single(chosen);
-        Assert.Equal((path, Shell, "/look.xml"), (choice.Document.Path, choice.Document.Text, choice.Appearance));
+        Assert.Equal((path, Shell, "/look.xml"), (choice.Document!.Path, choice.Document.Text, choice.Appearance));
     });
 
     [Fact]
@@ -149,7 +149,7 @@ public sealed class WelcomeTests : IDisposable
 
         WelcomeWindow welcome = new(Recent);
         List<string?> chosen = [];
-        welcome.Chosen += choice => chosen.Add(choice.Document.Name);
+        welcome.Chosen += choice => chosen.Add(choice.Document!.Name);
         welcome.Show();
         Avalonia.Threading.Dispatcher.UIThread.RunJobs();
 
@@ -170,7 +170,7 @@ public sealed class WelcomeTests : IDisposable
     {
         WelcomeWindow welcome = new(Recent);
         List<DocumentFile> started = [];
-        welcome.Chosen += choice => started.Add(choice.Document);
+        welcome.Chosen += choice => started.Add(choice.Document!);
 
         foreach (var tile in welcome.Get<StackPanel>("Kinds").Children.OfType<Button>())
             Click(tile);

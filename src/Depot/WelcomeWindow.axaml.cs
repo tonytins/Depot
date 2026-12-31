@@ -18,9 +18,10 @@ using Depot.Parts;
 namespace Depot;
 
 /// <summary>What someone chose to work on in the welcome window.</summary>
-/// <param name="Document">The document, opened.</param>
+/// <param name="Document">The document, opened, or <see langword="null"/> for a game.</param>
 /// <param name="Appearance">The appearance it was last read with, or <see langword="null"/> for none, or for a document that isn't on the list.</param>
-public sealed record WelcomeChoice(DocumentFile Document, string? Appearance);
+/// <param name="Game">The game, or <see langword="null"/> for a document by itself.</param>
+public sealed record WelcomeChoice(DocumentFile? Document, string? Appearance, GameFile? Game = null);
 
 /// <summary>
 /// The window Depot starts with when it isn't given a document: the ones opened lately at the left, and the kinds a new
@@ -136,7 +137,7 @@ public sealed partial class WelcomeWindow : Window
     {
         try
         {
-            Chosen?.Invoke(new WelcomeChoice(DocumentFile.Open(path), appearance));
+            Chosen?.Invoke(GameFile.IsGame(path) ? new WelcomeChoice(null, null, GameFile.Open(path)) : new WelcomeChoice(DocumentFile.Open(path), appearance));
         }
         catch (DocumentException exception)
         {
@@ -270,6 +271,8 @@ public sealed partial class WelcomeWindow : Window
 
         public RecentDocument Document { get; } = document;
 
+        private string Name => Document.Name ?? Path.GetFileName(Document.Path);
+
         public bool IsMissing { get; private set; }
 
         public void SetMissing()
@@ -288,7 +291,7 @@ public sealed partial class WelcomeWindow : Window
                 VerticalAlignment = VerticalAlignment.Center,
                 Children =
                 {
-                    new TextBlock { Text = Path.GetFileName(Document.Path), FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
+                    new TextBlock { Text = Name, FontWeight = FontWeight.SemiBold, TextTrimming = TextTrimming.CharacterEllipsis },
                     new TextBlock
                     {
                         Text = FolderOf(Document.Path, Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)),
@@ -305,6 +308,6 @@ public sealed partial class WelcomeWindow : Window
         }
 
         /// <summary>What a screen reader says for it.</summary>
-        public override string ToString() => $"{Path.GetFileName(Document.Path)}, {when.Text}";
+        public override string ToString() => $"{Name}, {when.Text}";
     }
 }

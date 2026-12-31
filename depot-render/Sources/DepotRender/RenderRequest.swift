@@ -147,15 +147,18 @@ public struct RenderRequest: Codable, Sendable, Equatable {
 public enum ThemeName: String, Codable, Sendable, CaseIterable {
     /// Hudini's standard look, what a game gets when it doesn't choose one.
     case standard
+    /// Its light twin, what a light game gets.
+    case standardLight = "standard-light"
     /// The look Depot gives new documents.
     case depot
     /// The light twin of `depot`.
     case depotLight = "depot-light"
 
-    /// The look: Hudini's standard one, or one of Depot's own (`DepotLooks`).
+    /// The look: one of Hudini's standard ones, or one of Depot's own (`DepotLooks`).
     public var theme: InterfaceTheme {
         switch self {
         case .standard: .standard
+        case .standardLight: .standardLight
         case .depot: DepotLooks.theme(.dark)
         case .depotLight: DepotLooks.theme(.light)
         }

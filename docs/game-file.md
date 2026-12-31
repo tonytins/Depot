@@ -40,6 +40,9 @@ An attribute or element this version doesn't know is ignored, and the player say
 additions a game can do without. Something a game can't be played without takes a new `version`, and an older player
 refuses the game, saying why.
 
+Depot reads the file by the same rules. Its Game Settings change only what they're about, so the rest, a newer version's
+additions included, stays. A game that's renamed there is given the id it had.
+
 ## Playing one
 
 ```sh

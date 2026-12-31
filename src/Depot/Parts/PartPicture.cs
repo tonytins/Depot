@@ -21,6 +21,18 @@ public sealed class PartPicture : Control
     /// <summary>The kind an empty stack is shown as, since all it does is take up room.</summary>
     public const string Space = "Space";
 
+    /// <summary>A game.</summary>
+    public const string Game = "Game";
+
+    /// <summary>A script.</summary>
+    public const string Script = "Script";
+
+    /// <summary>A font.</summary>
+    public const string Font = "Font";
+
+    /// <summary>An appearance.</summary>
+    public const string Appearance = "Appearance";
+
     public static readonly StyledProperty<string?> KindProperty = AvaloniaProperty.Register<PartPicture, string?>(nameof(Kind));
 
     public static readonly StyledProperty<IBrush?> OutlineProperty = AvaloniaProperty.Register<PartPicture, IBrush?>(nameof(Outline));
@@ -90,6 +102,10 @@ public sealed class PartPicture : Control
         ["Scroll"] = [Box(1, 1, 14, 14, Paper), Box(10.5, 1, 4.5, 14, Teal), Line("M12.7,4 V8 M4,5 H7.5 M4,8 H7.5")],
         ["Form"] = [Box(2, 1, 12, 14, Paper), Line("M5,4.5 H11 M5,7.5 H11"), Box(7, 10, 5, 3, Green)],
         [Space] = [new Shape(Rounded(1.5, 4, 13, 8, 1), null, 1.3, null, IsDashed: true)],
+        [Game] = [Box(1, 4, 14, 9, Red, 4), Line("M4.2,8.5 H7.2 M5.7,7 V10"), new Shape(new EllipseGeometry(new Rect(9.6, 7.1, 2.8, 2.8)), Paper, 1, null)],
+        [Script] = [Box(2, 1, 12, 14, Paper), Line("M5,4.5 H9 M6.5,7.5 H11 M6.5,10.5 H9"), Box(9.5, 10, 5.5, 5, Violet)],
+        [Font] = [Box(1, 1, 14, 14, Paper, 2), Line("M4,12 L7,4 L10,12 M5,9.5 H9", 1.7, Teal)],
+        [Appearance] = [Box(1, 1, 14, 14, Paper, 2), Box(3.5, 3.5, 4, 4, Teal), Box(8.5, 3.5, 4, 4, Pink), Box(3.5, 8.5, 4, 4, Violet), Box(8.5, 8.5, 4, 4, Green)],
         ["Window"] = [Box(1, 2, 14, 12, Paper), Box(1, 2, 14, 4, Red)],
         ["Panel"] = [Box(1, 2, 14, 12, Sky), Box(1, 10, 14, 4, Red)],
         ["Drawer"] = [Box(1, 2, 14, 12, Sky), Box(1, 2, 6, 12, Teal)],

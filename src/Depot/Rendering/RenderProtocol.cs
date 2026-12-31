@@ -14,6 +14,9 @@ public enum CanvasLook
 
     /// <summary>Hudini's standard look, what a game gets when it doesn't choose one.</summary>
     Standard,
+
+    /// <summary>The light twin of <see cref="Standard"/>, what a light game gets.</summary>
+    StandardLight,
 }
 
 /// <summary>Names and titles for <see cref="CanvasLook"/>.</summary>
@@ -25,6 +28,7 @@ public static class CanvasLooks
         CanvasLook.Depot => "depot",
         CanvasLook.DepotLight => "depot-light",
         CanvasLook.Standard => "standard",
+        CanvasLook.StandardLight => "standard-light",
         _ => throw new ArgumentOutOfRangeException(nameof(look), look, "There's no such look."),
     };
 
@@ -34,6 +38,7 @@ public static class CanvasLooks
         CanvasLook.Depot => Words.Get(TextKeys.LookDepot),
         CanvasLook.DepotLight => Words.Get(TextKeys.LookDepotLight),
         CanvasLook.Standard => Words.Get(TextKeys.LookStandard),
+        CanvasLook.StandardLight => Words.Get(TextKeys.LookStandardLight),
         _ => throw new ArgumentOutOfRangeException(nameof(look), look, "There's no such look."),
     };
 }

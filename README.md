@@ -42,7 +42,24 @@ won't read, which the status bar then warns of. The status bar also says what Hu
 why a document can't be drawn; while it can't, the last picture stays, faded. The log keeps what Hudini
 ignored or couldn't find as it appears, and what `depot-render` says on standard error.
 
-On the canvas:
+### Games
+
+Depot opens a [game](docs/game-file.md) from its `game.xml` with File ▸ Open, or from its folder on the command line. A
+game takes the place of what's open, and its files are listed over the outline: its documents, each with its
+[script](docs/scripts.md) under it, and its pictures, fonts, and appearance. Click a document or a script to open it.
+Double-click anything else to open it in the computer's own program for it. The + adds documents, and copies pictures into
+the game's `art` folder without replacing any.
+
+The canvas draws a game's documents as they're played, with the game's appearance over Hudini's own light or dark look.
+Game ▸ Game Settings changes those, the game's name, and the document it starts with.
+
+A document's script is in the pane under the canvas, beside the text and the log. The inspector says which line answers the
+selection, and goes to it. Add to Script writes a place for one that nothing answers yet. ⇕ gives the pane the whole
+middle, and Ctrl+Shift+E does too. A script's file is made when something in it is first saved. Save saves a document and
+its script together, and Undo takes back whichever was worked on last.
+
+### On the canvas
+
 
 - Click to select a control, a picture, or the window, a grid's controls among them; between a grid's controls
   selects the grid. The outline selects anything, such as a style or a toolbar item, which Hudini doesn't report a
@@ -70,7 +87,7 @@ On the canvas:
 
 A game can read its windows with a Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#appearances):
 one file holding the images, styles, and scroll bar art they share. A window that names a shared style or image
-doesn't read without it, so Depot can read and draw documents with one too. Choose it from the appearance button
+doesn't read without it, so Depot can read and draw documents with one too. In a game, that's the game's. Otherwise, choose it from the appearance button
 in the title bar or View ▸ Appearance, or start Depot with it:
 
 ```sh
@@ -78,7 +95,7 @@ dotnet run --project src/Depot -- --appearance path/to/appearance.xml path/to/do
 ```
 
 Depot then designs such a window, and draws it with the appearance's scroll bar art and fonts, and in its colors
-where it has a `<Theme>`, as the game does: its light theme in Depot Light, and its dark one in the other looks. A `.uis` file
+where it has a `<Theme>`, as the game does: its light theme in the light looks, and its dark one in the others. A `.uis` file
 is read without one, as Hudini reads it.
 
 Depot draws with `depot-render`, which it looks for in this order: the path in `DEPOT_RENDER`, beside Depot itself,
