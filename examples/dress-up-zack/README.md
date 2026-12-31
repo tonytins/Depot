@@ -1,7 +1,7 @@
 # Dress Up Zack
 
 The interface of [Dress Up Zack](https://github.com/tonytins/dressupzack), a dress-up game Tony Bark first made in Flash
-in 2007, designed again in Depot with a new look. It's only the interface: the arrows need a game behind them.
+in 2007, designed again in Depot with a new look. It's only the interface so far: the arrows need a script behind them.
 
 ![Zack on his stand in a yellow room, in a purple jumper and jeans, with arrows either side to change them](closet.png)
 
@@ -9,8 +9,15 @@ in 2007, designed again in Depot with a new look. It's only the interface: the a
 dotnet run --project src/Depot -- --appearance examples/dress-up-zack/appearance.xml examples/dress-up-zack/closet.uix
 ```
 
+To see it as a game, without anything happening yet when an arrow is pressed:
+
+```sh
+cd depot-player && swift run depot-player ../examples/dress-up-zack
+```
+
 | File | What it is |
 | --- | --- |
+| `game.xml` | What the game is, and which document it starts with |
 | `closet.uix` | The game's screen: a shell with a tab for separates and one for whole outfits |
 | `credits.uix` | The credits window: stacks of text on a scrolling page, and a form with a Close button |
 | `appearance.xml` | The look both share, by day and in the evening |
@@ -28,5 +35,8 @@ written by hand, since Depot reads appearances but doesn't design them.
 
 ## Licences
 
-- `art` is from Dress Up Zack, and in the public domain under [CC0 1.0](art/LICENSE).
+Take anything here for a game of your own.
+
+- The code, which is the `.uix` and `.xml` files, is in the public domain under the [Unlicense](LICENSE).
+- `art` is from Dress Up Zack, and in the public domain under [CC0 1.0](art/LICENSE), as is `closet.png`, a picture of it.
 - `fonts` holds Comic Neue, under the [SIL Open Font License 1.1](fonts/OFL.txt).

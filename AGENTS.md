@@ -18,14 +18,18 @@ This file holds the rules every change follows. Read the guide for the work at h
 | The canvas, or how Depot and `depot-render` talk | [docs/depot-render.md](docs/depot-render.md) and [Staying faithful to Hudini](#staying-faithful-to-hudini) |
 | The reader, the inspector, or a new element | [The spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md) and [The format](#the-format) |
 | Opening, saving, or undo | [Never lose work](#never-lose-work-outranks-feature-work) |
+| What a game is, or `depot-player` | [docs/game-file.md](docs/game-file.md) |
 | Packages | [README.md](README.md#packages) |
 | Reviewing a change | [REVIEW.md](REVIEW.md) |
 
 - `src/Depot` is the app. It holds the window, and the designer, rendering, documents, logging, and menus in folders of
   their own.
 - `src/Depot.Interface` reads UIScript, and edits a document's text in place. It refers to nothing but .NET and CSTNet.
-- `depot-render` is a Swift package that draws a document with Hudini, and says where everything went.
-- `tests/` covers both .NET projects, and `depot-render/Tests` covers `depot-render`. `tests/Fixtures` holds Hudini's
+- `depot-core` is a Swift package that opens a document or a game, with its appearance, pictures, and fonts. It opens no
+  window, and knows nothing of scripts.
+- `depot-render` is a Swift package over the core that draws a document with Hudini, and says where everything went.
+- `depot-player` is a Swift package over the core that plays a game.
+- `tests/` covers both .NET projects, and each Swift package has its own `Tests`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
 - `deploy/` holds the settings and scripts that package Depot with `depot-render`.
@@ -37,12 +41,12 @@ This file holds the rules every change follows. Read the guide for the work at h
 dotnet build Depot.slnx                              # no warnings; they're errors
 dotnet test --project tests/Depot.Interface.Tests
 dotnet test --project tests/Depot.Tests
-(cd depot-render && swift build && swift test)       # after a change to depot-render, or its dependencies
+for p in depot-core depot-render depot-player; do (cd $p && swift build && swift test); done    # after a change to any
 dotnet run --project src/Depot -- document.uix       # the app, drawing with the depot-render build beside it
 ```
 
 - `depot-render` and one of Depot's tests need a display, and the test is skipped without one.
-- Building `depot-render` needs raylib's native development libraries, such as the X11 and GL headers on Linux.
+- Building the Swift packages needs raylib's native development libraries, such as the X11 and GL headers on Linux.
 - Passing tests don't prove Depot works. When a change affects what it shows or how it responds, run it and look.
 - A new test fails without the change it covers. Check by breaking the code on purpose, then put it back by editing, not
   with `git checkout`, which has thrown away real work.
@@ -53,14 +57,15 @@ dotnet run --project src/Depot -- document.uix       # the app, drawing with the
 
 ## C# and Swift
 
-- Follow the `dotnet-guidelines` skill for C#, and `swift-guidelines`, `raylib-swift`, and `hudini` for `depot-render`.
+- Follow the `dotnet-guidelines` skill for C#, and `swift-guidelines`, `raylib-swift`, and `hudini` for the Swift packages.
   They're in `.agents/skills`. Where they disagree with this file, this file wins.
 - In C#, nullable is on and warnings are errors. Swift uses the Swift 6 language mode.
 - Comments say why, not what: `///` on types and members.
 - `MainWindow` is the glue. Logic that doesn't need a window goes in `Designer/`, `Rendering/`, `Documents/`, or
   `Depot.Interface`, with tests.
-- `depot-render` follows Hudini's `main` branch, pinned in `Package.resolved`. Read the pinned checkout in
-  `depot-render/.build/checkouts`, since `main` may have moved on.
+- The Swift packages follow Hudini's `main` branch, each pinned in its own `Package.resolved`. Update all three together,
+  since a test holds them to the same one. Read the pinned checkout in `depot-render/.build/checkouts`, since `main` may
+  have moved on.
 
 ## Dependencies
 
@@ -80,6 +85,8 @@ commit message.
 What's designed is what the game draws. That's the reason Depot exists.
 
 - **Hudini draws the canvas,** through `depot-render`. Never draw an approximation of a control in C#.
+- **The canvas and the game open documents the same way,** through `depot-core`. What both need goes there, not in one of
+  them.
 - **Hudini says where things are.** The selection comes from `depot-render`'s frame map, not from reading `x` and `y` in
   the document.
 - **A designer edit is read back as Hudini would read it,** and refused if Hudini wouldn't. The text can say anything.
@@ -265,6 +272,7 @@ Describe only what works today. Plans belong in the roadmap.
 - [docs/architecture.md](docs/architecture.md) when a part is added, moved, or depends on something new.
 - [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
 - [docs/hig.md](docs/hig.md) when a rule about how Depot looks or behaves changes.
+- [docs/game-file.md](docs/game-file.md) when `game.xml` or `depot-player` changes.
 - [docs/depot-render.md](docs/depot-render.md) when the command line, the protocol, or the frame map changes.
 - This file, and [REVIEW.md](REVIEW.md) with it, when the rules change.
 

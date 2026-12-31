@@ -7,7 +7,7 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - Read the change description and the relevant code, tests, and docs. If it names a phase of
   [the roadmap](docs/ROADMAP.md), check that it does what that phase says.
 - Identify what the change is meant to do for someone designing an interface.
-- Run `dotnet build Depot.slnx` and both .NET test suites, and `swift test` in `depot-render` when it changes. Run
+- Run `dotnet build Depot.slnx` and both .NET test suites, and `swift test` in all three Swift packages when one changes. Run
   `tests/Depot.Tests` with a display, so the test that draws through `depot-render` isn't skipped.
 - When the change affects what Depot shows or how it responds, run it and look, as
   [Visual checks](AGENTS.md#visual-checks) says. Report checks that couldn't be run.
@@ -24,6 +24,8 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - **Format:** Can a designer edit make a document Hudini refuses? Do the reader, `UIScriptSchema`, and
   [the spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md) still agree? Is what Depot doesn't
   recognize kept?
+- **Games:** Do the canvas and the player still open a document through `depot-core`? Do older games still play, and is what's
+  new in `game.xml` ignored or refused by older players on purpose?
 - **Protocol:** Do older requests and frame maps still work? Is every new field in
   [docs/depot-render.md](docs/depot-render.md)? Are requests checked before anything is read or drawn?
 - **Dead ends:** Can someone get stuck? Can the text still be edited, and Undo still used, from every state the change

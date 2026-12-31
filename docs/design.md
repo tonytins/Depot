@@ -102,9 +102,12 @@ Depot fails, even if it works, if:
 | 2026-12-31 | The Swift side is three packages, as CityLimits' are: `depot-core`, which `depot-render` and `depot-player` both use. A test holds them to the same Hudini and raylib-swift. | What's designed is what plays, since one core opens both. Each package pins its own Hudini, and two that differ would draw differently without a word, so that's checked. |
 | 2026-12-31 | Playing is a program of its own, not a part of Depot or of `depot-render`. | A script that goes wrong can't take someone's unsaved work with it, and the canvas never runs a game's code. |
 | 2026-12-31 | Depot is under the MPL 2.0, where it was under the GPL 3.0. The Swift packages are under the BSD 3-Clause License. | A game is shipped with the player in it, and shouldn't have to take on Depot's licence. The player uses the core, so that goes with it. |
+| 2026-12-31 | A game starts with a shell, in Hudini's standard look, light or dark, under its own appearance. | A shell takes the whole screen, and anything else needs something under it. The standard look is what a game gets when it doesn't choose one. |
 
 ## What's not there yet
 
+- The canvas can't show a light game in the look it plays in. Its light look is Depot Light, and a game's is Hudini's light
+  standard one, so what the game's appearance doesn't set can differ.
 - Text is drawn in raylib's default font, since a game loads its own and Depot doesn't know which.
 - String references show their table and index; Depot doesn't read string tables yet.
 - Toolbar items and the title field are selected from the outline. Hudini now reports where it draws them, and `depot-render`

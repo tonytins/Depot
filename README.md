@@ -89,7 +89,9 @@ the newer of `depot-render/.build/release` and `depot-render/.build/debug` in th
 - `src/Depot`: the app, in C# with Avalonia, for Linux, macOS, and Windows.
 - `src/Depot.Interface`: Depot's own copy of the UIScript reader and the document model it edits through, taken
   from VentureOS's `Venture.OS.Interface`, held to the spec (`UIScriptSchema`).
+- `depot-core`: a Swift package that opens documents and games, for the next two.
 - `depot-render`: a Swift package that draws a document with Hudini, for the canvas.
+- `depot-player`: a Swift package that plays a game.
 - `tests`: the tests for both .NET projects, and `tests/Fixtures`, Hudini's example documents, which every suite
   reads; `depot-render`'s tests are in its package.
 - `examples`: documents made in Depot, to open and look around in.
@@ -107,16 +109,27 @@ depot-render budget.uix --output budget.png --theme depot-light   # or standard,
 
 Its options, protocol, and limits are in [its reference](docs/depot-render.md).
 
+## depot-player
+
+`depot-player` plays a game: a folder with a [`game.xml`](docs/game-file.md) that names the document it starts with. It's
+the start of making whole games in Depot. Tabs work, and there are no scripts yet, so nothing else happens when it's
+pressed.
+
+```sh
+cd depot-player
+swift run depot-player ../examples/dress-up-zack
+```
+
 ## Building
 
-Depot needs the .NET 10 SDK; `depot-render` needs Swift 6.3 and raylib's native development libraries, and builds
-against Hudini's `main` branch. On macOS, it needs macOS 15 or later, as raylib-swift does.
+Depot needs the .NET 10 SDK; the Swift packages need Swift 6.3 and raylib's native development libraries, and build
+against Hudini's `main` branch. On macOS, they need macOS 15 or later, as raylib-swift does.
 
 ```sh
 dotnet build Depot.slnx
 dotnet test --project tests/Depot.Interface.Tests
 dotnet test --project tests/Depot.Tests
-(cd depot-render && swift build && swift test)
+for p in depot-core depot-render depot-player; do (cd $p && swift build && swift test); done
 ```
 
 ## Packages
@@ -151,6 +164,7 @@ folder outside a checkout shared with another system. The icon in `deploy` is a 
 - [docs/architecture.md](docs/architecture.md): the parts of Depot, and how they work together.
 - [docs/design.md](docs/design.md): why Depot is built this way, and what it leaves out.
 - [docs/hig.md](docs/hig.md): how Depot looks and behaves.
+- [docs/game-file.md](docs/game-file.md): what a game is, and how it's played.
 - [docs/depot-render.md](docs/depot-render.md): `depot-render`'s command line, protocol, and frame map.
 - [AGENTS.md](AGENTS.md) and [REVIEW.md](REVIEW.md): how to work on Depot, and how changes are reviewed.
 
@@ -158,9 +172,9 @@ folder outside a checkout shared with another system. The icon in `deploy` is a 
 
 Depot is licensed under the [Mozilla Public License 2.0](LICENSE), apart from what has a licence of its own beside it:
 
-- `depot-render` is under the [BSD 3-Clause License](depot-render/LICENSE).
-- The [example](examples/dress-up-zack/README.md#licences)'s art is in the public domain, and its font is under the SIL
-  Open Font License.
+- `depot-core`, `depot-render`, and `depot-player` are under the [BSD 3-Clause License](depot-core/LICENSE).
+- The [example](examples/dress-up-zack/README.md#licences) is in the public domain, its code under the Unlicense and its
+  art under CC0 1.0. Its font is under the SIL Open Font License.
 - `tests/Fixtures`, Hudini's examples, are under [Hudini's BSD 3-Clause License](tests/Fixtures/LICENSE).
 
 Copies from before 31 December 2026 were under the GNU General Public License, version 3, and still are.

@@ -17,7 +17,7 @@ Depot learns to make games that are all interface: dress-up games, tycoon games,
 around and bump into each other are a different engine, and aren't planned. A document by itself still opens as it does
 now.
 
-- [ ] Phase 1: Core and player. `depot-core` holds what drawing and playing share, `game.xml` says what a game is, and
+- [x] Phase 1: Core and player. `depot-core` holds what drawing and playing share, `game.xml` says what a game is, and
   `depot-player` opens one, without scripts.
 - [ ] Phase 2: Scripts, in Lua, through [Nightwing](https://github.com/tonytins/Nightwing). They hear what's pressed,
   change pictures and words, and remember things between plays, the way CityLimits' do.
