@@ -146,13 +146,14 @@ public sealed class InspectorPanel : StackPanel
 
     private TextBox? FieldBox(string name) => fields.TryGetValue(name, out var field) ? field.Editor as TextBox : null;
 
-    // What a reference can name: what the document has of that kind, then what the appearance adds.
+    // What a reference can name: what the document has of that kind, then what the appearance adds, then Hudini's own styles.
     private static List<string> NamesFor(FlatXmlDocument document, string? kind, HudiniAppearance? appearance) =>
     [
         .. document.Children
             .Where(child => kind == "Stack" ? FrameEdit.IsStack(child.Name) : child.Name == kind)
             .Select(child => child["name"]).OfType<string>()
-            .Union((kind switch { "Style" => appearance?.StyleNames, "Image" => appearance?.ImageNames, _ => null }) ?? Enumerable.Empty<string>()),
+            .Union((kind switch { "Style" => appearance?.StyleNames, "Image" => appearance?.ImageNames, _ => null }) ?? Enumerable.Empty<string>())
+            .Union(kind == "Style" ? UIScript.ReadyMadeStyles : []),
     ];
 
     private void Build(string element, IReadOnlyList<UIAttributeInfo> listed, string[] others, bool isPlaced)

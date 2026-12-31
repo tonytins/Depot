@@ -93,4 +93,61 @@ public sealed class PartsTests : IDisposable
 
         Assert.Contains("string=\"no\"", window.Text);
     });
+
+    [Fact]
+    public void AStyleHudiniHasReadyIsOfferedAndShown() => TestApp.Run(() =>
+    {
+        MainWindow window = new(new FakeRenderer().RenderAsync);
+        window.Open(folder.File("styles.uix", """
+            <UIScript version="1">
+              <Window width="300" height="200"/>
+              <Style name="mine" textColor="text"/>
+              <Button name="ok" x="0" y="0" width="60" height="20" style="primary"/>
+            </UIScript>
+            """));
+        window.Select(2);
+
+        var styles = Assert.IsType<ComboBox>(window.Inspector.Fields["style"].Editor);
+        Assert.Equal("primary", styles.SelectedItem);
+        Assert.Equal(["mine", .. Interface.UIScript.ReadyMadeStyles], styles.Items.Skip(1));
+    });
+
+    [Fact]
+    public void ASmallestWidthComesAndGoesWithASmallestHeight()
+    {
+        // Hudini takes both or neither, so setting one alone could never work.
+        var document = UIDocument.Read("<UIScript version=\"1\"><Shell width=\"800\" height=\"450\"/></UIScript>");
+
+        var set = DesignEdits.SetAttribute(document, 0, "minWidth", "640", map: null);
+        Assert.Equal(("640", "450"), (set.Xml!.Children[0]["minWidth"], set.Xml.Children[0]["minHeight"]));
+
+        var both = DesignEdits.SetAttribute(set, 0, "minHeight", "360", map: null);
+        Assert.Equal(("640", "360"), (both.Xml!.Children[0]["minWidth"], both.Xml.Children[0]["minHeight"]));
+        Assert.Equal(document.Text, DesignEdits.SetAttribute(both, 0, "minHeight", null, map: null).Text);
+    }
+
+    [Fact]
+    public void UndoingADesignEditKeepsTheTextWhereItWas() => TestApp.Run(() =>
+    {
+        // The caret stays at the top, since designing doesn't move it, and undoing would scroll there.
+        MainWindow window = new(new FakeRenderer().RenderAsync);
+        var buttons = string.Join('\n', Enumerable.Range(1, 80).Select(n => $"  <Button name=\"b{n}\" x=\"0\" y=\"0\" width=\"60\" height=\"20\"/>"));
+        window.Open(folder.File("long.uix", $"<UIScript version=\"1\">\n  <Window width=\"300\" height=\"200\"/>\n{buttons}\n</UIScript>\n"));
+        window.Show();
+        var editor = window.Get<AvaloniaEdit.TextEditor>("Editor");
+        window.Select(70);
+        window.Apply(DesignEdits.SetAttribute(UIDocument.Read(window.Text), 70, "x", "9", map: null));
+        window.UpdateLayout();
+        var before = editor.VerticalOffset;
+        Assert.True(before > 0);
+
+        window.Undo();
+        window.UpdateLayout();
+        Assert.Equal(before, editor.VerticalOffset);
+
+        window.Redo();
+        window.UpdateLayout();
+        Assert.Equal(before, editor.VerticalOffset);
+        window.Close();
+    });
 }

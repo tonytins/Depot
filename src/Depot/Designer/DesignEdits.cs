@@ -400,8 +400,8 @@ public static class DesignEdits
 
     /// <summary>
     /// Sets an attribute as the inspector does, or removes it for <see langword="null"/>, along with what has to change
-    /// with it: what names an element follows its name, and a box gives up its place to go around a stack, and takes the
-    /// one it was drawn at when it no longer does.
+    /// with it: what names an element follows its name, a smallest width comes and goes with a smallest height, and a box
+    /// gives up its place to go around a stack, and takes the one it was drawn at when it no longer does.
     /// </summary>
     /// <exception cref="ArgumentException"><paramref name="attribute"/> isn't an attribute name.</exception>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
@@ -410,6 +410,13 @@ public static class DesignEdits
         var target = Child(document, element);
         if (attribute == "name" && value is not null)
             return document.Rename(element, value);
+        if (attribute is "minWidth" or "minHeight" && UIScriptSchema.Roots.Contains(target.Name))
+        {
+            // Hudini wants both or neither, so the other starts at the size it's designed at, and goes when this does.
+            var (other, size) = attribute == "minWidth" ? ("minHeight", "height") : ("minWidth", "width");
+            return document.SetAttributes(element, [new(attribute, value), new(other, value is null ? null : target[other] ?? target[size])]);
+        }
+
         if (target.Name != "Box" || attribute != "around" || (value is null) == (target["around"] is null))
             return value is null ? document.RemoveAttribute(element, attribute) : document.SetAttribute(element, attribute, value);
 

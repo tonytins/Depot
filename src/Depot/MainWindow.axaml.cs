@@ -577,7 +577,7 @@ public sealed partial class MainWindow : Window
         if (!editor.CanUndo)
             return;
         editor.Undo();
-        RedrawNow();
+        ShowUndone();
     }
 
     /// <summary>Redoes what <see cref="Undo"/> undid, and redraws.</summary>
@@ -586,7 +586,15 @@ public sealed partial class MainWindow : Window
         if (!editor.CanRedo)
             return;
         editor.Redo();
+        ShowUndone();
+    }
+
+    private void ShowUndone()
+    {
         RedrawNow();
+        // The editor goes to its caret, which designing never moves, so go back to what's selected unless someone's typing.
+        if (!editor.TextArea.IsKeyboardFocusWithin)
+            ShowSelectedLine();
     }
 
     /// <summary>Selects an element, by its index among the document's elements, or nothing.</summary>
