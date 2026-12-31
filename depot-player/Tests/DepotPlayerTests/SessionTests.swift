@@ -1,0 +1,362 @@
+import DepotCore
+@testable import DepotPlayer
+import Foundation
+import Hudini
+import Nightwing
+import Raylib
+import Testing
+
+// These play games without a window: what Hudini would report is told to the session, and what the scripts did is read
+// back from the views.
+
+/// Makes views without pictures, which need a window, and remembers which were asked for.
+private final class FakeArtist: Artist {
+    var asked: [String] = []
+
+    func view(of document: InterfaceDocument, over look: InterfaceTheme) -> (view: UIView, theme: InterfaceTheme) {
+        (UIView(script: document.script, theme: look), look)
+    }
+
+    func picture(at url: URL) -> Texture2D? {
+        asked.append(url.lastPathComponent)
+        return url.pathExtension == "png" ? Texture2D() : nil
+    }
+}
+
+/// A game in a folder of its own, which goes when it does.
+private final class TestGame {
+    let folder: URL
+    let artist = FakeArtist()
+    var printed: [String] = []
+    var reported: [String] = []
+
+    var saves: URL { folder.appendingPathComponent("saves") }
+    var saveFile: URL { saves.appendingPathComponent("g/memory.json") }
+
+    init(_ script: String, others: [String: String] = [:]) throws {
+        folder = FileManager.default.temporaryDirectory.appendingPathComponent("depot-player-\(UUID())", isDirectory: true)
+        let files = [
+            "game.xml": #"<Game version="1" name="G" start="start.uix"/>"#,
+            "start.uix": """
+                <UIScript version="1"><Shell width="400" height="300"/>
+                <ToolbarItem name="firstItem" title="A" tab="first"/><ToolbarItem name="secondItem" title="B" tab="second"/>
+                <Tab name="first"/><Tab name="second"/>
+                <Visual name="shirt" x="0" y="0" width="10" height="10"/>
+                <Text name="label" text="Hello" x="0" y="20" width="100" height="20"/>
+                <Button name="next" text="Next" x="0" y="40" width="60" height="20"/>
+                <Checkbox name="hat" text="Hat" x="0" y="60" width="60" height="20"/>
+                <Slider name="speed" x="0" y="80" width="100" height="20" minValue="0" maxValue="10"/>
+                <List name="list" x="0" y="100" width="100" height="50"/>
+                </UIScript>
+                """,
+            "start.lua": script,
+            "window.uix": """
+                <UIScript version="1"><Window width="100" height="100"/>
+                <Button name="ok" text="OK" x="0" y="0" width="60" height="20"/></UIScript>
+                """,
+            "shell.uix": #"<UIScript version="1"><Shell width="400" height="300"/></UIScript>"#,
+            "drawer.uix": #"<UIScript version="1"><Drawer width="100" height="300" edge="left"/></UIScript>"#,
+            "panel.uix": #"<UIScript version="1"><Panel width="100" height="30" edge="top"/></UIScript>"#,
+            "broken.uix": "<UIScript",
+            "shirt.png": "",
+            "shirt.txt": "",
+        ].merging(others) { $1 }
+        for (name, text) in files {
+            let file = folder.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: file.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try Data(text.utf8).write(to: file)
+        }
+    }
+
+    deinit { try? FileManager.default.removeItem(at: folder) }
+
+    func play(saving: Bool = true) throws -> Session {
+        try Session(
+            Opening(Game(contentsOf: folder)), artist: artist, memoryIn: saving ? saves : nil,
+            print: { [unowned self] in printed.append($0) }, report: { [unowned self] in reported.append($0) }
+        )
+    }
+}
+
+private extension Session {
+    func press(_ name: String) throws { try tell(.pressed(control: name)) }
+    /// Tells it of something on the shell.
+    func tell(_ event: UIView.Event) throws { handle(.view(event), on: try #require(shell)) }
+    var view: UIView { get throws { try #require(shell).view } }
+}
+
+// MARK: Hearing and changing
+
+@Test func aScriptHearsWhatHappensOnItsDocument() throws {
+    let game = try TestGame("""
+        function on_open() print("open") end
+        function on_press(it) print("press", it.name) end
+        function on_change(it) print("change", it.name, it.value, math.type(it.value)) end
+        function on_submit(it) print("submit", it.name, it.text or it.texts.who) end
+        """)
+    let session = try game.play()
+    try session.press("next")
+    try session.tell(.toggled(control: "hat", isOn: true))
+    try session.tell(.changed(control: "speed", value: 5))
+    try session.tell(.changed(control: "speed", value: 5.5))
+    try session.tell(.committed(control: "speed", value: 5.5))
+    try session.tell(.selected(control: "list", index: 0, item: nil))
+    try session.tell(.selected(control: "side", index: 0, item: "general"))
+    try session.tell(.submitted(control: "who", text: "Zack"))
+    try session.tell(.submittedForm(form: "sign", texts: ["who": "Zack"]))
+
+    #expect(game.printed == [
+        "open", "press\tnext", "change\that\ttrue\tnil", "change\tspeed\t5\tinteger", "change\tspeed\t5.5\tfloat",
+        "change\tlist\t1\tinteger", "change\tside\tgeneral\tnil", "submit\twho\tZack", "submit\tsign\tZack",
+    ])
+    #expect(game.reported.isEmpty)
+}
+
+@Test func aScriptChangesWhatsShowing() throws {
+    let game = try TestGame("""
+        function on_press()
+          ui.set_text("label", ui.text("label") .. ", Zack")
+          ui.set_image("shirt", "shirt.png")
+          ui.set_shown("hat", false)
+          ui.set_enabled("next", false)
+          ui.set_value("speed", ui.value("speed") + 7)
+          ui.set_value("hat", not ui.value("hat"))
+          ui.set_value("secondItem", true)
+          print(ui.value("firstItem"), ui.value("secondItem"), ui.value("hat"), ui.value("speed"))
+        end
+        """)
+    let session = try game.play()
+    try session.press("next")
+
+    let view = try session.view
+    #expect(game.reported.isEmpty)
+    #expect(view.text(named: "label") == "Hello, Zack")
+    #expect(game.artist.asked == ["shirt.png"])
+    #expect(view.isHidden(named: "hat"))
+    #expect(view.isDisabled(named: "next"))
+    #expect(view.value(named: "speed") == 7)
+    #expect(view.selectedTab == "second")
+    #expect(game.printed == ["false\ttrue\ttrue\t7"])
+}
+
+@Test(arguments: [
+    #"ui.set_text("nobody", "x")"#, #"ui.set_text("shirt", "x")"#, #"ui.text("shirt")"#, #"ui.set_text("label")"#,
+    #"ui.set_image("label", "shirt.png")"#, #"ui.set_image("shirt", "none.png")"#, #"ui.set_image("shirt", "shirt.txt")"#,
+    #"ui.set_image("shirt", "../shirt.png")"#, #"ui.set_shown("firstItem", false)"#, #"ui.set_enabled("label", false)"#,
+    #"ui.set_value("speed", "fast")"#, #"ui.set_value("speed", 0/0)"#, #"ui.set_value("hat", 1)"#, #"ui.set_value("label", 1)"#,
+    #"ui.value("label")"#, #"game.open("none.uix")"#, #"game.open("broken.uix")"#, #"game.open("panel.uix")"#, "game.close()",
+])
+func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
+    let game = try TestGame("function on_press(it)\n  if it.name == \"next\" then \(call) end\n  print(\"on\")\nend")
+    let session = try game.play()
+    try session.press("next")
+    try session.press("other")
+
+    #expect(game.reported.count == 1)
+    #expect(game.reported.first?.hasPrefix("start.lua:2: ") == true, "\(game.reported)")
+    #expect(game.printed == ["on"])
+}
+
+@Test func aScriptThatNeverEndsIsStopped() throws {
+    let game = try TestGame("function on_press(it)\n  while it.name == \"next\" do end\n  print(\"on\")\nend")
+    let session = try game.play()
+    try session.press("next")
+    try session.press("other")
+
+    #expect(game.reported.count == 1)
+    #expect(game.reported.first?.hasPrefix("start.lua:") == true, "\(game.reported)")
+    #expect(game.printed == ["on"])
+}
+
+@Test func aScriptThatDoesntReadLeavesItsDocumentShowing() throws {
+    let game = try TestGame("function on_press(\n")
+    let session = try game.play()
+    try session.press("next")
+
+    #expect(session.shell != nil)
+    #expect(game.reported.count == 1)
+    #expect(game.reported.first?.hasPrefix("start.lua:") == true, "\(game.reported)")
+}
+
+// MARK: Several documents
+
+@Test func eachScriptHasItsOwnFunctionsAndSharesMemory() throws {
+    let game = try TestGame("""
+        memory = memory or { from = "start" }
+        mine = 1
+        function on_press() game.open("window.uix", "A Window") end
+        """, others: ["window.lua": """
+        function on_open() print(memory.from, mine) memory.from = "window" end
+        function on_press() ui.set_text("ok", "Done") game.close() end
+        function on_close() print("closed") end
+        """])
+    let session = try game.play()
+    try session.press("next")
+    let window = try #require(session.windows.frontWindow)
+    #expect(game.printed == ["start\tnil"])
+    #expect(window.title == "A Window")
+
+    // Opening what's open brings it to the front, and doesn't say so again.
+    try session.press("next")
+    #expect(session.windows.windows.count == 1)
+    #expect(game.printed.count == 1)
+
+    let screen = try #require(session.screen(showing: window))
+    session.handle(.view(.pressed(control: "ok")), on: screen)
+    #expect(session.windows.windows.isEmpty)
+    #expect(screen.view.text(named: "ok") == "Done")
+
+    // It's kept as it was, and a script only hears of being closed when the player does it.
+    try session.press("next")
+    #expect(session.windows.frontWindow === window)
+    #expect(game.printed == ["start\tnil", "window\tnil"])
+    session.handle(.closeRequested, on: screen)
+    #expect(session.windows.windows.isEmpty)
+    #expect(game.printed.last == "closed")
+    #expect(game.reported.isEmpty)
+}
+
+@Test func openingAShellTakesThePlaceOfTheLast() throws {
+    let game = try TestGame(#"function on_press() game.open("./shell.uix") end"#, others: [
+        "shell.lua": #"function on_press() game.open("start.uix") end"#,
+    ])
+    let session = try game.play()
+    #expect(session.shell?.file == "start.uix")
+    try session.press("next")
+    #expect(session.shell?.file == "shell.uix")
+    try session.press("back")
+    #expect(session.shell?.file == "start.uix")
+    #expect(game.reported.isEmpty)
+}
+
+@Test func aDrawerOpensAndCloses() throws {
+    let game = try TestGame(#"function on_press() game.open("drawer.uix") end"#)
+    let session = try game.play()
+    try session.press("next")
+    let drawer = try #require(session.windows.drawer)
+    session.handle(.closeRequested, on: try #require(session.screen(showing: drawer)))
+    #expect(session.windows.drawer == nil)
+}
+
+@Test func documentsThatOpenEachOtherForeverAreStopped() throws {
+    let game = try TestGame(#"function on_open() print("start") game.open("shell.uix") end"#, others: [
+        "shell.lua": #"function on_open() print("shell") game.open("start.uix") end"#,
+    ])
+    _ = try game.play()
+    #expect(game.reported.count == 1)
+    // Soon enough that the game doesn't seem to have hung, and late enough that no real one is stopped.
+    #expect((20...200).contains(game.printed.count), "\(game.printed.count)")
+}
+
+@Test func aScriptHasTimeForOrdinaryWork() throws {
+    let game = try TestGame("""
+        function on_press()
+          local total = 0
+          for i = 1, 50000 do total = total + i end
+          print(total)
+        end
+        """)
+    let session = try game.play()
+    try session.press("next")
+    #expect(game.reported.isEmpty)
+    #expect(game.printed == ["1250025000"])
+}
+
+@Test func aScriptQuitsButNotWhileItsOnlyBeingRead() throws {
+    let game = try TestGame("function on_press() game.quit() end")
+    let session = try game.play()
+    #expect(!session.isOver)
+    try session.press("next")
+    #expect(session.isOver)
+
+    // Nor when it's read because another script opens its document.
+    let other = try TestGame(#"function on_press() game.open("window.uix") end"#, others: ["window.lua": "game.quit()"])
+    let second = try other.play()
+    try second.press("next")
+    #expect(!second.isOver)
+    #expect(second.windows.windows.count == 1)
+    #expect(other.reported.count == 1)
+}
+
+@Test func whatAFailingFunctionAskedForIsntDone() throws {
+    let game = try TestGame(#"function on_press() game.open("window.uix") error("no") end"#)
+    let session = try game.play()
+    try session.press("next")
+    #expect(session.windows.windows.isEmpty)
+    #expect(game.reported.count == 1)
+}
+
+// MARK: Memory
+
+private let counting = """
+    memory = memory or { plays = 0 }
+    function on_open() memory.plays = memory.plays + 1 print(memory.plays) end
+    """
+
+@Test func whatAGameRemembersComesBack() throws {
+    let game = try TestGame(counting)
+    try game.play().save()
+    try game.play().save()
+    #expect(game.printed == ["1", "2"])
+    #expect(game.reported.isEmpty)
+
+    // Played without saving, it neither reads nor writes.
+    let before = try Data(contentsOf: game.saveFile)
+    try game.play(saving: false).save()
+    #expect(game.printed.last == "1")
+    #expect(try Data(contentsOf: game.saveFile) == before)
+}
+
+@Test func aGameThatRemembersNothingSavesNothing() throws {
+    let game = try TestGame("function on_press() end")
+    let session = try game.play()
+    try session.press("next")
+    session.save()
+    #expect(!FileManager.default.fileExists(atPath: game.saves.path))
+}
+
+@Test func memoryThatCantBeUnderstoodIsSetAside() throws {
+    let game = try TestGame(counting)
+    try FileManager.default.createDirectory(at: game.saveFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+    try Data("not json".utf8).write(to: game.saveFile)
+    try game.play().save()
+
+    #expect(game.reported.count == 1)
+    #expect(game.printed == ["1"])
+    let kept = try FileManager.default.contentsOfDirectory(at: game.saveFile.deletingLastPathComponent(), includingPropertiesForKeys: nil)
+        .filter { $0.lastPathComponent != "memory.json" }
+    #expect(try kept.map { try String(contentsOf: $0, encoding: .utf8) } == ["not json"])
+    try game.play().save()
+    #expect(game.printed == ["1", "2"])
+}
+
+@Test func memoryFromANewerDepotIsLeftAlone() throws {
+    let game = try TestGame(counting)
+    try FileManager.default.createDirectory(at: game.saveFile.deletingLastPathComponent(), withIntermediateDirectories: true)
+    let newer = Data(#"{"version":2,"something":"else"}"#.utf8)
+    try newer.write(to: game.saveFile)
+    try game.play().save()
+
+    #expect(game.reported.count == 1)
+    #expect(try Data(contentsOf: game.saveFile) == newer)
+}
+
+@Test func whatCantBeSavedIsSaidAndTheLastSaveStays() throws {
+    let game = try TestGame("""
+        memory = memory or { n = 1 }
+        function on_press(it)
+          if it.name == "next" then memory.f = print else memory.f = string.rep("x", 2000000) end
+        end
+        """)
+    let session = try game.play()
+    session.save()
+    let before = try Data(contentsOf: game.saveFile)
+
+    try session.press("next")
+    #expect(game.reported.count == 1)
+    session.save()
+    try session.press("other")
+    session.save()
+    #expect(game.reported.count == 2)
+    #expect(try Data(contentsOf: game.saveFile) == before)
+}

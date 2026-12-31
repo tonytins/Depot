@@ -19,6 +19,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | The reader, the inspector, or a new element | [The spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md) and [The format](#the-format) |
 | Opening, saving, or undo | [Never lose work](#never-lose-work-outranks-feature-work) |
 | What a game is, or `depot-player` | [docs/game-file.md](docs/game-file.md) |
+| Scripts, or what a game remembers | [docs/scripts.md](docs/scripts.md) |
 | Packages | [README.md](README.md#packages) |
 | Reviewing a change | [REVIEW.md](REVIEW.md) |
 
@@ -28,7 +29,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 - `depot-core` is a Swift package that opens a document or a game, with its appearance, pictures, and fonts. It opens no
   window, and knows nothing of scripts.
 - `depot-render` is a Swift package over the core that draws a document with Hudini, and says where everything went.
-- `depot-player` is a Swift package over the core that plays a game.
+- `depot-player` is a Swift package over the core that plays a game, and runs its scripts.
 - `tests/` covers both .NET projects, and each Swift package has its own `Tests`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
@@ -71,7 +72,7 @@ dotnet run --project src/Depot -- document.uix       # the app, drawing with the
 
 Approved:
 
-- Tony Bark's own packages, such as CSTNet, Hudini, and raylib-swift.
+- Tony Bark's own packages, such as CSTNet, Hudini, raylib-swift, and Nightwing.
 - Apple's packages, such as swift-argument-parser.
 - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate, and NLog.
 - GitInfo for the version, and PupNet Deploy (`pupnet`, a local tool) for packages.
@@ -273,6 +274,7 @@ Describe only what works today. Plans belong in the roadmap.
 - [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
 - [docs/hig.md](docs/hig.md) when a rule about how Depot looks or behaves changes.
 - [docs/game-file.md](docs/game-file.md) when `game.xml` or `depot-player` changes.
+- [docs/scripts.md](docs/scripts.md) when what a script hears, can do, or remembers changes.
 - [docs/depot-render.md](docs/depot-render.md) when the command line, the protocol, or the frame map changes.
 - This file, and [REVIEW.md](REVIEW.md) with it, when the rules change.
 

@@ -1,4 +1,5 @@
 import DepotCore
+import Foundation
 import Hudini
 import Raylib
 
@@ -7,18 +8,29 @@ import Raylib
 /// raylib has one window per process, so make one player, on the main thread, and `close()` it when done.
 @MainActor
 public final class Player {
-    private let windows = WindowManager()
+    // How often what the game remembers is saved while it's changing, in seconds. A slider changes it on every frame.
+    private static let saveInterval = 1.0
+
     private let assets: Assets
-    private let background: Color
+    private let session: Session
     private var isOpen = true
 
-    /// The pictures the first document names that couldn't be loaded. Hudini outlines where they go in red.
-    public let missingImages: [String]
+    /// Where games' memories are kept unless a player is told otherwise, by the game's id.
+    public static func defaultMemoryFolder() throws -> URL {
+        try GameMemory.defaultFolder()
+    }
 
     /// Opens the game's window and shows its first document.
     ///
+    /// - Parameters:
+    ///   - folder: Where what games remember is kept, or `nil` to keep nothing.
+    ///   - print: Takes each line a script prints.
+    ///   - report: Takes each thing that goes wrong as it's played, such as a script that fails. The game goes on.
     /// - Throws: ``PlayerError/noDisplay``.
-    public init(_ opening: Opening) throws {
+    public init(
+        _ opening: Opening, memoryIn folder: URL?,
+        print: @escaping (String) -> Void, report: @escaping (String) -> Void
+    ) throws {
         // raylib's log goes to standard output unless it's quiet.
         SetTraceLogLevel(.warning)
         SetConfigFlags([.vsyncHint, .windowResizable, .msaa4xHint])
@@ -32,22 +44,31 @@ public final class Player {
         SetExitKey(.null)
 
         assets = Assets()
-        let (view, theme) = assets.view(of: opening.document, over: opening.game.look)
-        background = theme.page
-        missingImages = view.missingImages
-        windows.showShell(WindowFrame(view: view, title: opening.game.name))
+        do {
+            session = try Session(opening, artist: assets, memoryIn: folder, print: print, report: report)
+        } catch {
+            assets.unload()
+            CloseWindow()
+            throw error
+        }
     }
 
-    /// Plays until the window is closed.
+    /// Plays until the window is closed, or the game quits.
     public func run() {
-        while isOpen, !WindowShouldClose() {
-            windows.update()
+        var lastSave = GetTime()
+        while isOpen, !session.isOver, !WindowShouldClose() {
+            session.windows.update()
+            if GetTime() - lastSave >= Self.saveInterval {
+                session.save()
+                lastSave = GetTime()
+            }
             BeginDrawing()
-            ClearBackground(background)
-            windows.draw()
-            windows.drawTooltip()
+            ClearBackground(session.shell?.theme.page ?? .black)
+            session.windows.draw()
+            session.windows.drawTooltip()
             EndDrawing()
         }
+        session.save()
     }
 
     /// Closes the window. The player plays nothing after.

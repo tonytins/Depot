@@ -19,7 +19,7 @@ now.
 
 - [x] Phase 1: Core and player. `depot-core` holds what drawing and playing share, `game.xml` says what a game is, and
   `depot-player` opens one, without scripts.
-- [ ] Phase 2: Scripts, in Lua, through [Nightwing](https://github.com/tonytins/Nightwing). They hear what's pressed,
+- [x] Phase 2: Scripts, in Lua, through [Nightwing](https://github.com/tonytins/Nightwing). They hear what's pressed,
   change pictures and words, and remember things between plays, the way CityLimits' do.
 - [ ] Phase 3: Games in Depot. The game's files beside the outline, scripts in the text editor, and a Play button.
 - [ ] Phase 4: Zack plays. He's finished without any Swift.

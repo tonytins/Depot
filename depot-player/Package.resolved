@@ -1,5 +1,5 @@
 {
-  "originHash" : "3769f4eafc07e07eb85b4945b7cea21495c49f649ac050b24f648cf2c53a2403",
+  "originHash" : "92ffd09ebbc6270f57003508f69d2e95865d44935ae186cbf283596fb1b4371c",
   "pins" : [
     {
       "identity" : "hudini",
@@ -8,6 +8,15 @@
       "state" : {
         "branch" : "main",
         "revision" : "a16839ad650073a432571171ec6b3ea8cbb96046"
+      }
+    },
+    {
+      "identity" : "nightwing",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/Nightwing",
+      "state" : {
+        "branch" : "main",
+        "revision" : "6aac6b9b8660c047382b65caae66250092d536a6"
       }
     },
     {

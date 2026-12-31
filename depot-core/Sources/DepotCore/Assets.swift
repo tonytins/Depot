@@ -77,6 +77,12 @@ public final class Assets {
         guard let path = resource.path, !path.isEmpty, let url = Self.file(path, in: directory) else {
             return nil
         }
+        return picture(at: url)
+    }
+
+    /// A picture from a file, or `nil` when it can't be loaded.
+    public func picture(at url: URL) -> Texture2D? {
+        let url = url.standardizedFileURL
         if let texture = textures[url] {
             return texture
         }

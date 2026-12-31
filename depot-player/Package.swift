@@ -13,6 +13,7 @@ let package = Package(
         .package(path: "../depot-core"),
         .package(url: "https://github.com/tonytins/Hudini", branch: "main"),
         .package(url: "https://github.com/tonytins/raylib-swift", branch: "main"),
+        .package(url: "https://github.com/tonytins/Nightwing", branch: "main"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
     ],
     targets: [
@@ -22,6 +23,7 @@ let package = Package(
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "Raylib", package: "raylib-swift"),
+                .product(name: "Nightwing", package: "Nightwing"),
             ]
         ),
         .executableTarget(
@@ -38,6 +40,7 @@ let package = Package(
                 "DepotPlayer",
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
+                .product(name: "Nightwing", package: "Nightwing"),
             ],
             // Views live on the main actor, so the tests run there too.
             swiftSettings: [.defaultIsolation(MainActor.self)]

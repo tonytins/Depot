@@ -112,8 +112,8 @@ Its options, protocol, and limits are in [its reference](docs/depot-render.md).
 ## depot-player
 
 `depot-player` plays a game: a folder with a [`game.xml`](docs/game-file.md) that names the document it starts with. It's
-the start of making whole games in Depot. Tabs work, and there are no scripts yet, so nothing else happens when it's
-pressed.
+the start of making whole games in Depot. [Scripts](docs/scripts.md) in Lua, beside the documents, say what happens, and
+what they remember is kept between plays. For now, they're written in an editor of your own.
 
 ```sh
 cd depot-player

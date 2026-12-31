@@ -24,6 +24,7 @@ private let shell = #"<UIScript version="1"><Shell width="800" height="450"/></U
 
     let game = try Game(contentsOf: folder)
     #expect(game.name == "Zack")
+    #expect(game.id == "zack")
     #expect(game.start.lastPathComponent == "closet.uix")
     #expect(game.mode == .light)
     #expect(!game.look.isDark)
@@ -64,6 +65,10 @@ private let shell = #"<UIScript version="1"><Shell width="800" height="450"/></U
     #"<Game version="0" name="Z" start="a.uix"/>"#,
     #"<Game version="1" name="  " start="a.uix"/>"#,
     #"<Game version="1" name="Z"/>"#,
+    #"<Game version="1" name="Z" id="../z" start="a.uix"/>"#,
+    #"<Game version="1" name="Z" id="" start="a.uix"/>"#,
+    #"<Game version="1" name="ザック" start="a.uix"/>"#,
+    #"<Game version="1" name="Z" start="."/>"#,
     #"<Game version="1" name="Z" start="a.uix" mode="dusk"/>"#,
     #"<Game version="1" name="Z" start="missing.uix"/>"#,
     #"<Game version="1" name="Z" start="a.uix" appearance="../look.xml"/>"#,
@@ -81,6 +86,18 @@ func aGameFileThatCantBeRightIsRefused(text: String) throws {
     #expect(throws: GameError.self) {
         try Game(data: Data(text.utf8), folder: folder)
     }
+}
+
+@Test(arguments: [
+    (#"name="Dress Up Zack!""#, "dress-up-zack"),
+    (#"name="Dress Up Zack 2" id="zack""#, "zack"),
+    (#"name="ザック" id="Zack_1.0""#, "Zack_1.0"),
+])
+func aGamesIDIsItsOwnOrComesFromItsName(attributes: String, id: String) throws {
+    let folder = try folder(["a.uix": shell])
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    #expect(try Game(data: Data(#"<Game version="1" \#(attributes) start="a.uix"/>"#.utf8), folder: folder).id == id)
 }
 
 @Test func aGameForANewerDepotSaysSo() throws {

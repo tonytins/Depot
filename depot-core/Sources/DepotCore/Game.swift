@@ -15,6 +15,9 @@ public struct Game: Sendable, Equatable {
 
     /// What the game is called, which its window's title bar shows.
     public let name: String
+    /// What tells the game apart from others, which what it remembers is kept under. It's made from the name when the file
+    /// doesn't say, so a game that's renamed needs one to go on remembering.
+    public let id: String
     /// The game's folder.
     public let folder: URL
     /// The document it starts with.
@@ -60,6 +63,12 @@ public struct Game: Sendable, Equatable {
         guard let start = root["start"] else {
             throw GameError.invalid("<Game> needs a start, the document it opens with", line: root.line)
         }
+        guard let id = root["id"].map({ Self.isID($0) ? $0 : nil }) ?? Self.id(from: name) else {
+            throw GameError.invalid(
+                "<Game> needs an id of up to 100 letters, digits, dots, dashes, and underscores, starting with a letter or digit",
+                line: root.line
+            )
+        }
         var mode = Appearance.Theme.Mode.dark
         if let written = root["mode"] {
             guard let known = Appearance.Theme.Mode(rawValue: written) else {
@@ -69,11 +78,19 @@ public struct Game: Sendable, Equatable {
         }
 
         self.name = name
+        self.id = id
         self.folder = folder
         self.mode = mode
-        self.start = try Self.file(start, as: "start", in: folder, line: root.line)
-        appearance = try root["appearance"].map { try Self.file($0, as: "appearance", in: folder, line: root.line) }
-        let known: Set = ["version", "name", "start", "appearance", "mode"]
+        func file(_ path: String, as attribute: String) throws -> URL {
+            do {
+                return try Self.file(path, in: folder)
+            } catch {
+                throw GameError.invalid("\(attribute) is \(error.reason)", line: root.line)
+            }
+        }
+        self.start = try file(start, as: "start")
+        appearance = try root["appearance"].map { try file($0, as: "appearance") }
+        let known: Set = ["version", "name", "id", "start", "appearance", "mode"]
         ignored = root.attributes.keys.filter { !known.contains($0) }.sorted().map { "Game.\($0) (line \(root.line))" }
             + root.children.map { "\($0.name) (line \($0.line))" }
     }
@@ -90,17 +107,59 @@ public struct Game: Sendable, Equatable {
         mode == .dark ? .standard : .standardLight
     }
 
-    // A game that reached outside its folder would break when it's moved, or show a file it has no business with.
-    private static func file(_ path: String, as attribute: String, in folder: URL, line: Int) throws -> URL {
+    /// The file a game means by a path, which is from its folder.
+    ///
+    /// A game that reached outside its folder would break when it's moved, or show a file it has no business with.
+    ///
+    /// - Throws: ``PathError`` when it isn't in the folder, or isn't there.
+    public func file(_ path: String) throws(PathError) -> URL {
+        try Self.file(path, in: folder)
+    }
+
+    private static func file(_ path: String, in folder: URL) throws(PathError) -> URL {
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         guard !path.isEmpty, !path.hasPrefix("/"), !parts.contains("..") else {
-            throw GameError.invalid("\(attribute) is \"\(path)\", and has to be a file in the game's folder", line: line)
+            throw .outside(path)
         }
         let url = folder.appendingPathComponent(path)
-        guard FileManager.default.isReadableFile(atPath: url.path) else {
-            throw GameError.invalid("\(attribute) is \"\(path)\", which isn't in the game's folder", line: line)
+        var isFolder: ObjCBool = false
+        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), !isFolder.boolValue else {
+            throw .missing(path)
         }
         return url
+    }
+
+    /// Why a path isn't one of a game's files.
+    public enum PathError: Error, LocalizedError, Equatable {
+        case outside(String)
+        case missing(String)
+
+        var reason: String {
+            switch self {
+            case let .outside(path): "\"\(path)\", and has to be a file in the game's folder"
+            case let .missing(path): "\"\(path)\", which isn't in the game's folder"
+            }
+        }
+
+        public var errorDescription: String? {
+            switch self {
+            case let .outside(path): "\"\(path)\" has to be a file in the game's folder"
+            case let .missing(path): "\"\(path)\" isn't in the game's folder"
+            }
+        }
+    }
+
+    // It names a folder, on every system.
+    private static func isID(_ text: String) -> Bool {
+        text.count <= 100 && text.first.map { $0.isASCII && ($0.isLetter || $0.isNumber) } == true
+            && text.allSatisfy { $0.isASCII && ($0.isLetter || $0.isNumber || "._-".contains($0)) }
+    }
+
+    /// `Dress Up Zack!` as `dress-up-zack`, or `nil` for a name with nothing in it that an id can have.
+    private static func id(from name: String) -> String? {
+        let words = name.lowercased().split { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
+        let id = String(words.joined(separator: "-").prefix(100))
+        return isID(id) ? id : nil
     }
 }
 

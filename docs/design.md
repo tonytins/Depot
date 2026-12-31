@@ -103,6 +103,11 @@ Depot fails, even if it works, if:
 | 2026-12-31 | Playing is a program of its own, not a part of Depot or of `depot-render`. | A script that goes wrong can't take someone's unsaved work with it, and the canvas never runs a game's code. |
 | 2026-12-31 | Depot is under the MPL 2.0, where it was under the GPL 3.0. The Swift packages are under the BSD 3-Clause License. | A game is shipped with the player in it, and shouldn't have to take on Depot's licence. The player uses the core, so that goes with it. |
 | 2026-12-31 | A game starts with a shell, in Hudini's standard look, light or dark, under its own appearance. | A shell takes the whole screen, and anything else needs something under it. The standard look is what a game gets when it doesn't choose one. |
+| 2026-12-31 | Games are scripted in Lua, through Nightwing, with a script beside each document of the same name. | CityLimits is scripted that way already. Going by the name means nothing has to say which script goes with what. |
+| 2026-12-31 | A game has one Lua, where each document's script has its own functions, and `memory` is shared. | Two documents both need an `on_press`. One shared table is enough for what a game knows, and it's the same one that's saved. |
+| 2026-12-31 | What a script asks `game` for is done once its function has finished, and dropped if it failed. | A document that opened halfway through a function would run its own script inside the first one's. |
+| 2026-12-31 | A script that fails is reported, and the game goes on. | Someone playing can still use the rest, and close it. Someone making it sees the file and line. |
+| 2026-12-31 | A script naming something its document doesn't have is an error. | Hudini does nothing for a name it doesn't know, which would hide a typing mistake. |
 
 ## What's not there yet
 
