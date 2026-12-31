@@ -1,9 +1,34 @@
 {
   "skills": {
+    "dotnet-guidelines": {
+      "commit": "bc253d208a572e82327cfada531f0d13940f929c",
+      "computedHash": "5f319162bbf3978622a43790fbe295e3b565d780e5494e8332badfa5421c8593",
+      "installMode": "copy",
+      "skillPath": "skills/dotnet-guidelines/SKILL.md",
+      "source": "tonytins/skills",
+      "sourceType": "github"
+    },
+    "hudini": {
+      "commit": "bc253d208a572e82327cfada531f0d13940f929c",
+      "computedHash": "e85d7707f4a40ae69bb2d0de107e7065429e362a6bb6e5520450ab0639ec841e",
+      "installMode": "copy",
+      "skillPath": "skills/hudini/SKILL.md",
+      "source": "tonytins/skills",
+      "sourceType": "github"
+    },
     "raylib-swift": {
-      "commit": "cd700e84848494b827617ffc590c9068fd728608",
+      "commit": "bc253d208a572e82327cfada531f0d13940f929c",
       "computedHash": "f565a3ee46bad0e78dbb8704dc6654a0138386a214b735a013d9f25ec4e1863c",
+      "installMode": "copy",
       "skillPath": "skills/raylib-swift/SKILL.md",
+      "source": "tonytins/skills",
+      "sourceType": "github"
+    },
+    "swift-guidelines": {
+      "commit": "bc253d208a572e82327cfada531f0d13940f929c",
+      "computedHash": "50c5aaf28c428e58ce33ede8396d9d2cb1f2804619359498dbd14a025cca41c0",
+      "installMode": "copy",
+      "skillPath": "skills/swift-guidelines/SKILL.md",
       "source": "tonytins/skills",
       "sourceType": "github"
     }

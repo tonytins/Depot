@@ -1,0 +1,22 @@
+[
+  {"query": "I have a raylib-swift game and want windows, buttons, and text fields. How do I build the interface from a .uix document?", "should_trigger": true},
+  {"query": "Loading my .uix file throws UIScriptError with an unknown element name. Which elements does the format actually support?", "should_trigger": true},
+  {"query": "When I click a button in my game window, the click also fires on the game world underneath. How do I stop clicks passing through the interface?", "should_trigger": true},
+  {"query": "I'm calling windows.update() and then checking mouse presses. Should I check whether the pointer is over the interface before update, and how does InterfaceScale affect the coordinates?", "should_trigger": true},
+  {"query": "My window opens partly under the taskbar. How does WindowManager place frames and what should the work area be?", "should_trigger": true},
+  {"query": "In UIX how do I make a form where Return triggers the default button and Escape triggers cancel? It's inside a panel.", "should_trigger": true},
+  {"query": "I added an Appearance with light and dark themes but my window still uses the fallback styles. How do I apply it and update the window?", "should_trigger": true},
+  {"query": "Some images and strings in my view don't show up. Does UIScript record what failed to resolve, and when are loadImage and loadFont called?", "should_trigger": true},
+  {"query": "I'm converting old Maxis .uis files with Hudini. Where do the conversion notes go, and what happens to the legacy id attribute?", "should_trigger": true},
+  {"query": "How do I write a snapshot test for my window, scroll a control into view, and assert the focused control and text?", "should_trigger": true},
+  {"query": "Draw a rotating cube and a grid using rlgl in my raylib-swift project, with an orbit camera.", "should_trigger": false},
+  {"query": "How do I play a sound with raylib-swift when the player presses Space?", "should_trigger": false},
+  {"query": "Build a settings sheet with Form and Toggle in SwiftUI on macOS 15.", "should_trigger": false},
+  {"query": "How do I make an ImGui window with a slider and a color picker in C++?", "should_trigger": false},
+  {"query": "In LÖVE2D, how do I create a button library with hover states and mouse click callbacks?", "should_trigger": false},
+  {"query": "I have a GTK 4 .ui file that fails to load with GtkBuilder. How do I debug the template?", "should_trigger": false},
+  {"query": "Design a Qt Designer .ui form with a QGridLayout and a dialog button box.", "should_trigger": false},
+  {"query": "How do I parse an XML layout file in Android and inflate it into views?", "should_trigger": false},
+  {"query": "My Unity UXML document doesn't bind the button click event. How do I fix the UIDocument setup?", "should_trigger": false},
+  {"query": "Explain how Godot's Control anchors and containers work for a responsive HUD.", "should_trigger": false}
+]
