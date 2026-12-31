@@ -40,12 +40,15 @@ struct DepotRenderCommand: ParsableCommand {
     @Option(help: "The pane to show, by name. Defaults to the document's first.")
     var pane: String?
 
+    @Option(help: "What to bring into view on its scrolling page, by name. Pages are at their tops otherwise.")
+    var reveal: String?
+
     @Flag(help: "Read requests from standard input, one JSON object per line.")
     var serve = false
 
     func validate() throws {
         if serve {
-            guard document == nil, output == nil, tab == nil, pane == nil else {
+            guard document == nil, output == nil, tab == nil, pane == nil, reveal == nil else {
                 throw ValidationError("--serve takes its documents, and what to show of them, from standard input, not the command line.")
             }
         } else {
@@ -80,6 +83,7 @@ struct DepotRenderCommand: ParsableCommand {
                 appearance: appearance,
                 tab: tab,
                 pane: pane,
+                reveal: reveal.map { [$0] },
                 output: output ?? ""
             )
             do {

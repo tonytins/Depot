@@ -82,12 +82,19 @@ Depot fails, even if it works, if:
 | 2026-12-31 | Depot follows guidelines of its own, `docs/hig.md`, rather than the Venture Design Language, whose roles stay in `App.axaml`. They hold behaviour, never colours or sizes. Supersedes the 2026-11-27 row on `docs/hig.md`. | VentureOS is being archived, and Rhodium's guidelines, which took over from its own, are written for Rhodium. The first `docs/hig.md` drifted by copying the look's values, so those stay in one place, held by `LookTests`. |
 | 2026-12-31 | Hudini's spec is `docs/uiscript/UIX.md`, where it was `docs/SPEC.md`. Depot reads it as of Hudini `4287c86`, and refuses the nine elements added since until it catches up. | Hudini split its two formats into a page each. The roadmap has the catching up. |
 | 2026-12-31 | Releases before 1.0 have no feature bands, so 0.1.1xx is followed by 0.2. | Bands split a 1.x release into parts, and 0.x releases are small enough without them. |
+| 2026-12-31 | The new main window is the Workbench: the outline at the left, the canvas over the text in the middle, and the inspector at the right with the elements to add under it. A button hides the text. | Chosen from mockups. It keeps every part in sight, and the outline can show how deep stacks go. Someone who never reads the text can put it away. |
+| 2026-12-31 | Each kind of element has a small picture, the same wherever it's shown, with its name beside it. The buttons that add them are flat, padded, and lightly textured. The rest of the window stays plain. | A depot is where the parts are kept, and a designer for games can have some character. Keeping it to the parts leaves the canvas and the words clear. |
+| 2026-12-31 | The canvas can be zoomed, and a shell without a style can be shown on dark or light. | A shell is as large as a screen, and what's behind it is the game, which Depot doesn't have. |
+| 2026-12-31 | `depot-render` shows drawers and shells through Hudini's `WindowManager`, and a drawer's picture has its handle. | Only a manager lays one out, and drawing them itself would be an approximation. |
+| 2026-12-31 | `depot-render` draws each document on black and on white, and works out what's clear from the difference. | raylib blends into a clear picture as if it were a screen, which left words thin over a shell, and let the canvas show through them on a window. raylib-swift doesn't have raylib's own setting for it. |
+| 2026-12-31 | A request names what to `reveal` rather than how far each page is scrolled. | Hudini scrolls to something by name, and doesn't let its host set how far. |
 
 ## What's not there yet
 
 - Text is drawn in raylib's default font, since a game loads its own and Depot doesn't know which.
 - String references show their table and index; Depot doesn't read string tables yet.
-- Toolbar items and the title field are selected from the outline, since Hudini doesn't report where it draws them.
+- Toolbar items and the title field are selected from the outline. Hudini now reports where it draws them, and `depot-render`
+  doesn't pass it on yet.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
 - Stacks, boxes, checkboxes, popups, forms, scrolling pages, drawers, and shells, which Hudini has read since

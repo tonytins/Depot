@@ -24,7 +24,7 @@ private func frames(_ request: RenderRequest) throws -> FrameMap {
     let resolved = try request.resolve()
     let view = UIView(script: resolved.script, theme: resolved.theme)
     resolved.show(in: view)
-    return try FrameMap(script: resolved.script, view: view)
+    return try FrameMap(Stage(script: resolved.script, view: view, theme: resolved.theme))
 }
 
 private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"#
@@ -325,6 +325,146 @@ private let tabbedWindow = #"""
     let line = #"{"document":"<UIScript/>","tab":"b","pane":"q","output":"o.png"}"#
     let request = try JSONDecoder().decode(RenderRequest.self, from: Data(line.utf8))
     #expect(request.tab == "b" && request.pane == "q")
+}
+
+// MARK: Pictures
+
+@Test func aPictureKeepsWhatShowsThroughIt() throws {
+    // White at 40%, as it looks on black and on white; then something solid, and nothing at all.
+    for (black, white, expected) in [
+        (Color(r: 102, g: 102, b: 102, a: 255), Color(r: 255, g: 255, b: 255, a: 255), Color(r: 255, g: 255, b: 255, a: 102)),
+        (Color(r: 10, g: 20, b: 30, a: 255), Color(r: 10, g: 20, b: 30, a: 255), Color(r: 10, g: 20, b: 30, a: 255)),
+        (Color(r: 0, g: 0, b: 0, a: 255), Color(r: 255, g: 255, b: 255, a: 255), Color(r: 0, g: 0, b: 0, a: 0)),
+    ] {
+        let onBlack = GenImageColor(2, 2, black), onWhite = GenImageColor(2, 2, white)
+        defer {
+            UnloadImage(onBlack)
+            UnloadImage(onWhite)
+        }
+        try Renderer.clearBackground(of: onBlack, drawnOnWhite: onWhite)
+        let pixel = GetImageColor(onBlack, 1, 1)
+        #expect([pixel.r, pixel.g, pixel.b, pixel.a] == [expected.r, expected.g, expected.b, expected.a])
+    }
+}
+
+// MARK: Drawers and shells
+
+private let titleHeight = Float(WindowFrame.titleHeight)
+
+@Test func aDrawersPictureHasRoomForItsHandleOnTheSideThatFacesTheGame() throws {
+    func map(_ edge: String) throws -> FrameMap {
+        let document = #"<UIScript version="1"><Drawer width="200" height="100" edge="\#(edge)"/>\#(button)</UIScript>"#
+        return try frames(RenderRequest(document: document, output: "unused.png"))
+    }
+    let left = try map("left"), right = try map("right")
+    let handle = left.width - 200
+
+    #expect(left.kind == .drawer && right.kind == .drawer)
+    #expect(handle > 0 && right.width == left.width)
+    // A drawer without toolbar items has no bar.
+    #expect(left.content == FrameMap.Rect(x: 0, y: 0, width: 200, height: 100))
+    #expect(right.content == FrameMap.Rect(x: handle, y: 0, width: 200, height: 100))
+    #expect(right.elements.first?.frame == FrameMap.Rect(x: handle + 10, y: 20, width: 80, height: 24))
+}
+
+@Test func aShellHasABarOnlyWithSomethingInItAndKeepsItsDesignedSize() throws {
+    let bare = #"<UIScript version="1"><Shell width="300" height="200" modal="true"/>\#(button)</UIScript>"#
+    let map = try frames(RenderRequest(document: bare, output: "unused.png"))
+    #expect(map.kind == .shell)
+    #expect(map.width == 300 && map.height == 200)
+    #expect(map.elements.first?.frame == FrameMap.Rect(x: 10, y: 20, width: 80, height: 24))
+
+    let full = tabbedWindow.replacingOccurrences(of: "<Window ", with: "<Shell ")
+    let framed = try frames(RenderRequest(document: full, output: "unused.png"))
+    #expect(framed.width == 320 && framed.height == 100 + titleHeight)
+    #expect(framed.sidebar == FrameMap.Rect(x: 0, y: titleHeight, width: 120, height: 100))
+    #expect(framed.content == FrameMap.Rect(x: 120, y: titleHeight, width: 200, height: 100))
+}
+
+// MARK: Stacks, boxes, forms, and scrolling pages
+
+@Test func aStacksContentsAndItsBoxAreWhereHudiniLaysThemOut() throws {
+    let document = #"""
+        <UIScript version="1"><Window width="200" height="200"/>
+        <Style name="card" backgroundColor="#202020"/>
+        <Button name="over" x="0" y="0" width="10" height="10"/>
+        <VStack name="column" x="20" y="10" width="100" spacing="6">
+          <Checkbox name="first" height="20" text="A"/>
+          <HStack name="row" spacing="4"><Button name="left" width="30" height="20"/><Popup name="right" height="20"/></HStack>
+        </VStack>
+        <Box name="card1" around="column" padding="5" style="card"/>
+        </UIScript>
+        """#
+    let map = try frames(RenderRequest(document: document, output: "unused.png"))
+    func frame(_ name: String) -> FrameMap.Rect? {
+        map.elements.first { $0.name == name }?.frame
+    }
+
+    // Boxes are behind stacks, which are behind the controls, whatever the document's order.
+    #expect(map.elements.map(\.element) == ["Box", "VStack", "HStack", "Button", "Checkbox", "Button", "Popup"])
+    #expect(frame("column") == FrameMap.Rect(x: 20, y: titleHeight + 10, width: 100, height: 46))
+    #expect(frame("card1") == FrameMap.Rect(x: 15, y: titleHeight + 5, width: 110, height: 56))
+    #expect(frame("row") == FrameMap.Rect(x: 20, y: titleHeight + 36, width: 100, height: 20))
+    #expect(frame("right") == FrameMap.Rect(x: 54, y: titleHeight + 36, width: 66, height: 20))
+    #expect(map.elements.allSatisfy { !$0.hidden && $0.clip == nil })
+}
+
+@Test func whatsDeepInATabThatIsntShownIsHidden() throws {
+    let document = #"""
+        <UIScript version="1"><Window width="200" height="200"/>
+        <ToolbarItem name="aTab" title="A" tab="a"/><ToolbarItem name="bTab" title="B" tab="b"/>
+        <Tab name="a"><Text name="inA" x="10" y="10" width="50" height="14"/></Tab>
+        <Tab name="b"><Form name="form"><Scroll name="page" x="0" y="0" width="100" height="100">
+          <VStack name="column" x="0" y="0" width="80"><Visual name="art" height="10" image="i"/><Button name="ok" height="20"/></VStack>
+          <Box name="card" around="column"/>
+        </Scroll></Form></Tab>
+        <VStack name="empty" x="0" y="0" width="80"/><Box name="aroundNothing" around="empty"/>
+        <Image name="i" path="i.png"/>
+        </UIScript>
+        """#
+    func hidden(_ tab: String) throws -> [String] {
+        try frames(RenderRequest(document: document, tab: tab, output: "unused.png")).elements.filter(\.hidden).map(\.name).sorted()
+    }
+    #expect(try hidden("a") == ["aroundNothing", "art", "card", "column", "ok", "page"])
+    #expect(try hidden("b") == ["aroundNothing", "inA"])
+}
+
+private let longPage = #"""
+<UIScript version="1"><Window width="200" height="100"/>
+<Scroll name="page" x="0" y="0" width="200" height="100">
+<Button name="top" x="0" y="0" width="50" height="20"/>
+<Button name="cut" x="0" y="90" width="50" height="20"/>
+<Button name="end" x="0" y="300" width="50" height="20"/>
+</Scroll>
+<Button name="over" x="0" y="0" width="10" height="10"/>
+</UIScript>
+"""#
+
+@Test func aPageCutsOffWhatRunsPastItAndIsInFrontOfWhatIsntOnIt() throws {
+    let map = try frames(RenderRequest(document: longPage, output: "unused.png"))
+
+    #expect(map.elements.map(\.name) == ["over", "page", "top", "cut", "end"])
+    #expect(map.elements.first { $0.name == "top" }?.clip == nil)
+    let cut = map.elements.first { $0.name == "cut" }
+    #expect(cut?.frame.height == 20 && cut?.clip?.height == 10 && cut?.hidden == false)
+    #expect(map.elements.first { $0.name == "end" }?.hidden == true)
+    #expect(map.elements.first { $0.name == "page" }?.hidden == false)
+}
+
+@Test func revealingScrollsAPageAsFarAsItMustAndNoFurther() throws {
+    func top(of name: String, revealing reveal: [String]) throws -> Float? {
+        let map = try frames(RenderRequest(document: longPage, reveal: reveal, output: "unused.png"))
+        return map.elements.first { $0.name == name }.flatMap { $0.hidden ? nil : $0.frame.y - titleHeight }
+    }
+    // The page ends where its content does.
+    #expect(try top(of: "end", revealing: ["end"]) == 80)
+    // What's in view already leaves the page where the last one put it.
+    #expect(try top(of: "end", revealing: ["end", "end"]) == 80)
+    #expect(try top(of: "end", revealing: ["end", "top"]) == nil)
+    #expect(try top(of: "top", revealing: ["over"]) == 0)
+    #expect(throws: RenderError.invalidRequest("it reveals \"none\", which the document doesn't have")) {
+        try RenderRequest(document: longPage, reveal: ["none"], output: "unused.png").resolve()
+    }
 }
 
 // MARK: Looks

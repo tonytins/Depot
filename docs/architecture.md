@@ -70,7 +70,7 @@ A Swift package over Hudini, raylib-swift, and swift-argument-parser.
 
 | Where | Holds |
 | --- | --- |
-| `Sources/DepotRender` | `RenderRequest`, what to draw; `Renderer`, which draws it in a hidden window; `FrameMap`, where everything went; and `DepotLooks`, Depot's two looks |
+| `Sources/DepotRender` | `RenderRequest`, what to draw; `Stage`, which sets a document up as a game shows it; `Renderer`, which draws that in a hidden window; `FrameMap`, where everything went; and `DepotLooks`, Depot's two looks |
 | `Sources/depot-render` | The command line, and `--serve` |
 
 It follows Hudini's `main` branch, pinned in `Package.resolved`.

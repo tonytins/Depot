@@ -27,6 +27,9 @@ public struct RenderRequest: Codable, Sendable, Equatable {
     public var tab: String?
     /// The pane to show, by name, the document's first unless given, as the tab is.
     public var pane: String?
+    /// What to bring into view on its scrolling page, by name, one after another as someone scrolling to each would.
+    /// Pages are at their tops unless given.
+    public var reveal: [String]?
     /// Where to write the PNG.
     public var output: String
 
@@ -40,6 +43,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         appearance: String? = nil,
         tab: String? = nil,
         pane: String? = nil,
+        reveal: [String]? = nil,
         output: String
     ) {
         self.document = document
@@ -51,6 +55,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         self.appearance = appearance
         self.tab = tab
         self.pane = pane
+        self.reveal = reveal
         self.output = output
     }
 
@@ -74,6 +79,8 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         public let tabItem: String?
         /// The pane to show, or `nil` for the document's first.
         public let pane: String?
+        /// What to bring into view on its scrolling page, in order.
+        public let reveal: [String]
         public let output: URL
 
         /// Which of the appearance's own themes goes with the look: its dark one for a dark look, else its light one.
@@ -87,7 +94,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
             appearance.map { theme.withAppearance($0, mode: mode, loadFont: loadFont) } ?? theme
         }
 
-        /// Shows the requested tab and pane in `view`, which is made from `script`.
+        /// Shows the requested tab, pane, and part of each page in `view`, which is made from `script`.
         @MainActor
         public func show(in view: UIView) {
             if let tabItem {
@@ -96,6 +103,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
             if let pane {
                 view.setSelected(true, named: pane)
             }
+            reveal.forEach(view.scrollIntoView)
         }
     }
 
@@ -153,6 +161,13 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         if let pane, script.sidebar?.panes.contains(where: { $0.name == pane }) != true {
             throw RenderError.invalidRequest("it shows the pane \"\(pane)\", which the document doesn't have")
         }
+        let placed = Set(
+            script.boxes.map(\.name) + script.stacks.map(\.name) + script.scrolls.map(\.name)
+                + script.visuals.map(\.name) + script.controls.map(\.name)
+        )
+        if let name = reveal?.first(where: { !placed.contains($0) }) {
+            throw RenderError.invalidRequest("it reveals \"\(name)\", which the document doesn't have")
+        }
 
         return Resolved(
             script: script,
@@ -164,6 +179,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
             appearance: format == .uis ? nil : shared,
             tabItem: tabItem,
             pane: pane,
+            reveal: reveal ?? [],
             output: URL(fileURLWithPath: output)
         )
     }

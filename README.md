@@ -56,7 +56,7 @@ On the canvas:
   kept under Other.
 - Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z) take back any change, typed or designed; a whole drag is one change.
 
-A game can read its windows with a Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/UISCRIPT.md#appearances):
+A game can read its windows with a Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#appearances):
 one file holding the images, styles, and scroll bar art they share. A window that names a shared style or image
 doesn't read without it, so Depot can read and draw documents with one too. Choose it from the appearance button
 in the title bar or View ▸ Appearance, or start Depot with it:

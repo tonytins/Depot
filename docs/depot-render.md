@@ -11,7 +11,7 @@ on a virtual display such as Xvfb.
 ## Drawing one document
 
 ```sh
-depot-render <document> --output <file.png> [--theme depot|depot-light|standard] [--title <text>] [--format uix|uis] [--appearance <file>] [--tab <name>] [--pane <name>]
+depot-render <document> --output <file.png> [--theme depot|depot-light|standard] [--title <text>] [--format uix|uis] [--appearance <file>] [--tab <name>] [--pane <name>] [--reveal <name>]
 ```
 
 | Option | What it does |
@@ -21,9 +21,10 @@ depot-render <document> --output <file.png> [--theme depot|depot-light|standard]
 | `--theme` | The look: `depot` (the default), `depot-light`, or `standard`, Hudini's own `InterfaceTheme.standard`. `depot` and `depot-light` are Depot's own looks, an appearance's dark and light themes over `standard` (`DepotLooks.swift`). |
 | `--title` | The title a window's bar shows. Defaults to the document's file name. |
 | `--format` | How the document is written. Defaults to `uis` for a `.uis` file, and `uix` for anything else. |
-| `--appearance` | A Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/UISCRIPT.md#appearances) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. Its `<Theme>`s apply over the look, as they would in the game: the one without a mode, then the one for the look's mode, `light` for `depot-light` and `dark` for `depot` and `standard`. A `.uis` file is read without it. |
+| `--appearance` | A Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#appearances) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. Its `<Theme>`s apply over the look, as they would in the game: the one without a mode, then the one for the look's mode, `light` for `depot-light` and `dark` for `depot` and `standard`. A `.uis` file is read without it. |
 | `--tab` | The tab to show, by name: its toolbar item shows held down, and only its controls and visuals, and those in no tab, are drawn. Defaults to the document's first. |
 | `--pane` | The pane to show, by name, as `--tab` is. Defaults to the document's first. |
+| `--reveal` | A control, visual, box, or stack to bring into view on its scrolling page, by name. Pages are at their tops otherwise. Something on no page changes nothing. |
 
 It prints the [frame map](#the-frame-map) on standard output, and anything wrong on standard error.
 
@@ -31,7 +32,7 @@ It prints the [frame map](#the-frame-map) on standard output, and anything wrong
 | --- | --- |
 | 0 | Drawn. |
 | 1 | It couldn't draw: the document or the appearance couldn't be read or Hudini refuses it, its size can't be drawn, the PNG couldn't be written, or there's no display. |
-| 64 | The command line doesn't make sense, such as no document, no `--output`, or `--serve` with a document, `--tab`, or `--pane`. |
+| 64 | The command line doesn't make sense, such as no document, no `--output`, or `--serve` with a document, `--tab`, `--pane`, or `--reveal`. |
 
 ## Serving requests
 
@@ -56,6 +57,7 @@ A request is an object with these fields:
 | `appearance` | A Hudini appearance file the document is read with, as `--appearance` is. |
 | `tab` | The tab to show, as `--tab` is. A tab the document doesn't have is an error. |
 | `pane` | The pane to show, as `--pane` is. A pane the document doesn't have is an error. |
+| `reveal` | A list of names to bring into view on their scrolling pages, one after another, as someone scrolling to each would. A page moves only as far as it must, so naming what was shown last before what's wanted next keeps it from jumping. A name the document doesn't have is an error. |
 | `output` | Where to write the PNG. Required. |
 
 ```json
@@ -69,7 +71,10 @@ that fails is answered with its error, and the next line is read as usual. Blank
 
 Positions are in the picture's pixels, from its top-left corner. A window's picture includes the 30-pixel title bar
 Hudini's `WindowFrame` draws, so its controls sit below it, and its sidebar, if it has one, so they sit beside that
-too.
+too. A drawer's and a shell's have a bar across the top only when there's something to go in it. A drawer's picture is
+wider than the drawer by the handle that closes it, on the side that faces the game.
+
+Whatever the document doesn't draw on is clear, such as what's behind a shell without a style.
 
 ```json
 {
@@ -89,17 +94,30 @@ too.
 
 | Field | |
 | --- | --- |
-| `kind` | `window` for a `<Window>`, drawn in a `WindowFrame`; `panel` for a `<Panel>`, drawn on a plain fill. |
+| `kind` | `window` for a `<Window>`, drawn in a `WindowFrame`; `panel` for a `<Panel>`, drawn in its style, or on a plain fill without one; `drawer` for a `<Drawer>`; `shell` for a `<Shell>`. |
 | `width`, `height` | The picture's size. |
-| `content` | Where the document's own content is: below the title bar and beside the sidebar, or all of a panel. |
-| `sidebar` | Where the sidebar is, for a window with one; absent otherwise. Hudini draws it on the left, whatever its `edge`. |
+| `content` | Where the document's own content is: below any bar, and beside any sidebar or handle. |
+| `sidebar` | Where the sidebar is, for a window or shell with one; absent otherwise. Hudini draws it on the left, whatever its `edge`. |
 | `tab` | The tab shown, for a document with tabs; absent otherwise. |
 | `pane` | The pane shown, for a document with a sidebar of panes; absent otherwise. |
-| `elements` | The visuals, then the controls, in the order Hudini draws them, so later ones are in front. `element` is the element's name in the document, such as `Button`, `Grid`, or `Visual`. A grid comes before the controls it holds, each an element of its own whose `frame` is its cell. `hidden` is set for one the picture doesn't show: one in a tab or pane that isn't shown, one in a grid that isn't shown or has no cell for it, or one that starts hidden, which only a `.uis` file has. |
+| `elements` | Every box, stack, visual, and control, and every scrolling page, in the order Hudini draws them, so later ones are in front: what's on no page, then each page followed by what's on it. |
 | `missingImages` | Images the document names that couldn't be loaded, which Hudini outlines in red. |
 | `missingStrings` | Strings the document names, which `depot-render` can't look up yet. |
 | `ignoredAttributes` | Attributes Hudini didn't recognize, as `element.attribute (line n)`. |
 | `notes` | What a `.uis` file held that Hudini couldn't represent, as `line n: message`. |
+
+Each element has these fields:
+
+| Field | |
+| --- | --- |
+| `name` | Its name in the document. |
+| `element` | Its element in the document, such as `Button`, `Visual`, `HStack`, or `Scroll`. |
+| `frame` | Where Hudini places it. For a control in a grid, that's its cell. On a scrolling page, it can be past the page's edges. |
+| `clip` | The part of `frame` its scrolling page shows; absent when the page doesn't cut it off. |
+| `hidden` | Whether the picture doesn't show it: it's in a tab or pane that isn't shown, its grid has no cell for it, its page is scrolled away from it, it's a box around an empty stack, or it starts hidden, which only a `.uis` file has. What's in something that isn't shown is hidden too. |
+
+A stack draws nothing of its own, so it comes before what it holds. A form has no place of its own, so it isn't listed,
+and what it holds is.
 
 Before 2026-12-10, when grids held `<Item>`s, a grid's entry also had `items`, its items' cells. A grid's controls
 are elements now, so `depot-render` no longer writes `items`; a reader that still looks for it finds none.
@@ -109,13 +127,16 @@ are elements now, so `depot-render` no longer writes `items`; a reader that stil
 {"name": "road", "element": "Button", "frame": {"x": 10, "y": 50, "width": 42, "height": 30}, "hidden": false}
 ```
 
-Toolbar items and the title field aren't in `elements`, since Hudini doesn't say where it draws them.
+Toolbar items and the title field aren't in `elements` yet.
+
+Since 2026-12-31, `kind` can be `drawer` or `shell`, and `elements` has boxes, stacks, and scrolling pages. A reader from
+before finds `element` names it doesn't know, which it can skip.
 
 ## Limits
 
 - A document is read only up to 4 MiB, and a picture is from 1 to 8192 pixels on each side.
 - Text is drawn in raylib's default font, unless the appearance names
-  [fonts](https://github.com/tonytins/Hudini/blob/main/docs/UISCRIPT.md#fonts), whose paths are read as files relative
+  [fonts](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#fonts), whose paths are read as files relative
   to the appearance's folder. A font that isn't found draws in the theme's font.
 - String references show their table and index, as Hudini shows a string its host can't find.
 - Image paths are read as files relative to `directory`, then to the appearance's folder, where an appearance's own

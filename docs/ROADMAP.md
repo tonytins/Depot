@@ -12,7 +12,7 @@ Releases ship when they work, not on a date.
 ## Under way: 0.2
 
 - [x] Phase 1: Guidance. The rules for working on Depot, and how it looks and behaves, brought up to date.
-- [ ] Phase 2: Mockups. The main window, a welcome window, and working with stacks, to choose from.
+- [x] Phase 2: Mockups. The main window, a welcome window, and working with stacks, to choose from.
 - [ ] Phase 3: Catching up with Hudini. Its newest version, and the elements Depot doesn't read: `<HStack>`, `<VStack>`,
   `<Box>`, `<Checkbox>`, `<Popup>`, `<Form>`, `<Scroll>`, `<Drawer>`, and `<Shell>`.
 - [ ] Phase 4: The new window, built from the mockups that were chosen.
@@ -21,6 +21,8 @@ Releases ship when they work, not on a date.
 
 ## Later, and not decided
 
+- A picture behind a shell's canvas, such as a screenshot of the game, to see a main menu over what it'll cover. It
+  would be for looking at only, and never written in the document.
 - Menus and status items, which open as text only.
 - A macOS package, which PupNet Deploy doesn't make, and a check of the Windows ones, which haven't been built.
 - The rest of [what's not there yet](design.md#whats-not-there-yet).
