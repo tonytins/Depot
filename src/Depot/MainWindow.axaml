@@ -48,7 +48,14 @@
       </DockPanel>
       <Border Grid.Column="1" Classes="edge"/>
       <GridSplitter Grid.Column="1" ResizeDirection="Columns" Width="7" Margin="-3,0"/>
-      <Grid x:Name="Centre" Grid.Column="2" RowDefinitions="*,Auto,1,220">
+      <DockPanel Grid.Column="2">
+      <!-- The documents open, once there's more than one. -->
+      <Border x:Name="TabPane" DockPanel.Dock="Top" Classes="tabs" IsVisible="False">
+        <ScrollViewer HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled">
+          <StackPanel x:Name="TabStrip" Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom"/>
+        </ScrollViewer>
+      </Border>
+      <Grid x:Name="Centre" RowDefinitions="*,Auto,1,220">
         <Panel Grid.Row="0" Background="{DynamicResource canvasBackground}">
           <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <!-- The picture and, over it, the selection; the host takes the pointer and the keyboard. -->
@@ -103,6 +110,7 @@
                          Padding="8,4,0,0"/>
         </Panel>
       </Grid>
+      </DockPanel>
       <Border Grid.Column="3" Classes="edge"/>
       <GridSplitter Grid.Column="3" ResizeDirection="Columns" Width="7" Margin="-3,0"/>
       <Grid x:Name="Side" Grid.Column="4" RowDefinitions="*,Auto">

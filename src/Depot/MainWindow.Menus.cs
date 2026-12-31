@@ -39,7 +39,7 @@ public sealed partial class MainWindow
 
     private List<AppMenuGroup> BuildMenus()
     {
-        bool Writable() => document is { IsReadOnly: false };
+        bool Writable() => Document is { IsReadOnly: false };
         bool Editable() => Design is { IsEditable: true };
         // Menus are filled as the text changes, before a selection the text no longer has is let go of.
         bool Selected() => Editable() && Selection < Design!.Xml!.Children.Count;
@@ -51,16 +51,18 @@ public sealed partial class MainWindow
         [
             new(Words.Get(TextKeys.MenuFile),
             [
-                new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => _ = NewAsync(BlankDocument.Window), Ctrl(Key.N)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => _ = NewAsync(BlankDocument.Panel), Ctrl(Key.N, KeyModifiers.Shift)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => _ = NewAsync(BlankDocument.Drawer)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => _ = NewAsync(BlankDocument.Shell)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => New(BlankDocument.Window), Ctrl(Key.N)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => New(BlankDocument.Panel), Ctrl(Key.N, KeyModifiers.Shift)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => New(BlankDocument.Drawer)),
+                new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => New(BlankDocument.Shell)),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
                 new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),
+                new MenuCommand(Words.Get(TextKeys.ItemSaveAll), () => SaveAll(), Ctrl(Key.S, KeyModifiers.Alt), () => tabs.Exists(each => each is { HasUnsavedChanges: true, File.IsUntitled: false })),
                 new MenuSeparator(),
-                new MenuCommand(Words.Get(TextKeys.ItemCloseWindow), Close, Ctrl(Key.W)),
+                new MenuCommand(Words.Get(TextKeys.ItemCloseTab), () => _ = CloseShownAsync(), Ctrl(Key.W), () => tabs.Count > 0),
+                new MenuCommand(Words.Get(TextKeys.ItemCloseWindow), Close, Ctrl(Key.W, KeyModifiers.Shift)),
                 new MenuCommand(Words.Get(TextKeys.ItemQuit), Close, Ctrl(Key.Q)),
             ]),
             new(Words.Get(TextKeys.MenuEdit),
@@ -97,6 +99,9 @@ public sealed partial class MainWindow
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemShowText), () => Toggle(BottomPane.Text), IsChecked: () => ShownPane == BottomPane.Text),
                 new MenuCommand(Words.Get(TextKeys.ItemShowLog), () => Toggle(BottomPane.Log), IsChecked: () => ShownPane == BottomPane.Log),
+                new MenuSeparator(),
+                new MenuCommand(Words.Get(TextKeys.ItemNextTab), () => GoToNext(1), Ctrl(Key.Tab), () => tabs.Count > 1),
+                new MenuCommand(Words.Get(TextKeys.ItemPreviousTab), () => GoToNext(-1), Ctrl(Key.Tab, KeyModifiers.Shift), () => tabs.Count > 1),
             ]),
             new(Words.Get(TextKeys.MenuHelp),
             [

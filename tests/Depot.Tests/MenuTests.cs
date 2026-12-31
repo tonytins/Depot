@@ -44,7 +44,7 @@ public sealed class MenuTests : IDisposable
 
         Assert.Equal(MenuTitles, window.Menus.Select(menu => menu.Title));
         Assert.Equal(new KeyGesture(Key.O, KeyModifiers.Control), Command(window, TextKeys.MenuFile, TextKeys.ItemOpen).Gesture);
-        Assert.Equal(new KeyGesture(Key.W, KeyModifiers.Control), Command(window, TextKeys.MenuFile, TextKeys.ItemCloseWindow).Gesture);
+        Assert.Equal(new KeyGesture(Key.W, KeyModifiers.Control), Command(window, TextKeys.MenuFile, TextKeys.ItemCloseTab).Gesture);
         Assert.Equal(new KeyGesture(Key.Z, KeyModifiers.Control | KeyModifiers.Shift), Command(window, TextKeys.MenuEdit, TextKeys.ItemRedo).Gesture);
     });
 

@@ -29,7 +29,7 @@ namespace Depot;
 /// designs it, over the document's text or the log, and at the right the inspector over the tray of things to add.
 /// Every change, typed or designed, is a change to the text, so Undo takes any of them back.
 /// </summary>
-/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, and MainWindow.Menus.cs the menus.</remarks>
+/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, and MainWindow.Menus.cs the menus.</remarks>
 public sealed partial class MainWindow : Window
 {
     /// <summary>How long typing pauses before the canvas redraws.</summary>
@@ -59,6 +59,8 @@ public sealed partial class MainWindow : Window
     private readonly ToggleButton textToggle;
     private readonly ToggleButton logToggle;
     private readonly Grid centre;
+    private readonly Border tabPane;
+    private readonly StackPanel tabStrip;
     private readonly TextBlock sizeText;
     private readonly Button showLineButton;
     private readonly AddTray tray;
@@ -74,20 +76,16 @@ public sealed partial class MainWindow : Window
     private readonly PreviewQueue? preview;
     private readonly IDisposable? renderOwner;
 
-    private DocumentFile? document;
-    private int documentId;
+    // Never null: with no document open, it's one with no file.
+    private OpenDocument tab = new(null);
     private bool loading;
     private bool syncingOutline;
     private bool closingConfirmed;
-    private UIDocument? design;
     private int[] outlineRows = [];
     private CanvasLook look = CanvasLook.Depot;
     private GridLength paneHeight;
     // The selection is following the text, or the text the selection, so neither sets the other off again.
     private bool syncingText;
-    private readonly PageScroll scroll = new();
-    // The picture before, of the open document, so a draw's notes are logged when they appear, not at every redraw.
-    private FrameMap? notedFrames;
 
     public MainWindow() : this(RendererLocation.Find()) { }
 
@@ -127,6 +125,8 @@ public sealed partial class MainWindow : Window
         textToggle = this.Get<ToggleButton>("TextToggle");
         logToggle = this.Get<ToggleButton>("LogToggle");
         centre = this.Get<Grid>("Centre");
+        tabPane = this.Get<Border>("TabPane");
+        tabStrip = this.Get<StackPanel>("TabStrip");
         sizeText = this.Get<TextBlock>("SizeText");
         showLineButton = this.Get<Button>("ShowLineButton");
         tray = this.Get<AddTray>("Tray");
@@ -149,12 +149,16 @@ public sealed partial class MainWindow : Window
         NativeMenu.SetMenu(this, nativeMenu);
         foreach (var (key, modifiers, run) in (ReadOnlySpan<(Key, KeyModifiers, Action)>)
                  [
-                     (Key.N, KeyModifiers.Control, () => _ = NewAsync(BlankDocument.Window)),
-                     (Key.N, KeyModifiers.Control | KeyModifiers.Shift, () => _ = NewAsync(BlankDocument.Panel)),
+                     (Key.N, KeyModifiers.Control, () => New(BlankDocument.Window)),
+                     (Key.N, KeyModifiers.Control | KeyModifiers.Shift, () => New(BlankDocument.Panel)),
                      (Key.O, KeyModifiers.Control, () => _ = ChooseAndOpenAsync()),
                      (Key.S, KeyModifiers.Control, SaveOrAsk),
                      (Key.S, KeyModifiers.Control | KeyModifiers.Shift, () => _ = ChooseAndSaveAsAsync()),
-                     (Key.W, KeyModifiers.Control, Close),
+                     (Key.S, KeyModifiers.Control | KeyModifiers.Alt, () => SaveAll()),
+                     (Key.W, KeyModifiers.Control, () => _ = CloseShownAsync()),
+                     (Key.W, KeyModifiers.Control | KeyModifiers.Shift, Close),
+                     (Key.Tab, KeyModifiers.Control, () => GoToNext(1)),
+                     (Key.Tab, KeyModifiers.Control | KeyModifiers.Shift, () => GoToNext(-1)),
                      (Key.Q, KeyModifiers.Control, Close),
                  ])
         {
@@ -244,6 +248,8 @@ public sealed partial class MainWindow : Window
         Closed += (_, _) =>
         {
             renderOwner?.Dispose();
+            foreach (var each in tabs)
+                each.Picture?.Dispose();
             log.Buffer.Added -= follow;
             log.Dispose();
             try
@@ -262,13 +268,13 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>The document open, if any.</summary>
-    public DocumentFile? Document => document;
+    public DocumentFile? Document => tab.File;
 
     /// <summary>The text being edited.</summary>
     public string Text => editor.Text;
 
     /// <summary>Whether the text differs from what's saved.</summary>
-    public bool HasUnsavedChanges => document is { IsReadOnly: false } && editor.Text != document.Text;
+    public bool HasUnsavedChanges => Document is { IsReadOnly: false } && editor.Text != Document.Text;
 
     /// <summary>The look the canvas draws in.</summary>
     public CanvasLook Look
@@ -283,10 +289,10 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>The newest picture shown, and where Hudini placed what it shows.</summary>
-    public FrameMap? Frames { get; private set; }
+    public FrameMap? Frames => tab.Frames;
 
     /// <summary>Where each element of the document was drawn, or <see langword="null"/> when it can't be designed.</summary>
-    public DesignMap? Map { get; private set; }
+    public DesignMap? Map => tab.Map;
 
     /// <summary>
     /// The text as a document, with what Hudini reads from it or why it refuses it; <see langword="null"/> without
@@ -296,11 +302,11 @@ public sealed partial class MainWindow : Window
     {
         get
         {
-            if (document is not { IsUis: false })
+            if (Document is not { IsUis: false })
                 return null;
-            if (design is null || design.Text != editor.Text || !ReferenceEquals(design.Appearance, appearance))
-                design = UIDocument.Read(editor.Text, appearance);
-            return design;
+            if (tab.Design is null || tab.Design.Text != editor.Text || !ReferenceEquals(tab.Design.Appearance, appearance))
+                tab.Design = UIDocument.Read(editor.Text, appearance);
+            return tab.Design;
         }
     }
 
@@ -345,7 +351,7 @@ public sealed partial class MainWindow : Window
             ? Words.Get(TextKeys.BarNoAppearance)
             : Words.Get(TextKeys.BarAppearance, Path.GetFileName(fullPath));
         ToolTip.SetTip(appearanceButton, fullPath ?? Words.Get(TextKeys.BarAppearanceTip));
-        design = null;
+        tab.Design = null;
         RequestPicture();
         ShowPanels();
         Remember();
@@ -365,10 +371,10 @@ public sealed partial class MainWindow : Window
     }
 
     /// <summary>The selected element, by its index among the document's elements, or <see langword="null"/>.</summary>
-    public int? Selection { get; private set; }
+    public int? Selection => tab.Selection;
 
     /// <summary>The tab and pane the canvas shows, which follow the selection.</summary>
-    public ShownParts Shown { get; private set; } = new();
+    public ShownParts Shown => tab.Shown;
 
     /// <summary>The inspector, for tests to read and edit.</summary>
     public InspectorPanel Inspector => inspector;
@@ -379,10 +385,17 @@ public sealed partial class MainWindow : Window
     /// <summary>depot-render answered for the open document, after the canvas and status bar show it.</summary>
     public event Action<RenderRequest, RenderReply>? Answered;
 
-    /// <summary>Opens a document in place of the one open, which must be saved or let go of first.</summary>
+    /// <summary>Opens a document in a tab, or goes to its tab if it's open.</summary>
     /// <returns>Whether it opened; when it didn't, the reason is in the status bar.</returns>
     public bool Open(string path)
     {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        if (TabOf(Path.GetFullPath(path)) is { } already)
+        {
+            GoTo(already);
+            return true;
+        }
+
         DocumentFile opened;
         try
         {
@@ -398,11 +411,11 @@ public sealed partial class MainWindow : Window
         return true;
     }
 
-    /// <summary>Shows a document that's been opened, such as from the welcome window, in place of the one open.</summary>
+    /// <summary>Shows a document that's been opened, such as from the welcome window, in a tab.</summary>
     public void Show(DocumentFile opened)
     {
         ArgumentNullException.ThrowIfNull(opened);
-        ShowDocument(opened, opened.IsReadOnly ? Words.Get(TextKeys.StatusUis, opened.Name) : "");
+        AddTab(opened, opened.IsReadOnly ? Words.Get(TextKeys.StatusUis, opened.Name) : "");
         Remember();
     }
 
@@ -413,21 +426,21 @@ public sealed partial class MainWindow : Window
     // only logged.
     private void Remember()
     {
-        if (Recent is null || document is not { Path: { } path })
+        if (Recent is null || Document is not { Path: { } path })
             return;
         var kind = Design?.Xml is { } xml && RootOf(xml) is { } root ? xml.Children[root].Name : null;
-        if (Recent.Add(new RecentDocument(path, DateTimeOffset.Now, kind, document.IsUis ? null : AppearancePath)) is { } problem)
+        if (Recent.Add(new RecentDocument(path, DateTimeOffset.Now, kind, Document.IsUis ? null : AppearancePath)) is { } problem)
             log.Depot.Warn(Words.Get(TextKeys.LogRecentFailed, problem));
     }
 
     /// <summary>
-    /// Starts an untitled document from <paramref name="text"/>, such as <see cref="BlankDocument.Window"/>, in place
-    /// of the one open, which must be saved or let go of first. Save asks where it goes.
+    /// Starts an untitled document from <paramref name="text"/>, such as <see cref="BlankDocument.Window"/>, in a tab.
+    /// Save asks where it goes.
     /// </summary>
     public void New(string text)
     {
         ArgumentNullException.ThrowIfNull(text);
-        ShowDocument(DocumentFile.Untitled(text), "");
+        AddTab(DocumentFile.Untitled(text), "");
     }
 
     /// <summary>
@@ -438,11 +451,17 @@ public sealed partial class MainWindow : Window
     public bool SaveAs(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (document is not { IsReadOnly: false } open)
+        if (Document is not { IsReadOnly: false } open)
             return false;
+        if (TabOf(Path.GetFullPath(path)) is { } other && other != tab)
+        {
+            ShowStatus(Words.Get(TextKeys.StatusSaveAsOpen, Path.GetFileName(path)), isProblem: true);
+            return false;
+        }
+
         try
         {
-            document = open.SaveAs(path, editor.Text);
+            tab.File = open.SaveAs(path, editor.Text);
         }
         catch (DocumentException exception)
         {
@@ -454,48 +473,12 @@ public sealed partial class MainWindow : Window
         // The document has a folder now, or a different one, where its images are found.
         RequestPicture();
         Remember();
-        ShowSaved(document);
+        ShowSaved(Document);
         return true;
     }
 
     /// <summary>Asks where to save the document, giving the file to write, or <see langword="null"/>; tests answer it themselves.</summary>
     public Func<Task<string?>> AskWhereToSave { get; set; }
-
-    // Shows a document in place of the one open, with nothing selected and nothing to undo, saying status until its
-    // picture says otherwise.
-    private void ShowDocument(DocumentFile opened, string status)
-    {
-        document = opened;
-        documentId++;
-        design = null;
-        Selection = null;
-        Shown = new();
-        scroll.Clear();
-        loading = true;
-        try
-        {
-            editor.Text = opened.Text;
-            editor.IsReadOnly = opened.IsReadOnly;
-            editor.Document.UndoStack.ClearAll();
-            editor.ScrollToHome();
-        }
-        finally
-        {
-            loading = false;
-        }
-
-        Frames = null;
-        notedFrames = null;
-        Map = null;
-        canvas.Source = null;
-        sizeText.Text = null;
-        ShowZoom();
-        ShowTitle();
-        ShowEdited();
-        ShowStatus(status, isProblem: false);
-        RequestPicture();
-        ShowPanels();
-    }
 
     /// <summary>
     /// Saves the text to the document exactly as it is, even text Hudini would refuse, which the status bar then
@@ -505,15 +488,11 @@ public sealed partial class MainWindow : Window
     public bool Save()
     {
         // An untitled document is saved with Save As.
-        if (document is not { IsReadOnly: false, IsUntitled: false } open)
+        if (Document is not { IsReadOnly: false, IsUntitled: false } open)
             return false;
-        try
+        if (SaveTab(tab) is { } problem)
         {
-            open.Save(editor.Text);
-        }
-        catch (DocumentException exception)
-        {
-            ShowStatus(exception.Message, isProblem: true);
+            ShowStatus(problem, isProblem: true);
             return false;
         }
 
@@ -534,7 +513,7 @@ public sealed partial class MainWindow : Window
     // Save, as the menu and Ctrl+S have it: an untitled document asks where it goes.
     private void SaveOrAsk()
     {
-        if (document is { IsUntitled: true })
+        if (Document is { IsUntitled: true })
             _ = ChooseAndSaveAsAsync();
         else
             Save();
@@ -544,7 +523,7 @@ public sealed partial class MainWindow : Window
     /// <returns>Whether it was saved; not choosing a file is not saving.</returns>
     private async Task<bool> ChooseAndSaveAsAsync()
     {
-        if (document is not { IsReadOnly: false })
+        if (Document is not { IsReadOnly: false })
             return false;
         return await AskWhereToSave() is { } path && SaveAs(DocumentFile.WithUixExtension(path));
     }
@@ -554,7 +533,7 @@ public sealed partial class MainWindow : Window
         var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
         {
             Title = Words.Get(TextKeys.ChooseSaveAs),
-            SuggestedFileName = document?.Name,
+            SuggestedFileName = Document?.Name,
             DefaultExtension = "uix",
             ShowOverwritePrompt = true,
             // macOS knows no type for .uix, so its panel doesn't see the extension in a typed name and adds it again
@@ -562,13 +541,6 @@ public sealed partial class MainWindow : Window
             FileTypeChoices = OperatingSystem.IsMacOS() ? null : [new FilePickerFileType(Words.Get(TextKeys.FilesUix)) { Patterns = ["*.uix"] }],
         });
         return file?.TryGetLocalPath();
-    }
-
-    // New, after what's unsaved has been saved or let go of.
-    private async Task NewAsync(string text)
-    {
-        if (await LetGoOfChangesAsync())
-            New(text);
     }
 
     /// <summary>Undoes the last change to the text, typed or designed, and redraws.</summary>
@@ -603,7 +575,7 @@ public sealed partial class MainWindow : Window
     {
         if (element is { } index && (Design?.Xml is not { } xml || index < 0 || index >= xml.Children.Count))
             throw new ArgumentOutOfRangeException(nameof(element), element, "The document has no such element.");
-        Selection = element;
+        tab.Selection = element;
 
         // Something in a tab or pane that isn't shown, or scrolled away, is drawn once it's asked for; its outline
         // follows the picture.
@@ -611,8 +583,8 @@ public sealed partial class MainWindow : Window
         {
             var shown = Shown.Selecting(current, element);
             var isElsewhere = shown != Shown;
-            Shown = shown;
-            if ((element is { } onPage && scroll.Reveal(current, onPage, Map)) || isElsewhere)
+            tab.Shown = shown;
+            if ((element is { } onPage && tab.Scroll.Reveal(current, onPage, Map)) || isElsewhere)
                 RequestPicture();
         }
 
@@ -629,13 +601,13 @@ public sealed partial class MainWindow : Window
     public void Apply(UIDocument edited)
     {
         ArgumentNullException.ThrowIfNull(edited);
-        if (document is not { IsReadOnly: false })
+        if (Document is not { IsReadOnly: false })
             throw new InvalidOperationException("Open a UIScript document before designing one.");
 
         ReplaceEditorText(edited.Text);
-        design = edited;
+        tab.Design = edited;
         // The last picture still says where everything that didn't change is, so edits can go on from it until the next.
-        Map = Frames is { } frames && edited.IsEditable ? new DesignMap(edited, frames) : null;
+        tab.Map = Frames is { } frames && edited.IsEditable ? new DesignMap(edited, frames) : null;
         RedrawNow();
     }
 
@@ -649,7 +621,7 @@ public sealed partial class MainWindow : Window
         {
             Apply(DesignEdits.SetAttribute(current, element, attribute, value, Map));
             // Its page was scrolled to it by its old name.
-            if (attribute == "name" && scroll.Reveal(Design!, element, null))
+            if (attribute == "name" && tab.Scroll.Reveal(Design!, element, null))
                 RequestPicture();
             ShowPanels();
             return null;
@@ -687,34 +659,18 @@ public sealed partial class MainWindow : Window
 
     private async Task ChooseAndOpenAsync()
     {
-        if (!await LetGoOfChangesAsync())
-            return;
         if (await OpenDialog.AskAsync(this) is { } path)
             Open(path);
     }
 
-    // Whether whatever's unsaved has been saved or let go of, asking if there's any.
-    private async Task<bool> LetGoOfChangesAsync()
-    {
-        if (!HasUnsavedChanges || document is null)
-            return true;
-        var choice = await new UnsavedDialog(document.Name).ShowDialog<UnsavedChoice>(this);
-        return choice switch
-        {
-            UnsavedChoice.Save => document.IsUntitled ? await ChooseAndSaveAsAsync() : Save(),
-            UnsavedChoice.DontSave => true,
-            _ => false,
-        };
-    }
-
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
-        if (closingConfirmed || !HasUnsavedChanges)
+        if (closingConfirmed || UnsavedNames.Count == 0)
             return;
         e.Cancel = true;
         try
         {
-            if (await LetGoOfChangesAsync())
+            if (await LetGoOfAsync(tabs))
             {
                 closingConfirmed = true;
                 Close();
@@ -733,7 +689,7 @@ public sealed partial class MainWindow : Window
     // a drag's text before it reaches the editor.
     private void RequestPicture(string text)
     {
-        if (document is not { } open)
+        if (Document is not { } open)
             return;
         if (preview is null)
         {
@@ -756,15 +712,15 @@ public sealed partial class MainWindow : Window
             Appearance = open.IsUis ? null : AppearancePath,
             Tab = shown.Tab,
             Pane = shown.Pane,
-            Reveal = !open.IsUis && Design is { } scrolled ? scroll.In(scrolled) : null,
+            Reveal = !open.IsUis && Design is { } scrolled ? tab.Scroll.In(scrolled) : null,
             Output = Path.Combine(pictureFolder, "canvas.png"),
-            DocumentId = documentId,
+            DocumentId = tab.Id,
         });
     }
 
     private void ShowAnswer(RenderRequest request, RenderReply reply)
     {
-        if (request.DocumentId != documentId)
+        if (request.DocumentId != tab.Id)
             return;
         if (reply.Error is { } error)
         {
@@ -787,22 +743,22 @@ public sealed partial class MainWindow : Window
             return;
         }
 
-        var old = canvas.Source as Bitmap;
-        canvas.Source = picture;
+        var old = tab.Picture;
+        (tab.Picture, canvas.Source) = (picture, picture);
         canvas.Opacity = 1;
         old?.Dispose();
         canvasMessage.IsVisible = false;
-        Frames = reply.Frames;
-        foreach (var (level, message) in DrawNotes.New(notedFrames, reply.Frames!, document!.Name))
+        tab.Frames = reply.Frames;
+        foreach (var (level, message) in DrawNotes.New(tab.NotedFrames, reply.Frames!, Document!.Name))
             log.Hudini.Log(level, message);
-        notedFrames = reply.Frames;
-        Map = Design is { IsEditable: true } current ? new DesignMap(current, reply.Frames!) : null;
+        tab.NotedFrames = reply.Frames;
+        tab.Map = Design is { IsEditable: true } current ? new DesignMap(current, reply.Frames!) : null;
         ShowZoom();
         ShowBackdrop();
-        sizeText.Text = Words.Get(TextKeys.StatusSize, $"{reply.Frames!.Width:0}", $"{reply.Frames.Height:0}");
+        ShowSize();
         if (drag is null && carried is null)
         {
-            ShowStatus(Describe(reply.Frames, document), isProblem: false);
+            ShowStatus(Describe(reply.Frames!, Document), isProblem: false);
             ShowSelection();
         }
 
@@ -812,12 +768,12 @@ public sealed partial class MainWindow : Window
     // The last good picture stays, faded, so the layout doesn't jump while a typo is fixed.
     private void ShowCanvasProblem(RenderRequest request, string message)
     {
-        if (request.DocumentId != documentId)
+        if (request.DocumentId != tab.Id)
             return;
         canvas.Opacity = canvas.Source is null ? 1 : 0.4;
         canvasMessage.IsVisible = canvas.Source is null;
         canvasMessage.Text = message;
-        Map = null;
+        tab.Map = null;
         ShowSelection();
         ShowStatus(message, isProblem: true);
     }
@@ -860,12 +816,12 @@ public sealed partial class MainWindow : Window
         var current = Design;
         var xml = current?.Xml;
         if (Selection is { } selected && (xml is null || selected >= xml.Children.Count))
-            Selection = null;
+            tab.Selection = null;
 
         var editable = current is { IsEditable: true };
         tray.IsEnabled = editable;
-        undoButton.IsEnabled = editor.CanUndo && document is { IsReadOnly: false };
-        redoButton.IsEnabled = editor.CanRedo && document is { IsReadOnly: false };
+        undoButton.IsEnabled = editor.CanUndo && Document is { IsReadOnly: false };
+        redoButton.IsEnabled = editor.CanRedo && Document is { IsReadOnly: false };
 
         syncingOutline = true;
         try
@@ -886,8 +842,8 @@ public sealed partial class MainWindow : Window
             syncingOutline = false;
         }
 
-        inspectorHint.Text = document is null ? Words.Get(TextKeys.HintNoDocument)
-            : document.IsUis ? Words.Get(TextKeys.HintUis)
+        inspectorHint.Text = Document is null ? Words.Get(TextKeys.HintNoDocument)
+            : Document.IsUis ? Words.Get(TextKeys.HintUis)
             : !editable ? Words.Get(TextKeys.HintUnreadable, current?.Problem?.Message ?? "")
             : Selection is null ? Words.Get(TextKeys.HintSelect)
             : "";
@@ -895,6 +851,7 @@ public sealed partial class MainWindow : Window
         inspector.Show(xml, editable ? Selection : null, appearance);
         ShowCrumbs(xml);
         ShowBackdrop();
+        ShowTabs();
         ShowMistakeButton();
         lineMark.Line = Selection is { } marked ? xml?.Children[marked].Line : null;
         editor.TextArea.TextView.InvalidateLayer(lineMark.Layer);
@@ -1059,16 +1016,20 @@ public sealed partial class MainWindow : Window
         status.Classes.Set("problem", isProblem);
     }
 
+    private void ShowSize() =>
+        sizeText.Text = Frames is { } frames ? Words.Get(TextKeys.StatusSize, $"{frames.Width:0}", $"{frames.Height:0}") : null;
+
     private void ShowEdited()
     {
+        ShowTabs();
         RefreshMenus();
-        undoButton.IsEnabled = editor.CanUndo && document is { IsReadOnly: false };
-        redoButton.IsEnabled = editor.CanRedo && document is { IsReadOnly: false };
+        undoButton.IsEnabled = editor.CanUndo && Document is { IsReadOnly: false };
+        redoButton.IsEnabled = editor.CanRedo && Document is { IsReadOnly: false };
         ShowTitle();
     }
 
-    private void ShowTitle() => Title = document is null ? Words.Get(TextKeys.AppName)
-        : Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, document.Name);
+    private void ShowTitle() => Title = Document is null ? Words.Get(TextKeys.AppName)
+        : Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, Document.Name);
 
     private ThemeName HighlightTheme() => ActualThemeVariant == ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
 }

@@ -16,13 +16,14 @@ public enum UnsavedChoice
     DontSave,
 }
 
-/// <summary>Asks whether to save a document's changes before it's closed or replaced.</summary>
+/// <summary>Asks whether to save the changes to one document or several before they're closed.</summary>
 public sealed class UnsavedDialog : Window
 {
-    public UnsavedDialog() : this(Words.Get(TextKeys.UnsavedThisDocument)) { }
+    public UnsavedDialog() : this([Words.Get(TextKeys.UnsavedThisDocument)]) { }
 
-    public UnsavedDialog(string name)
+    public UnsavedDialog(IReadOnlyList<string> names)
     {
+        ArgumentNullException.ThrowIfNull(names);
         Title = Words.Get(TextKeys.UnsavedTitle);
         Width = 400;
         SizeToContent = SizeToContent.Height;
@@ -42,7 +43,8 @@ public sealed class UnsavedDialog : Window
             Spacing = 16,
             Children =
             {
-                new TextBlock { Text = Words.Get(TextKeys.UnsavedQuestion, name), FontWeight = Avalonia.Media.FontWeight.SemiBold, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+                new TextBlock { Text = names is [var name] ? Words.Get(TextKeys.UnsavedQuestion, name) : Words.Get(TextKeys.UnsavedQuestions, names.Count), FontWeight = Avalonia.Media.FontWeight.SemiBold, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
+                new TextBlock { Text = string.Join("\n", names), IsVisible = names.Count > 1, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis, MaxLines = 12 },
                 new TextBlock { Text = Words.Get(TextKeys.UnsavedNote), Classes = { "secondary" }, TextWrapping = Avalonia.Media.TextWrapping.Wrap },
                 new StackPanel
                 {

@@ -108,6 +108,7 @@ Depot fails, even if it works, if:
 | 2026-12-31 | What a script asks `game` for is done once its function has finished, and dropped if it failed. | A document that opened halfway through a function would run its own script inside the first one's. |
 | 2026-12-31 | A script that fails is reported, and the game goes on. | Someone playing can still use the rest, and close it. Someone making it sees the file and line. |
 | 2026-12-31 | A script naming something its document doesn't have is an error. | Hudini does nothing for a name it doesn't know, which would hide a typing mistake. |
+| 2026-12-31 | Several documents can be open in one window, each in a tab. Opening or starting one adds a tab, rather than taking the last one's place. Closing the window asks once about all of them. | A game is several documents, and going between two of them meant closing one. A lone document shows no tab, so it looks as it did. |
 
 ## What's not there yet
 

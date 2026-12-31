@@ -296,6 +296,61 @@
       <Setter Property="Foreground" Value="{DynamicResource text}"/>
       <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
+    <!-- The documents open. The one shown runs into the canvas under it, with the accent along its top. -->
+    <Style Selector="Border.tabs">
+      <Setter Property="Height" Value="33"/>
+      <Setter Property="Padding" Value="6,0"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource border}"/>
+      <Setter Property="BorderThickness" Value="0,0,0,1"/>
+    </Style>
+    <Style Selector="Border.tab">
+      <Setter Property="Height" Value="29"/>
+      <Setter Property="CornerRadius" Value="6,6,0,0"/>
+      <Setter Property="BorderThickness" Value="0,2,0,0"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Border.tab:pointerover">
+      <Setter Property="Background" Value="{DynamicResource hover}"/>
+    </Style>
+    <Style Selector="Border.tab.shown">
+      <Setter Property="BorderBrush" Value="{DynamicResource accent}"/>
+      <Setter Property="Background" Value="{DynamicResource canvasBackground}"/>
+    </Style>
+    <Style Selector="Border.tab Button">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderThickness" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="Height" Value="25"/>
+    </Style>
+    <Style Selector="Button.tabName">
+      <Setter Property="Padding" Value="9,0,3,0"/>
+    </Style>
+    <Style Selector="Button.tabClose">
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="Width" Value="20"/>
+      <Setter Property="Margin" Value="0,0,4,0"/>
+      <Setter Property="HorizontalContentAlignment" Value="Center"/>
+      <Setter Property="VerticalContentAlignment" Value="Center"/>
+    </Style>
+    <Style Selector="Button.tabName /template/ ContentPresenter#PART_ContentPresenter, Button.tabName:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+    </Style>
+    <Style Selector="Button.tabClose:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource pressed}"/>
+    </Style>
+    <Style Selector="Border.tab Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource secondaryText}"/>
+    </Style>
+    <Style Selector="Border.tab.shown Button /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    </Style>
+    <!-- Beside the name of what isn't saved, which a screen reader hears with the name. -->
+    <Style Selector="Ellipse.unsaved">
+      <Setter Property="Width" Value="7"/>
+      <Setter Property="Height" Value="7"/>
+      <Setter Property="Fill" Value="{DynamicResource text}"/>
+    </Style>
     <!-- Windows-style window buttons: the bar's full height, square, with a red close under the pointer. -->
     <Style Selector="Button.caption">
       <Setter Property="Width" Value="46"/>

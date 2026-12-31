@@ -22,6 +22,8 @@ When two disagree, the earlier one wins.
 
 - The outline is at the left, the canvas in the middle over the text, and the inspector at the right over the elements to
   add.
+- Each document open has a tab over the canvas, once there's more than one. A dot marks one that isn't saved. Going to
+  another tab and back loses nothing: not Undo, the selection, or the place in the text.
 - The title bar is the toolbar. It has what's used constantly, and what's in use, which is the appearance.
 - The bar under the canvas is about what's shown: what the selection is in, the zoom, the backdrop, the text, and the log.
 - The text can be put away, and the canvas gets its room. A mistake in it then has a button that goes to its line.

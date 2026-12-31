@@ -41,6 +41,8 @@ public static class TextKeys
     public const string ItemNewShell = "item new shell";
     public const string ItemSave = "item save";
     public const string ItemSaveAs = "item save as";
+    public const string ItemSaveAll = "item save all";
+    public const string ItemCloseTab = "item close tab";
     public const string ItemCloseWindow = "item close window";
     public const string ItemQuit = "item quit";
     public const string ItemUndo = "item undo";
@@ -60,6 +62,8 @@ public static class TextKeys
     public const string ItemBackdrop = "item backdrop";
     public const string ItemShowText = "item show text";
     public const string ItemShowLog = "item show log";
+    public const string ItemNextTab = "item next tab";
+    public const string ItemPreviousTab = "item previous tab";
 
     // What Add and Insert offer besides controls, which go by their element's name
     public const string PartPicture = "part picture";
@@ -77,6 +81,7 @@ public static class TextKeys
     public const string PaneAdd = "pane add";
     public const string TrayTip = "tray tip";
     public const string OutlineSpace = "outline space";
+    public const string TabClose = "tab close";
     public const string CanvasNoDocument = "canvas no document";
     public const string CanvasNoRenderer = "canvas no renderer";
     public const string HintNoDocument = "hint no document";
@@ -130,6 +135,8 @@ public static class TextKeys
     public const string StatusUis = "status uis";
     public const string StatusSaved = "status saved";
     public const string StatusSavedUnreadable = "status saved unreadable";
+    public const string StatusSavedAll = "status saved all";
+    public const string StatusSaveAsOpen = "status save as open";
     public const string StatusRefused = "status refused";
     public const string StatusAppearanceRefused = "status appearance refused";
     public const string StatusAppearanceRefusedNone = "status appearance refused none";
@@ -176,6 +183,7 @@ public static class TextKeys
     // Unsaved changes
     public const string UnsavedTitle = "unsaved title";
     public const string UnsavedQuestion = "unsaved question";
+    public const string UnsavedQuestions = "unsaved questions";
     public const string UnsavedNote = "unsaved note";
     public const string UnsavedSave = "unsaved save";
     public const string UnsavedDontSave = "unsaved dont save";

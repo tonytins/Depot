@@ -33,7 +33,8 @@ shell the game shows through, it also puts dark or light behind the canvas.
 
 File ▸ New Window (Ctrl+N) and File ▸ New Panel (Ctrl+Shift+N) start an untitled document: a blank 320×240 window,
 or a 1024×160 panel along the bottom of the screen. New Drawer and New Shell start a drawer from the left edge, and a
-shell, which covers the whole screen. File ▸ Open (Ctrl+O) opens another document. File ▸ Save
+shell, which covers the whole screen. File ▸ Open (Ctrl+O) opens a document. With more than one open, each has a tab,
+with its own undo; Ctrl+Tab goes to the next, Ctrl+W closes one, and File ▸ Save All (Ctrl+Alt+S) saves them all. File ▸ Save
 As… (Ctrl+Shift+S) saves under a new name, adding `.uix` to a name without an extension, and Save on an untitled
 document asks for a name the same way. Until it's saved, an untitled document can't find images or strings beside
 it, and the status bar says so. File ▸ Save (Ctrl+S) saves the text exactly as it's written, even text Hudini

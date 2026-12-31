@@ -38,6 +38,8 @@ item new drawer ^New Drawer^
 item new shell ^New Shell^
 item save ^Save^
 item save as ^Save As…^
+item save all ^Save All^
+item close tab ^Close Tab^
 item close window ^Close Window^
 item quit ^Quit^
 item undo ^Undo^
@@ -57,6 +59,8 @@ item zoom ^Zoom^
 item backdrop ^Backdrop^
 item show text ^Text^
 item show log ^Log^
+item next tab ^Next Tab^
+item previous tab ^Previous Tab^
 
 // What Add and Insert offer besides controls, which go by their element's name
 part picture ^Picture^
@@ -74,6 +78,7 @@ pane inspector ^Inspector^
 pane add ^Add^
 tray tip ^Add a %s, or drag it to its place^
 outline space ^Space^
+tab close ^Close %s^
 
 // The bar under the canvas
 canvas bar zoom ^Zoom^
@@ -127,6 +132,8 @@ status start ^Open a document.^
 status uis ^Opened %s in read only mode.^
 status saved ^Saved %s.^
 status saved unreadable ^Saved %s, but Depot can't design it as it is: %s^
+status saved all ^Saved everything.^
+status save as open ^%s is open in another tab, so it wasn't replaced.^
 status refused ^Hudini wouldn't read that: %s^
 status appearance refused ^Depot can't use the appearance %s: %s Keeping %s.^
 status appearance refused none ^Depot can't use the appearance %s: %s Reading documents without one.^
@@ -173,6 +180,7 @@ files appearance ^Hudini appearances^
 // Unsaved changes
 unsaved title ^Unsaved Changes^
 unsaved question ^Save the changes to %s?^
+unsaved questions ^Save the changes to %s documents?^
 unsaved note ^If you don't, they're lost.^
 unsaved save ^Save^
 unsaved dont save ^Don't Save^
