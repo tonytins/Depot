@@ -2,7 +2,7 @@
 
 Depot's tests read these: `Depot.Interface.Tests` reads every `.uix` and `appearance.xml` here, and `depot-render`'s
 tests draw every `.uix` and `.uis` file. They're covered by Hudini's BSD 3-Clause license, in [LICENSE](./LICENSE),
-not by Depot's GPL.
+not by Depot's MPL 2.0.
 
 The `.uix` files are Hudini's examples, from `Demo/Sources/hudini-demo/Resources/` at Hudini commit `a16839a`. They
 follow the [UIScript spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md), which Hudini keeps.

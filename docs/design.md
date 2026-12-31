@@ -24,7 +24,8 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 
 ## Non-goals
 
-- Running a game's logic. Hudini apps are Swift programs; Depot draws their interfaces, not their behavior.
+- An engine for things that move and bump into each other. The games Depot makes are all interface.
+- Running a game's scripts for the canvas. The canvas shows a document as it starts, and `depot-player` plays.
 - Writing `.uis` files.
 - Submenus, the one part of the spec Hudini doesn't read yet. Menus and status items, which Hudini reads, are meant
   to come.
@@ -97,6 +98,10 @@ Depot fails, even if it works, if:
 | 2026-12-31 | The tray has fifteen elements. The rest, `<FormattedText>`, `<Region>`, `<Form>`, `<ToolbarItem>`, and `<TitleField>`, are only in the Insert menu. | Three columns of what's used most fit without scrolling, and those five are added once in a document, if at all. |
 | 2026-12-31 | Something free dragged over a stack goes in it, unless it was over that stack to begin with. | It's how a window made of stacks is put together. Something laid over a stack on purpose can still be moved about. |
 | 2026-12-31 | Without a document, Depot starts with a welcome window, rather than untitled. The documents opened lately are kept in a JSON file with the appearance each was read with. Supersedes how Depot starts in the 2026-12-03 row. | Most of the time someone comes back to a document they had open. A game's window often can't be read without its appearance, so opening one alone would only give an error. Losing the list loses no work, so one that can't be read is started again. |
+| 2026-12-31 | Depot is to make whole games, as long as they're all interface: a folder with `game.xml`, documents, scripts in Lua, and art. Reverses the non-goal of running a game's logic. | Dress Up Zack needed only something to happen when an arrow is pressed. Hudini and Nightwing are ready for that. Rooms, sprites, and collision would need an engine that Hudini isn't meant to be. |
+| 2026-12-31 | The Swift side is three packages, as CityLimits' are: `depot-core`, which `depot-render` and `depot-player` both use. A test holds them to the same Hudini and raylib-swift. | What's designed is what plays, since one core opens both. Each package pins its own Hudini, and two that differ would draw differently without a word, so that's checked. |
+| 2026-12-31 | Playing is a program of its own, not a part of Depot or of `depot-render`. | A script that goes wrong can't take someone's unsaved work with it, and the canvas never runs a game's code. |
+| 2026-12-31 | Depot is under the MPL 2.0, where it was under the GPL 3.0. The Swift packages are under the BSD 3-Clause License. | A game is shipped with the player in it, and shouldn't have to take on Depot's licence. The player uses the core, so that goes with it. |
 
 ## What's not there yet
 

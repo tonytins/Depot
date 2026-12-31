@@ -156,4 +156,11 @@ folder outside a checkout shared with another system. The icon in `deploy` is a 
 
 ## License
 
-Depot is licensed under the [GNU General Public License, version 3](LICENSE).
+Depot is licensed under the [Mozilla Public License 2.0](LICENSE), apart from what has a licence of its own beside it:
+
+- `depot-render` is under the [BSD 3-Clause License](depot-render/LICENSE).
+- The [example](examples/dress-up-zack/README.md#licences)'s art is in the public domain, and its font is under the SIL
+  Open Font License.
+- `tests/Fixtures`, Hudini's examples, are under [Hudini's BSD 3-Clause License](tests/Fixtures/LICENSE).
+
+Copies from before 31 December 2026 were under the GNU General Public License, version 3, and still are.

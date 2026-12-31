@@ -7,9 +7,30 @@ Releases ship when they work, not on a date.
 | Release | What it's for | Stage |
 | --- | --- | --- |
 | 0.1 | Designing windows and panels on a canvas Hudini draws, with grids, appearances, new documents, and packages | Built, not released |
-| 0.2 | Everything Hudini reads now, in a window designed again | Under way |
+| 0.2 | Everything Hudini reads now, in a window designed again | Built, not released |
+| 0.3 | Playing what's designed: a game is a folder, with scripts, and Zack is the first | Under way |
+| 0.4 | Distro Tycoon, remade in Depot | Planned |
 
-## Under way: 0.2
+## Under way: 0.3
+
+Depot learns to make games that are all interface: dress-up games, tycoon games, adventures, and quizzes. Things that run
+around and bump into each other are a different engine, and aren't planned. A document by itself still opens as it does
+now.
+
+- [ ] Phase 1: Core and player. `depot-core` holds what drawing and playing share, `game.xml` says what a game is, and
+  `depot-player` opens one, without scripts.
+- [ ] Phase 2: Scripts, in Lua, through [Nightwing](https://github.com/tonytins/Nightwing). They hear what's pressed,
+  change pictures and words, and remember things between plays, the way CityLimits' do.
+- [ ] Phase 3: Games in Depot. The game's files beside the outline, scripts in the text editor, and a Play button.
+- [ ] Phase 4: Zack plays. He's finished without any Swift.
+
+## Planned: 0.4
+
+[Distro Tycoon](https://github.com/tonytins/DistroTycoon2), remade in Depot beside the Swift one, which stays as it is
+until the new one is better. It needs several windows, a clock, menus, tables of words, data files, and something in place
+of the dock and the news that slides in, which it draws in Swift. Packing a game up to share would fit here too.
+
+## Built: 0.2
 
 - [x] Phase 1: Guidance. The rules for working on Depot, and how it looks and behaves, brought up to date.
 - [x] Phase 2: Mockups. The main window, a welcome window, and working with stacks, to choose from.
@@ -26,6 +47,6 @@ Releases ship when they work, not on a date.
   would be for looking at only, and never written in the document.
 - What Dress Up Zack was slow to make without: adding a tab, a style, or an image by itself, and pinning something to an
   edge or the middle in one step.
-- Menus and status items, which open as text only.
+- Status items, which open as text only.
 - A macOS package, which PupNet Deploy doesn't make, and a check of the Windows ones, which haven't been built.
 - The rest of [what's not there yet](design.md#whats-not-there-yet).
