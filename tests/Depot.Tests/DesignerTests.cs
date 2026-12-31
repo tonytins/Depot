@@ -166,7 +166,7 @@ public sealed class DesignerTests : IDisposable
         Assert.Null(window.Map);
         Assert.False(window.Add("Button"));
         Assert.Contains("doesn't design menus", window.Get<TextBlock>("InspectorHint").Text);
-        Assert.False(window.Get<Button>("AddButton").IsEnabled);
+        Assert.False(window.Get<Parts.AddTray>("Tray").IsEnabled);
     });
 
     [Fact]

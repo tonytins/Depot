@@ -17,9 +17,6 @@ public static class TextKeys
     public const string BarUndoTip = "bar undo tip";
     public const string BarRedo = "bar redo";
     public const string BarRedoTip = "bar redo tip";
-    public const string BarAdd = "bar add";
-    public const string BarAddTip = "bar add tip";
-    public const string BarLookTip = "bar look tip";
     public const string BarNoAppearance = "bar no appearance";
     public const string BarAppearance = "bar appearance";
     public const string BarAppearanceTip = "bar appearance tip";
@@ -58,6 +55,10 @@ public static class TextKeys
     public const string ItemChooseAppearance = "item choose appearance";
     public const string ItemNoAppearance = "item no appearance";
     public const string ItemGuide = "item guide";
+    public const string ItemZoom = "item zoom";
+    public const string ItemBackdrop = "item backdrop";
+    public const string ItemShowText = "item show text";
+    public const string ItemShowLog = "item show log";
 
     // What Add and Insert offer besides controls, which go by their element's name
     public const string PartPicture = "part picture";
@@ -72,8 +73,9 @@ public static class TextKeys
     // The panes
     public const string PaneOutline = "pane outline";
     public const string PaneInspector = "pane inspector";
-    public const string TabText = "tab text";
-    public const string TabLog = "tab log";
+    public const string PaneAdd = "pane add";
+    public const string TrayTip = "tray tip";
+    public const string OutlineSpace = "outline space";
     public const string CanvasNoDocument = "canvas no document";
     public const string CanvasNoRenderer = "canvas no renderer";
     public const string HintNoDocument = "hint no document";
@@ -81,15 +83,45 @@ public static class TextKeys
     public const string HintUnreadable = "hint unreadable";
     public const string HintSelect = "hint select";
 
+    // The bar under the canvas
+    public const string CanvasBarZoom = "canvas bar zoom";
+    public const string CanvasBarZoomTip = "canvas bar zoom tip";
+    public const string CanvasBarBackdrop = "canvas bar backdrop";
+    public const string CanvasBarBackdropTip = "canvas bar backdrop tip";
+    public const string CanvasBarText = "canvas bar text";
+    public const string CanvasBarTextTip = "canvas bar text tip";
+    public const string CanvasBarLog = "canvas bar log";
+    public const string CanvasBarLogTip = "canvas bar log tip";
+    public const string ZoomFit = "zoom fit";
+    public const string ZoomFitPercent = "zoom fit percent";
+    public const string ZoomPercent = "zoom percent";
+    public const string BackdropDark = "backdrop dark";
+    public const string BackdropLight = "backdrop light";
+    public const string CanvasInto = "canvas into";
+    public const string CanvasAround = "canvas around";
+
     // The inspector
     public const string GroupIdentity = "group identity";
+    public const string GroupPlace = "group place";
     public const string GroupFrame = "group frame";
     public const string GroupText = "group text";
     public const string GroupAppearance = "group appearance";
     public const string GroupBehaviour = "group behaviour";
+    public const string GroupOffsets = "group offsets";
     public const string GroupOther = "group other";
     public const string InspectorOtherNote = "inspector other note";
     public const string InspectorRequired = "inspector required";
+    public const string InspectorDefault = "inspector default";
+    public const string InspectorPlace = "inspector place";
+    public const string InspectorMoveUp = "inspector move up";
+    public const string InspectorMoveDown = "inspector move down";
+    public const string InspectorMoveLeft = "inspector move left";
+    public const string InspectorMoveRight = "inspector move right";
+    public const string InspectorMoveEarlier = "inspector move earlier";
+    public const string InspectorMoveLater = "inspector move later";
+    public const string InspectorWidthInColumn = "inspector width in column";
+    public const string InspectorWidthInRow = "inspector width in row";
+    public const string InspectorHeightOfWords = "inspector height of words";
     public const string InspectorSelectFirst = "inspector select first";
 
     // The status bar
@@ -111,9 +143,11 @@ public static class TextKeys
     public const string StatusUisParts = "status uis parts";
     public const string StatusUntitled = "status untitled";
     public const string StatusSize = "status size";
-    public const string StatusSizeTab = "status size tab";
-    public const string StatusSizePane = "status size pane";
-    public const string StatusSizeTabPane = "status size tab pane";
+    public const string StatusTab = "status tab";
+    public const string StatusPane = "status pane";
+    public const string StatusTabPane = "status tab pane";
+    public const string StatusShowLine = "status show line";
+    public const string StatusShowLineTip = "status show line tip";
 
     // Choosing files
     public const string ChooseDocument = "choose document";

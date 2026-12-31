@@ -1,5 +1,6 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:parts="using:Depot.Parts"
              x:Class="Depot.App"
              RequestedThemeVariant="Default">
   <!--
@@ -37,6 +38,21 @@
           <!-- The States table's hover and press: text at 7% and 16%. -->
           <SolidColorBrush x:Key="hover" Color="#12E4E8EE"/>
           <SolidColorBrush x:Key="pressed" Color="#29E4E8EE"/>
+          <!-- The tiles that add things, and the line around the small pictures of them, which shows on every surface. -->
+          <SolidColorBrush x:Key="tile" Color="#2C323D"/>
+          <SolidColorBrush x:Key="tileHover" Color="#373E4B"/>
+          <SolidColorBrush x:Key="partOutline" Color="#A9B0C0"/>
+          <!-- What's pressed is raised a little, and what holds a value is sunk a little. -->
+          <LinearGradientBrush x:Key="raised" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#3B4250" Offset="0"/>
+            <GradientStop Color="#2B313C" Offset="1"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="raisedHover" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#454D5D" Offset="0"/>
+            <GradientStop Color="#343B48" Offset="1"/>
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="raisedEdge" Color="#14171D"/>
+          <BoxShadows x:Key="sunken">inset 0 1 3 0 #50000000</BoxShadows>
         </ResourceDictionary>
         <ResourceDictionary x:Key="Light">
           <SolidColorBrush x:Key="text" Color="#333338"/>
@@ -56,6 +72,19 @@
           <SolidColorBrush x:Key="errorText" Color="#C01C28"/>
           <SolidColorBrush x:Key="hover" Color="#12333338"/>
           <SolidColorBrush x:Key="pressed" Color="#29333338"/>
+          <SolidColorBrush x:Key="tile" Color="#EDEDF0"/>
+          <SolidColorBrush x:Key="tileHover" Color="#E2E2E7"/>
+          <SolidColorBrush x:Key="partOutline" Color="#221E33"/>
+          <LinearGradientBrush x:Key="raised" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#FFFFFF" Offset="0"/>
+            <GradientStop Color="#E9E9ED" Offset="1"/>
+          </LinearGradientBrush>
+          <LinearGradientBrush x:Key="raisedHover" StartPoint="0%,0%" EndPoint="0%,100%">
+            <GradientStop Color="#FAFAFB" Offset="0"/>
+            <GradientStop Color="#E2E2E7" Offset="1"/>
+          </LinearGradientBrush>
+          <SolidColorBrush x:Key="raisedEdge" Color="#A9A9B0"/>
+          <BoxShadows x:Key="sunken">inset 0 1 2 0 #20000000</BoxShadows>
         </ResourceDictionary>
       </ResourceDictionary.ThemeDictionaries>
 
@@ -150,20 +179,126 @@
       <Setter Property="FontWeight" Value="SemiBold"/>
       <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
     </Style>
-    <!-- The bar's buttons are flat on it, and only show themselves under the pointer, as the States table has it. -->
-    <Style Selector=":is(Border).titleBar :is(Button).bar">
+    <!-- What's pressed is raised, as the parts of a control panel are, and sinks while it's held down or on. -->
+    <Style Selector=":is(Button).raised">
+      <Setter Property="Background" Value="{DynamicResource raised}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource raisedEdge}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="10,4"/>
+      <Setter Property="CornerRadius" Value="5"/>
+    </Style>
+    <Style Selector=":is(Button).raised.small">
+      <Setter Property="FontSize" Value="{DynamicResource captionSize}"/>
+      <Setter Property="Padding" Value="9,2"/>
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector=":is(Button).raised /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource raisedEdge}"/>
+    </Style>
+    <Style Selector=":is(Button).raised:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource raisedHover}"/>
+    </Style>
+    <Style Selector=":is(Button).raised:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource inputBackground}"/>
+    </Style>
+    <Style Selector="ToggleButton.raised:checked /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource pressed}"/>
+      <Setter Property="BoxShadow" Value="{DynamicResource sunken}"/>
+    </Style>
+    <Style Selector=":is(Button).raised:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource border}"/>
+    </Style>
+
+    <!-- The button that answers. Amber with dark words on it, on light and dark. -->
+    <Style Selector="Button.accent">
+      <Setter Property="Padding" Value="14,4"/>
+      <Setter Property="CornerRadius" Value="5"/>
+    </Style>
+    <Style Selector="Button.accent:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F0BE5A"/>
+      <Setter Property="Foreground" Value="{DynamicResource highlightedText}"/>
+    </Style>
+    <Style Selector="Button.accent:pointerover:not(:disabled) /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="#F6CD7C"/>
+    </Style>
+
+    <!-- The tiles in the Add tray and the welcome window: flat, with a fine grain (Parts/Grain.cs) and room around the
+         picture and the name. -->
+    <!-- What's secondary on a tile is too faint for the lighter hover. -->
+    <Style Selector="Button.tile:pointerover TextBlock.secondary">
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    </Style>
+    <Style Selector="Button.tile">
+      <Setter Property="Height" Value="52"/>
+      <Setter Property="Padding" Value="0"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="CornerRadius" Value="7"/>
+      <Setter Property="Background" Value="{DynamicResource tile}"/>
+      <Setter Property="HorizontalAlignment" Value="Stretch"/>
+      <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+      <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+    </Style>
+    <Style Selector="Button.tile /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="BorderBrush" Value="Transparent"/>
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    </Style>
+    <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource tileHover}"/>
+    </Style>
+    <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource inputBackground}"/>
+    </Style>
+    <Style Selector="Button.tile:disabled /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource tile}"/>
+      <Setter Property="Opacity" Value="0.55"/>
+    </Style>
+    <!-- Its part is out of the tray, being carried to the canvas. -->
+    <Style Selector="Button.tile.out /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource inputBackground}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource secondaryText}"/>
+    </Style>
+    <Style Selector="Button.tile.out Panel">
+      <Setter Property="Opacity" Value="0"/>
+    </Style>
+    <Style Selector="parts|PartPicture">
+      <Setter Property="Outline" Value="{DynamicResource partOutline}"/>
+    </Style>
+    <!-- What's carried: a card, the same on light and dark, so it stands out from both. -->
+    <Style Selector="Border.hand">
+      <Setter Property="Background" Value="#FFFDF6"/>
+      <Setter Property="BorderBrush" Value="#221E33"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="6"/>
+      <Setter Property="Padding" Value="7,6,10,6"/>
+      <Setter Property="BoxShadow" Value="0 8 16 0 #60000000"/>
+    </Style>
+    <Style Selector="Border.hand TextBlock">
+      <Setter Property="Foreground" Value="#221E33"/>
+    </Style>
+    <Style Selector="Border.hand parts|PartPicture">
+      <Setter Property="Outline" Value="#221E33"/>
+    </Style>
+
+    <!-- What the selection is in, one after another: words that can be pressed. -->
+    <Style Selector="Button.crumb">
       <Setter Property="Background" Value="Transparent"/>
       <Setter Property="BorderThickness" Value="0"/>
-      <Setter Property="Padding" Value="10,5"/>
+      <Setter Property="Padding" Value="5,3"/>
+      <Setter Property="MinHeight" Value="0"/>
+      <Setter Property="FontSize" Value="{DynamicResource captionSize}"/>
     </Style>
-    <Style Selector=":is(Border).titleBar :is(Button).bar:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Style Selector="Button.crumb /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource secondaryText}"/>
+    </Style>
+    <Style Selector="Button.crumb:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource hover}"/>
     </Style>
-    <Style Selector=":is(Border).titleBar :is(Button).bar:pressed /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="{DynamicResource pressed}"/>
-    </Style>
-    <Style Selector=":is(Border).titleBar :is(Button).bar:disabled /template/ ContentPresenter#PART_ContentPresenter">
-      <Setter Property="Background" Value="Transparent"/>
+    <Style Selector="Button.crumb.current /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
     </Style>
     <!-- Windows-style window buttons: the bar's full height, square, with a red close under the pointer. -->
     <Style Selector="Button.caption">
@@ -203,7 +338,17 @@
       <Setter Property="Background" Value="{DynamicResource headerBar}"/>
       <Setter Property="BorderBrush" Value="{DynamicResource border}"/>
     </Style>
+    <!-- A pane's edge is one line, with room either side of it to take hold of, which lights up under the pointer. -->
     <Style Selector="GridSplitter">
+      <Setter Property="Background" Value="Transparent"/>
+      <Setter Property="ZIndex" Value="1"/>
+      <Setter Property="MinWidth" Value="0"/>
+      <Setter Property="MinHeight" Value="0"/>
+    </Style>
+    <Style Selector="GridSplitter:pointerover, GridSplitter:focus-visible">
+      <Setter Property="Background" Value="{DynamicResource pressed}"/>
+    </Style>
+    <Style Selector="Border.edge">
       <Setter Property="Background" Value="{DynamicResource border}"/>
     </Style>
 
@@ -214,6 +359,10 @@
     <Style Selector="TextBlock.problem">
       <Setter Property="Foreground" Value="{DynamicResource errorText}"/>
     </Style>
+    <Style Selector="TextBlock.title">
+      <Setter Property="FontSize" Value="{DynamicResource titleSize}"/>
+      <Setter Property="FontWeight" Value="SemiBold"/>
+    </Style>
     <Style Selector="TextBlock.caption">
       <Setter Property="FontSize" Value="{DynamicResource captionSize}"/>
     </Style>
@@ -223,8 +372,8 @@
       <Setter Property="Foreground" Value="{DynamicResource secondaryText}"/>
     </Style>
 
-    <!-- List items in the States table's terms: a faint tint under the pointer, a stronger one pressed, and the
-         selection role behind the chosen one. -->
+    <!-- List items in the States table's terms: a faint tint under the pointer, a stronger one pressed or
+         chosen, and the selection role behind the chosen one while the list has the keyboard. -->
     <Style Selector="ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource hover}"/>
     </Style>
@@ -232,7 +381,15 @@
       <Setter Property="Background" Value="{DynamicResource pressed}"/>
     </Style>
     <Style Selector="ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+      <Setter Property="Background" Value="{DynamicResource pressed}"/>
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    </Style>
+    <Style Selector="ListBox:focus-within ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
       <Setter Property="Background" Value="{DynamicResource selection}"/>
+    </Style>
+
+    <!-- On the selection's amber, the quieter words are as plain as the rest. -->
+    <Style Selector="ListBoxItem:selected TextBlock.note">
       <Setter Property="Foreground" Value="{DynamicResource text}"/>
     </Style>
 
@@ -241,23 +398,18 @@
       <Setter Property="Foreground" Value="{DynamicResource disabledText}"/>
     </Style>
 
-    <!-- The tabs under the canvas, the text and the log: compact, as an IDE's tool windows are, so the text gets
-         the room. -->
-    <Style Selector="TabControl.bottom">
-      <Setter Property="Padding" Value="0"/>
-    </Style>
-    <Style Selector="TabControl.bottom TabItem">
-      <Setter Property="FontSize" Value="{DynamicResource captionSize}"/>
-      <Setter Property="MinHeight" Value="28"/>
-      <Setter Property="Padding" Value="10,2"/>
-    </Style>
-
     <!-- The inspector's short fields, as an IDE's property grid has, so more of an element fits without scrolling. -->
     <Style Selector=":is(TemplatedControl).field">
       <Setter Property="Height" Value="26"/>
       <Setter Property="MinHeight" Value="0"/>
       <Setter Property="FontSize" Value="{DynamicResource captionSize}"/>
       <Setter Property="Padding" Value="6,0"/>
+    </Style>
+    <Style Selector="TextBox.field">
+      <Setter Property="PlaceholderForeground" Value="{DynamicResource secondaryText}"/>
+    </Style>
+    <Style Selector="TextBox.field /template/ Border#PART_BorderElement">
+      <Setter Property="BoxShadow" Value="{DynamicResource sunken}"/>
     </Style>
   </Application.Styles>
 </Application>

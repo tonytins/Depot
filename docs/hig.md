@@ -20,18 +20,29 @@ When two disagree, the earlier one wins.
 
 ## The window
 
-- The outline is at the left, the canvas in the middle over the Text and Log tabs, and the inspector at the right.
-- The title bar is the toolbar. It has what's used constantly, and what's in use: the look and the appearance.
+- The outline is at the left, the canvas in the middle over the text, and the inspector at the right over the elements to
+  add.
+- The title bar is the toolbar. It has what's used constantly, and what's in use, which is the appearance.
+- The bar under the canvas is about what's shown: what the selection is in, the zoom, the backdrop, the text, and the log.
+- The text can be put away, and the canvas gets its room. A mistake in it then has a button that goes to its line.
 - Every command is in the menus, with its shortcut beside it. That's where people find one.
 - Inside the window, it's Depot. Around it, it's the computer's: where menus go, the window's buttons on macOS, and the
   dialogs that open and save files.
 - Tools go beside the canvas, not over it.
+
+## Parts
+
+- **Each kind of element has one picture,** the same in the outline, the inspector, and where it's added. Its name is always
+  beside it, so nobody has to know the pictures.
+- **The colour belongs to the parts.** They're the only colourful things in the window besides the canvas and the accent.
+- **A tile is flat, padded, and lightly textured.** Nothing else is textured. While one is dragged out, its place is empty.
 
 ## Selecting
 
 - **One thing is selected everywhere.** Choosing something on the canvas or in the outline chooses it in both, and shows it
   in the inspector.
 - **The selection's blue is only for the selection.** It isn't the accent, so it reads over any game's colours.
+- **The text follows.** The selection's line is marked in it, and putting the caret in an element selects that.
 - **What's selected is what's shown.** Selecting something in another tab or pane shows that one,
   and selecting something further down a page scrolls to it.
 - **Everything can be reached.** What can't be clicked on the canvas, such as a style, can be chosen in the outline.
@@ -40,9 +51,12 @@ When two disagree, the earlier one wins.
 
 - **Follow the pointer at once.** The picture can catch up.
 - **One action is one step of undo:** a whole drag, not each pixel.
-- **Move things the way they're placed.** What has a position is dragged. What's in a grid or a stack is moved a place
-  earlier or later, since the grid or stack decides where it goes. In a stack it can still be given a size.
-- **Add where someone is working.** Something new goes in what's selected if that can hold it, or else beside it.
+- **Move things the way they're placed.** What has a position goes where it's dragged. What's in a grid or a stack goes between two
+  others, since the grid or stack decides where it goes. In a stack it can still be given a size.
+- **Show where it will go before it goes.** A line marks a place in a stack or a grid, and the stack's name is beside it.
+- **Escape stops a drag,** and everything is as it was.
+- **Add where someone is working.** Something new goes in what's selected if that can hold it, or else beside it. Something dragged
+  onto the canvas goes where it's let go of.
 - **Keep the place it was drawn at.** Something leaving a stack, a grid, or a page stays where it was on the canvas.
 - **A field counts when it's left, or on Enter.** An empty one takes the attribute away.
 - **Start with something that works.** A new control has a size, a name, and words, and a new grid has buttons in it.
@@ -50,7 +64,7 @@ When two disagree, the earlier one wins.
 ## Saying something
 
 - **The status bar** has what just happened, and what's wrong with the document now.
-- **The Log tab** keeps what Hudini left out, and what `depot-render` says.
+- **The log** keeps what Hudini left out, and what `depot-render` says.
 - **The inspector and the canvas** say why they're empty, in the space they'd fill.
 - **A dialog** is only for a question that has to be answered before going on, such as unsaved changes.
 

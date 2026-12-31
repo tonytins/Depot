@@ -1,16 +1,20 @@
+using System.Text;
+using Avalonia.Automation;
 using Avalonia.Controls;
 using Avalonia.Input;
 using Avalonia.Layout;
 using Avalonia.Media;
 using Depot.Interface;
 using Depot.Interface.Xml;
+using Depot.Parts;
 
 namespace Depot.Designer;
 
 /// <summary>
 /// The inspector: every attribute Hudini reads on the selected element, grouped as <see cref="UIScriptSchema"/> groups
-/// them, and any it has that Hudini doesn't read, under Other, so nothing in the file is hidden. A change is committed
-/// when the field is left or Enter is pressed; an empty field removes the attribute.
+/// them, and any it has that Hudini doesn't read, under Other, so nothing in the file is hidden. What a stack or a grid
+/// places says so, with buttons that move it. A change is committed when the field is left or Enter is pressed; an
+/// empty field removes the attribute.
 /// </summary>
 public sealed class InspectorPanel : StackPanel
 {
@@ -19,7 +23,50 @@ public sealed class InspectorPanel : StackPanel
     private string[] shownNames = [];
     private bool updating;
 
-    public InspectorPanel() => Spacing = 2;
+    private readonly PartPicture picture = new() { Width = 32, Height = 32, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock title = new() { Classes = { "title" }, TextTrimming = TextTrimming.CharacterEllipsis, VerticalAlignment = VerticalAlignment.Center };
+    private readonly TextBlock kind = new() { Classes = { "secondary" }, Margin = new(8, 2, 0, 0), VerticalAlignment = VerticalAlignment.Center };
+    private readonly DockPanel header;
+    private readonly TextBlock place = new() { Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap };
+    private readonly StackPanel placeRows;
+
+    public InspectorPanel()
+    {
+        Spacing = 4;
+        // Its name gives way when there isn't room for both, since the kind is what says which fields there are.
+        DockPanel.SetDock(picture, Dock.Left);
+        picture.Margin = new(0, 0, 10, 0);
+        Grid said = new() { ColumnDefinitions = new("Auto,*") };
+        said.ColumnDefinitions[0].MaxWidth = 150;
+        Grid.SetColumn(kind, 1);
+        said.Children.AddRange([title, kind]);
+        header = new DockPanel { Margin = new(0, 0, 0, 6), Children = { picture, said } };
+
+        EarlierButton.Click += (_, _) => MoveBy(-1, EarlierButton, LaterButton);
+        LaterButton.Click += (_, _) => MoveBy(1, LaterButton, EarlierButton);
+        Grid buttons = new() { ColumnDefinitions = new("*,6,*") };
+        Grid.SetColumn(LaterButton, 2);
+        buttons.Children.AddRange([EarlierButton, LaterButton]);
+        placeRows = new StackPanel { Spacing = 6, Children = { place, buttons } };
+    }
+
+    /// <summary>Moves the element a place earlier in the stack or grid it's in.</summary>
+    public Button EarlierButton { get; } = MoveButton();
+
+    /// <summary>Moves the element a place later in the stack or grid it's in.</summary>
+    public Button LaterButton { get; } = MoveButton();
+
+    /// <summary>Moves the element a place earlier, for -1, or later, for 1.</summary>
+    public Action<int>? MovePlace { get; set; }
+
+    private static Button MoveButton() => new() { Classes = { "raised" }, HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+
+    // At the end of the stack the button used turns off, so the other takes the keyboard rather than nothing.
+    private void MoveBy(int by, Button used, Button other)
+    {
+        MovePlace?.Invoke(by);
+        (used.IsEnabled ? used : other).Focus();
+    }
 
     /// <summary>
     /// Commits an attribute's new value, or removes it for <see langword="null"/>, and gives the reason when it's
@@ -35,7 +82,8 @@ public sealed class InspectorPanel : StackPanel
     /// the field being typed in keeps its place. What's around an element decides which attributes it has: one in a
     /// stack shows no position, for one.
     /// </summary>
-    public void Show(FlatXmlDocument? document, int? selected)
+    /// <param name="appearance">The appearance whose styles and images the document can name, besides its own.</param>
+    public void Show(FlatXmlDocument? document, int? selected, HudiniAppearance? appearance = null)
     {
         if (document is null || selected is not { } index)
         {
@@ -48,35 +96,93 @@ public sealed class InspectorPanel : StackPanel
         var element = document.Children[index];
         var listed = UIScriptSchema.For(document, index);
         string[] others = [.. element.Attributes.Select(pair => pair.Key).Where(name => !listed.Any(info => info.Name == name))];
-        string[] names = [.. listed.Select(info => info.Name), .. others];
+        var isPlaced = UIScriptSchema.PlacementOf(document, index) is UIPlacement.InStack or UIPlacement.InGrid;
+        string[] names = [isPlaced ? "placed" : "", .. listed.Select(info => info.Name), .. others];
         if (element.Name != shownElement || !names.SequenceEqual(shownNames))
         {
-            Build(element.Name, listed, others);
+            Build(element.Name, listed, others, isPlaced);
             shownNames = names;
         }
 
+        picture.Kind = OutlineRow.KindOf(document, index);
+        title.Text = element["name"] ?? element.Name;
+        ToolTip.SetTip(title, title.Text);
+        kind.Text = element["name"] is null ? null : element.Name;
+        if (isPlaced)
+            ShowPlace(document, index);
+
         updating = true;
         foreach (var (name, field) in fields)
+        {
+            if (field.Info.Kind == UIAttributeKind.Reference)
+                field.Offer(NamesFor(document, field.Info.RefersTo, appearance));
             field.Show(element[name]);
+        }
+
         updating = false;
     }
 
-    private void Build(string element, IReadOnlyList<UIAttributeInfo> listed, string[] others)
+    private void ShowPlace(FlatXmlDocument document, int index)
+    {
+        var parent = document.Children[index].Parent;
+        var holder = document.Children[parent];
+        var siblings = document.ChildrenOf(parent);
+        var at = Array.IndexOf(siblings, index);
+        place.Text = Words.Get(TextKeys.InspectorPlace, at + 1, siblings.Length, holder["name"] ?? holder.Name);
+        (EarlierButton.Content, LaterButton.Content) = holder.Name switch
+        {
+            "VStack" => (Words.Get(TextKeys.InspectorMoveUp), Words.Get(TextKeys.InspectorMoveDown)),
+            "HStack" => (Words.Get(TextKeys.InspectorMoveLeft), Words.Get(TextKeys.InspectorMoveRight)),
+            _ => (Words.Get(TextKeys.InspectorMoveEarlier), Words.Get(TextKeys.InspectorMoveLater)),
+        };
+        (EarlierButton.IsEnabled, LaterButton.IsEnabled) = (at > 0, at < siblings.Length - 1);
+
+        // An empty size isn't nothing in a stack, so its field says what it comes to.
+        if (FieldBox("width") is { } width)
+            width.PlaceholderText = Words.Get(holder.Name == "VStack" ? TextKeys.InspectorWidthInColumn : TextKeys.InspectorWidthInRow);
+        if (document.Children[index].Name is "Text" or "FormattedText" && FieldBox("height") is { } height)
+            height.PlaceholderText = Words.Get(TextKeys.InspectorHeightOfWords);
+    }
+
+    private TextBox? FieldBox(string name) => fields.TryGetValue(name, out var field) ? field.Editor as TextBox : null;
+
+    // What a reference can name: what the document has of that kind, then what the appearance adds.
+    private static List<string> NamesFor(FlatXmlDocument document, string? kind, HudiniAppearance? appearance) =>
+    [
+        .. document.Children
+            .Where(child => kind == "Stack" ? FrameEdit.IsStack(child.Name) : child.Name == kind)
+            .Select(child => child["name"]).OfType<string>()
+            .Union((kind switch { "Style" => appearance?.StyleNames, "Image" => appearance?.ImageNames, _ => null }) ?? Enumerable.Empty<string>()),
+    ];
+
+    private void Build(string element, IReadOnlyList<UIAttributeInfo> listed, string[] others, bool isPlaced)
     {
         Children.Clear();
         fields.Clear();
         shownElement = element;
 
-        Children.Add(new TextBlock { Text = $"<{element}>", FontWeight = FontWeight.SemiBold, Margin = new(0, 0, 0, 4) });
+        Children.Add(header);
         foreach (var group in Enum.GetValues<UIAttributeGroup>())
         {
-            var members = listed.Where(info => info.Group == group).ToList();
-            if (members.Count == 0)
-                continue;
-            AddHeading(GroupTitle(group));
+            var members = listed.Where(info => info.Group == group && !IsOffset(info)).ToList();
+            // Its name is the first field, under its picture and its name, so it needs no heading.
+            if (members.Count > 0 && group != UIAttributeGroup.Identity)
+                AddHeading(GroupTitle(group));
             foreach (var info in members)
                 AddField(info);
+            if (group == UIAttributeGroup.Identity && isPlaced)
+            {
+                AddHeading(Words.Get(TextKeys.GroupPlace));
+                Children.Add(placeRows);
+            }
         }
+
+        // Few things use them, so they're out of the way of what everything does.
+        var offsets = listed.Where(IsOffset).ToList();
+        if (offsets.Count > 0)
+            AddHeading(Words.Get(TextKeys.GroupOffsets));
+        foreach (var info in offsets)
+            AddField(info);
 
         if (others.Length > 0)
         {
@@ -90,6 +196,32 @@ public sealed class InspectorPanel : StackPanel
             foreach (var name in others)
                 AddField(new UIAttributeInfo(name, UIAttributeGroup.Behaviour, UIAttributeKind.Text));
         }
+    }
+
+    // How far something keeps from an edge or the centre, which takes its position's place.
+    private static bool IsOffset(UIAttributeInfo info) =>
+        info.Name.StartsWith("edgeOffset", StringComparison.Ordinal) || info.Name.StartsWith("centerOffset", StringComparison.Ordinal);
+
+    /// <summary>
+    /// An attribute's name as a label: <c>Edge offset left</c> for <c>edgeOffsetLeft</c>. It's still the format's own
+    /// name for it, which its tooltip has as it's written.
+    /// </summary>
+    public static string LabelFor(string attribute)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(attribute);
+        StringBuilder label = new();
+        for (var at = 0; at < attribute.Length; at++)
+        {
+            var letter = attribute[at];
+            var startsWord = at > 0 && char.IsUpper(letter) && !char.IsUpper(attribute[at - 1]);
+            if (startsWord)
+                label.Append(' ');
+            // Letters that stand for words, as in legacyID, stay as they are.
+            var isInitials = char.IsUpper(letter) && at + 1 < attribute.Length && char.IsUpper(attribute[at + 1]) || at > 0 && char.IsUpper(attribute[at - 1]);
+            label.Append(at == 0 ? char.ToUpperInvariant(letter) : isInitials ? letter : char.ToLowerInvariant(letter));
+        }
+
+        return label.ToString();
     }
 
     /// <summary>A group's heading, as the inspector shows it.</summary>
@@ -133,7 +265,7 @@ public sealed class InspectorPanel : StackPanel
             this.panel = panel;
             var label = new TextBlock
             {
-                Text = info.IsRequired ? $"{info.Name} *" : info.Name,
+                Text = info.IsRequired ? $"{LabelFor(info.Name)} *" : LabelFor(info.Name),
                 Classes = { "caption" },
                 VerticalAlignment = VerticalAlignment.Center,
                 TextTrimming = TextTrimming.CharacterEllipsis,
@@ -144,9 +276,12 @@ public sealed class InspectorPanel : StackPanel
             {
                 UIAttributeKind.Boolean => MakeCheckBox(),
                 UIAttributeKind.Choice => MakeChoices(info.Choices ?? []),
+                // Naming what the document doesn't have is refused, so what it has is all there is to choose.
+                UIAttributeKind.Reference => MakeChoices([]),
                 _ => MakeTextBox(),
             };
 
+            AutomationProperties.SetName(Editor, LabelFor(info.Name));
             Grid row = new() { ColumnDefinitions = new("110,*"), RowDefinitions = new("Auto,Auto") };
             row.Children.Add(label);
             Grid.SetColumn(Editor, 1);
@@ -160,13 +295,22 @@ public sealed class InspectorPanel : StackPanel
         /// <summary>What the attribute is.</summary>
         public UIAttributeInfo Info { get; }
 
-        /// <summary>The control that edits it: a text box, a check box for true or false, or a list of its choices.</summary>
+        /// <summary>The control that edits it: a text box, a check box for true or false, or a list of its choices or of what it can name.</summary>
         public Control Editor { get; }
 
         /// <summary>Why the last change was refused, or <see langword="null"/>.</summary>
         public string? Problem => problem.IsVisible ? problem.Text : null;
 
         internal Control Row { get; }
+
+        internal void Offer(IReadOnlyList<string> names)
+        {
+            // Setting the same names again would close the list if it's open.
+            if (Editor is ComboBox choices && !((IEnumerable<string>)choices.ItemsSource!).Skip(1).SequenceEqual(names))
+                choices.ItemsSource = WithDefault(names);
+        }
+
+        private static List<string> WithDefault(IReadOnlyList<string> choices) => [Words.Get(TextKeys.InspectorDefault), .. choices];
 
         internal void Show(string? written)
         {
@@ -233,14 +377,14 @@ public sealed class InspectorPanel : StackPanel
         {
             ComboBox box = new()
             {
-                ItemsSource = (List<string>)["(default)", .. choices],
+                ItemsSource = WithDefault(choices),
                 Classes = { "field" },
                 HorizontalAlignment = HorizontalAlignment.Stretch,
             };
             box.SelectionChanged += (_, _) =>
             {
                 var chosen = box.SelectedIndex <= 0 ? null : (string)box.SelectedItem!;
-                if (chosen != value)
+                if (chosen != value && box.SelectedIndex >= 0)
                     panel.Send(this, chosen);
             };
             return box;

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
-using Avalonia.LogicalTree;
+using Avalonia.Controls.Primitives;
+using Avalonia.Interactivity;
 using AvaloniaEdit;
 using Depot.Menus;
 using Depot.Rendering;
@@ -25,26 +26,42 @@ public sealed class MainWindowTests : IDisposable
     private static bool CanSave(MainWindow window) => AppMenu.Find(window.Menus, Words.Get(TextKeys.MenuFile), Words.Get(TextKeys.ItemSave))!.IsEnabled!();
 
     [Fact]
-    public void TheTextAndTheLogAreTabsUnderTheCanvas() => TestApp.Run(() =>
+    public void TheTextAndTheLogTakeTurnsUnderTheCanvasAndCanBePutAway() => TestApp.Run(() =>
     {
         MainWindow window = new(rendererPath: null);
-        var tabs = window.Get<TabControl>("BottomTabs");
-        var text = window.Get<TabItem>("TextTab");
-        var log = window.Get<TabItem>("LogTab");
+        var (text, log) = (window.Get<TextEditor>("Editor"), window.Get<TextEditor>("LogView"));
+        var room = window.Get<Grid>("Centre").RowDefinitions[3];
+        var height = room.Height;
+        Assert.Equal((true, false), (text.IsVisible, log.IsVisible));
+        Assert.True(log.IsReadOnly);
 
-        Assert.Equal([text, log], tabs.Items.Cast<TabItem>());
-        Assert.Same(text, tabs.SelectedItem);
-        Assert.Equal(Words.Get(TextKeys.TabText), text.Header);
-        Assert.Equal(Words.Get(TextKeys.TabLog), log.Header);
-        Assert.Same(window.Get<TextEditor>("Editor"), text.Content);
-        Assert.True(window.Get<TextEditor>("LogView").IsReadOnly);
-        Assert.Same(log.Content, window.Get<TextEditor>("LogView"));
+        window.Toggle(BottomPane.Log);
+        Assert.Equal((false, true), (text.IsVisible, log.IsVisible));
+        Assert.Equal((false, true), (window.Get<ToggleButton>("TextToggle").IsChecked, window.Get<ToggleButton>("LogToggle").IsChecked));
 
-        // The canvas sits over the tabs, in the column between the outline and the inspector.
-        var centre = (Grid)tabs.Parent!;
-        Assert.Equal(2, Grid.GetColumn(centre));
-        Assert.Equal(0, Grid.GetColumn((Control)window.Get<ListBox>("Outline").Parent!));
-        Assert.Equal(4, Grid.GetColumn(window.Get<TextBlock>("InspectorHint").FindLogicalAncestorOfType<DockPanel>()!));
+        // The one that's shown puts itself away, and the canvas gets the room until something's shown again.
+        window.Toggle(BottomPane.Log);
+        Assert.Equal(BottomPane.None, window.ShownPane);
+        Assert.Equal(0, room.Height.Value);
+        window.Toggle(BottomPane.Text);
+        Assert.Equal(height, room.Height);
+    });
+
+    [Fact]
+    public void AMistakeWhileTheTextIsAwayOffersItsLine() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        var button = window.Get<Button>("ShowLineButton");
+        window.Toggle(BottomPane.Text);
+        window.Open(folder.File("budget.uix", Budget.Replace("<Button", "<Buton")));
+        Assert.True(button.IsVisible);
+        Assert.Equal(Words.Get(TextKeys.StatusShowLine, 3), button.Content);
+
+        button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+        Assert.Equal(BottomPane.Text, window.ShownPane);
+        Assert.Equal(3, window.Get<TextEditor>("Editor").TextArea.Caret.Line);
+        Assert.False(button.IsVisible);
     });
 
     [Fact]
@@ -147,7 +164,6 @@ public sealed class MainWindowTests : IDisposable
         MainWindow window = new(rendererPath: null);
 
         Assert.Equal(CanvasLook.Depot, window.Look);
-        Assert.Equal([Words.Get(TextKeys.LookDepot), Words.Get(TextKeys.LookDepotLight), Words.Get(TextKeys.LookStandard)], window.Get<ComboBox>("LookPicker").ItemsSource!.Cast<string>());
     });
 
     // On Avalonia's thread like the rest: touching MainWindow runs Window's static setup, which must happen there.
@@ -161,7 +177,9 @@ public sealed class MainWindowTests : IDisposable
         Assert.Contains(Words.Get(TextKeys.StatusIgnored, "Button.sparkle (line 3)"), said);
         Assert.Contains(Words.Get(TextKeys.StatusMissingImages, "art"), said);
         Assert.Contains(Words.Get(TextKeys.StatusMissingStrings, 2), said);
-        Assert.Equal(Words.Get(TextKeys.StatusSize, 200, 130), MainWindow.Describe(frames with { MissingImages = [], MissingStrings = [], IgnoredAttributes = [] }, null));
+        var clean = frames with { MissingImages = [], MissingStrings = [], IgnoredAttributes = [] };
+        Assert.Equal("", MainWindow.Describe(clean, null));
+        Assert.Equal(Words.Get(TextKeys.StatusTab, "rules"), MainWindow.Describe(clean with { Tab = "rules" }, null));
     });
 
     // With depot-render built and a display to draw on, the whole way round: the text drawn, a typo reported, and

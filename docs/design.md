@@ -37,8 +37,8 @@ Depot fails, even if it works, if:
 - **Saving damages files.** Rewriting, reordering, or dropping what it doesn't understand, even once.
 - **The designer makes documents Hudini refuses.** Every designer edit is read back as Hudini would read it before
   it's made.
-- **It becomes the only way to write a document.** The text is always a tab under the canvas, and every change is
-  a change to it.
+- **It becomes the only way to write a document.** The text is always a click away under the canvas, and every
+  change is a change to it.
 
 ## How it's built
 
@@ -93,6 +93,9 @@ Depot fails, even if it works, if:
 | 2026-12-31 | Move In and Move Out put something in what's beside it, and take it out, for stacks, grids, forms, pages, tabs, and panes alike. What leaves a stack keeps the place it was drawn at. | Two commands work from the keyboard and need no list to choose from. Dragging into a stack comes with the new window. |
 | 2026-12-31 | A drag changes the edge or centre offset where there is one, and the position with it. | Hudini places it by the offset, so changing only the position did nothing. The position is for readers from before offsets. |
 | 2026-12-31 | Renaming something in the inspector renames what refers to it in the document, and a copy of a stack or form refers to its own contents. | Hudini refuses a name nothing has, so a stack with a box around it couldn't be renamed. |
+| 2026-12-31 | The text and the log are shown with two buttons in the bar under the canvas, not in tabs. The looks are in the appearance's menu. | Tabs can't both be away, and the canvas needs the room. A look and an appearance answer the same question, which is how the canvas is drawn. |
+| 2026-12-31 | The tray has fifteen elements. The rest, `<FormattedText>`, `<Region>`, `<Form>`, `<ToolbarItem>`, and `<TitleField>`, are only in the Insert menu. | Three columns of what's used most fit without scrolling, and those five are added once in a document, if at all. |
+| 2026-12-31 | Something free dragged over a stack goes in it, unless it was over that stack to begin with. | It's how a window made of stacks is put together. Something laid over a stack on purpose can still be moved about. |
 
 ## What's not there yet
 
@@ -102,7 +105,7 @@ Depot fails, even if it works, if:
   doesn't pass it on yet.
 - A scrolling page on the canvas is scrolled by selecting something on it, not with the wheel. Hudini has no public way for
   a host to say how far a page is scrolled.
-- Things are moved into a stack with Move In, not by dragging them there.
+- Something dragged out of a stack onto the bare window stays in the stack. Move Out takes it out.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
 - Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.

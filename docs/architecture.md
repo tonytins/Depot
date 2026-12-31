@@ -39,11 +39,12 @@ The app, in C# with Avalonia, for Linux, macOS, and Windows.
 
 | Where | Holds |
 | --- | --- |
-| `MainWindow` | The outline, the canvas over the Text and Log tabs, and the inspector, and what joins them |
-| `Designer/` | `DesignMap`, where each element was drawn; `FrameDrag` and `FrameEdit`, moving and resizing; `DesignEdits`, adding, arranging, duplicating, deleting, and moving in and out of stacks, forms, and pages; `ShownParts`, which tab and pane is showing; `PageScroll`, how far each page is scrolled; and `InspectorPanel` |
+| `MainWindow` | The outline, the canvas over the text or the log, and the inspector over the elements to add, and what joins them. `MainWindow.Canvas` has the zoom, the backdrop, dragging, and the designer's commands, and `MainWindow.Menus` the menus |
+| `Designer/` | `DesignMap`, where each element was drawn; `FrameDrag` and `FrameEdit`, moving and resizing; `DropPlace`, where something dragged would go; `CanvasOverlay`, what's drawn over the canvas; `DesignEdits`, adding, arranging, duplicating, deleting, and moving in and out of stacks, forms, and pages; `ShownParts`, which tab and pane is showing; `PageScroll`, how far each page is scrolled; `LineMark`, which marks the selection's line in the text; and `InspectorPanel` |
+| `Parts/` | `PartPicture`, the picture of each kind of element; `AddTray`, the tiles that add them, and `Grain`, their texture; and `OutlineRow` |
 | `Rendering/` | The conversation with `depot-render`: `RendererLocation` finds it, `Renderer` keeps it running, `RenderSession` asks and answers, `RenderProtocol` has the messages, and `PreviewQueue` drops pictures nobody needs |
 | `Documents/` | `DocumentFile`, which opens and saves, and `BlankDocument`, what a new window, panel, drawer, or shell starts from |
-| `Logging/` | The Log tab's log, through NLog, and `DrawNotes`, what Hudini left out of a picture |
+| `Logging/` | The log, through NLog, and `DrawNotes`, what Hudini left out of a picture |
 | `Menus/` | One list of menus, shown in the desktop's global menu bar, or behind ☰ where there isn't one |
 | `WindowTitleBar`, `TitleBarPanel`, `TitleBars`, `MacTitleBar` | The title bar, which is also the toolbar. `TitleBars` decides when it can be the window's own, and `MacTitleBar` centres macOS's buttons in it |
 | `App.axaml` | The look: colours and sizes, by role, for light and dark |

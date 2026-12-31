@@ -5,7 +5,7 @@ documents that [Hudini](https://github.com/tonytins/Hudini)'s games read. It's a
 VentureOS' IDE, and draws its canvas with Hudini itself, so what you see is what you get.
 
 <!--
-Depot shows the canvas over a document's text, and redraws the canvas as you type, in the look you choose:
+Depot shows the canvas over a document's text, which can be hidden, and redraws the canvas as you type, in the look you choose:
 Depot's own, its light twin, or Hudini's standard one. You design on the canvas, and every change is a change to
 the text, which you can always edit by hand. It edits and saves UIScript (`.uix`) documents, and shows Maxis
 `.uis` files without changing them.
@@ -22,10 +22,12 @@ dotnet run --project src/Depot -- path/to/document.uix
 Without a document, Depot starts with an untitled blank window.
 
 Depot's commands are in its menus: in the desktop's global menu bar where it has one, such as KDE's or macOS's, and
-behind ☰ at the left of the title bar where it doesn't. The title bar also holds Undo, Redo, Add, the look, and the
-appearance.
+behind ☰ at the left of the title bar where it doesn't. The title bar also holds Undo, Redo, and the appearance, whose
+button has the looks too.
 
-The outline is at the left, the canvas in the middle over the Text and Log tabs, and the inspector at the right.
+The outline is at the left, the canvas in the middle over the text, and the inspector at the right over the elements to
+add. The bar under the canvas says what the selection is in, sets the zoom, and shows or hides the text and the log. For a
+shell the game shows through, it also puts dark or light behind the canvas.
 
 File ▸ New Window (Ctrl+N) and File ▸ New Panel (Ctrl+Shift+N) start an untitled document: a blank 320×240 window,
 or a 1024×160 panel along the bottom of the screen. New Drawer and New Shell start a drawer from the left edge, and a
@@ -34,7 +36,7 @@ As… (Ctrl+Shift+S) saves under a new name, adding `.uix` to a name without an 
 document asks for a name the same way. Until it's saved, an untitled document can't find images or strings beside
 it, and the status bar says so. File ▸ Save (Ctrl+S) saves the text exactly as it's written, even text Hudini
 won't read, which the status bar then warns of. The status bar also says what Hudini ignores or can't find, and
-why a document can't be drawn; while it can't, the last picture stays, faded. The Log tab keeps what Hudini
+why a document can't be drawn; while it can't, the last picture stays, faded. The log keeps what Hudini
 ignored or couldn't find as it appears, and what `depot-render` says on standard error.
 
 On the canvas:
@@ -47,14 +49,16 @@ On the canvas:
   says which is showing.
 - Drag to move, or drag a handle to resize. The outline follows the pointer at once, and Hudini's picture as soon
   as it's drawn. The window and panel resize by their right and bottom edges.
-- The arrow keys move by a pixel, with Shift by 8. Delete deletes, Ctrl+D duplicates with everything inside, and Ctrl+]
+- Drag something onto a stack or a grid to put it there, or along one to move it; a line shows where it goes. Escape
+  stops a drag, and otherwise selects what the selection is in.
+- The arrow keys move by a pixel, with Shift by 10. Delete deletes, Ctrl+D duplicates with everything inside, and Ctrl+]
   and Ctrl+[ move in front of or behind the next control.
 - What's in a stack or a grid is placed by it. Ctrl+] and Ctrl+[ move it a place later or earlier, as do the arrow keys
   along a stack. In a stack, the right and bottom edges resize it.
 - Ctrl+Shift+] moves the selection into the nearest stack, grid, form, page, tab, or pane beside it, and Ctrl+Shift+[
   moves it back out.
-- Add, or the Insert menu, adds any control Hudini draws, a stack, a box, a scrolling page, a form, a picture, a toolbar
-  item, or a title field. It goes in what's selected if that can hold it, and beside it otherwise. A box added with a
+- Click a tile under Add, or drag it to its place on the canvas. The Insert menu has those and the rest, such as a form,
+  a toolbar item, or a title field. What's added without dragging goes in what's selected if that can hold it, and beside it otherwise. A box added with a
   stack selected goes around the stack, and a new grid starts with three placeholder buttons.
 - A scrolling page scrolls to what's selected on it.
 - The inspector edits the selection's attributes; an empty field removes one. Attributes Hudini doesn't read are

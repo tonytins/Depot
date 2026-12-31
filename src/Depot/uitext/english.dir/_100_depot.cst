@@ -14,12 +14,9 @@ bar undo ^Undo^
 bar undo tip ^Undo the last change (Ctrl+Z)^
 bar redo ^Redo^
 bar redo tip ^Redo what was undone (Ctrl+Shift+Z)^
-bar add ^Add ▾^
-bar add tip ^Add a control or a part of the window^
-bar look tip ^The Hudini theme the canvas draws in^
 bar no appearance ^No Appearance ▾^
 bar appearance ^Appearance: %s ▾^
-bar appearance tip ^The Hudini appearance documents are read with, as a game reads its windows^
+bar appearance tip ^What the canvas is drawn with: a look, and the Hudini appearance a game reads its windows with^
 window minimize ^Minimize^
 window maximize ^Maximize^
 window restore ^Restore^
@@ -55,6 +52,10 @@ item appearance ^Appearance^
 item choose appearance ^Choose an Appearance…^
 item no appearance ^No Appearance^
 item guide ^UIScript Guide^
+item zoom ^Zoom^
+item backdrop ^Backdrop^
+item show text ^Text^
+item show log ^Log^
 
 // What Add and Insert offer besides controls, which go by their element's name
 part picture ^Picture^
@@ -69,8 +70,26 @@ look standard ^Hudini Standard^
 // The panes
 pane outline ^Outline^
 pane inspector ^Inspector^
-tab text ^Text^
-tab log ^Log^
+pane add ^Add^
+tray tip ^Add a %s, or drag it to its place^
+outline space ^Space^
+
+// The bar under the canvas
+canvas bar zoom ^Zoom^
+canvas bar zoom tip ^How large the canvas is shown^
+canvas bar backdrop ^Backdrop^
+canvas bar backdrop tip ^What stands in for the game behind a shell^
+canvas bar text ^Text^
+canvas bar text tip ^Show or hide the document's text^
+canvas bar log ^Log^
+canvas bar log tip ^Show or hide what Hudini said about the document^
+zoom fit ^Fit^
+zoom fit percent ^Fit (%s%)^
+zoom percent ^%s%^
+backdrop dark ^Dark^
+backdrop light ^Light^
+canvas into ^Into %s^
+canvas around ^Around %s^
 canvas no document ^No document open^
 canvas no renderer ^Unable to locate depot-render. Try building and placing it beside Depot, or name it with %s.^
 hint no document ^Open a document to see its elements.^
@@ -81,12 +100,25 @@ hint select ^Select an element to see its attributes.^
 // The inspector
 group identity ^Identity^
 group frame ^Frame^
-group text ^Text^
-group appearance ^Appearance^
+group place ^Place^
+group text ^Words^
+group appearance ^Look^
 group behaviour ^Behaviour^
+group offsets ^Offsets^
 group other ^Other^
 inspector other note ^Hudini doesn't read these; they're kept as written.^
 inspector required ^%s: required^
+inspector default ^(default)^
+inspector place ^%s of %s in %s, which decides where it goes^
+inspector move up ^Move Up^
+inspector move down ^Move Down^
+inspector move left ^Move Left^
+inspector move right ^Move Right^
+inspector move earlier ^Move Earlier^
+inspector move later ^Move Later^
+inspector width in column ^As wide as the stack^
+inspector width in row ^Shares the room^
+inspector height of words ^Fits its words^
 inspector select first ^Select an element of a document Hudini reads first.^
 
 // The status bar
@@ -107,10 +139,12 @@ status missing strings ^%s strings show their table and index, since Depot doesn
 status uis part ^1 part of the .uis file Hudini can't represent.^
 status uis parts ^%s parts of the .uis file Hudini can't represent.^
 status untitled ^Images and strings are looked for beside the document once it's saved.^
-status size ^%s × %s.^
-status size tab ^%s × %s, showing the %s tab.^
-status size pane ^%s × %s, showing the %s pane.^
-status size tab pane ^%s × %s, showing the %s tab and the %s pane.^
+status size ^%s × %s^
+status tab ^Showing the %s tab.^
+status pane ^Showing the %s pane.^
+status tab pane ^Showing the %s tab and the %s pane.^
+status show line ^Show Line %s^
+status show line tip ^Show the text where the mistake is^
 
 // Choosing files
 choose document ^Open a Document^

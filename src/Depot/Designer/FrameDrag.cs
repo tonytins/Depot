@@ -21,8 +21,8 @@ public enum Handle
 /// <summary>How a drag on the canvas changes a frame: which handle it started on, and what moves.</summary>
 public static class FrameDrag
 {
-    /// <summary>How wide a handle is drawn, in the canvas's pixels.</summary>
-    public const float HandleSize = 7;
+    /// <summary>How wide a handle is drawn on screen, whatever the zoom.</summary>
+    public const float HandleSize = 8;
 
     /// <summary>Every handle, in the order they're drawn.</summary>
     public static IReadOnlyList<Handle> Handles { get; } =
@@ -49,14 +49,18 @@ public static class FrameDrag
     }
 
     /// <summary>The handle under a point among <paramref name="offered"/>, the ones an element has, or <see cref="Handle.None"/>. A point a little outside a handle still counts.</summary>
-    public static Handle HandleAt(FrameRect frame, float x, float y, IReadOnlyList<Handle> offered)
+    /// <param name="zoom">How large the canvas's pixels are drawn, since a handle is as large on screen at any zoom.</param>
+    public static Handle HandleAt(FrameRect frame, float x, float y, IReadOnlyList<Handle> offered, float zoom = 1)
     {
         ArgumentNullException.ThrowIfNull(offered);
-        const float Reach = (HandleSize / 2) + 2;
+        var reach = ((HandleSize / 2) + 2) / zoom;
+        // Inside something small, handles leave its middle free to drag it by.
+        if (frame.Contains(x, y))
+            reach = MathF.Min(reach, MathF.Min(frame.Width, frame.Height) / 4);
         foreach (var handle in offered)
         {
             var (centreX, centreY) = Centre(frame, handle);
-            if (MathF.Abs(x - centreX) <= Reach && MathF.Abs(y - centreY) <= Reach)
+            if (MathF.Abs(x - centreX) <= reach && MathF.Abs(y - centreY) <= reach)
                 return handle;
         }
 

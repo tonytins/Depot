@@ -1,10 +1,10 @@
 using Avalonia;
 using Avalonia.Controls;
-using Avalonia.Controls.Shapes;
+using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Interactivity;
 using Avalonia.Markup.Xaml;
 using Avalonia.Media;
-using Avalonia.Media.Immutable;
 using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using Avalonia.Styling;
@@ -17,6 +17,7 @@ using Depot.Interface;
 using Depot.Interface.Xml;
 using Depot.Logging;
 using Depot.Menus;
+using Depot.Parts;
 using Depot.Rendering;
 using TextMateSharp.Grammars;
 using Path = System.IO.Path;
@@ -24,18 +25,15 @@ using Path = System.IO.Path;
 namespace Depot;
 
 /// <summary>
-/// Depot's window, laid out as Roundhouse's is: the outline of a document's elements at the left, the canvas Hudini
-/// draws in the middle, which designs it, over tabs of the document's text and the log, and the inspector at the
-/// right. Every change, typed or designed, is a change to the text, so Undo takes any of them back.
+/// Depot's window: the outline of a document's elements at the left, the canvas Hudini draws in the middle, which
+/// designs it, over the document's text or the log, and at the right the inspector over the tray of things to add.
+/// Every change, typed or designed, is a change to the text, so Undo takes any of them back.
 /// </summary>
+/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, and MainWindow.Menus.cs the menus.</remarks>
 public sealed partial class MainWindow : Window
 {
     /// <summary>How long typing pauses before the canvas redraws.</summary>
     public static readonly TimeSpan RedrawDelay = TimeSpan.FromMilliseconds(200);
-
-    // GNOME's blue, so the selection reads over the amber accent and every look's surfaces. Immutable, since a
-    // mutable brush belongs to the thread that made it, and a static one is made wherever the class is first used.
-    private static readonly IBrush SelectionBrush = new ImmutableSolidColorBrush(Color.FromRgb(0x35, 0x84, 0xE4));
 
     private readonly TextEditor editor;
     private readonly TextEditor logView;
@@ -44,20 +42,35 @@ public sealed partial class MainWindow : Window
     private readonly NativeMenu nativeMenu = new();
     private readonly Button undoButton;
     private readonly Button redoButton;
-    private readonly Button addButton;
-    private readonly ComboBox lookPicker;
     private readonly Button appearanceButton;
     private HudiniAppearance? appearance;
     private readonly TextBlock status;
     private readonly Image canvas;
     private readonly Panel canvasHost;
-    private readonly Canvas selectionLayer;
+    private readonly CanvasOverlay overlay;
+    private readonly ScrollViewer canvasScroll;
+    private readonly Border backdropFill;
+    private readonly Control backdropGroup;
+    private readonly Button backdropButton;
+    private readonly Button zoomButton;
     private readonly TextBlock canvasMessage;
+    private readonly StackPanel crumbs;
+    private readonly ScrollViewer crumbScroll;
+    private readonly ToggleButton textToggle;
+    private readonly ToggleButton logToggle;
+    private readonly Grid centre;
+    private readonly TextBlock sizeText;
+    private readonly Button showLineButton;
+    private readonly AddTray tray;
+    private readonly Border hand;
+    private readonly PartPicture handPicture;
+    private readonly TextBlock handName;
+    private readonly LineMark lineMark;
     private readonly ListBox outline;
     private readonly TextBlock inspectorHint;
     private readonly InspectorPanel inspector;
     private readonly DispatcherTimer redraw;
-    private readonly string pictureFolder = Path.Combine(Path.GetTempPath(), $"depot-{Environment.ProcessId}");
+    private readonly string pictureFolder = Path.Combine(Path.GetTempPath(), $"depot-{Guid.NewGuid():N}");
     private readonly PreviewQueue? preview;
     private readonly IDisposable? renderOwner;
 
@@ -68,7 +81,10 @@ public sealed partial class MainWindow : Window
     private bool closingConfirmed;
     private UIDocument? design;
     private int[] outlineRows = [];
-    private Drag? drag;
+    private CanvasLook look = CanvasLook.Depot;
+    private GridLength paneHeight;
+    // The selection is following the text, or the text the selection, so neither sets the other off again.
+    private bool syncingText;
     private readonly PageScroll scroll = new();
     // The picture before, of the open document, so a draw's notes are logged when they appear, not at every redraw.
     private FrameMap? notedFrames;
@@ -96,13 +112,27 @@ public sealed partial class MainWindow : Window
         menuButton = this.Get<Button>("MenuButton");
         undoButton = this.Get<Button>("UndoButton");
         redoButton = this.Get<Button>("RedoButton");
-        addButton = this.Get<Button>("AddButton");
-        lookPicker = this.Get<ComboBox>("LookPicker");
         appearanceButton = this.Get<Button>("AppearanceButton");
         status = this.Get<TextBlock>("Status");
         canvas = this.Get<Image>("Canvas");
         canvasHost = this.Get<Panel>("CanvasHost");
-        selectionLayer = this.Get<Canvas>("SelectionLayer");
+        overlay = this.Get<CanvasOverlay>("OverCanvas");
+        canvasScroll = this.Get<ScrollViewer>("CanvasScroll");
+        backdropFill = this.Get<Border>("BackdropFill");
+        backdropGroup = this.Get<StackPanel>("BackdropGroup");
+        backdropButton = this.Get<Button>("BackdropButton");
+        zoomButton = this.Get<Button>("ZoomButton");
+        crumbs = this.Get<StackPanel>("Crumbs");
+        crumbScroll = this.Get<ScrollViewer>("CrumbScroll");
+        textToggle = this.Get<ToggleButton>("TextToggle");
+        logToggle = this.Get<ToggleButton>("LogToggle");
+        centre = this.Get<Grid>("Centre");
+        sizeText = this.Get<TextBlock>("SizeText");
+        showLineButton = this.Get<Button>("ShowLineButton");
+        tray = this.Get<AddTray>("Tray");
+        hand = this.Get<Border>("Hand");
+        handPicture = this.Get<PartPicture>("HandPicture");
+        handName = this.Get<TextBlock>("HandName");
         canvasMessage = this.Get<TextBlock>("CanvasMessage");
         outline = this.Get<ListBox>("Outline");
         inspectorHint = this.Get<TextBlock>("InspectorHint");
@@ -111,13 +141,9 @@ public sealed partial class MainWindow : Window
 
         this.Get<WindowTitleBar>("TitleBar").Attach(this, TitleBars.Merges());
 
-        lookPicker.ItemsSource = Enum.GetValues<CanvasLook>().Select(look => look.Title()).ToArray();
-        lookPicker.SelectedIndex = (int)CanvasLook.Depot;
-        lookPicker.SelectionChanged += (_, _) =>
-        {
-            RequestPicture();
-            RefreshMenus();
-        };
+        outline.ItemTemplate = OutlineRow.Template;
+        lineMark = new LineMark(() => this.TryFindResource("pressed", ActualThemeVariant, out var brush) ? brush as IBrush : null);
+        editor.TextArea.TextView.BackgroundRenderers.Add(lineMark);
 
         Menus = BuildMenus();
         NativeMenu.SetMenu(this, nativeMenu);
@@ -140,8 +166,12 @@ public sealed partial class MainWindow : Window
         menuButton.Click += (_, _) => ShowFlyout(Menus, menuButton, PlacementMode.BottomEdgeAlignedLeft);
         undoButton.Click += (_, _) => Undo();
         redoButton.Click += (_, _) => Redo();
-        addButton.Click += (_, _) => ShowFlyout(MenuNamed(Words.Get(TextKeys.MenuInsert)).Entries, addButton, PlacementMode.BottomEdgeAlignedLeft);
-        appearanceButton.Click += (_, _) => ShowFlyout(AppearanceEntries(), appearanceButton, PlacementMode.BottomEdgeAlignedRight);
+        appearanceButton.Click += (_, _) => ShowFlyout([.. AppearanceEntries(), new MenuSeparator(), .. LookEntries()], appearanceButton, PlacementMode.BottomEdgeAlignedRight);
+        zoomButton.Click += (_, _) => ShowFlyout(ZoomEntries(), zoomButton, PlacementMode.TopEdgeAlignedRight);
+        backdropButton.Click += (_, _) => ShowFlyout(BackdropEntries(), backdropButton, PlacementMode.TopEdgeAlignedRight);
+        textToggle.Click += (_, _) => Toggle(BottomPane.Text);
+        logToggle.Click += (_, _) => Toggle(BottomPane.Log);
+        showLineButton.Click += (_, _) => ShowMistake();
 
         redraw = new DispatcherTimer { Interval = RedrawDelay };
         redraw.Tick += (_, _) =>
@@ -177,7 +207,19 @@ public sealed partial class MainWindow : Window
         canvasHost.PointerPressed += OnCanvasPressed;
         canvasHost.PointerMoved += OnCanvasMoved;
         canvasHost.PointerReleased += OnCanvasReleased;
+        canvasHost.PointerCaptureLost += (_, _) => CancelDrag();
         canvasHost.KeyDown += OnCanvasKeyDown;
+        canvasScroll.SizeChanged += (_, _) => ShowZoom();
+        tray.Chosen += AddFromTray;
+        tray.Dragged += OnTrayDragged;
+        tray.Dropped += OnTrayDropped;
+        tray.Cancelled += OnTrayCancelled;
+        // Whatever has the keyboard, since a drag has the pointer.
+        AddHandler(KeyDownEvent, (_, e) => e.Handled = e.Key == Key.Escape && CancelDrag(), RoutingStrategies.Tunnel);
+        // However short the window is, the inspector keeps nearly half the side.
+        var side = this.Get<Grid>("Side");
+        side.SizeChanged += (_, e) => this.Get<Border>("TrayPane").MaxHeight = e.NewSize.Height * 0.55;
+        editor.TextArea.Caret.PositionChanged += (_, _) => SelectAtCaret();
         outline.SelectionChanged += (_, _) =>
         {
             if (!syncingOutline)
@@ -185,6 +227,7 @@ public sealed partial class MainWindow : Window
         };
         outline.KeyDown += OnCanvasKeyDown;
         inspector.Commit = CommitAttribute;
+        inspector.MovePlace = by => _ = by < 0 ? SendBackward() : BringForward();
 
         // The Log tab follows the log; depot-render's lines are logged on the thread that reads them.
         logView.Text = string.Join("\n", log.Buffer.Lines);
@@ -215,6 +258,7 @@ public sealed partial class MainWindow : Window
         };
         ShowTitle();
         ShowPanels();
+        ShowZoom();
     }
 
     /// <summary>The document open, if any.</summary>
@@ -229,8 +273,13 @@ public sealed partial class MainWindow : Window
     /// <summary>The look the canvas draws in.</summary>
     public CanvasLook Look
     {
-        get => (CanvasLook)Math.Max(0, lookPicker.SelectedIndex);
-        set => lookPicker.SelectedIndex = (int)value;
+        get => look;
+        set
+        {
+            look = value;
+            RequestPicture();
+            RefreshMenus();
+        }
     }
 
     /// <summary>The newest picture shown, and where Hudini placed what it shows.</summary>
@@ -415,6 +464,8 @@ public sealed partial class MainWindow : Window
         notedFrames = null;
         Map = null;
         canvas.Source = null;
+        sizeText.Text = null;
+        ShowZoom();
         ShowTitle();
         ShowEdited();
         ShowStatus(status, isProblem: false);
@@ -535,6 +586,7 @@ public sealed partial class MainWindow : Window
 
         ShowSelection();
         ShowPanels();
+        ShowSelectedLine();
     }
 
     /// <summary>
@@ -553,76 +605,6 @@ public sealed partial class MainWindow : Window
         // The last picture still says where everything that didn't change is, so edits can go on from it until the next.
         Map = Frames is { } frames && edited.IsEditable ? new DesignMap(edited, frames) : null;
         RedrawNow();
-    }
-
-    /// <summary>
-    /// Adds a control or part from the library, in or beside what's selected, selects it, and says why if Hudini
-    /// wouldn't read it.
-    /// </summary>
-    public bool Add(string element) => Edit(current => DesignEdits.Add(current, element, Selection));
-
-    /// <summary>
-    /// Moves the selection by whole pixels, as the arrow keys do. Something in a stack moves a place earlier or later
-    /// instead, by the arrows that run along the stack.
-    /// </summary>
-    public bool Nudge(int dx, int dy)
-    {
-        if (Selection is { } stacked && Design is { IsEditable: true } design && FrameEdit.Placement(design, stacked) == UIPlacement.InStack)
-        {
-            var isRow = design.Xml!.Children[design.Xml.Children[stacked].Parent].Name == "HStack";
-            var along = isRow ? dx : dy;
-            return along != 0 && (along > 0 ? BringForward() : SendBackward());
-        }
-
-        if (Selection is not { } element || Map?.BoundsOf(element) is not { } bounds || Design?.Xml is not { } xml
-            || !FrameEdit.IsMovable(Design, element))
-        {
-            return false;
-        }
-
-        return Edit(current => (FrameEdit.Apply(current, element, bounds, new FrameChange(dx, dy, 0, 0)), element));
-    }
-
-    /// <summary>Deletes the selection, with the comments above it, leaving nothing selected.</summary>
-    public bool DeleteSelection() =>
-        Selection is { } element && Edit(current => (current.RemoveElement(element), (int?)null));
-
-    /// <summary>Copies the selection just after it, set off down and right, and selects the copy.</summary>
-    public bool DuplicateSelection() =>
-        Selection is { } element && Edit(current => DesignEdits.Duplicate(current, element));
-
-    /// <summary>Moves the selected control or visual in front of the next one.</summary>
-    public bool BringForward() => Selection is { } element && Edit(current => DesignEdits.BringForward(current, element));
-
-    /// <summary>Moves the selected control or visual behind the one before it.</summary>
-    public bool SendBackward() => Selection is { } element && Edit(current => DesignEdits.SendBackward(current, element));
-
-    /// <summary>Moves the selection into the nearest thing beside it that can hold it, such as a stack.</summary>
-    public bool MoveIn() => Selection is { } element && Edit(current => DesignEdits.MoveIn(current, element, Map));
-
-    /// <summary>Moves the selection out of what it's in, to just after it.</summary>
-    public bool MoveOut() => Selection is { } element && Edit(current => DesignEdits.MoveOut(current, element, Map));
-
-    // Makes a designer edit, selecting what it says to, or says why Hudini wouldn't read the result.
-    private bool Edit(Func<UIDocument, (UIDocument Document, int Element)> edit) =>
-        Edit(current => { var (edited, element) = edit(current); return (edited, (int?)element); });
-
-    private bool Edit(Func<UIDocument, (UIDocument Document, int? Element)> edit)
-    {
-        if (Design is not { IsEditable: true } current)
-            return false;
-        try
-        {
-            var (edited, element) = edit(current);
-            Apply(edited);
-            Select(element);
-            return true;
-        }
-        catch (Exception exception) when (exception is UIScriptException or ArgumentException)
-        {
-            ShowStatus(Words.Get(TextKeys.StatusRefused, exception.Message), isProblem: true);
-            return false;
-        }
     }
 
     // Commits an inspector change to the selected element, or gives the reason it can't be made.
@@ -675,18 +657,7 @@ public sealed partial class MainWindow : Window
     {
         if (!await LetGoOfChangesAsync())
             return;
-        var files = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions
-        {
-            Title = Words.Get(TextKeys.ChooseDocument),
-            AllowMultiple = false,
-            FileTypeFilter =
-            [
-                new FilePickerFileType(Words.Get(TextKeys.FilesInterface)) { Patterns = ["*.uix", "*.uis"] },
-                new FilePickerFileType(Words.Get(TextKeys.FilesUix)) { Patterns = ["*.uix"] },
-                new FilePickerFileType(Words.Get(TextKeys.FilesUis)) { Patterns = ["*.uis"] },
-            ],
-        });
-        if (files is [var file] && file.TryGetLocalPath() is { } path)
+        if (await OpenDialog.AskAsync(this) is { } path)
             Open(path);
     }
 
@@ -794,9 +765,12 @@ public sealed partial class MainWindow : Window
             log.Hudini.Log(level, message);
         notedFrames = reply.Frames;
         Map = Design is { IsEditable: true } current ? new DesignMap(current, reply.Frames!) : null;
-        if (drag is null)
+        ShowZoom();
+        ShowBackdrop();
+        sizeText.Text = Words.Get(TextKeys.StatusSize, $"{reply.Frames!.Width:0}", $"{reply.Frames.Height:0}");
+        if (drag is null && carried is null)
         {
-            ShowStatus(Describe(reply.Frames!, document), isProblem: false);
+            ShowStatus(Describe(reply.Frames, document), isProblem: false);
             ShowSelection();
         }
 
@@ -816,7 +790,7 @@ public sealed partial class MainWindow : Window
         ShowStatus(message, isProblem: true);
     }
 
-    /// <summary>What the status bar says about a picture: anything Hudini left out or couldn't find.</summary>
+    /// <summary>What the status bar says about a picture: anything Hudini left out or couldn't find, or else the tab and pane shown.</summary>
     public static string Describe(FrameMap frames, DocumentFile? document)
     {
         ArgumentNullException.ThrowIfNull(frames);
@@ -836,13 +810,12 @@ public sealed partial class MainWindow : Window
             notes.Add(frames.Notes.Count == 1 ? Words.Get(TextKeys.StatusUisPart) : Words.Get(TextKeys.StatusUisParts, frames.Notes.Count));
         if (notes.Count > 0)
             return string.Join(" ", notes);
-        string width = $"{frames.Width:0}", height = $"{frames.Height:0}";
         return (frames.Tab, frames.Pane) switch
         {
-            ({ } tab, { } pane) => Words.Get(TextKeys.StatusSizeTabPane, width, height, tab, pane),
-            ({ } tab, null) => Words.Get(TextKeys.StatusSizeTab, width, height, tab),
-            (null, { } pane) => Words.Get(TextKeys.StatusSizePane, width, height, pane),
-            _ => Words.Get(TextKeys.StatusSize, width, height),
+            ({ } tab, { } pane) => Words.Get(TextKeys.StatusTabPane, tab, pane),
+            ({ } tab, null) => Words.Get(TextKeys.StatusTab, tab),
+            (null, { } pane) => Words.Get(TextKeys.StatusPane, pane),
+            _ => "",
         };
     }
 
@@ -858,7 +831,7 @@ public sealed partial class MainWindow : Window
             Selection = null;
 
         var editable = current is { IsEditable: true };
-        addButton.IsEnabled = editable;
+        tray.IsEnabled = editable;
         undoButton.IsEnabled = editor.CanUndo && document is { IsReadOnly: false };
         redoButton.IsEnabled = editor.CanRedo && document is { IsReadOnly: false };
 
@@ -867,11 +840,11 @@ public sealed partial class MainWindow : Window
         {
             outlineRows = xml is null ? [] : [.. Enumerable.Range(0, xml.Children.Count)];
             // New rows take the keyboard away from the old ones, so they're only made when the rows say something else.
-            string[] labels = xml is null ? [] : [.. xml.Children.Select(OutlineLabel)];
+            OutlineRow[] rows = xml is null ? [] : [.. outlineRows.Select(row => OutlineRow.For(xml, row))];
             var hadKeyboard = outline.IsKeyboardFocusWithin;
-            var isChanged = outline.ItemsSource is not string[] shown || !shown.SequenceEqual(labels);
+            var isChanged = outline.ItemsSource is not OutlineRow[] shown || !shown.SequenceEqual(rows);
             if (isChanged)
-                outline.ItemsSource = labels;
+                outline.ItemsSource = rows;
             outline.SelectedIndex = Selection is { } row ? Array.IndexOf(outlineRows, row) : -1;
             if (isChanged && hadKeyboard)
                 Dispatcher.UIThread.Post(FocusOutline, DispatcherPriority.Loaded);
@@ -887,8 +860,138 @@ public sealed partial class MainWindow : Window
             : Selection is null ? Words.Get(TextKeys.HintSelect)
             : "";
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
-        inspector.Show(xml, editable ? Selection : null);
+        inspector.Show(xml, editable ? Selection : null, appearance);
+        ShowCrumbs(xml);
+        ShowBackdrop();
+        ShowMistakeButton();
+        lineMark.Line = Selection is { } marked ? xml?.Children[marked].Line : null;
+        editor.TextArea.TextView.InvalidateLayer(lineMark.Layer);
         RefreshMenus();
+    }
+
+    // What the selection is in, from the outermost to itself. The window holds everything, though the text has it beside
+    // the rest rather than around it, so it comes first.
+    private void ShowCrumbs(FlatXmlDocument? xml)
+    {
+        List<int> path = [];
+        for (var at = Selection ?? UIDocument.Root; at != UIDocument.Root && xml is not null; at = xml.Children[at].Parent)
+            path.Insert(0, at);
+        if (path.Count > 0 && RootOf(xml!) is { } root && path[0] != root && FrameEdit.Placement(Design!, path[^1]) is not null)
+            path.Insert(0, root);
+
+        crumbs.Children.Clear();
+        foreach (var element in path)
+        {
+            if (crumbs.Children.Count > 0)
+                crumbs.Children.Add(new TextBlock { Text = "›", Classes = { "secondary", "caption" }, VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center });
+            Button crumb = new() { Content = AppMenu.Words(xml!.Children[element]["name"] ?? xml.Children[element].Name), Classes = { "crumb" } };
+            crumb.Classes.Set("current", element == path[^1]);
+            crumb.Click += (_, _) =>
+            {
+                canvasHost.Focus();
+                Select(element);
+            };
+            crumbs.Children.Add(crumb);
+        }
+
+        Dispatcher.UIThread.Post(crumbScroll.ScrollToEnd, DispatcherPriority.Loaded);
+    }
+
+    private static int? RootOf(FlatXmlDocument xml)
+    {
+        for (var index = 0; index < xml.Children.Count; index++)
+        {
+            if (UIScriptSchema.Roots.Contains(xml.Children[index].Name))
+                return index;
+        }
+
+        return null;
+    }
+
+    /// <summary>What's under the canvas: the text, the log, or nothing, which leaves the canvas all the room.</summary>
+    public BottomPane ShownPane { get; private set; } = BottomPane.Text;
+
+    /// <summary>Shows a pane under the canvas in place of the one there, or puts it away if it's the one there.</summary>
+    public void Toggle(BottomPane pane)
+    {
+        var wasShown = ShownPane != BottomPane.None;
+        ShownPane = ShownPane == pane ? BottomPane.None : pane;
+        var isShown = ShownPane != BottomPane.None;
+        var (splitter, row) = (centre.RowDefinitions[2], centre.RowDefinitions[3]);
+        if (wasShown && !isShown)
+        {
+            paneHeight = row.Height;
+            (splitter.Height, row.Height) = (new GridLength(0), new GridLength(0));
+        }
+        else if (!wasShown && isShown)
+        {
+            (splitter.Height, row.Height) = (new GridLength(1), paneHeight);
+        }
+
+        this.Get<GridSplitter>("PaneSplitter").IsVisible = isShown;
+        this.Get<Panel>("PaneHolder").IsVisible = isShown;
+        editor.IsVisible = ShownPane == BottomPane.Text;
+        logView.IsVisible = ShownPane == BottomPane.Log;
+        textToggle.IsChecked = ShownPane == BottomPane.Text;
+        logToggle.IsChecked = ShownPane == BottomPane.Log;
+        ShowMistakeButton();
+        ShowSelectedLine();
+        RefreshMenus();
+    }
+
+    // A mistake can only be fixed in the text, so while the text is put away there's a way to it.
+    private void ShowMistakeButton()
+    {
+        var line = Design?.Problem?.Line;
+        showLineButton.IsVisible = line is not null && ShownPane != BottomPane.Text;
+        if (line is { } number)
+            showLineButton.Content = Words.Get(TextKeys.StatusShowLine, number);
+    }
+
+    private void ShowMistake()
+    {
+        if (Design?.Problem?.Line is not { } line)
+            return;
+        if (ShownPane != BottomPane.Text)
+            Toggle(BottomPane.Text);
+        editor.TextArea.Caret.Line = Math.Clamp(line, 1, editor.Document.LineCount);
+        editor.TextArea.Caret.Column = 1;
+        editor.ScrollTo(line, 1);
+        editor.TextArea.Focus();
+    }
+
+    // Brings the selected element's line into view in the text, unless it was the text that selected it.
+    private void ShowSelectedLine()
+    {
+        if (!syncingText && ShownPane == BottomPane.Text && lineMark.Line is { } line && line <= editor.Document.LineCount)
+            editor.ScrollTo(line, 1);
+    }
+
+    // Moving through the text selects what's there. Typing doesn't, since the text comes and goes as a document then.
+    private void SelectAtCaret()
+    {
+        if (loading || syncingText || !editor.TextArea.IsKeyboardFocusWithin || editor.Document.IsInUpdate || Design is not { IsEditable: true, Xml: { } xml })
+            return;
+        var offset = editor.CaretOffset;
+        int? at = null;
+        for (var index = 0; index < xml.Children.Count; index++)
+        {
+            // What's in something comes after it, so the last that holds the caret is the innermost.
+            if (xml.Children[index].Source is { } source && offset >= source.Span.Start && offset <= source.Span.End)
+                at = index;
+        }
+
+        if (at is null || at == Selection)
+            return;
+        syncingText = true;
+        try
+        {
+            Select(at);
+        }
+        finally
+        {
+            syncingText = false;
+        }
     }
 
     // Gives the keyboard to the selected row, once it's been made.
@@ -898,263 +1001,6 @@ public sealed partial class MainWindow : Window
             row.Focus();
         else
             outline.Focus();
-    }
-
-    /// <summary>An element as the outline lists it: its kind, and its name.</summary>
-    private static string OutlineLabel(FlatXmlElement element) =>
-        (element.Depth > 0 ? new string(' ', element.Depth * 2) : "") + (element["name"] is { } name ? $"{element.Name}  {name}" : element.Name);
-
-    private IReadOnlyList<Handle> HandlesOf(int element) =>
-        Design is { IsEditable: true } design ? FrameEdit.HandlesFor(design, element) : [];
-
-    /// <summary>Outlines the selection on its own layer over the canvas, with handles on what can be resized.</summary>
-    private void ShowSelection() => ShowSelection(Selection is { } element ? Map?.BoundsOf(element) : null);
-
-    private void ShowSelection(FrameRect? bounds)
-    {
-        selectionLayer.Children.Clear();
-        if (canvas.Source is { } image)
-            (selectionLayer.Width, selectionLayer.Height) = (image.Size.Width, image.Size.Height);
-        if (Selection is not { } element || bounds is null)
-            return;
-
-        Rectangle box = new() { Width = bounds.Width + 1, Height = bounds.Height + 1, Stroke = SelectionBrush, StrokeThickness = 1 };
-        Avalonia.Controls.Canvas.SetLeft(box, bounds.X - 0.5);
-        Avalonia.Controls.Canvas.SetTop(box, bounds.Y - 0.5);
-        selectionLayer.Children.Add(box);
-
-        foreach (var handle in HandlesOf(element))
-        {
-            var (x, y) = FrameDrag.Centre(bounds, handle);
-            Rectangle grip = new() { Width = FrameDrag.HandleSize, Height = FrameDrag.HandleSize, Fill = Brushes.White, Stroke = SelectionBrush, StrokeThickness = 1 };
-            Avalonia.Controls.Canvas.SetLeft(grip, x - (FrameDrag.HandleSize / 2));
-            Avalonia.Controls.Canvas.SetTop(grip, y - (FrameDrag.HandleSize / 2));
-            selectionLayer.Children.Add(grip);
-        }
-    }
-
-    /// <summary>A drag on the canvas: what it moves, from where, and the document it would make so far.</summary>
-    private sealed class Drag(int element, Handle handle, Point start, FrameRect bounds, UIDocument from)
-    {
-        public int Element { get; } = element;
-        public Handle Handle { get; } = handle;
-        public Point Start { get; } = start;
-        public FrameRect Bounds { get; } = bounds;
-        public UIDocument From { get; } = from;
-        public FrameChange Change { get; set; }
-        public UIDocument? Pending { get; set; }
-    }
-
-    /// <summary>Presses on the canvas at a point in its pixels, as a click does; for the pointer and for tests.</summary>
-    public void PressCanvas(Point point)
-    {
-        if (Map is null || Design is not { IsEditable: true } current)
-            return;
-
-        // A handle of what's selected wins over whatever is under it; otherwise the press selects what's there.
-        var handle = Handle.None;
-        var element = Selection is { } selected && Map.BoundsOf(selected) is { } bounds
-            && (handle = FrameDrag.HandleAt(bounds, (float)point.X, (float)point.Y, HandlesOf(selected))) != Handle.None
-                ? selected
-                : Map.ElementAt((float)point.X, (float)point.Y);
-        Select(element);
-
-        // A handle resizes what has one; dragging anywhere else moves only a control or visual.
-        if (element is { } index && Map.BoundsOf(index) is { } from
-            && (handle != Handle.None || FrameEdit.IsMovable(current, index)))
-        {
-            drag = new Drag(index, handle, point, from, current);
-        }
-    }
-
-    /// <summary>Drags what was pressed to a point; the outline follows now, Hudini's picture as soon as it's drawn.</summary>
-    public void DragCanvas(Point point)
-    {
-        if (drag is null)
-            return;
-
-        // Whole pixels, as documents are written.
-        var change = FrameDrag.Change(drag.Bounds, drag.Handle,
-            (float)Math.Round(point.X - drag.Start.X), (float)Math.Round(point.Y - drag.Start.Y));
-        if (change == drag.Change)
-            return;
-        drag.Change = change;
-
-        try
-        {
-            drag.Pending = change.IsEmpty ? null : FrameEdit.Apply(drag.From, drag.Element, drag.Bounds, change);
-            ShowSelection(change.ApplyTo(drag.Bounds));
-            RequestPicture((drag.Pending ?? drag.From).Text);
-        }
-        catch (UIScriptException exception)
-        {
-            ShowStatus(Words.Get(TextKeys.StatusRefused, exception.Message), isProblem: true);
-        }
-    }
-
-    /// <summary>Lets go of a drag: the text changes once, so one Undo takes the whole drag back.</summary>
-    public void ReleaseCanvas()
-    {
-        if (drag is null)
-            return;
-        var pending = drag.Pending;
-        drag = null;
-        if (pending is not null)
-            Apply(pending);
-        else
-            ShowSelection();
-    }
-
-    private void OnCanvasPressed(object? sender, PointerPressedEventArgs e)
-    {
-        if (!e.GetCurrentPoint(canvasHost).Properties.IsLeftButtonPressed)
-            return;
-        canvasHost.Focus();
-        PressCanvas(e.GetPosition(canvas));
-        if (drag is not null)
-            e.Pointer.Capture(canvasHost);
-        e.Handled = true;
-    }
-
-    private void OnCanvasMoved(object? sender, PointerEventArgs e)
-    {
-        if (drag is not null)
-            DragCanvas(e.GetPosition(canvas));
-    }
-
-    private void OnCanvasReleased(object? sender, PointerReleasedEventArgs e)
-    {
-        if (drag is null)
-            return;
-        e.Pointer.Capture(null);
-        ReleaseCanvas();
-    }
-
-    // The designer's keys, while the canvas or outline has the keyboard, so they still edit text in the editor.
-    private void OnCanvasKeyDown(object? sender, KeyEventArgs e)
-    {
-        var command = e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta);
-        var shift = e.KeyModifiers.HasFlag(KeyModifiers.Shift);
-        var step = shift ? DesignEdits.Step : 1;
-        Action? action = (e.Key, command, shift) switch
-        {
-            (Key.Z, true, false) => Undo,
-            (Key.Z, true, true) or (Key.Y, true, _) => Redo,
-            (Key.Delete or Key.Back, false, _) => () => DeleteSelection(),
-            (Key.D, true, _) => () => DuplicateSelection(),
-            (Key.OemCloseBrackets, true, false) => () => BringForward(),
-            (Key.OemOpenBrackets, true, false) => () => SendBackward(),
-            (Key.OemCloseBrackets, true, true) => () => MoveIn(),
-            (Key.OemOpenBrackets, true, true) => () => MoveOut(),
-            (Key.Left, false, _) when sender == canvasHost => () => Nudge(-step, 0),
-            (Key.Right, false, _) when sender == canvasHost => () => Nudge(step, 0),
-            (Key.Up, false, _) when sender == canvasHost => () => Nudge(0, -step),
-            (Key.Down, false, _) when sender == canvasHost => () => Nudge(0, step),
-            _ => null,
-        };
-        if (action is null)
-            return;
-        action();
-        e.Handled = true;
-    }
-
-    /// <summary>Depot's menus, shown in the desktop's global menu bar where it has one, and behind ☰ where it doesn't.</summary>
-    public IReadOnlyList<AppMenuGroup> Menus { get; }
-
-    /// <summary>Where Hudini's guide to UIScript is, which Help opens.</summary>
-    public static readonly Uri GuideAddress = new("https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md");
-
-    private AppMenuGroup MenuNamed(string title) => Menus.Single(group => group.Title == title);
-
-    private List<MenuEntry> AppearanceEntries() =>
-    [
-        new MenuCommand(Words.Get(TextKeys.ItemChooseAppearance), () => _ = ChooseAppearanceAsync()),
-        new MenuCommand(Words.Get(TextKeys.ItemNoAppearance), () => UseAppearance(null), IsEnabled: () => AppearancePath is not null),
-    ];
-
-    private List<AppMenuGroup> BuildMenus()
-    {
-        bool Writable() => document is { IsReadOnly: false };
-        bool Editable() => Design is { IsEditable: true };
-        // Menus are filled as the text changes, before a selection the text no longer has is let go of.
-        bool Selected() => Editable() && Selection < Design!.Xml!.Children.Count;
-        bool HasHolder() => Selected() && DesignEdits.HolderBeside(Design!, Selection!.Value) is not null;
-        bool IsHeld() => Selected() && DesignEdits.CanMoveOut(Design!, Selection!.Value);
-        KeyGesture Ctrl(Key key, KeyModifiers more = KeyModifiers.None) => new(key, KeyModifiers.Control | more);
-
-        return
-        [
-            new(Words.Get(TextKeys.MenuFile),
-            [
-                new MenuCommand(Words.Get(TextKeys.ItemNewWindow), () => _ = NewAsync(BlankDocument.Window), Ctrl(Key.N)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => _ = NewAsync(BlankDocument.Panel), Ctrl(Key.N, KeyModifiers.Shift)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => _ = NewAsync(BlankDocument.Drawer)),
-                new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => _ = NewAsync(BlankDocument.Shell)),
-                new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
-                new MenuSeparator(),
-                new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
-                new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),
-                new MenuSeparator(),
-                new MenuCommand(Words.Get(TextKeys.ItemCloseWindow), Close, Ctrl(Key.W)),
-                new MenuCommand(Words.Get(TextKeys.ItemQuit), Close, Ctrl(Key.Q)),
-            ]),
-            new(Words.Get(TextKeys.MenuEdit),
-            [
-                new MenuCommand(Words.Get(TextKeys.ItemUndo), Undo, Ctrl(Key.Z), () => Writable() && editor.CanUndo),
-                new MenuCommand(Words.Get(TextKeys.ItemRedo), Redo, Ctrl(Key.Z, KeyModifiers.Shift), () => Writable() && editor.CanRedo),
-                new MenuSeparator(),
-                new MenuCommand(Words.Get(TextKeys.ItemDuplicate), () => DuplicateSelection(), Ctrl(Key.D), Selected),
-                new MenuCommand(Words.Get(TextKeys.ItemDelete), () => DeleteSelection(), new KeyGesture(Key.Delete), Selected),
-            ]),
-            new(Words.Get(TextKeys.MenuInsert),
-            [
-                .. DesignEdits.Library.Select(control => new MenuCommand(control.Element, () => Add(control.Element), IsEnabled: Editable)),
-                new MenuSeparator(),
-                .. DesignEdits.Layout.Select(item => new MenuCommand(item.Element, () => Add(item.Element), IsEnabled: Editable)),
-                new MenuSeparator(),
-                .. DesignEdits.Parts.Select(part => new MenuCommand(part.Title, () => Add(part.Element), IsEnabled: Editable)),
-            ]),
-            new(Words.Get(TextKeys.MenuArrange),
-            [
-                new MenuCommand(Words.Get(TextKeys.ItemBringForward), () => BringForward(), Ctrl(Key.OemCloseBrackets), Selected),
-                new MenuCommand(Words.Get(TextKeys.ItemSendBackward), () => SendBackward(), Ctrl(Key.OemOpenBrackets), Selected),
-                new MenuSeparator(),
-                new MenuCommand(Words.Get(TextKeys.ItemMoveIn), () => MoveIn(), Ctrl(Key.OemCloseBrackets, KeyModifiers.Shift), HasHolder),
-                new MenuCommand(Words.Get(TextKeys.ItemMoveOut), () => MoveOut(), Ctrl(Key.OemOpenBrackets, KeyModifiers.Shift), IsHeld),
-            ]),
-            new(Words.Get(TextKeys.MenuView),
-            [
-                new AppMenuGroup(Words.Get(TextKeys.ItemLook), [.. Enum.GetValues<CanvasLook>().Select(look =>
-                    new MenuCommand(look.Title(), () => Look = look, IsChecked: () => Look == look))]),
-                new AppMenuGroup(Words.Get(TextKeys.ItemAppearance), AppearanceEntries()),
-            ]),
-            new(Words.Get(TextKeys.MenuHelp),
-            [
-                new MenuCommand(Words.Get(TextKeys.ItemGuide), () => _ = OpenGuideAsync()),
-            ]),
-        ];
-    }
-
-    /// <summary>Shows menu entries as they are now, under <paramref name="target"/>.</summary>
-    private static void ShowFlyout(IEnumerable<MenuEntry> entries, Control target, PlacementMode placement)
-    {
-        var flyout = AppMenu.Flyout(entries);
-        flyout.Placement = placement;
-        flyout.ShowAt(target);
-    }
-
-    // The global menu bar holds a copy of the menus, so it's filled again whenever what's enabled or checked changes.
-    // Menus is null only while the constructor builds it.
-    private void RefreshMenus()
-    {
-        if (Menus is not null)
-            AppMenu.Fill(nativeMenu, Menus);
-    }
-
-    private async Task OpenGuideAsync()
-    {
-        if (!await Launcher.LaunchUriAsync(GuideAddress))
-            ShowStatus(Words.Get(TextKeys.StatusGuideFailed, GuideAddress), isProblem: true);
     }
 
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -1193,4 +1039,17 @@ public sealed partial class MainWindow : Window
         : Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, document.Name);
 
     private ThemeName HighlightTheme() => ActualThemeVariant == ThemeVariant.Dark ? ThemeName.DarkPlus : ThemeName.LightPlus;
+}
+
+/// <summary>What can be under the canvas.</summary>
+public enum BottomPane
+{
+    /// <summary>Nothing: the canvas has the room.</summary>
+    None,
+
+    /// <summary>The document's text.</summary>
+    Text,
+
+    /// <summary>What Hudini and <c>depot-render</c> said.</summary>
+    Log,
 }

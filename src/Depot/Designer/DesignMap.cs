@@ -63,11 +63,12 @@ public sealed class DesignMap
     /// The element at a point on the canvas: the frontmost control or visual there, or the window anywhere
     /// else on it, its bar included. <see langword="null"/> off the picture.
     /// </summary>
-    public int? ElementAt(float x, float y)
+    /// <param name="skip">What to look through, such as what's being dragged.</param>
+    public int? ElementAt(float x, float y, Func<int, bool>? skip = null)
     {
         for (var index = drawn.Count - 1; index >= 0; index--)
         {
-            if (drawn[index].Shown.Contains(x, y))
+            if (drawn[index].Shown.Contains(x, y) && skip?.Invoke(drawn[index].Element) != true)
                 return drawn[index].Element;
         }
 

@@ -19,6 +19,7 @@ public sealed class LookTests
     [
         "text", "secondaryText", "disabledText", "highlightedText", "accent", "panel", "inputBackground", "border",
         "selection", "headerBar", "canvasBackground", "errorText", "hover", "pressed",
+        "tile", "tileHover", "partOutline",
     ];
 
     private static readonly string[] TypeRoles = ["captionSize", "bodySize", "titleSize", "largeTitleSize"];
@@ -60,6 +61,17 @@ public sealed class LookTests
             // The accent marks focus and selection, a part of the interface.
             AssertContrast("accent", surface, Role("accent", palette), behind, 3);
         }
+
+        // A tile has its name on it, and a picture whose outline is what tells it from the tile.
+        foreach (var surface in new[] { "tile", "tileHover" })
+        {
+            var tile = Role(surface, palette);
+            AssertContrast("text", surface, Role("text", palette), tile, 4.5);
+            AssertContrast("partOutline", surface, Role("partOutline", palette), tile, 3);
+        }
+
+        // Its note is secondary until the pointer's over it.
+        AssertContrast("secondaryText", "tile", Over(Role("secondaryText", palette), Role("tile", palette)), Role("tile", palette), 4.5);
 
         var selection = Role("selection", palette);
         AssertContrast("text", "selection", Role("text", palette), selection, 4.5);

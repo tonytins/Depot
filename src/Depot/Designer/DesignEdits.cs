@@ -20,6 +20,9 @@ public static class DesignEdits
     /// <summary>How far a new or duplicated control is set off from one already in its place.</summary>
     public const int Step = 8;
 
+    /// <summary>How far an arrow key moves something with Shift held.</summary>
+    public const int BigNudge = 10;
+
     /// <summary>The size a new picture is drawn at.</summary>
     private const int PictureSize = 64;
 
@@ -104,15 +107,95 @@ public static class DesignEdits
                 return AddBoxAround(document, stack);
         }
 
-        var control = LibraryItem(element) ?? throw new ArgumentException($"The library has no <{element}>.", nameof(element));
         var (parent, index) = PlaceFor(document, element, selected);
-        if (element == "Button" && parent != UIDocument.Root && document.Xml.Children[parent].Name == "Grid")
+        return AddIn(document, element, parent, index, null);
+    }
+
+    /// <summary>
+    /// Adds one of the <see cref="Library"/> or the <see cref="Layout"/>, or a picture, where it was dropped: at a place
+    /// in a stack or a grid, around a stack for a box, or with its top left at a point.
+    /// </summary>
+    /// <param name="selected">What's selected, whose tab, pane, or form something dropped at a point goes in.</param>
+    /// <exception cref="ArgumentException">The library has no such element.</exception>
+    /// <exception cref="UIScriptException">Hudini wouldn't read the result, such as a grid with no cell left.</exception>
+    public static (UIDocument Document, int Element) AddAt(UIDocument document, string element, DropPlace place, DesignMap map, int? selected)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(place);
+        ArgumentNullException.ThrowIfNull(map);
+        var xml = document.Xml ?? throw new InvalidOperationException("Only a document Hudini reads can be edited.");
+        if (place.Kind == DropKind.Around)
+            return AddBoxAround(document, place.Parent);
+
+        int parent, index;
+        (int X, int Y)? at = null;
+        if (place.Kind == DropKind.Among)
+        {
+            var siblings = xml.ChildrenOf(place.Parent);
+            (parent, index) = (place.Parent, place.Index < siblings.Length ? siblings[place.Index] : xml.End(place.Parent));
+        }
+        else
+        {
+            (parent, index) = place.Parent != UIDocument.Root ? (place.Parent, xml.End(place.Parent)) : FreePlaceFor(document, element, selected);
+            var (left, top) = parent != UIDocument.Root && NearestPage(document, parent) is { } page
+                ? PageOrigin(document, page, map) : (map.Content.X, map.Content.Y);
+            at = ((int)MathF.Round(place.Line.X - left), (int)MathF.Round(place.Line.Y - top));
+        }
+
+        if (element != "Visual")
+            return AddIn(document, element, parent, index, at);
+
+        // Its image goes in first, which moves everything after it along.
+        var (withImage, name, after) = AddImage(document);
+        return InsertPicture(withImage, name, parent >= after ? parent + 1 : parent, index >= after ? index + 1 : index, at);
+    }
+
+    /// <summary>The size something from the library starts at, for showing where it would go.</summary>
+    public static (int Width, int Height) SizeOf(string element) =>
+        LibraryItem(element) is { } item ? (item.Width, item.Height) : (PictureSize, PictureSize);
+
+    /// <summary>
+    /// Moves an element to a place in a stack or a grid, its own or another, and gives up what it said about its place
+    /// that the stack or grid now decides.
+    /// </summary>
+    /// <returns>The document as it was, when that's where the element is.</returns>
+    /// <exception cref="UIScriptException">Hudini wouldn't read the result, such as a grid with no cell left.</exception>
+    public static (UIDocument Document, int Element) MoveTo(UIDocument document, int element, DropPlace place, DesignMap? map)
+    {
+        ArgumentNullException.ThrowIfNull(place);
+        var moved = Child(document, element);
+        var index = element;
+        var to = place.Index;
+        if (moved.Parent == place.Parent)
+        {
+            var now = Array.IndexOf(document.Xml!.ChildrenOf(place.Parent), element);
+            // The places just before and just after it are both where it is.
+            to = to > now ? to - 1 : to;
+        }
+        else
+        {
+            (document, index) = document.MoveInto(element, place.Parent, PlaceIn(document, element, place.Parent, map));
+        }
+
+        var parent = document.Xml!.Children[index].Parent;
+        var siblings = document.Xml.ChildrenOf(parent);
+        if (to >= siblings.Length || siblings[to] == index)
+            return (document, index);
+        var placed = document.MoveElement(index, siblings[to]);
+        return (placed, placed.Xml!.ChildrenOf(parent)[to]);
+    }
+
+    private static (UIDocument, int) AddIn(UIDocument document, string element, int parent, int index, (int X, int Y)? at)
+    {
+        var control = LibraryItem(element) ?? throw new ArgumentException($"The library has no <{element}>.", nameof(element));
+        if (element == "Button" && parent != UIDocument.Root && document.Xml!.Children[parent].Name == "Grid")
             return AddToGrid(document, parent, index);
 
         List<KeyValuePair<string, string>> attributes =
         [
             new("name", UniqueName(document, char.ToLowerInvariant(element[0]) + element[1..])),
-            .. element == "Form" ? [] : NewFrame(document, parent, element, control.Width, control.Height),
+            .. element == "Form" ? [] : NewFrame(document, parent, element, control.Width, control.Height, at),
         ];
         if (control.Text is { } text)
             attributes.Add(new("text", text));
@@ -168,11 +251,24 @@ public static class DesignEdits
         return (UIDocument.Root, xml.Children.Count);
     }
 
+    // What something dropped at a point goes in: the tab, pane, or form around what's selected, or the document.
+    private static (int Parent, int Index) FreePlaceFor(UIDocument document, string element, int? selected)
+    {
+        var (parent, index) = PlaceFor(document, element, selected);
+        while (parent != UIDocument.Root && UIScriptSchema.PlacementInside(document.Xml!, parent) != UIPlacement.Free)
+        {
+            var around = document.Xml!.Children[parent].Parent;
+            (parent, index) = PlaceFor(document, element, around == UIDocument.Root ? null : around);
+        }
+
+        return (parent, index);
+    }
+
     /// <summary>
     /// The place and size of something new in <paramref name="parent"/>, as much of it as is its own to say. In a column
     /// it's left as wide as the column, and words are left as tall as they come to.
     /// </summary>
-    private static List<KeyValuePair<string, string>> NewFrame(UIDocument document, int parent, string element, int width, int height)
+    private static List<KeyValuePair<string, string>> NewFrame(UIDocument document, int parent, string element, int width, int height, (int X, int Y)? at)
     {
         var placement = UIScriptSchema.PlacementInside(document.Xml!, parent);
         var isStack = FrameEdit.IsStack(element);
@@ -189,7 +285,7 @@ public static class DesignEdits
                     frame.Add(new("height", Number(height)));
                 return frame;
             default:
-                var (x, y) = FreePlace(document, Centred(document, parent, width, height));
+                var (x, y) = at ?? FreePlace(document, Centred(document, parent, width, height));
                 frame.AddRange([new("x", Number(x)), new("y", Number(y)), new("width", Number(width))]);
                 if (!isStack)
                     frame.Add(new("height", Number(height)));
@@ -385,6 +481,25 @@ public static class DesignEdits
         return origin;
     }
 
+    // Where places on a page are measured from, on the canvas, from anything on it that says its own plainly, since the
+    // page may be scrolled. An empty page isn't.
+    private static (float X, float Y) PageOrigin(UIDocument document, int page, DesignMap map)
+    {
+        var xml = document.Xml!;
+        for (var at = page + 1; at < xml.End(page); at++)
+        {
+            var child = xml.Children[at];
+            if (FrameEdit.IsMovable(document, at) && map.BoundsOf(at) is { } drawn
+                && FrameEdit.Number(child["x"]) is { } x && FrameEdit.Number(child["y"]) is { } y
+                && !child.Attributes.Any(each => each.Key.StartsWith("edgeOffset", StringComparison.Ordinal) || each.Key.StartsWith("centerOffset", StringComparison.Ordinal)))
+            {
+                return (drawn.X - x, drawn.Y - y);
+            }
+        }
+
+        return map.BoundsOf(page) is { } room ? (room.X, room.Y) : (map.Content.X, map.Content.Y);
+    }
+
     private static int? OutermostStack(UIDocument document, int element)
     {
         int? outermost = null;
@@ -487,6 +602,18 @@ public static class DesignEdits
     /// </summary>
     private static (UIDocument, int) AddPicture(UIDocument document, int? selected)
     {
+        var (withImage, name, after) = AddImage(document);
+        var (parent, index) = PlaceFor(withImage, "Visual", selected >= after ? selected + 1 : selected);
+        return InsertPicture(withImage, name, parent, index, null);
+    }
+
+    private static (UIDocument, int) InsertPicture(UIDocument document, string name, int parent, int index, (int X, int Y)? at) =>
+        Insert(document, index, "Visual",
+            [new("name", name), new("image", name), .. NewFrame(document, parent, "Visual", PictureSize, PictureSize, at)], parent);
+
+    // Gives the image's name, which is free for the picture too, and its index, which moved what was there along.
+    private static (UIDocument Document, string Name, int Image) AddImage(UIDocument document)
+    {
         var xml = document.Xml!;
         var name = UniqueName(document, "picture");
         var after = 0;
@@ -496,10 +623,7 @@ public static class DesignEdits
                 after = xml.End(child);
         }
 
-        var withImage = document.InsertElement(after, "Image", [new("name", name), new("path", "picture.png")]);
-        var (parent, index) = PlaceFor(withImage, "Visual", selected >= after ? selected + 1 : selected);
-        return Insert(withImage, index, "Visual",
-            [new("name", name), new("image", name), .. NewFrame(withImage, parent, "Visual", PictureSize, PictureSize)], parent);
+        return (document.InsertElement(after, "Image", [new("name", name), new("path", "picture.png")]), name, after);
     }
 
     // The top left that centres a size in what holds it: the window, or the room of the page it's on.

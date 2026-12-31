@@ -100,7 +100,7 @@ public sealed class ShownPartsTests : IDisposable
         Assert.Equal("laws", renderer.Requests[^1].Tab);
         Assert.Equal(curfew, window.Selection);
         Assert.NotNull(window.Map!.BoundsOf(curfew));
-        Assert.Contains("showing the laws tab", window.Get<TextBlock>("Status").Text, StringComparison.Ordinal);
+        Assert.Contains("laws", window.Get<TextBlock>("Status").Text, StringComparison.Ordinal);
 
         // A tab renamed in the text, with its item, is let go of, so the next picture shows the first again rather
         // than failing.
