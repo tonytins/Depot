@@ -21,7 +21,8 @@ now.
   `depot-player` opens one, without scripts.
 - [x] Phase 2: Scripts, in Lua, through [Nightwing](https://github.com/tonytins/Nightwing). They hear what's pressed,
   change pictures and words, and remember things between plays, the way CityLimits' do.
-- [ ] Phase 3: Games in Depot. The game's files beside the outline, scripts in the text editor, and a Play button.
+- [x] Phase 3: Games in Depot. New Game, the game's files over the outline, several documents in tabs, scripts beside the
+  text, and a Play button.
 - [ ] Phase 4: Zack plays. He's finished without any Swift.
 
 ## Planned: 0.4

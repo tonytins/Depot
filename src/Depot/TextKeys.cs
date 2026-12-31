@@ -42,6 +42,7 @@ public static class TextKeys
     public const string ItemOpen = "item open";
     public const string ItemOpenOther = "item open other";
     public const string ItemNew = "item new";
+    public const string ItemNewGame = "item new game";
     public const string ItemNewWindow = "item new window";
     public const string ItemNewPanel = "item new panel";
     public const string ItemNewDrawer = "item new drawer";
@@ -214,6 +215,8 @@ public static class TextKeys
     public const string WelcomeOpen = "welcome open";
     public const string WelcomeRemove = "welcome remove";
     public const string WelcomeRemoveFailed = "welcome remove failed";
+    public const string WelcomeGameName = "welcome game name";
+    public const string WelcomeGame = "welcome game";
     public const string WelcomeWindow = "welcome window";
     public const string WelcomePanel = "welcome panel";
     public const string WelcomeDrawer = "welcome drawer";
@@ -276,6 +279,18 @@ public static class TextKeys
     public const string GameSettingsSave = "game settings save";
     public const string GameSettingsCancel = "game settings cancel";
     public const string GameNeedsName = "game needs name";
+    public const string NewGameTitle = "new game title";
+    public const string NewGameIn = "new game in";
+    public const string NewGameSize = "new game size";
+    public const string NewGameChoose = "new game choose";
+    public const string NewGameChooseFolder = "new game choose folder";
+    public const string NewGameCreate = "new game create";
+    public const string NewGameMakes = "new game makes";
+    public const string NewGameMakesOne = "new game makes one";
+    public const string NewGameNeedsLetter = "new game needs letter";
+    public const string NewGameNoFolder = "new game no folder";
+    public const string NewGameTaken = "new game taken";
+    public const string NewGameFailed = "new game failed";
 
     // depot-render
     public const string RendererFailedBefore = "renderer failed before";

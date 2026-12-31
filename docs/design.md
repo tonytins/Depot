@@ -114,11 +114,13 @@ Depot fails, even if it works, if:
 | 2026-12-31 | A game open in Depot decides the look and the appearance, from its `game.xml`, which Game Settings changes. | The canvas has to show what the game will. A look chosen for looking at would make it show something else. |
 | 2026-12-31 | Play saves everything first, and a game that can't be saved isn't played. Otherwise, Depot saves only when it's asked. | The player reads the folder. Playing what was last saved, or a copy, would be a game that isn't the one on screen. |
 | 2026-12-31 | Depot stops a game by closing its standard input, and by force after three seconds. | It works the same on every system, lets the game save what it remembers, and ends the game if Depot is gone. |
+| 2026-12-31 | A new game is a folder that already plays, with one button its script answers. It's written under a hidden name and moved into place once it's whole, and never into a folder that's there. | Something small that works shows how the parts fit, and is easier to change than an empty folder is to fill. A failure leaves nothing behind. |
 
 ## What's not there yet
 
 - A document or script changed by another program while it's open isn't noticed, and saving it in Depot replaces that change.
 - Renaming a control doesn't rename it in the script.
+- Two games with the same `id`, such as two made with the same name in different places, share what they remember.
 - JPEG pictures aren't listed in a game, since raylib isn't built to read them.
 - Text is drawn in raylib's default font, since a game loads its own and Depot doesn't know which.
 - String references show their table and index; Depot doesn't read string tables yet.

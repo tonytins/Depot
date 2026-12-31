@@ -172,7 +172,7 @@ public sealed class WelcomeTests : IDisposable
         List<DocumentFile> started = [];
         welcome.Chosen += choice => started.Add(choice.Document!);
 
-        foreach (var tile in welcome.Get<StackPanel>("Kinds").Children.OfType<Button>())
+        foreach (var tile in welcome.Get<StackPanel>("Kinds").Children.OfType<Button>().Skip(1))
             Click(tile);
 
         Assert.Equal(WelcomeWindow.NewKinds.Select(each => each.Text), started.Select(each => each.Text));

@@ -1,0 +1,188 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Input;
+using Avalonia.Interactivity;
+using Depot.Documents;
+using Depot.Interface;
+using Depot.Menus;
+
+namespace Depot.Tests;
+
+/// <summary>Making a game: the folder it gets, and where it's asked for.</summary>
+public sealed class NewGameTests : IDisposable
+{
+    private readonly TemporaryFolder folder = new();
+
+    public void Dispose() => folder.Dispose();
+
+    private string At(params string[] names) => Path.Combine([folder.Path, .. names]);
+
+    private DocumentException Refused(string name, string parent) => Assert.Throws<DocumentException>(() => NewGame.Make(name, parent, 1280, 720));
+
+    [Theory]
+    [InlineData("Lemonade Stand", "lemonade-stand")]
+    [InlineData("  \"Salt & Pepper\" <2> ", "salt-pepper-2")]
+    public void AGameGetsAFolderOfItsOwnWithAllItNeeds(string name, string id)
+    {
+        var made = NewGame.Make(name, folder.Path, 800, 600);
+
+        Assert.Equal((At(id), name.Trim(), id), (made.Folder, made.Name, made.Id));
+        Assert.Equal([At(id)], Directory.GetFileSystemEntries(folder.Path));
+        Assert.Equal(["appearance.xml", "game.xml", "main.lua", "main.uix"], Directory.GetFiles(made.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        // Read as Hudini reads them.
+        var appearance = HudiniAppearance.Load(made.Appearance!);
+        var document = UIDocument.Read(DocumentFile.Open(made.Start).Text, appearance);
+        Assert.Null(document.Problem);
+        // An appearance's colours aren't checked as it's read, so its style is read as a document's own.
+        var style = File.ReadLines(made.Appearance!).Single(line => line.Contains("<Style", StringComparison.Ordinal));
+        Assert.Null(UIDocument.Read($"<UIScript version=\"1\"><Window width=\"9\" height=\"9\"/>{style}</UIScript>").Problem);
+        Assert.Contains("width=\"800\" height=\"600\"", document.Text);
+    }
+
+    [Theory]
+    [MemberData(nameof(Sizes))]
+    public void WhatsOnTheScreenIsInItsMiddleAtEverySize(int width, int height)
+    {
+        var made = NewGame.Make("Game", folder.Path, width, height);
+        var xml = Interface.Xml.FlatXml.Parse(DocumentFile.Open(made.Start).Text);
+        foreach (var each in xml.Children.Where(child => child["centerOffsetX"] is not null))
+        {
+            int Number(string attribute) => int.Parse(each[attribute]!, System.Globalization.CultureInfo.InvariantCulture);
+            Assert.Equal((width / 2, height / 2), (Number("x") + Number("width") / 2 - Number("centerOffsetX"), Number("y") + Number("height") / 2 - Number("centerOffsetY")));
+        }
+    }
+
+    public static TheoryData<int, int> Sizes => [.. NewGame.Sizes];
+
+    [Fact]
+    public void WhatCantBeAGameIsRefusedAndLeavesNothing()
+    {
+        Assert.Equal(Words.Get(TextKeys.GameNeedsName), Refused("  ", folder.Path).Message);
+        Assert.Equal(Words.Get(TextKeys.NewGameNeedsLetter), Refused("東京", folder.Path).Message);
+        Assert.Equal(Words.Get(TextKeys.NewGameNoFolder, At("gone")), Refused("Game", At("gone")).Message);
+        Assert.Equal(Words.Get(TextKeys.NewGameNoFolder, "here"), Refused("Game", "here").Message);
+        Assert.Empty(Directory.GetFileSystemEntries(folder.Path));
+
+        folder.File("game", "someone's");
+        Assert.Equal(Words.Get(TextKeys.NewGameTaken, "game"), Refused("Game!", folder.Path).Message);
+        Assert.Equal("someone's", File.ReadAllText(At("game")));
+    }
+
+    [Fact]
+    public void AFolderThatCantBeWrittenToSaysSo()
+    {
+        if (OperatingSystem.IsWindows())
+        {
+            Assert.Skip("Folders are locked another way on Windows.");
+            return;
+        }
+
+        var mode = File.GetUnixFileMode(folder.Path);
+        File.SetUnixFileMode(folder.Path, UnixFileMode.UserRead | UnixFileMode.UserExecute);
+        try
+        {
+            Assert.Matches(Said.Pattern(TextKeys.NewGameFailed), Refused("Game", folder.Path).Message);
+        }
+        finally
+        {
+            File.SetUnixFileMode(folder.Path, mode);
+        }
+
+        Assert.Empty(Directory.GetFileSystemEntries(folder.Path));
+    }
+
+    [Fact]
+    public void AnInvisibleCharacterInANameIsASpace() => Assert.Equal("Lemonade Stand", NewGame.Make("Lemonade\u0001Stand", folder.Path, 800, 600).Name);
+
+    [Fact]
+    public void TheDialogSaysWhyNotAndKeepsWhatWasTyped() => TestApp.Run(() =>
+    {
+        NewGameDialog dialog = new(At("gone"));
+        dialog.NameBox.Text = "Lemonade Stand";
+        dialog.Create();
+        Assert.Equal(Words.Get(TextKeys.NewGameNoFolder, At("gone")), dialog.Problem);
+        Assert.Null(dialog.Made);
+        Assert.Equal("Lemonade Stand", dialog.NameBox.Text);
+
+        dialog.FolderBox.Text = folder.Path;
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Null(dialog.Problem);
+        dialog.Create();
+        Assert.Equal(At("lemonade-stand"), dialog.Made?.Folder);
+    });
+
+    [Fact]
+    public void TabGoesThroughTheDialogInOrder() => TestApp.Run(() =>
+    {
+        NewGameDialog dialog = new(folder.Path);
+        dialog.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.True(dialog.NameBox.IsFocused);
+        dialog.KeyPress(Key.Tab, RawInputModifiers.None, PhysicalKey.Tab, null);
+        Assert.True(dialog.FolderBox.IsFocused);
+        dialog.Close();
+    });
+
+    [Fact]
+    public void ANewGameIsOfferedTheFolderTheLastOneIsIn() => TestApp.Run(() =>
+    {
+        RecentDocuments recent = new(At("recent.json"));
+        var elsewhere = NewGameDialog.FolderToOffer(recent);
+        Assert.NotEqual(folder.Path, elsewhere);
+        recent.Add(new RecentDocument(NewGame.Make("Game", folder.Path, 800, 600).Path, DateTimeOffset.Now));
+        recent.Add(new RecentDocument(At("later.uix"), DateTimeOffset.Now));
+        Assert.Equal(folder.Path, NewGameDialog.FolderToOffer(recent));
+    });
+
+    [Fact]
+    public void TheMenuMakesAGameAndOpensIt() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.Show();
+        AppMenu.Find(window.Menus, Words.Get(TextKeys.MenuFile), Words.Get(TextKeys.ItemNewGame))!.Run();
+        TestApp.RunUntil(() => window.OwnedWindows.Count == 1, TimeSpan.FromSeconds(5));
+        var dialog = Assert.IsType<NewGameDialog>(window.OwnedWindows[0]);
+        dialog.NameBox.Text = "Lemonade Stand";
+        dialog.FolderBox.Text = folder.Path;
+        dialog.Create();
+        TestApp.RunUntil(() => window.Game is not null, TimeSpan.FromSeconds(5));
+
+        Assert.Equal("Lemonade Stand", window.Game!.Name);
+        Assert.Equal(At("lemonade-stand", "main.uix"), window.Document!.Path);
+        Assert.False(window.HasUnsavedChanges);
+        window.Close();
+    });
+
+    [Fact]
+    public void UnsavedChangesAreAskedAboutBeforeAGameIsMade() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.Show();
+        window.New(BlankDocument.Window);
+        window.Get<AvaloniaEdit.TextEditor>("Editor").Document.Insert(0, " ");
+        var making = window.NewGameAsync();
+        TestApp.RunUntil(() => window.OwnedWindows.Count == 1, TimeSpan.FromSeconds(5));
+        Assert.IsType<UnsavedDialog>(window.OwnedWindows[0]).Close(UnsavedChoice.Cancel);
+        TestApp.RunUntil(() => making.IsCompleted, TimeSpan.FromSeconds(5));
+        Assert.Empty(window.OwnedWindows);
+        Assert.True(window.HasUnsavedChanges);
+    });
+
+    [Fact]
+    public void TheWelcomeWindowsFirstTileMakesAGame() => TestApp.Run(() =>
+    {
+        WelcomeWindow welcome = new(new RecentDocuments(At("recent.json")));
+        List<WelcomeChoice> chosen = [];
+        welcome.Chosen += chosen.Add;
+        var tile = (Button)welcome.Get<StackPanel>("Kinds").Children[0];
+
+        welcome.AskForGame = () => Task.FromResult<GameFile?>(null);
+        tile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Empty(chosen);
+
+        welcome.AskForGame = () => Task.FromResult<GameFile?>(NewGame.Make("Game", folder.Path, 800, 600));
+        tile.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+        Assert.Equal(At("game"), Assert.Single(chosen).Game?.Folder);
+        Assert.Null(chosen[0].Document);
+    });
+}

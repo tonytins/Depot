@@ -24,8 +24,8 @@ namespace Depot;
 public sealed record WelcomeChoice(DocumentFile? Document, string? Appearance, GameFile? Game = null);
 
 /// <summary>
-/// The window Depot starts with when it isn't given a document: the ones opened lately at the left, and the kinds a new
-/// one can be at the right.
+/// The window Depot starts with when it isn't given a document: the ones opened lately at the left, and what a new one
+/// can be at the right, a game first.
 /// </summary>
 public sealed partial class WelcomeWindow : Window
 {
@@ -62,8 +62,10 @@ public sealed partial class WelcomeWindow : Window
         this.Get<WindowTitleBar>("TitleBar").Attach(this, TitleBars.Merges());
 
         var kinds = this.Get<StackPanel>("Kinds");
+        // A game first, and larger, since the rest are parts of one.
+        kinds.Children.Add(Tile(PartPicture.Game, Words.Get(TextKeys.WelcomeGameName), Words.Get(TextKeys.WelcomeGame), 92, () => _ = MakeGameAsync()));
         foreach (var (kind, text) in NewKinds)
-            kinds.Children.Add(KindTile(kind, text));
+            kinds.Children.Add(Tile(kind, kind, Words.Get(NoteKey(kind)), 68, () => Start(text)));
 
         list.ItemTemplate = new FuncDataTemplate<Row>((row, _) => row?.View());
         list.ItemsSource = rows;
@@ -82,6 +84,7 @@ public sealed partial class WelcomeWindow : Window
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.O, KeyModifiers.Control), Command = Menus.AppMenu.Command(() => _ = OpenOtherAsync()) });
         KeyBindings.Add(new KeyBinding { Gesture = new KeyGesture(Key.N, KeyModifiers.Control), Command = Menus.AppMenu.Command(() => Start(BlankDocument.Window)) });
         AskWhatToOpen = () => OpenDialog.AskAsync(this);
+        AskForGame = () => new NewGameDialog(NewGameDialog.FolderToOffer(recent)).ShowDialog<GameFile?>(this);
 
         foreach (var each in recent.Read())
             rows.Add(new Row(each));
@@ -98,6 +101,9 @@ public sealed partial class WelcomeWindow : Window
 
     /// <summary>Asks for a document that isn't on the list, giving its file, or <see langword="null"/>; tests answer it themselves.</summary>
     public Func<Task<string?>> AskWhatToOpen { get; set; }
+
+    /// <summary>Asks what a new game is and makes it, giving it, or <see langword="null"/>; tests answer it themselves.</summary>
+    public Func<Task<GameFile?>> AskForGame { get; set; }
 
     // Looks for each document's file away from the window's thread, since one can be on a drive that's slow to answer.
     private void FindMissing()
@@ -143,6 +149,12 @@ public sealed partial class WelcomeWindow : Window
         {
             status.Text = exception.Message;
         }
+    }
+
+    private async Task MakeGameAsync()
+    {
+        if (await AskForGame() is { } made)
+            Chosen?.Invoke(new WelcomeChoice(null, null, made));
     }
 
     private void Start(string text) => Chosen?.Invoke(new WelcomeChoice(DocumentFile.Untitled(text), null));
@@ -197,32 +209,32 @@ public sealed partial class WelcomeWindow : Window
         e.Handled = true;
     }
 
-    private Button KindTile(string kind, string text)
+    private static Button Tile(string picture, string title, string says, double height, Action chosen)
     {
-        TextBlock note = new() { Text = Words.Get(NoteKey(kind)), Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap };
-        PartPicture picture = new() { Kind = kind, Width = 40, Height = 40, Margin = new(16, 0, 14, 0) };
+        TextBlock note = new() { Text = says, Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap };
+        PartPicture drawn = new() { Kind = picture, Width = 40, Height = 40, Margin = new(16, 0, 14, 0) };
         StackPanel said = new()
         {
             VerticalAlignment = VerticalAlignment.Center,
             Margin = new(0, 0, 12, 0),
-            Children = { new TextBlock { Text = kind, FontWeight = FontWeight.SemiBold }, note },
+            Children = { new TextBlock { Text = title, FontWeight = FontWeight.SemiBold }, note },
         };
         Grid.SetColumn(said, 1);
         Button tile = new()
         {
             Classes = { "tile" },
-            Height = 76,
+            Height = height,
             Content = new Panel
             {
                 Children =
                 {
                     new Border { CornerRadius = new CornerRadius(7), ClipToBounds = true, Child = new Grain() },
-                    new Grid { ColumnDefinitions = new("Auto,*"), Children = { picture, said } },
+                    new Grid { ColumnDefinitions = new("Auto,*"), Children = { drawn, said } },
                 },
             },
         };
-        AutomationProperties.SetName(tile, $"{kind}, {note.Text}");
-        tile.Click += (_, _) => Start(text);
+        AutomationProperties.SetName(tile, $"{title}, {says}");
+        tile.Click += (_, _) => chosen();
         return tile;
     }
 

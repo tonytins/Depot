@@ -68,6 +68,7 @@ public sealed partial class MainWindow
         [
             new(Words.Get(TextKeys.MenuFile),
             [
+                new MenuCommand(Words.Get(TextKeys.ItemNewGame), () => _ = NewGameAsync()),
                 .. NewEntries(),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
                 new MenuSeparator(),

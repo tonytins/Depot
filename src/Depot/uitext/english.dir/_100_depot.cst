@@ -39,6 +39,7 @@ menu help ^Help^
 item open ^Open…^
 item open other ^Open Other…^
 item new ^New^
+item new game ^New Game…^
 item new window ^New Window^
 item new panel ^New Panel^
 item new drawer ^New Drawer^
@@ -207,10 +208,12 @@ status player quit ^it stopped without saying why (%s)^
 
 // The welcome window
 welcome recent ^Recent^
-welcome none ^Documents you open or save are listed here.^
+welcome none ^Games and documents you open or save are listed here.^
 welcome open ^Open^
 welcome remove ^Remove from List^
 welcome remove failed ^Couldn't change the list: %s^
+welcome game name ^Game^
+welcome game ^Screens, scripts, and art in a folder, ready to play^
 welcome window ^Opens over the game^
 welcome panel ^A bar along the top or bottom^
 welcome drawer ^Slides in from a side^
@@ -272,6 +275,18 @@ game light ^Light^
 game settings save ^Save^
 game settings cancel ^Cancel^
 game needs name ^A game needs a name.^
+new game title ^New Game^
+new game in ^In^
+new game size ^Size^
+new game choose ^Choose…^
+new game choose folder ^Choose a Folder^
+new game create ^Create^
+new game makes ^Makes the folder %s, with a screen, its script, and an appearance.^
+new game makes one ^Makes a folder with a screen, its script, and an appearance.^
+new game needs letter ^The name needs a letter from A to Z or a digit, since the game's folder is named after it.^
+new game no folder ^There's no folder at "%s".^
+new game taken ^There's already a "%s" in that folder.^
+new game failed ^Couldn't make the game: %s^
 
 // depot-render
 renderer failed before ^This conversation with depot-render has already failed.^

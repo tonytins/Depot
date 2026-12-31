@@ -19,8 +19,8 @@ menus or status items yet, so a document with them opens as text only, saying wh
 dotnet run --project src/Depot -- path/to/document.uix
 ```
 
-Without a document, Depot starts with its welcome window, which lists the documents opened or saved lately and starts a new
-window, panel, drawer, or shell. A document on the list opens with the appearance it was last read with. The list is in
+Without a document, Depot starts with its welcome window, which lists the games and documents opened or saved
+lately and starts a new game, window, panel, drawer, or shell. A document on the list opens with the appearance it was last read with. The list is in
 `Depot/recent.json`, in the folder the system gives a program for its data, such as `~/.local/share` on Linux.
 
 Depot's commands are in its menus: in the desktop's global menu bar where it has one, such as KDE's or macOS's, and
@@ -43,6 +43,10 @@ why a document can't be drawn; while it can't, the last picture stays, faded. Th
 ignored or couldn't find as it appears, and what `depot-render` says on standard error.
 
 ### Games
+
+File ▸ New Game… makes a game: a folder named after it, with a screen, its script, an appearance, and the `game.xml` that
+says what it is. It plays as it is, so there's something to change from the start. The welcome window's first tile does
+the same.
 
 Depot opens a [game](docs/game-file.md) from its `game.xml` with File ▸ Open, or from its folder on the command line. A
 game takes the place of what's open, and its files are listed over the outline: its documents, each with its

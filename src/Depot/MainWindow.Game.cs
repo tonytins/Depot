@@ -83,6 +83,16 @@ public sealed partial class MainWindow
         return true;
     }
 
+    /// <summary>
+    /// Asks what a new game is, makes it, and opens it in place of what's open. What's unsaved is asked about first, so a
+    /// game is never made and then not opened.
+    /// </summary>
+    public async Task NewGameAsync()
+    {
+        if (await LetGoOfAsync(tabs) && await new NewGameDialog(NewGameDialog.FolderToOffer(Recent)).ShowDialog<GameFile?>(this) is { } made)
+            Show(made);
+    }
+
     /// <summary>Shows a game that's been opened, in place of what's open.</summary>
     public void Show(GameFile opened)
     {

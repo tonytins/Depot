@@ -34,8 +34,8 @@ When two disagree, the earlier one wins.
 - Play is a raised button like the others, with a green triangle, and Stop takes its place with a red square. The accent is
   for state, and playing a game changes nothing in Depot.
 - Every command is in the menus, with its shortcut beside it. That's where people find one.
-- The welcome window has what someone was doing at the left, and what they could start at the right. A document that's gone
-  says so and stays on the list until it's taken off.
+- The welcome window has what someone was doing at the left, and what they could start at the right, a game first
+  and larger. A game or document that's gone says so and stays on the list until it's taken off.
 - Inside the window, it's Depot. Around it, it's the computer's: where menus go, the window's buttons on macOS, and the
   dialogs that open and save files.
 - Tools go beside the canvas, not over it.

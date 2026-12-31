@@ -3,7 +3,7 @@
         xmlns:local="using:Depot"
         x:Class="Depot.WelcomeWindow"
         Title="{local:Words 'app name'}"
-        Width="780" Height="500"
+        Width="780" Height="540"
         MinWidth="640" MinHeight="480"
         WindowStartupLocation="CenterScreen">
   <DockPanel>
