@@ -19,7 +19,9 @@ menus or status items yet, so a document with them opens as text only, saying wh
 dotnet run --project src/Depot -- path/to/document.uix
 ```
 
-Without a document, Depot starts with an untitled blank window.
+Without a document, Depot starts with its welcome window, which lists the documents opened or saved lately and starts a new
+window, panel, drawer, or shell. A document on the list opens with the appearance it was last read with. The list is in
+`Depot/recent.json`, in the folder the system gives a program for its data, such as `~/.local/share` on Linux.
 
 Depot's commands are in its menus: in the desktop's global menu bar where it has one, such as KDE's or macOS's, and
 behind ☰ at the left of the title bar where it doesn't. The title bar also holds Undo, Redo, and the appearance, whose

@@ -40,10 +40,12 @@ public sealed partial class WordsTests
             TestContext.Current.AddWarning($"The table has entries no key in TextKeys names: {string.Join(", ", unused)}");
     }
 
-    [Fact]
-    public void TheWindowsXamlNamesOnlyKeysTheTableHas()
+    [Theory]
+    [InlineData("MainWindow.axaml")]
+    [InlineData("WelcomeWindow.axaml")]
+    public void AWindowsXamlNamesOnlyKeysTheTableHas(string file)
     {
-        var xaml = File.ReadAllText(Path.Combine(SourceFolder(), "src", "Depot", "MainWindow.axaml"));
+        var xaml = File.ReadAllText(Path.Combine(SourceFolder(), "src", "Depot", file));
         var named = WordsInXaml().Matches(xaml).Select(match => match.Groups[1].Value).ToList();
 
         Assert.NotEmpty(named);

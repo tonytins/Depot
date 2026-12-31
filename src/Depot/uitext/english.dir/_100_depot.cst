@@ -30,6 +30,7 @@ menu arrange ^Arrange^
 menu view ^View^
 menu help ^Help^
 item open ^Open…^
+item open other ^Open Other…^
 item new ^New^
 item new window ^New Window^
 item new panel ^New Panel^
@@ -146,6 +147,20 @@ status tab pane ^Showing the %s tab and the %s pane.^
 status show line ^Show Line %s^
 status show line tip ^Show the text where the mistake is^
 
+// The welcome window
+welcome recent ^Recent^
+welcome none ^Documents you open or save are listed here.^
+welcome open ^Open^
+welcome remove ^Remove from List^
+welcome remove failed ^Couldn't change the list: %s^
+welcome window ^Opens over the game^
+welcome panel ^A bar along the top or bottom^
+welcome drawer ^Slides in from a side^
+welcome shell ^The whole screen, such as a main menu^
+welcome today ^Today^
+welcome yesterday ^Yesterday^
+welcome missing ^Not found^
+
 // Choosing files
 choose document ^Open a Document^
 choose appearance ^Choose a Hudini Appearance^
@@ -187,3 +202,4 @@ log ignored ^%s: %s is ignored.^
 log missing image ^%s: the image %s wasn't found, so it's outlined in red.^
 log missing string ^%s: the string %s shows its table and index, since Depot doesn't read string tables yet.^
 log uis note ^%s, %s^
+log recent failed ^Couldn't list the document as a recent one: %s^

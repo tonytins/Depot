@@ -348,6 +348,7 @@ public sealed partial class MainWindow : Window
         design = null;
         RequestPicture();
         ShowPanels();
+        Remember();
         return true;
     }
 
@@ -393,8 +394,30 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
-        ShowDocument(opened, opened.IsReadOnly ? Words.Get(TextKeys.StatusUis, opened.Name) : "");
+        Show(opened);
         return true;
+    }
+
+    /// <summary>Shows a document that's been opened, such as from the welcome window, in place of the one open.</summary>
+    public void Show(DocumentFile opened)
+    {
+        ArgumentNullException.ThrowIfNull(opened);
+        ShowDocument(opened, opened.IsReadOnly ? Words.Get(TextKeys.StatusUis, opened.Name) : "");
+        Remember();
+    }
+
+    /// <summary>Where the documents opened here are listed for next time, or <see langword="null"/> to list none, as in tests.</summary>
+    public RecentDocuments? Recent { get; init; }
+
+    // Lists the open document, with what's needed to read it again. A list that can't be written costs no work, so it's
+    // only logged.
+    private void Remember()
+    {
+        if (Recent is null || document is not { Path: { } path })
+            return;
+        var kind = Design?.Xml is { } xml && RootOf(xml) is { } root ? xml.Children[root].Name : null;
+        if (Recent.Add(new RecentDocument(path, DateTimeOffset.Now, kind, document.IsUis ? null : AppearancePath)) is { } problem)
+            log.Depot.Warn(Words.Get(TextKeys.LogRecentFailed, problem));
     }
 
     /// <summary>
@@ -430,6 +453,7 @@ public sealed partial class MainWindow : Window
         ShowEdited();
         // The document has a folder now, or a different one, where its images are found.
         RequestPicture();
+        Remember();
         ShowSaved(document);
         return true;
     }

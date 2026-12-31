@@ -226,10 +226,6 @@
 
     <!-- The tiles in the Add tray and the welcome window: flat, with a fine grain (Parts/Grain.cs) and room around the
          picture and the name. -->
-    <!-- What's secondary on a tile is too faint for the lighter hover. -->
-    <Style Selector="Button.tile:pointerover TextBlock.secondary">
-      <Setter Property="Foreground" Value="{DynamicResource text}"/>
-    </Style>
     <Style Selector="Button.tile">
       <Setter Property="Height" Value="52"/>
       <Setter Property="Padding" Value="0"/>
@@ -390,6 +386,10 @@
 
     <!-- On the selection's amber, the quieter words are as plain as the rest. -->
     <Style Selector="ListBoxItem:selected TextBlock.note">
+      <Setter Property="Foreground" Value="{DynamicResource text}"/>
+    </Style>
+    <!-- What's secondary on a tile is too faint for the lighter hover. After the general rule, or that wins. -->
+    <Style Selector="Button.tile:pointerover TextBlock.secondary">
       <Setter Property="Foreground" Value="{DynamicResource text}"/>
     </Style>
 

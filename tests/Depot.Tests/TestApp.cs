@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Avalonia;
 using Avalonia.Headless;
 using Avalonia.Threading;
@@ -15,6 +16,16 @@ public static class TestApp
     // side by side: one test's setup can find the render loop another test's thread made.
     private static readonly HeadlessUnitTestSession Session =
         HeadlessUnitTestSession.StartNew(typeof(TestApp), AvaloniaTestIsolationLevel.PerAssembly);
+
+    // A test waiting for its turn holds a thread, and with every class at once they hold them all, so what Depot does in
+    // the background never starts and a test times out. A thread each leaves room for it. It isn't a static constructor,
+    // which Avalonia's thread would wait on for BuildAvaloniaApp while the session here waits on that thread.
+    [ModuleInitializer]
+    internal static void MakeRoomForWaitingTests()
+    {
+        ThreadPool.GetMinThreads(out _, out var ports);
+        ThreadPool.SetMinThreads(64, ports);
+    }
 
     /// <summary>Avalonia finds the app here, as it does in Program.</summary>
     public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<App>()

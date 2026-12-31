@@ -5,7 +5,7 @@ using Depot.Documents;
 
 namespace Depot;
 
-/// <summary>Depot's application: its look, and its main window.</summary>
+/// <summary>Depot's application: its look, and the window it starts with.</summary>
 public sealed class App : Application
 {
     public override void Initialize() => AvaloniaXamlLoader.Load(this);
@@ -14,19 +14,42 @@ public sealed class App : Application
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
-            MainWindow window = new();
-            desktop.MainWindow = window;
-            // Depot [--appearance appearance.xml] [document.uix]: reads with the appearance, and opens the document, or
-            // starts on an untitled window, as if New Window had been chosen. A document that can't be opened says why
-            // over the untitled one.
             var (document, appearance) = StartupArguments.Read(desktop.Args ?? []);
-            if (appearance is not null)
-                window.UseAppearance(appearance);
-            window.New(BlankDocument.Window);
-            if (document is not null)
-                window.Open(document);
+            desktop.MainWindow = document is null ? Welcome(desktop, appearance) : Open(document, appearance);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    // Depot [--appearance appearance.xml] document.uix: reads with the appearance, and opens the document. One that can't
+    // be opened says why over an untitled window.
+    private static MainWindow Open(string document, string? appearance)
+    {
+        MainWindow window = new() { Recent = RecentDocuments.ForThisUser() };
+        if (appearance is not null)
+            window.UseAppearance(appearance);
+        window.New(BlankDocument.Window);
+        window.Open(document);
+        return window;
+    }
+
+    // Without a document, the welcome window stands in for the main one until something's chosen in it.
+    private static WelcomeWindow Welcome(IClassicDesktopStyleApplicationLifetime desktop, string? appearance)
+    {
+        var recent = RecentDocuments.ForThisUser();
+        WelcomeWindow welcome = new(recent);
+        welcome.Chosen += choice =>
+        {
+            MainWindow window = new() { Recent = recent };
+            // The one Depot was started with wins, since it was asked for now.
+            if ((appearance ?? choice.Appearance) is { } chosen)
+                window.UseAppearance(chosen);
+            desktop.MainWindow = window;
+            // Shown first, since Depot quits once its last window closes.
+            window.Show();
+            window.Show(choice.Document);
+            welcome.Close();
+        };
+        return welcome;
     }
 }

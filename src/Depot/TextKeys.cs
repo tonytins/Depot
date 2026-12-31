@@ -33,6 +33,7 @@ public static class TextKeys
     public const string MenuView = "menu view";
     public const string MenuHelp = "menu help";
     public const string ItemOpen = "item open";
+    public const string ItemOpenOther = "item open other";
     public const string ItemNew = "item new";
     public const string ItemNewWindow = "item new window";
     public const string ItemNewPanel = "item new panel";
@@ -149,6 +150,20 @@ public static class TextKeys
     public const string StatusShowLine = "status show line";
     public const string StatusShowLineTip = "status show line tip";
 
+    // The welcome window
+    public const string WelcomeRecent = "welcome recent";
+    public const string WelcomeNone = "welcome none";
+    public const string WelcomeOpen = "welcome open";
+    public const string WelcomeRemove = "welcome remove";
+    public const string WelcomeRemoveFailed = "welcome remove failed";
+    public const string WelcomeWindow = "welcome window";
+    public const string WelcomePanel = "welcome panel";
+    public const string WelcomeDrawer = "welcome drawer";
+    public const string WelcomeShell = "welcome shell";
+    public const string WelcomeToday = "welcome today";
+    public const string WelcomeYesterday = "welcome yesterday";
+    public const string WelcomeMissing = "welcome missing";
+
     // Choosing files
     public const string ChooseDocument = "choose document";
     public const string ChooseAppearance = "choose appearance";
@@ -190,4 +205,5 @@ public static class TextKeys
     public const string LogMissingImage = "log missing image";
     public const string LogMissingString = "log missing string";
     public const string LogUisNote = "log uis note";
+    public const string LogRecentFailed = "log recent failed";
 }

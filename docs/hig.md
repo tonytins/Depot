@@ -26,6 +26,8 @@ When two disagree, the earlier one wins.
 - The bar under the canvas is about what's shown: what the selection is in, the zoom, the backdrop, the text, and the log.
 - The text can be put away, and the canvas gets its room. A mistake in it then has a button that goes to its line.
 - Every command is in the menus, with its shortcut beside it. That's where people find one.
+- The welcome window has what someone was doing at the left, and what they could start at the right. A document that's gone
+  says so and stays on the list until it's taken off.
 - Inside the window, it's Depot. Around it, it's the computer's: where menus go, the window's buttons on macOS, and the
   dialogs that open and save files.
 - Tools go beside the canvas, not over it.

@@ -96,6 +96,7 @@ Depot fails, even if it works, if:
 | 2026-12-31 | The text and the log are shown with two buttons in the bar under the canvas, not in tabs. The looks are in the appearance's menu. | Tabs can't both be away, and the canvas needs the room. A look and an appearance answer the same question, which is how the canvas is drawn. |
 | 2026-12-31 | The tray has fifteen elements. The rest, `<FormattedText>`, `<Region>`, `<Form>`, `<ToolbarItem>`, and `<TitleField>`, are only in the Insert menu. | Three columns of what's used most fit without scrolling, and those five are added once in a document, if at all. |
 | 2026-12-31 | Something free dragged over a stack goes in it, unless it was over that stack to begin with. | It's how a window made of stacks is put together. Something laid over a stack on purpose can still be moved about. |
+| 2026-12-31 | Without a document, Depot starts with a welcome window, rather than untitled. The documents opened lately are kept in a JSON file with the appearance each was read with. Supersedes how Depot starts in the 2026-12-03 row. | Most of the time someone comes back to a document they had open. A game's window often can't be read without its appearance, so opening one alone would only give an error. Losing the list loses no work, so one that can't be read is started again. |
 
 ## What's not there yet
 

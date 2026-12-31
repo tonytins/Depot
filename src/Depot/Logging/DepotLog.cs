@@ -26,6 +26,7 @@ public sealed class DepotLog : IDisposable
         factory.Configuration = configuration;
         Renderer = factory.GetLogger("depot-render");
         Hudini = factory.GetLogger("Hudini");
+        Depot = factory.GetLogger("Depot");
     }
 
     /// <summary>The lines the Log tab shows, the newest last.</summary>
@@ -36,6 +37,9 @@ public sealed class DepotLog : IDisposable
 
     /// <summary>What Hudini left out of a picture, or couldn't find for it.</summary>
     public Logger Hudini { get; }
+
+    /// <summary>What Depot couldn't do that gets in no one's way.</summary>
+    public Logger Depot { get; }
 
     public void Dispose() => factory.Dispose();
 }

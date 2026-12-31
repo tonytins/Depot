@@ -1,0 +1,38 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="using:Depot"
+        x:Class="Depot.WelcomeWindow"
+        Title="{local:Words 'app name'}"
+        Width="780" Height="500"
+        MinWidth="640" MinHeight="480"
+        WindowStartupLocation="CenterScreen">
+  <DockPanel>
+    <local:WindowTitleBar x:Name="TitleBar" DockPanel.Dock="Top"/>
+    <Border DockPanel.Dock="Bottom" Classes="bar" BorderThickness="0,1,0,0" Padding="14,11">
+      <DockPanel>
+        <Button x:Name="OpenButton" DockPanel.Dock="Right" Classes="accent" Content="{local:Words 'welcome open'}"/>
+        <StackPanel DockPanel.Dock="Left" Orientation="Horizontal" Spacing="8">
+          <Button x:Name="OtherButton" Classes="raised" Content="{local:Words 'item open other'}"/>
+          <Button x:Name="RemoveButton" Classes="raised" Content="{local:Words 'welcome remove'}"/>
+        </StackPanel>
+        <TextBlock x:Name="Status" Classes="problem caption" Margin="12,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxLines="3"/>
+      </DockPanel>
+    </Border>
+    <Grid ColumnDefinitions="*,1,300">
+      <DockPanel>
+        <TextBlock DockPanel.Dock="Top" Classes="heading caption" Text="{local:Words 'welcome recent'}" Margin="14,12,14,6"/>
+        <Panel>
+          <ListBox x:Name="Recent" Margin="8,0,8,8" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
+          <TextBlock x:Name="NoneYet" Classes="secondary" Margin="14,6" TextWrapping="Wrap" Text="{local:Words 'welcome none'}"/>
+        </Panel>
+      </DockPanel>
+      <Border Grid.Column="1" Classes="edge"/>
+      <DockPanel Grid.Column="2">
+        <TextBlock DockPanel.Dock="Top" Classes="heading caption" Text="{local:Words 'item new'}" Margin="14,12,14,6"/>
+        <ScrollViewer>
+          <StackPanel x:Name="Kinds" Spacing="6" Margin="12,0,12,12"/>
+        </ScrollViewer>
+      </DockPanel>
+    </Grid>
+  </DockPanel>
+</Window>
