@@ -92,6 +92,7 @@ the newer of `depot-render/.build/release` and `depot-render/.build/debug` in th
 - `depot-render`: a Swift package that draws a document with Hudini, for the canvas.
 - `tests`: the tests for both .NET projects, and `tests/Fixtures`, Hudini's example documents, which every suite
   reads; `depot-render`'s tests are in its package.
+- `examples`: documents made in Depot, to open and look around in.
 - `deploy`: the packages' settings and scripts, for PupNet Deploy.
 -->
 ## depot-render
@@ -139,6 +140,10 @@ build `depot-render` for another one. Packaging needs what building does, plus:
 
 PupNet has no macOS package. `DEPOT_RENDER_SCRATCH` sets where `depot-render` is built for a package, such as a
 folder outside a checkout shared with another system. The icon in `deploy` is a placeholder.
+
+## Example
+
+[Dress Up Zack](examples/dress-up-zack/README.md) is the interface of an old dress-up game, made again in Depot.
 
 ## Documentation
 

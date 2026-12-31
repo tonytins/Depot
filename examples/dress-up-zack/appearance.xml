@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Dress Up Zack's look, by day and in the evening. The accent is the blue Zack is, by day, and the orange of the fan in
+     the evening. The Flash games had a mustard wall and Comic Sans, so the wall is still warm, and the words are in Comic
+     Neue. -->
+<Appearance version="1">
+  <Theme cornerRadius="12" bodySize="16" titleSize="20" captionSize="13" fontSpacing="0"/>
+  <Theme mode="light" accent="#0072AE" panel="#FFFBEC" page="#FFFFFF" inputBackground="#FFFFFF"
+         border="#1D1D1D" text="#1D1D1D" secondaryText="#5C5232" titleBar="#00486F" titleText="#FFFFFF"/>
+  <Theme mode="dark" accent="#FFA526" panel="#232C3F" page="#2C374D" inputBackground="#1A2130"
+         border="#0E121B" text="#FFF6DA" secondaryText="#BFC6D6" titleBar="#1A2130" titleText="#FFF6DA"/>
+
+  <Font name="comicNeue" path="fonts/ComicNeue-Regular.ttf" size="32"/>
+  <Font name="comicNeueBold" path="fonts/ComicNeue-Bold.ttf" size="32"/>
+  <Fonts default="comicNeue" title="comicNeueBold"/>
+
+  <!-- The room. -->
+  <Style name="wall" backgroundColor="#EBD98C" darkBackgroundColor="#46587A"/>
+  <Style name="floor" backgroundColor="#B08D3C" borderColor="#B08D3C" darkBackgroundColor="#2E3A54" darkBorderColor="#2E3A54"/>
+  <!-- What Zack has on, on a card pinned to the wall. -->
+  <Style name="card" backgroundColor="panel" borderColor="border"/>
+</Appearance>

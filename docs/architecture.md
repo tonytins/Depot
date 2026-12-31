@@ -86,3 +86,4 @@ It follows Hudini's `main` branch, pinned in `Package.resolved`.
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
 | `depot-render/Tests` | Requests, looks, and frame maps |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |
+| `examples` | Depot's own example, which `Depot.Interface.Tests` and `depot-render/Tests` check is whole |

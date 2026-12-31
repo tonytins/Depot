@@ -16,13 +16,16 @@ Releases ship when they work, not on a date.
 - [x] Phase 3: Catching up with Hudini. Its newest version, and the elements Depot didn't read: `<HStack>`, `<VStack>`,
   `<Box>`, `<Checkbox>`, `<Popup>`, `<Form>`, `<Scroll>`, `<Drawer>`, and `<Shell>`.
 - [x] Phase 4: The new window and the welcome window, built from the mockups that were chosen.
-- [ ] Phase 5: Dress Up Zack. The interface of [an old game](https://github.com/tonytins/dressupzack), made again in Depot
-  from nothing, as an example and a test. It counts how often the text has to be edited by hand, and times the canvas.
+- [x] Phase 5: Dress Up Zack. The interface of [an old game](https://github.com/tonytins/dressupzack), made again in Depot
+  from nothing, as [an example](../examples/dress-up-zack/README.md) and a test. It counts how often the text has to be
+  edited by hand, and times the canvas.
 
 ## Later, and not decided
 
 - A picture behind a shell's canvas, such as a screenshot of the game, to see a main menu over what it'll cover. It
   would be for looking at only, and never written in the document.
+- What Dress Up Zack was slow to make without: adding a tab, a style, or an image by itself, and pinning something to an
+  edge or the middle in one step.
 - Menus and status items, which open as text only.
 - A macOS package, which PupNet Deploy doesn't make, and a check of the Windows ones, which haven't been built.
 - The rest of [what's not there yet](design.md#whats-not-there-yet).

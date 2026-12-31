@@ -3,6 +3,7 @@
   <!--
     Depot.Interface's tests: most came with the code from VentureOS's Venture.OS.Common.Tests. They read Hudini's
     examples from tests/Fixtures, which depot-render's tests share, beside them as Interface/Fixtures/Hudini.
+    Depot's own examples, from examples/, are beside them as Interface/Examples.
   -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
@@ -25,6 +26,7 @@
 
   <ItemGroup>
     <None Include="../Fixtures/**/*" LinkBase="Interface/Fixtures/Hudini" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="../../examples/**/*" Exclude="../../examples/**/*.local*" LinkBase="Interface/Examples" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

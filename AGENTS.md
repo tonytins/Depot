@@ -27,6 +27,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 - `depot-render` is a Swift package that draws a document with Hudini, and says where everything went.
 - `tests/` covers both .NET projects, and `depot-render/Tests` covers `depot-render`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
+- `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
 - `deploy/` holds the settings and scripts that package Depot with `depot-render`.
 - `.agents/skills/` holds the guides to .NET, Swift, raylib-swift, and Hudini.
 

@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="380" height="300"/>
+  <Scroll name="page" x="20" y="16" width="340" height="220">
+    <VStack name="words" x="0" y="0" width="320" spacing="12">
+      <VStack name="gameWords" spacing="0">
+        <Text name="game" text="Dress Up Zack" overflow="wrap" style="heading"/>
+        <Text name="made" text="Drawn and first made in Flash by Tony Bark in 2007." overflow="wrap"/>
+      </VStack>
+      <VStack name="artWords" spacing="0">
+        <Text name="artLabel" text="Art" overflow="wrap" style="value"/>
+        <Text name="art" text="In the public domain, under CC0 1.0." overflow="wrap"/>
+      </VStack>
+      <VStack name="fontWords" spacing="0">
+        <Text name="fontLabel" text="Lettering" overflow="wrap" style="value"/>
+        <Text name="font" text="Comic Neue, by the Comic Neue Project Authors, under the SIL Open Font License 1.1." overflow="wrap"/>
+      </VStack>
+      <VStack name="interfaceWords" spacing="0">
+        <Text name="interfaceLabel" text="Interface" overflow="wrap" style="value"/>
+        <Text name="interface" text="Designed in Depot, and drawn by Hudini." overflow="wrap"/>
+      </VStack>
+    </VStack>
+  </Scroll>
+  <Form name="leave" cancel="close">
+    <Button name="close" x="270" y="254" width="90" height="30" text="Close" style="primary"/>
+  </Form>
+</UIScript>

@@ -7,14 +7,19 @@ import Hudini
 import Raylib
 import Testing
 
-/// Hudini's example documents, in tests/Fixtures, which Depot.Interface's tests read too.
-private let examples = URL(fileURLWithPath: #filePath)
+private let repository = URL(fileURLWithPath: #filePath)
     .deletingLastPathComponent()
-    .appendingPathComponent("../../../tests/Fixtures")
+    .appendingPathComponent("../../..")
     .standardizedFileURL
 
-private func exampleDocuments() throws -> [URL] {
-    let found = FileManager.default.enumerator(at: examples, includingPropertiesForKeys: nil)?
+/// Hudini's example documents, in tests/Fixtures, which Depot.Interface's tests read too.
+private let examples = repository.appendingPathComponent("tests/Fixtures")
+
+/// Depot's own, in examples.
+private let depotExamples = repository.appendingPathComponent("examples")
+
+private func documents(in folder: URL) -> [URL] {
+    let found = FileManager.default.enumerator(at: folder, includingPropertiesForKeys: nil)?
         .compactMap { $0 as? URL }
         .filter { ["uix", "uis"].contains($0.pathExtension) } ?? []
     return found.sorted { $0.path < $1.path }
@@ -35,7 +40,7 @@ private func frames(_ request: RenderRequest) throws -> FrameMap {
 private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"#
 
 @Test func everyHudiniExampleHasAFrameMap() throws {
-    let documents = try exampleDocuments()
+    let documents = documents(in: examples)
     #expect(documents.count >= 10, "expected Hudini's demo documents at \(examples.path)")
     for url in documents {
         let map = try frames(RenderRequest(path: url.path, appearance: appearance(beside: url), output: "unused.png"))
@@ -44,6 +49,16 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
         for element in map.elements {
             #expect(element.frame.width >= 0 && element.frame.height >= 0, "\(url.lastPathComponent): \(element.name)")
         }
+    }
+}
+
+@Test func depotsExamplesLeaveNothingOut() throws {
+    let documents = documents(in: depotExamples)
+    #expect(!documents.isEmpty, "expected Depot's examples at \(depotExamples.path)")
+    for url in documents {
+        let map = try frames(RenderRequest(path: url.path, appearance: appearance(beside: url), output: "unused.png"))
+        #expect(!map.elements.isEmpty, "\(url.lastPathComponent)")
+        #expect(map.ignoredAttributes.isEmpty, "\(url.lastPathComponent)")
     }
 }
 
