@@ -1,6 +1,6 @@
 # Depot
 
-Depot (working title) is a designer for the [UIScript](https://github.com/tonytins/Hudini/blob/main/docs/SPEC.md)
+Depot (working title) is a designer for the [UIScript](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md)
 documents that [Hudini](https://github.com/tonytins/Hudini)'s games read. It's a spin-off of Roundhouse,
 VentureOS' IDE, and draws its canvas with Hudini itself, so what you see is what you get.
 
@@ -131,10 +131,11 @@ folder outside a checkout shared with another system. The icon in `deploy` is a 
 
 ## Documentation
 
-- [docs/design.md](docs/design.md): how Depot is built, what it leaves out, and the decisions behind it.
+- [docs/ROADMAP.md](docs/ROADMAP.md): what's done, and what's next.
+- [docs/architecture.md](docs/architecture.md): the parts of Depot, and how they work together.
+- [docs/design.md](docs/design.md): why Depot is built this way, and what it leaves out.
+- [docs/hig.md](docs/hig.md): how Depot looks and behaves.
 - [docs/depot-render.md](docs/depot-render.md): `depot-render`'s command line, protocol, and frame map.
-- [The Venture Design Language](https://github.com/tonytins/VentureOS/tree/main/docs/design-language): how Depot looks, behaves, and talks. Its colors and type are in
-  `src/Depot/App.axaml`, and its words in `src/Depot/uitext`.
 - [AGENTS.md](AGENTS.md) and [REVIEW.md](REVIEW.md): how to work on Depot, and how changes are reviewed.
 
 ## License

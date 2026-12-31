@@ -88,8 +88,8 @@ public sealed record UIAttributeInfo(
 /// on a text field or text area, an image only on a button.
 /// </summary>
 /// <remarks>
-/// It's the spec as Hudini keeps it (<c>docs/SPEC.md</c>), which since 2026-12-10 is what Hudini reads, but for
-/// submenus. Tests check it against the reader and every shipped document, so the two can't drift apart.
+/// It's the spec as Hudini keeps it (<c>docs/uiscript/UIX.md</c>), as of Hudini <c>4287c86</c>, which reads all of
+/// it but submenus. Tests check it against the reader and every shipped document, so the two can't drift apart.
 /// </remarks>
 public static class UIScriptSchema
 {

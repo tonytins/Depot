@@ -6,7 +6,7 @@ not by Depot's GPL.
 
 The `.uix` files are Hudini's examples (`Demo/Sources/hudini-demo/Resources/` and its `city/` folder, Hudini
 commit `b4378f6`, and `city/tools.uix` from `4287c86`), which follow the
-[UIScript spec](https://github.com/tonytins/Hudini/blob/main/docs/SPEC.md), which Hudini keeps. Their lists
+[UIScript spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md), which Hudini keeps. Their lists
 and text areas show their own scroll bars, with no slider or buttons beside them to scroll them, and their sliders
 choose values. `city/tools.uix` holds a `<Grid>` of buttons, as grids are since 2026-12-10.
 

@@ -1,16 +1,27 @@
-# .NET build results
+# .NET build output
 bin/
 obj/
 TestResults/
-*.user
 
-# SwiftPM
+# Swift build output, for depot-render
 .build/
 .swiftpm/
 
-# Personal and machine-specific files
-*.local
+# Packages built by deploy/
 artifacts/
 
-# The Windows packaging hook, which a global *.bat rule would otherwise hide.
+# Editors and operating systems
+.DS_Store
+.idea/
+.obsidian/
+.vs/
+*.user
+*.swp
+
+# The Windows packaging hook is part of the source. A global ignore for *.bat
+# would otherwise leave it out.
 !deploy/post-publish.bat
+
+# Personal files: notes, preferences, and machine-specific guidance
+*.local
+*.local.*

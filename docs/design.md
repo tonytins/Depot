@@ -27,7 +27,7 @@ says what it is, why it's built the way it is, and what it leaves out, for anyon
 - Running a game's logic. Hudini apps are Swift programs; Depot draws their interfaces, not their behavior.
 - Writing `.uis` files.
 - Submenus, the one part of the spec Hudini doesn't read yet. Menus and status items, which Hudini reads, are meant
-  to come, menus as Roundhouse designs them.
+  to come.
 
 ## Anti-goals
 
@@ -42,31 +42,7 @@ Depot fails, even if it works, if:
 
 ## How it's built
 
-```
-┌──────────────── Depot (C#, Avalonia) ────────────────┐        ┌──── depot-render (Swift) ────┐
-│ text editor ─┐                                       │  JSON  │                              │
-│              ├─ UIDocument (Depot.Interface) ────────┼──────▶ │ Hudini reads and draws it    │
-│ designer ────┘   held to the spec                    │ line in│ in a hidden raylib window    │
-│   DesignMap ◀── frame map ◀──────────────────────────┼─────── │ PNG + frame map              │
-│   canvas    ◀── PNG                                  │line out│                              │
-└──────────────────────────────────────────────────────┘        └──────────────────────────────┘
-```
-
-- **Depot** is the shell, in C# with Avalonia, taken from Roundhouse: the text editor, the designer (`DesignMap`,
-  `FrameDrag`, `FrameEdit`, `DesignEdits`, and the inspector), and the window around them.
-- **Depot.Interface** is Depot's own copy of VentureOS's `Venture.OS.Interface`: the UIScript reader, `UIDocument`,
-  which edits a document's text in place so nothing else changes, and `UIScriptSchema`, the spec's elements and
-  attributes.
-- **depot-render** is a small Swift program over Hudini. Depot keeps it running with `--serve`, sends it the text on
-  each pause in typing, and gets back a picture and a frame map: where Hudini placed each control. See
-  [its reference](depot-render.md).
-- **The frame map matters as much as the picture.** Roundhouse's designer takes frames from VentureOS's layout;
-  Depot's take them from Hudini's, matched to the document's elements by kind and name, so selection lines up with
-  what's drawn.
-
-Drawing takes a moment, so the designer doesn't wait for it. While you drag, the selection follows the pointer at
-once and the picture catches up; the text changes once, when the drag ends. While typing, only the newest text waits
-to be drawn, and older requests are dropped.
+[Architecture](architecture.md) says what the parts are, and how they talk.
 
 ## Decisions
 
@@ -103,6 +79,9 @@ to be drawn, and older requests are dropped.
 | 2026-12-10 | Grids hold controls, as Hudini's do since b3da5c9: a control in a grid fills its cell, is selected like any other, isn't moved or resized, and shows no frame or pane in the inspector. A new grid starts with three placeholder buttons, and Insert ▸ Button in Grid adds one. depot-render drops `items`; a grid's controls are elements of their own. | Hudini replaced `<Item>` with controls, so items' cells, titles, and colors have nothing left to describe. Selecting from depot-render's frames still holds, since each control now has one. Supersedes the 2026-12-02 and 2026-12-04 rows. |
 | 2026-12-10 | Documents are held to the spec Hudini keeps in `docs/SPEC.md`, not to a Hudini subset of VentureOS's spec, and `HudiniSubset` is folded into `UIScriptSchema`. What Depot doesn't design yet, menus and status items, opens as text only. | VentureOS is being archived, and its spec came back to Hudini trimmed to what Hudini reads, but for submenus, so the subset and the spec describe the same format. Supersedes the 2026-11-25 row on the Hudini subset. |
 | 2026-12-10 | Packages are built with PupNet Deploy: an AppImage on Linux, and an installer and a zip on Windows, each with `depot-render` built for the same architecture, with Swift's runtime linked in, beside Depot. The version comes from GitInfo (`GitInfo.txt`, from 0.1.100). | Depot already looks for `depot-render` beside itself first, so a package needs no settings. A static Swift runtime means nothing else to install. PupNet has no macOS package, and Swift doesn't cross-build `depot-render`, so each architecture is packaged on its own. |
+| 2026-12-31 | Depot follows guidelines of its own, `docs/hig.md`, rather than the Venture Design Language, whose roles stay in `App.axaml`. They hold behaviour, never colours or sizes. Supersedes the 2026-11-27 row on `docs/hig.md`. | VentureOS is being archived, and Rhodium's guidelines, which took over from its own, are written for Rhodium. The first `docs/hig.md` drifted by copying the look's values, so those stay in one place, held by `LookTests`. |
+| 2026-12-31 | Hudini's spec is `docs/uiscript/UIX.md`, where it was `docs/SPEC.md`. Depot reads it as of Hudini `4287c86`, and refuses the nine elements added since until it catches up. | Hudini split its two formats into a page each. The roadmap has the catching up. |
+| 2026-12-31 | Releases before 1.0 have no feature bands, so 0.1.1xx is followed by 0.2. | Bands split a 1.x release into parts, and 0.x releases are small enough without them. |
 
 ## What's not there yet
 
@@ -111,6 +90,8 @@ to be drawn, and older requests are dropped.
 - Toolbar items and the title field are selected from the outline, since Hudini doesn't report where it draws them.
 - Keyboard shortcuts use Ctrl, including on macOS.
 - Corners on the canvas are drawn without antialiasing.
+- Stacks, boxes, checkboxes, popups, forms, scrolling pages, drawers, and shells, which Hudini has read since
+  2026-12-22, aren't read yet, so a document with them opens as text only. [The roadmap](ROADMAP.md) has them.
 - Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.
 - Windows packages are set up but haven't been built, since `depot-render` hasn't been built on Windows. There's no
   macOS package, which PupNet doesn't make, and the packages' icon is a placeholder.

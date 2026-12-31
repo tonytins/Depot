@@ -1,0 +1,85 @@
+# Architecture
+
+How Depot works now, and where things are. [The design](design.md) says why.
+
+## The two programs
+
+```
+┌──────────────── Depot (C#, Avalonia) ────────────────┐        ┌──── depot-render (Swift) ────┐
+│ text editor ─┐                                       │  JSON  │                              │
+│              ├─ UIDocument (Depot.Interface) ────────┼──────▶ │ Hudini reads and draws it    │
+│ designer ────┘   held to the spec                    │ line in│ in a hidden raylib window    │
+│   DesignMap ◀── frame map ◀──────────────────────────┼─────── │ PNG + frame map              │
+│   canvas    ◀── PNG                                  │line out│                              │
+└──────────────────────────────────────────────────────┘        └──────────────────────────────┘
+```
+
+Depot is the app, and `depot-render` draws for it. Depot keeps `depot-render` running with `--serve`, sends it the text on
+each pause in typing, and gets back a picture and a frame map, which says where Hudini placed each control.
+[Its reference](depot-render.md) has the protocol.
+
+The frame map matters as much as the picture. It's matched to the document's elements by name, so the selection lines up
+with what's drawn.
+
+Drawing takes a moment, so nothing waits for it. During a drag, the selection follows the pointer and the picture catches
+up. The text changes once, when the drag ends. While typing, only the newest text waits to be drawn.
+
+## How a change happens
+
+1. The designer asks `DesignEdits` or `FrameEdit` for a change, or someone types.
+2. `UIDocument` makes a designer's change in the text, leaving everything else as it was written.
+3. The result is read as Hudini would read it. A designer's change that Hudini would refuse isn't made, and the status bar
+   says why. Typing isn't held back.
+4. The new text goes in the editor, as one step of undo.
+5. The outline and inspector are read from the text, and the canvas is drawn again.
+
+## `src/Depot`
+
+The app, in C# with Avalonia, for Linux, macOS, and Windows.
+
+| Where | Holds |
+| --- | --- |
+| `MainWindow` | The outline, the canvas over the Text and Log tabs, and the inspector, and what joins them |
+| `Designer/` | `DesignMap`, where each element was drawn; `FrameDrag` and `FrameEdit`, moving and resizing; `DesignEdits`, adding, arranging, duplicating, and deleting; `ShownParts`, which tab and pane is showing; and `InspectorPanel` |
+| `Rendering/` | The conversation with `depot-render`: `RendererLocation` finds it, `Renderer` keeps it running, `RenderSession` asks and answers, `RenderProtocol` has the messages, and `PreviewQueue` drops pictures nobody needs |
+| `Documents/` | `DocumentFile`, which opens and saves, and `BlankDocument`, what a new window or panel starts from |
+| `Logging/` | The Log tab's log, through NLog, and `DrawNotes`, what Hudini left out of a picture |
+| `Menus/` | One list of menus, shown in the desktop's global menu bar, or behind ☰ where there isn't one |
+| `WindowTitleBar`, `TitleBarPanel`, `TitleBars`, `MacTitleBar` | The title bar, which is also the toolbar. `TitleBars` decides when it can be the window's own, and `MacTitleBar` centres macOS's buttons in it |
+| `App.axaml` | The look: colours and sizes, by role, for light and dark |
+| `Words`, `TextKeys`, `uitext/` | The words people read. `uitext/english.dir/_100_depot.cst` has them, and `TextKeys` names them |
+| `UnsavedDialog`, `StartupArguments`, `Program` | Asking about unsaved changes, the command line, and starting |
+
+## `src/Depot.Interface`
+
+Reads and edits UIScript. It began as a copy of VentureOS's `Venture.OS.Interface`, and refers to nothing but .NET and
+CSTNet.
+
+| Where | Holds |
+| --- | --- |
+| `UIScript` | The reader, which reads a whole document or says what's wrong with it, and where |
+| `UIDocument` | A document's exact text, and changes made in place |
+| `UIScriptSchema` | The elements and attributes the inspector offers, and what Depot doesn't design yet |
+| `HudiniAppearance` | The names of an appearance's images and styles, which a document can use. Hudini checks the rest |
+| `Xml/` | Reading and editing the XML underneath |
+| `Strings/` | References to string tables |
+
+## `depot-render`
+
+A Swift package over Hudini, raylib-swift, and swift-argument-parser.
+
+| Where | Holds |
+| --- | --- |
+| `Sources/DepotRender` | `RenderRequest`, what to draw; `Renderer`, which draws it in a hidden window; `FrameMap`, where everything went; and `DepotLooks`, Depot's two looks |
+| `Sources/depot-render` | The command line, and `--serve` |
+
+It follows Hudini's `main` branch, pinned in `Package.resolved`.
+
+## Tests
+
+| Where | Covers |
+| --- | --- |
+| `tests/Depot.Interface.Tests` | The reader, the schema, and edits to the text |
+| `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
+| `depot-render/Tests` | Requests, looks, and frame maps |
+| `tests/Fixtures` | Hudini's example documents, which every suite reads |

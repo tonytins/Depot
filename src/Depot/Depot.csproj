@@ -14,8 +14,8 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
     <!--
-      The version comes from GitInfo.txt alone, at the repository root, plus every commit since it changed, so a
-      feature band such as 0.1.100 counts up through 0.1.1xx. Tags and branch names that look like versions are
+      The version comes from GitInfo.txt alone, at the repository root, plus every commit since it changed, so 0.2.0
+      counts up through 0.2.1, 0.2.2, and on. Tags and branch names that look like versions are
       ignored, so a release tag doesn't override a new base in GitInfo.txt.
     -->
     <GitIgnoreTagVersion>true</GitIgnoreTagVersion>
