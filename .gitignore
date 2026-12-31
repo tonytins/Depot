@@ -3,7 +3,7 @@ bin/
 obj/
 TestResults/
 
-# Swift build output, for depot-render
+# Swift build output, for depot-core, depot-render, and depot-player
 .build/
 .swiftpm/
 

@@ -1,4 +1,5 @@
 import ArgumentParser
+import DepotCore
 import DepotRender
 import Foundation
 
@@ -137,4 +138,5 @@ struct Failure: Error, CustomStringConvertible {
 }
 
 extension ThemeName: ExpressibleByArgument {}
-extension DocumentFormat: ExpressibleByArgument {}
+// depot-core has no need of command lines, so this is where its formats learn to be on one.
+extension DocumentFormat: @retroactive ExpressibleByArgument {}

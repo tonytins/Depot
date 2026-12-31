@@ -1,6 +1,7 @@
 // These run without a window: reading requests and working out frame maps need none. Drawing is checked by running
 // depot-render on a display.
 
+import DepotCore
 @testable import DepotRender
 import Foundation
 import Hudini
@@ -32,9 +33,9 @@ private func appearance(beside url: URL) -> String? {
 
 private func frames(_ request: RenderRequest) throws -> FrameMap {
     let resolved = try request.resolve()
-    let view = UIView(script: resolved.script, theme: resolved.theme)
+    let view = UIView(script: resolved.document.script, theme: resolved.look)
     resolved.show(in: view)
-    return try FrameMap(Stage(script: resolved.script, view: view, theme: resolved.theme))
+    return try FrameMap(Stage(script: resolved.document.script, view: view, theme: resolved.look))
 }
 
 private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"#
@@ -156,34 +157,34 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
 }
 
 @Test func anOversizedDocumentIsRefusedUnread() {
-    let huge = String(repeating: " ", count: RenderRequest.maximumDocumentSize + 1)
-    #expect(throws: RenderError.self) {
+    let huge = String(repeating: " ", count: InterfaceDocument.maximumSize + 1)
+    #expect(throws: DocumentError.self) {
         try RenderRequest(document: huge, output: "out.png").resolve()
     }
 }
 
 @Test func aDocumentHudiniRefusesSaysWhy() {
-    #expect(throws: RenderError.self) {
+    #expect(throws: DocumentError.self) {
         try RenderRequest(document: "<NotUIScript/>", output: "out.png").resolve()
     }
 }
 
 @Test func sizesOutsideWhatCanBeDrawnAreRefused() throws {
-    for size in [#"width="0" height="100""#, #"width="9000" height="100""#] {
-        let document = #"<UIScript version="1"><Window \#(size)/></UIScript>"#
-        #expect(throws: RenderError.self) {
-            try frames(RenderRequest(document: document, output: "unused.png"))
-        }
+    func draw(_ size: String) throws -> FrameMap {
+        try frames(RenderRequest(document: #"<UIScript version="1"><Window \#(size)/></UIScript>"#, output: "unused.png"))
     }
+    // Hudini refuses the first itself.
+    #expect(throws: DocumentError.self) { try draw(#"width="0" height="100""#) }
+    #expect(throws: RenderError.self) { try draw(#"width="9000" height="100""#) }
 }
 
 @Test func theFormatFollowsTheExtensionUnlessGiven() throws {
     let uis = examples.appendingPathComponent("debugbar.uis").path
     let read = try RenderRequest(path: uis, output: "out.png").resolve()
-    #expect(!read.script.conversionNotes.isEmpty || !read.script.settings.isEmpty || !read.script.controls.isEmpty)
+    #expect(!read.document.script.conversionNotes.isEmpty || !read.document.script.settings.isEmpty || !read.document.script.controls.isEmpty)
 
     // Read as UIScript, a .uis file isn't XML.
-    #expect(throws: RenderError.self) {
+    #expect(throws: DocumentError.self) {
         try RenderRequest(path: uis, format: .uix, output: "out.png").resolve()
     }
 }
@@ -194,18 +195,18 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     let look = appearance(beside: url)
     let read = try RenderRequest(path: path, appearance: look, output: "out.png").resolve()
     #expect(read.title == "budget")
-    #expect(read.imageDirectory?.lastPathComponent == "city")
+    #expect(read.document.imageDirectory?.lastPathComponent == "city")
 
     let titled = try RenderRequest(path: path, title: "Budget", directory: "/tmp", appearance: look, output: "out.png").resolve()
     #expect(titled.title == "Budget")
-    #expect(titled.imageDirectory?.path == "/tmp")
+    #expect(titled.document.imageDirectory?.path == "/tmp")
 }
 
 @Test func themesAreNamedAsOnTheCommandLine() throws {
     #expect(ThemeName(rawValue: "depot-light") == .depotLight)
     #expect(ThemeName.depotLight.theme.panel == InterfaceTheme.depotLight.panel)
     let read = try RenderRequest(document: #"<UIScript version="1"><Window width="10" height="10"/></UIScript>"#, output: "o.png").resolve()
-    #expect(read.theme.panel == DepotLooks.theme(.dark).panel)
+    #expect(read.look.panel == DepotLooks.theme(.dark).panel)
 }
 
 @Test func badRequestLinesAreExplainedInWords() throws {
@@ -251,14 +252,14 @@ private func temporaryFolder() throws -> URL {
         """
 
     // Without the appearance, the shared style is a name Hudini can't find.
-    #expect(throws: RenderError.self) {
+    #expect(throws: DocumentError.self) {
         try RenderRequest(document: document, output: "out.png").resolve()
     }
     let read = try RenderRequest(document: document, directory: "/tmp", appearance: appearance.path, output: "out.png").resolve()
-    #expect(read.script.styles["chatText"] != nil)
-    #expect(read.script.scrollBar?.width == 12)
-    #expect(read.appearanceDirectory?.standardizedFileURL == folder.standardizedFileURL)
-    #expect(read.imageDirectory?.path == "/tmp")
+    #expect(read.document.script.styles["chatText"] != nil)
+    #expect(read.document.script.scrollBar?.width == 12)
+    #expect(read.document.appearanceDirectory?.standardizedFileURL == folder.standardizedFileURL)
+    #expect(read.document.imageDirectory?.path == "/tmp")
 }
 
 @Test func anAppearanceHudiniRefusesSaysWhy() throws {
@@ -269,12 +270,12 @@ private func temporaryFolder() throws -> URL {
     let request = RenderRequest(document: #"<UIScript version="1"><Window width="10" height="10"/></UIScript>"#,
                                 appearance: appearance.path, output: "o.png")
 
-    #expect(throws: RenderError.unreadableAppearance(appearance.path, reason: UIScriptError.unexpectedAppearanceElement("Button", line: 1).localizedDescription)) {
+    #expect(throws: DocumentError.unreadableAppearance(appearance.path, reason: UIScriptError.unexpectedAppearanceElement("Button", line: 1).localizedDescription)) {
         try request.resolve()
     }
     let missing = RenderRequest(document: #"<UIScript version="1"><Window width="10" height="10"/></UIScript>"#,
                                 appearance: folder.appendingPathComponent("none.xml").path, output: "o.png")
-    #expect(throws: RenderError.self) {
+    #expect(throws: DocumentError.self) {
         try missing.resolve()
     }
 }
@@ -503,7 +504,12 @@ private func values(_ theme: InterfaceTheme) -> [String] {
         + ["\(theme.textSizes)", "\(theme.cornerRadius)", "\(theme.fontSpacing)", "\(theme.isDark)"]
 }
 
-private let noFonts: (UIScript.FontResource) -> Font? = { _ in nil }
+private extension RenderRequest.Resolved {
+    /// The theme it's drawn in, without fonts, which need a window.
+    var shownTheme: InterfaceTheme {
+        document.theme(over: look, loadFont: { _ in nil })
+    }
+}
 
 @Test func depotsLooksAreTheOnesHudiniCarried() {
     // Hudini carried these looks as .depot and .depotLight, and can drop them now Depot draws its own. Until then
@@ -527,7 +533,7 @@ private let noFonts: (UIScript.FontResource) -> Font? = { _ in nil }
     let document = #"<UIScript version="1"><Window width="200" height="100"/></UIScript>"#
     func drawn(_ look: ThemeName) throws -> InterfaceTheme {
         try RenderRequest(document: document, theme: look, appearance: appearance.path, output: "out.png")
-            .resolve().drawingTheme(loadFont: noFonts)
+            .resolve().shownTheme
     }
 
     // The theme for any look applies to each; each look takes the appearance's theme for its own mode.
@@ -538,5 +544,5 @@ private let noFonts: (UIScript.FontResource) -> Font? = { _ in nil }
     #expect(light.panel == Color(r: 0xF0, g: 0xFF, b: 0xF0, a: 255))
     // Without an appearance, the look is drawn as it is.
     let plain = try RenderRequest(document: document, theme: .depotLight, output: "out.png").resolve()
-    #expect(values(plain.drawingTheme(loadFont: noFonts)) == values(ThemeName.depotLight.theme))
+    #expect(values(plain.shownTheme) == values(ThemeName.depotLight.theme))
 }

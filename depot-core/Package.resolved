@@ -1,0 +1,24 @@
+{
+  "originHash" : "36e4824def9746d88fba26515de5fa1573205e8bc2d342876511f9c44568fa57",
+  "pins" : [
+    {
+      "identity" : "hudini",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/Hudini",
+      "state" : {
+        "branch" : "main",
+        "revision" : "a16839ad650073a432571171ec6b3ea8cbb96046"
+      }
+    },
+    {
+      "identity" : "raylib-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/raylib-swift",
+      "state" : {
+        "branch" : "main",
+        "revision" : "fe6e26ed48a39fa8b8b58efa1e091ba2bb258c06"
+      }
+    }
+  ],
+  "version" : 3
+}

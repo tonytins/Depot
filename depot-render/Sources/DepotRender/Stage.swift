@@ -1,3 +1,4 @@
+import DepotCore
 import Hudini
 import Raylib
 
@@ -10,7 +11,7 @@ import Raylib
 struct Stage {
     let script: UIScript
     let view: UIView
-    let kind: FrameMap.Kind
+    let kind: DocumentKind
     /// The picture's size.
     let size: Vector2
     /// The area the view is drawn in, which leaves out any title bar, top bar, sidebar, and handle.
@@ -26,7 +27,7 @@ struct Stage {
         self.script = script
         self.view = view
         self.theme = theme
-        kind = FrameMap.Kind(of: script)
+        kind = DocumentKind(of: script)
         frame = WindowFrame(view: view, title: title)
         manager.drawerSlideTime = 0
         let designed = view.windowSize
@@ -45,9 +46,7 @@ struct Stage {
         // Being shown lays a view out for the screen, and this is about the size it's designed at.
         view.setWindowSize(designed)
 
-        // How much Hudini puts above and beside a view is its own to say, so it's asked with room to spare.
-        let room = Rectangle(x: 0, y: 0, width: designed.x + 10_000, height: designed.y + 10_000)
-        let inside = frame.viewBounds(in: room)
+        let inside = frame.place(ofViewSized: designed)
         let width = inside.x + designed.x
         let height = inside.y + designed.y
         var corner = Vector2(x: inside.x, y: inside.y)
@@ -85,21 +84,6 @@ struct Stage {
             }
             manager.showShell(frame)
             manager.drawShell()
-        }
-    }
-}
-
-extension FrameMap.Kind {
-    /// What a document describes, by its root element.
-    init(of script: UIScript) {
-        self = if script.drawer != nil {
-            .drawer
-        } else if script.shell != nil {
-            .shell
-        } else if script.panelEdge != nil {
-            .panel
-        } else {
-            .window
         }
     }
 }

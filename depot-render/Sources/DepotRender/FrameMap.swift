@@ -1,3 +1,4 @@
+import DepotCore
 import Hudini
 import Raylib
 
@@ -9,18 +10,6 @@ import Raylib
 public struct FrameMap: Codable, Sendable, Equatable {
     /// The largest side of a picture, in pixels.
     public static let maximumSide: Float = 8192
-
-    /// What the document describes.
-    public enum Kind: String, Codable, Sendable {
-        /// A `<Window>`, drawn in a `WindowFrame`.
-        case window
-        /// A `<Panel>`, pinned to a screen edge, with no title bar.
-        case panel
-        /// A `<Drawer>`, drawn against its edge with the handle that closes it.
-        case drawer
-        /// A `<Shell>`, which takes the whole screen. What it doesn't draw on is left clear.
-        case shell
-    }
 
     /// A rectangle in the picture.
     public struct Rect: Codable, Sendable, Equatable {
@@ -72,7 +61,9 @@ public struct FrameMap: Codable, Sendable, Equatable {
         }
     }
 
-    public var kind: Kind
+    /// What the document describes. A panel's picture has no title bar, a drawer's has its handle, and what a shell doesn't
+    /// draw on is left clear.
+    public var kind: DocumentKind
     /// The picture's size.
     public var width: Float
     public var height: Float

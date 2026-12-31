@@ -1,6 +1,6 @@
+import DepotCore
 import Foundation
 import Hudini
-import Raylib
 
 /// What to draw and where to put the picture: one line of `depot-render --serve`'s input, or its command line.
 ///
@@ -59,22 +59,12 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         self.output = output
     }
 
-    /// The largest document drawn, in bytes, far beyond any real interface, so a runaway request is refused rather
-    /// than read.
-    public static let maximumDocumentSize = 4 * 1024 * 1024
-
     /// The document read, checked, and ready to draw.
     public struct Resolved: Sendable {
-        public let script: UIScript
-        public let theme: InterfaceTheme
+        public let document: InterfaceDocument
+        /// The look asked for, before the document's appearance goes over it.
+        public let look: InterfaceTheme
         public let title: String
-        public let imageDirectory: URL?
-        /// The appearance's folder, where its images are looked for when the document's folder hasn't them, and
-        /// its fonts are.
-        public let appearanceDirectory: URL?
-        /// The appearance the document was read with, whose themes and fonts it draws in, or `nil` for none or a
-        /// `.uis` file.
-        public let appearance: Appearance?
         /// The toolbar item of the tab to show, or `nil` for the document's first.
         public let tabItem: String?
         /// The pane to show, or `nil` for the document's first.
@@ -83,18 +73,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         public let reveal: [String]
         public let output: URL
 
-        /// Which of the appearance's own themes goes with the look: its dark one for a dark look, else its light one.
-        public var mode: Appearance.Theme.Mode {
-            theme.isDark ? .dark : .light
-        }
-
-        /// The theme the document is drawn in: the look, then the appearance's own themes over it, the one for any
-        /// look and the one for the look's `mode`, as they would apply in the game, then the appearance's fonts.
-        public func drawingTheme(loadFont: (UIScript.FontResource) -> Font?) -> InterfaceTheme {
-            appearance.map { theme.withAppearance($0, mode: mode, loadFont: loadFont) } ?? theme
-        }
-
-        /// Shows the requested tab, pane, and part of each page in `view`, which is made from `script`.
+        /// Shows the requested tab, pane, and part of each page in `view`, which is made from `document`.
         @MainActor
         public func show(in view: UIView) {
             if let tabItem {
@@ -113,42 +92,25 @@ public struct RenderRequest: Codable, Sendable, Equatable {
             throw RenderError.invalidRequest("it doesn't say where to write the picture (output)")
         }
 
-        let data: Data
+        let folder = directory.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        let appearanceURL = appearance.map { URL(fileURLWithPath: $0) }
         let pathURL = path.map { URL(fileURLWithPath: $0) }
+        let read: InterfaceDocument
         switch (document, pathURL) {
         case let (text?, nil):
-            data = Data(text.utf8)
+            read = try InterfaceDocument(
+                data: Data(text.utf8), format: format ?? .uix, appearance: appearanceURL, imageDirectory: folder
+            )
         case let (nil, url?):
-            do {
-                data = try Data(contentsOf: url)
-            } catch {
-                throw RenderError.unreadable(url.path, reason: error.localizedDescription)
-            }
+            read = try InterfaceDocument(
+                contentsOf: url, format: format, appearance: appearanceURL, imageDirectory: folder
+            )
         case (nil, nil):
             throw RenderError.invalidRequest("it names no document (document or path)")
         case (_?, _?):
             throw RenderError.invalidRequest("it gives both a document and a path; give one")
         }
-        guard data.count <= Self.maximumDocumentSize else {
-            throw RenderError.invalidRequest(
-                "its document is \(data.count) bytes, more than the \(Self.maximumDocumentSize) depot-render reads"
-            )
-        }
-
-        let format = format ?? (pathURL?.pathExtension.lowercased() == "uis" ? .uis : .uix)
-        let appearanceURL = appearance.map { URL(fileURLWithPath: $0) }
-        let shared: Appearance?
-        do {
-            shared = try appearanceURL.map { try Appearance(contentsOf: $0) }
-        } catch {
-            throw RenderError.unreadableAppearance(appearanceURL?.path ?? "", reason: error.localizedDescription)
-        }
-        let script: UIScript
-        do {
-            script = try format == .uis ? UIScript(uisData: data) : UIScript(data: data, appearance: shared)
-        } catch {
-            throw RenderError.unreadableDocument(error.localizedDescription)
-        }
+        let script = read.script
 
         // A tab is shown by selecting the toolbar item that names it, as a click on it would.
         var tabItem: String?
@@ -170,27 +132,15 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         }
 
         return Resolved(
-            script: script,
-            theme: (theme ?? .depot).theme,
+            document: read,
+            look: (theme ?? .depot).theme,
             title: title ?? pathURL?.deletingPathExtension().lastPathComponent ?? "",
-            imageDirectory: directory.map { URL(fileURLWithPath: $0, isDirectory: true) }
-                ?? pathURL?.deletingLastPathComponent(),
-            appearanceDirectory: appearanceURL?.deletingLastPathComponent(),
-            appearance: format == .uis ? nil : shared,
             tabItem: tabItem,
             pane: pane,
             reveal: reveal ?? [],
             output: URL(fileURLWithPath: output)
         )
     }
-}
-
-/// How a document is written.
-public enum DocumentFormat: String, Codable, Sendable, CaseIterable {
-    /// UIScript, the XML format VentureOS keeps the spec of.
-    case uix
-    /// Maxis' interface script, which Hudini reads and Depot only shows.
-    case uis
 }
 
 /// A look a document can be drawn in.
@@ -212,16 +162,10 @@ public enum ThemeName: String, Codable, Sendable, CaseIterable {
     }
 }
 
-/// Why a document couldn't be drawn.
+/// Why a document that reads couldn't be drawn. One that doesn't read is a `DocumentError`.
 public enum RenderError: Error, LocalizedError, Equatable {
     /// The request doesn't make sense.
     case invalidRequest(String)
-    /// The document's file couldn't be read.
-    case unreadable(String, reason: String)
-    /// Hudini refuses the document.
-    case unreadableDocument(String)
-    /// The appearance couldn't be read, or Hudini refuses it.
-    case unreadableAppearance(String, reason: String)
     /// The document's size can't be drawn.
     case unsupportedSize(width: Float, height: Float)
     /// raylib couldn't open its window, usually because there's no display.
@@ -233,12 +177,6 @@ public enum RenderError: Error, LocalizedError, Equatable {
         switch self {
         case let .invalidRequest(reason):
             "The request can't be drawn: \(reason)."
-        case let .unreadable(path, reason):
-            "Couldn't read \(path): \(reason)"
-        case let .unreadableDocument(reason):
-            "Hudini can't read the document: \(reason)"
-        case let .unreadableAppearance(path, reason):
-            "Hudini can't read the appearance \(path): \(reason)"
         case let .unsupportedSize(width, height):
             "The document is \(width) by \(height) pixels; depot-render draws from 1 to \(FrameMap.maximumSide) on each side."
         case .noDisplay:

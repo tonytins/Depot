@@ -1,0 +1,180 @@
+import Foundation
+#if canImport(FoundationXML)
+import FoundationXML
+#endif
+import Hudini
+
+/// A game made in Depot: a folder of documents and art, with a `game.xml` that says what it is.
+///
+/// Everything the game file names is inside the folder, so the folder is the whole game, and can be moved or shared.
+public struct Game: Sendable, Equatable {
+    /// The name of the file that makes a folder a game.
+    public static let fileName = "game.xml"
+    /// The newest version of the game file read.
+    public static let supportedVersion = 1
+
+    /// What the game is called, which its window's title bar shows.
+    public let name: String
+    /// The game's folder.
+    public let folder: URL
+    /// The document it starts with.
+    public let start: URL
+    /// The appearance its documents share.
+    public let appearance: URL?
+    /// Whether it starts light or dark, which picks the appearance's theme.
+    public let mode: Appearance.Theme.Mode
+    /// What the file says that this version doesn't know, as `Element.attribute (line n)` or `Element (line n)`. The game
+    /// plays without it.
+    public let ignored: [String]
+
+    /// Reads a game from its folder, or from its `game.xml`.
+    ///
+    /// - Throws: ``GameError``, or ``DocumentError`` when the file can't be read.
+    public init(contentsOf url: URL) throws {
+        var isFolder: ObjCBool = false
+        let exists = FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder)
+        let file = isFolder.boolValue ? url.appendingPathComponent(Self.fileName) : url
+        if exists, isFolder.boolValue, !FileManager.default.fileExists(atPath: file.path) {
+            throw GameError.notAGame(url.path)
+        }
+        try self.init(data: InterfaceDocument.data(at: file), folder: file.deletingLastPathComponent())
+    }
+
+    /// Reads a game file's text, for the game in `folder`.
+    ///
+    /// - Throws: ``GameError``.
+    public init(data: Data, folder: URL) throws {
+        let root = try GameFileReader.root(of: data)
+        guard root.name == "Game" else {
+            throw GameError.invalid("its root element must be <Game>, not <\(root.name)>", line: root.line)
+        }
+        guard let written = root["version"], let version = Int(written), version >= 1 else {
+            throw GameError.invalid("<Game> needs a version, such as version=\"1\"", line: root.line)
+        }
+        guard version <= Self.supportedVersion else {
+            throw GameError.tooNew(version: version)
+        }
+        guard let name = root["name"]?.trimmingCharacters(in: .whitespacesAndNewlines), !name.isEmpty else {
+            throw GameError.invalid("<Game> needs a name", line: root.line)
+        }
+        guard let start = root["start"] else {
+            throw GameError.invalid("<Game> needs a start, the document it opens with", line: root.line)
+        }
+        var mode = Appearance.Theme.Mode.dark
+        if let written = root["mode"] {
+            guard let known = Appearance.Theme.Mode(rawValue: written) else {
+                throw GameError.invalid("mode is \"\(written)\", and has to be light or dark", line: root.line)
+            }
+            mode = known
+        }
+
+        self.name = name
+        self.folder = folder
+        self.mode = mode
+        self.start = try Self.file(start, as: "start", in: folder, line: root.line)
+        appearance = try root["appearance"].map { try Self.file($0, as: "appearance", in: folder, line: root.line) }
+        let known: Set = ["version", "name", "start", "appearance", "mode"]
+        ignored = root.attributes.keys.filter { !known.contains($0) }.sorted().map { "Game.\($0) (line \(root.line))" }
+            + root.children.map { "\($0.name) (line \($0.line))" }
+    }
+
+    /// Reads one of the game's documents, with its appearance.
+    ///
+    /// - Throws: ``DocumentError``.
+    public func document(at url: URL) throws -> InterfaceDocument {
+        try InterfaceDocument(contentsOf: url, appearance: appearance)
+    }
+
+    /// The look the game's appearance goes over: Hudini's standard one, light or dark.
+    public var look: InterfaceTheme {
+        mode == .dark ? .standard : .standardLight
+    }
+
+    // A game that reached outside its folder would break when it's moved, or show a file it has no business with.
+    private static func file(_ path: String, as attribute: String, in folder: URL, line: Int) throws -> URL {
+        let parts = path.split(separator: "/", omittingEmptySubsequences: false)
+        guard !path.isEmpty, !path.hasPrefix("/"), !parts.contains("..") else {
+            throw GameError.invalid("\(attribute) is \"\(path)\", and has to be a file in the game's folder", line: line)
+        }
+        let url = folder.appendingPathComponent(path)
+        guard FileManager.default.isReadableFile(atPath: url.path) else {
+            throw GameError.invalid("\(attribute) is \"\(path)\", which isn't in the game's folder", line: line)
+        }
+        return url
+    }
+}
+
+/// Why a game couldn't be read.
+public enum GameError: Error, LocalizedError, Equatable {
+    /// The folder has no game file.
+    case notAGame(String)
+    /// The game file is for a newer Depot.
+    case tooNew(version: Int)
+    /// The game file says something that can't be right.
+    case invalid(String, line: Int?)
+
+    public var errorDescription: String? {
+        switch self {
+        case let .notAGame(path):
+            "\(path) has no \(Game.fileName), so it isn't a game."
+        case let .tooNew(version):
+            "\(Game.fileName) is version \(version), and this reads up to \(Game.supportedVersion). A newer Depot made it."
+        case let .invalid(reason, line):
+            "\(Game.fileName)\(line.map { ", line \($0)" } ?? ""): \(reason)."
+        }
+    }
+}
+
+/// Reads the game file's XML, one level deep.
+private final class GameFileReader: NSObject, XMLParserDelegate {
+    struct Element {
+        let name: String
+        let attributes: [String: String]
+        let line: Int
+        var children: [Element] = []
+
+        subscript(attribute: String) -> String? { attributes[attribute] }
+    }
+
+    private var root: Element?
+    private var depth = 0
+
+    static func root(of data: Data) throws -> Element {
+        guard data.count <= InterfaceDocument.maximumSize else {
+            throw DocumentError.tooLarge(bytes: data.count)
+        }
+        // XMLParser expands a document's own entities, which a small file can use to fill the memory. UTF-16 could hide
+        // one from this check.
+        guard !data.contains(0), String(data: data, encoding: .utf8) != nil else {
+            throw GameError.invalid("it isn't UTF-8 text", line: nil)
+        }
+        guard data.range(of: Data("<!DOCTYPE".utf8)) == nil else {
+            throw GameError.invalid("it can't have a DOCTYPE", line: nil)
+        }
+        let reader = GameFileReader()
+        let parser = XMLParser(data: data)
+        parser.shouldResolveExternalEntities = false
+        parser.delegate = reader
+        guard parser.parse(), let root = reader.root else {
+            throw GameError.invalid("it isn't well-formed XML", line: max(1, parser.lineNumber))
+        }
+        return root
+    }
+
+    func parser(
+        _ parser: XMLParser, didStartElement name: String, namespaceURI: String?, qualifiedName: String?,
+        attributes: [String: String] = [:]
+    ) {
+        let element = Element(name: name, attributes: attributes, line: parser.lineNumber)
+        if depth == 0 {
+            root = element
+        } else if depth == 1 {
+            root?.children.append(element)
+        }
+        depth += 1
+    }
+
+    func parser(_ parser: XMLParser, didEndElement name: String, namespaceURI: String?, qualifiedName: String?) {
+        depth -= 1
+    }
+}

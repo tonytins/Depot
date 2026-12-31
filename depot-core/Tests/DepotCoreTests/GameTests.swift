@@ -1,0 +1,98 @@
+import DepotCore
+import Foundation
+import Hudini
+import Testing
+
+private func folder(_ files: [String: String]) throws -> URL {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent("depot-core-\(UUID())", isDirectory: true)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    for (name, text) in files {
+        try Data(text.utf8).write(to: folder.appendingPathComponent(name))
+    }
+    return folder
+}
+
+private let shell = #"<UIScript version="1"><Shell width="800" height="450"/></UIScript>"#
+
+@Test func aGameSaysWhatItIsAndWhereItStarts() throws {
+    let folder = try folder([
+        "game.xml": #"<Game version="1" name=" Zack " start="closet.uix" appearance="look.xml" mode="light"/>"#,
+        "closet.uix": shell,
+        "look.xml": ##"<Appearance version="1"><Theme mode="light" accent="#0072AE"/></Appearance>"##,
+    ])
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    let game = try Game(contentsOf: folder)
+    #expect(game.name == "Zack")
+    #expect(game.start.lastPathComponent == "closet.uix")
+    #expect(game.mode == .light)
+    #expect(!game.look.isDark)
+    #expect(game.ignored.isEmpty)
+    #expect(try game.document(at: game.start).script.shell != nil)
+    #expect(try game.document(at: game.start).appearance != nil)
+    // Its file names it as well as its folder does.
+    #expect(try Game(contentsOf: folder.appendingPathComponent("game.xml")).name == game.name)
+}
+
+@Test func whatAGameLeavesOutHasDefaults() throws {
+    let folder = try folder(["game.xml": #"<Game version="1" name="Z" start="a.uix"/>"#, "a.uix": shell])
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    let game = try Game(contentsOf: folder)
+    #expect(game.appearance == nil)
+    #expect(game.mode == .dark)
+    #expect(game.look.isDark)
+}
+
+@Test func whatANewerDepotAddedIsSkippedAndSaid() throws {
+    let folder = try folder(["a.uix": shell])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let text = """
+        <Game version="1" name="Z" start="a.uix" sparkle="1">
+          <Extra start="nowhere.uix"><Deeper/></Extra>
+        </Game>
+        """
+
+    let game = try Game(data: Data(text.utf8), folder: folder)
+    #expect(game.name == "Z")
+    #expect(game.start.lastPathComponent == "a.uix")
+    #expect(game.ignored == ["Game.sparkle (line 1)", "Extra (line 2)"])
+}
+
+@Test(arguments: [
+    #"<Game name="Z" start="a.uix"/>"#,
+    #"<Game version="0" name="Z" start="a.uix"/>"#,
+    #"<Game version="1" name="  " start="a.uix"/>"#,
+    #"<Game version="1" name="Z"/>"#,
+    #"<Game version="1" name="Z" start="a.uix" mode="dusk"/>"#,
+    #"<Game version="1" name="Z" start="missing.uix"/>"#,
+    #"<Game version="1" name="Z" start="a.uix" appearance="../look.xml"/>"#,
+    #"<Game version="1" name="Z" start="/etc/hosts"/>"#,
+    #"<Game version="1" name="Z" start=""/>"#,
+    #"<Window version="1" name="Z" start="a.uix"/>"#,
+    #"<Game version="1" name="Z" start="a.uix">"#,
+    "",
+    #"<!DOCTYPE Game [<!ENTITY z "Z">]><Game version="1" name="&z;" start="a.uix"/>"#,
+])
+func aGameFileThatCantBeRightIsRefused(text: String) throws {
+    let folder = try folder(["a.uix": shell])
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    #expect(throws: GameError.self) {
+        try Game(data: Data(text.utf8), folder: folder)
+    }
+}
+
+@Test func aGameForANewerDepotSaysSo() throws {
+    #expect(throws: GameError.tooNew(version: 2)) {
+        try Game(data: Data(#"<Game version="2"/>"#.utf8), folder: URL(fileURLWithPath: "/"))
+    }
+}
+
+@Test func aFolderWithoutAGameFileSaysSo() throws {
+    let folder = try folder([:])
+    defer { try? FileManager.default.removeItem(at: folder) }
+
+    #expect(throws: GameError.notAGame(folder.path)) { try Game(contentsOf: folder) }
+    #expect(throws: DocumentError.self) { try Game(contentsOf: folder.appendingPathComponent("none")) }
+}
