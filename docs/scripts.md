@@ -31,6 +31,7 @@ Each of these is a function the script can have. It's given one table, called `i
 | --- | --- | --- |
 | `on_open` | The document has been opened, and wasn't showing before | Nothing |
 | `on_close` | The player closed the window or drawer | Nothing |
+| `on_tick` | Time has gone by, many times a second while the document is showing | `seconds`, since the last time |
 | `on_press` | A button or toolbar item was pressed | `name` |
 | `on_change` | A checkbox, slider, popup, list, or pane changed | `name`, and `value` |
 | `on_submit` | Return was pressed in a text field with something in it, or an item in a list was double-clicked | `name`, and `text` |
@@ -39,6 +40,9 @@ Each of these is a function the script can have. It's given one table, called `i
 `value` is `true` or `false` for a checkbox, a number for a slider, and the name of the item that was picked for a popup
 or a pane. Where items have no names, as in a list, it's which one, counting from 1. A slider says so over and over as
 it's dragged.
+
+`on_tick` says at most 1 second, however long it's been, such as after the computer was asleep. Add `seconds` up rather
+than count the calls, which come as fast as the screen is drawn.
 
 ## What a script can do
 
@@ -89,6 +93,7 @@ depot-player: closet.lua:4: closet.uix has nothing named "fann"
 
 - What the function did before it failed stays done. What it asked `game` for isn't.
 - A script that can't be read leaves its document showing, with nothing behind it.
+- One that fails in `on_tick` isn't told of the time again until its document is opened again, so it's said once.
 - A script that does too much work in one go is stopped, so an endless loop can't hang the game. That's about a million
   of Lua's steps, which is plenty for ordinary work. All of a game's scripts can use 32 MB together.
 - Documents that open each other forever are stopped after 100.
@@ -97,6 +102,5 @@ These limits are for mistakes. They don't make it safe to play a game from someo
 
 ## What's not there yet
 
-- A clock, so nothing happens unless the player does something.
 - Sounds, menus, and filling a list or popup from a script.
 - One script using another, or changing a document other than its own.

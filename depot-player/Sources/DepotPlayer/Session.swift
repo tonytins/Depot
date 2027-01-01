@@ -16,6 +16,8 @@ final class Session {
 
     // Two documents that open each other as they open would never stop.
     private static let mostRequests = 100
+    // The computer may have been asleep, and a game shouldn't have to catch up on all of it.
+    private static let longestTick = 1.0
 
     let windows = WindowManager()
     /// Whether a script has quit the game.
@@ -32,6 +34,8 @@ final class Session {
     private var requests: [Request]?
     private var remembered: LuaValue
     private var isUnsaved = false
+    // The documents whose clocks have stopped, since a mistake made on every frame would be all anyone hears.
+    private var stopped: Set<String> = []
 
     /// Shows the game's first document.
     ///
@@ -85,6 +89,25 @@ final class Session {
         }
     }
 
+    /// Tells the scripts of what's showing how long it's been since they were last told.
+    func tick(_ seconds: Double) {
+        let event = ScriptEvent.ticked(min(seconds, Self.longestTick))
+        // In an order of their own, so a game plays the same way each time.
+        // What opens meanwhile wasn't there for the time that's gone by.
+        let told = screens.values.filter { isShowing($0) && !stopped.contains($0.file) }.sorted { $0.file < $1.file }
+        for screen in told where !isOver && isShowing(screen) {
+            guard let asked = asked(of: screen, event) else {
+                stopped.insert(screen.file)
+                continue
+            }
+            perform(asked)
+        }
+    }
+
+    private func isShowing(_ screen: Screen) -> Bool {
+        windows.shell === screen.frame || windows.drawer === screen.frame || windows.isOpen(screen.frame)
+    }
+
     /// Saves what the game remembers, if it has changed since it was last saved.
     func save() {
         guard isUnsaved, let memory else {
@@ -102,11 +125,11 @@ final class Session {
     // MARK: Scripts
 
     private func tell(_ screen: Screen, _ event: ScriptEvent) {
-        perform(asked(of: screen, event))
+        perform(asked(of: screen, event) ?? [])
     }
 
-    // What a script asks for when it's told of something. Nothing from one that fails.
-    private func asked(of screen: Screen, _ event: ScriptEvent) -> [Request] {
+    // What a script asks for when it's told of something, or `nil` from one that fails.
+    private func asked(of screen: Screen, _ event: ScriptEvent) -> [Request]? {
         guard let id = screen.script else {
             return []
         }
@@ -118,7 +141,7 @@ final class Session {
             return requests ?? []
         } catch {
             report(Self.explain(error, in: screen))
-            return []
+            return nil
         }
     }
 
@@ -143,7 +166,8 @@ final class Session {
             switch waiting.removeFirst() {
             case let .open(screen):
                 if open(screen) {
-                    waiting += self.asked(of: screen, .opened)
+                    stopped.remove(screen.file)
+                    waiting += self.asked(of: screen, .opened) ?? []
                 }
             case let .close(screen):
                 close(screen)

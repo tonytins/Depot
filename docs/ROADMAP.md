@@ -28,7 +28,7 @@ now.
 ## Planned: 0.4
 
 [Distro Tycoon](https://github.com/tonytins/DistroTycoon2), remade in Depot beside the Swift one, which stays as it is
-until the new one is better. It needs several windows, a clock, menus, tables of words, data files, and something in place
+until the new one is better. It needs several windows, menus, tables of words, data files, and something in place
 of the dock and the news that slides in, which it draws in Swift. Packing a game up to share would fit here too.
 
 ## Built: 0.2

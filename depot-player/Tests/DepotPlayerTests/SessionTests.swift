@@ -157,6 +157,34 @@ func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
     #expect(game.printed == ["on"])
 }
 
+@Test func whatsShowingHearsTheClock() throws {
+    let game = try TestGame(
+        "function on_tick(it) print('start', it.seconds) if it.seconds == 0.5 then game.open('window.uix') end end",
+        others: ["window.lua": "function on_tick(it) print('window', it.seconds) end function on_press() game.close() end"]
+    )
+    let session = try game.play()
+    session.tick(0.25)
+    session.tick(0.5)
+    // Asleep for an hour, it's told of a second.
+    session.tick(3600)
+    #expect(game.printed == ["start\t0.25", "start\t0.5", "start\t1.0", "window\t1.0"])
+
+    let window = try #require(session.windows.frontWindow.flatMap(session.screen(showing:)))
+    session.handle(.closeRequested, on: window)
+    session.tick(0.25)
+    #expect(game.printed.last == "start\t0.25")
+    #expect(game.reported.isEmpty)
+}
+
+@Test func aMistakeOnTheClockIsSaidOnceAndTheRestGoesOn() throws {
+    let game = try TestGame("function on_tick() ui.set_text('nobody', '') end function on_press() print('pressed') end")
+    let session = try game.play()
+    for _ in 0..<10 { session.tick(0.1) }
+    #expect(game.reported.count == 1)
+    try session.press("next")
+    #expect(game.printed == ["pressed"])
+}
+
 @Test func aScriptThatNeverEndsIsStopped() throws {
     let game = try TestGame("function on_press(it)\n  while it.name == \"next\" do end\n  print(\"on\")\nend")
     let session = try game.play()

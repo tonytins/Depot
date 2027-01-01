@@ -13,6 +13,11 @@ struct ScriptEvent: Equatable {
     /// The player closed it.
     static let closed = ScriptEvent(function: "on_close", details: .table([:]))
 
+    /// Some time has gone by, in seconds.
+    static func ticked(_ seconds: Double) -> ScriptEvent {
+        ScriptEvent(function: "on_tick", details: ["seconds": .number(seconds)])
+    }
+
     private init(function: String, details: LuaValue) {
         self.function = function
         self.details = details

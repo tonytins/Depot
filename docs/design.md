@@ -116,6 +116,7 @@ Depot fails, even if it works, if:
 | 2026-12-31 | Depot stops a game by closing its standard input, and by force after three seconds. | It works the same on every system, lets the game save what it remembers, and ends the game if Depot is gone. |
 | 2026-12-31 | A new game is a folder that already plays, with one button its script answers. It's written under a hidden name and moved into place once it's whole, and never into a folder that's there. | Something small that works shows how the parts fit, and is easier to change than an empty folder is to fill. A failure leaves nothing behind. |
 | 2026-12-31 | A file another program has changed is taken in as an edit when there are no unsaved changes to it, and asked about when there are. Saving compares the file with what was opened, and refuses to replace anything else. | Games are worked on in several programs at once. Comparing text, not times, means a file that was only touched isn't asked about. As an edit, either choice can be undone. |
+| 2026-12-31 | A script hears time go by through `on_tick`, in seconds since the last time, while its document is showing. One that fails isn't told again until its document is opened again. | A game where nothing happens until something's pressed is a form. Seconds play the same at any frame rate, and a mistake would otherwise be reported sixty times a second. |
 
 ## What's not there yet
 

@@ -60,6 +60,7 @@ public final class Player {
         var lastSave = GetTime()
         while isOpen, !session.isOver, !WindowShouldClose(), !shouldStop() {
             session.windows.update()
+            session.tick(Double(GetFrameTime()))
             if GetTime() - lastSave >= Self.saveInterval {
                 session.save()
                 lastSave = GetTime()
