@@ -27,13 +27,18 @@ public sealed partial class MainWindow
     /// <summary>The names of what has changes that aren't saved, in every tab.</summary>
     public IReadOnlyList<string> UnsavedNames => [.. tabs.SelectMany(each => each.UnsavedNames)];
 
-    private OpenDocument? TabOf(string path) => tabs.Find(each => string.Equals(each.File?.Path, path, FilePaths.Comparison));
+    private OpenDocument? TabOf(string path) => tabs.Find(each => string.Equals(each.Main?.Path, path, FilePaths.Comparison));
 
     // Opens a document in a tab of its own, in place of an untitled one nobody has touched.
     private void AddTab(DocumentFile file, string status)
     {
         OpenDocument added = new(file);
         GiveScript(added);
+        AddTab(added, status);
+    }
+
+    private void AddTab(OpenDocument added, string status)
+    {
         var at = tabs.IndexOf(tab) + 1;
         var untouched = tab is { File.IsUntitled: true, HasUnsavedChanges: false, Text.UndoStack: { CanUndo: false, CanRedo: false } } ? tab : null;
         tabs.Insert(at, added);
@@ -68,6 +73,8 @@ public sealed partial class MainWindow
         {
             loading = false;
         }
+
+        LayOutFor(next);
 
         // The text is laid out again before it can be scrolled.
         Dispatcher.UIThread.Post(() =>
@@ -151,7 +158,7 @@ public sealed partial class MainWindow
     {
         TakeChanges();
         string? problem = null;
-        foreach (var each in tabs.Where(each => each is { HasUnsavedChanges: true, File.IsUntitled: false }))
+        foreach (var each in tabs.Where(each => each is { HasUnsavedChanges: true, IsUntitled: false }))
         {
             // Saved whatever happened to the ones before it.
             var refused = SaveTab(each);
@@ -176,9 +183,9 @@ public sealed partial class MainWindow
         try
         {
             // Asked to save with nothing changed, the document is what's meant.
-            if (saving.HasUnsavedText || !saving.HasUnsavedScript)
-                saving.File!.Save(saving.Text.Text);
-            if (saving.HasUnsavedScript)
+            if (saving.File is { } file && (saving.HasUnsavedText || !saving.HasUnsavedScript))
+                file.Save(saving.Text.Text);
+            if (saving.HasUnsavedScript || saving.IsScriptAlone)
                 saving.Script!.Save(saving.ScriptText.Text);
             return null;
         }
@@ -200,7 +207,7 @@ public sealed partial class MainWindow
         foreach (var each in unsaved)
         {
             GoTo(each);
-            if (!(each.File!.IsUntitled ? await ChooseAndSaveAsAsync() : Save()))
+            if (!(each.IsUntitled ? await ChooseAndSaveAsAsync() : Save()))
                 return false;
         }
 
@@ -211,7 +218,7 @@ public sealed partial class MainWindow
     private void ShowTabs()
     {
         ShowFiles();
-        TabRow[] rows = tabs.Count < 2 ? [] : [.. tabs.Select(each => new TabRow(each.Id, KindOf(each), each.File!.Name, each == tab, each.HasUnsavedChanges))];
+        TabRow[] rows = tabs.Count < 2 ? [] : [.. tabs.Select(each => new TabRow(each.Id, KindOf(each), each.Main!.Name, each == tab, each.HasUnsavedChanges))];
         if (rows.SequenceEqual(tabRows))
             return;
         tabRows = rows;
@@ -226,6 +233,8 @@ public sealed partial class MainWindow
     // Read when it's shown, and kept from then on, so a mistake halfway through typing doesn't change its picture.
     private string KindOf(OpenDocument shown)
     {
+        if (shown.IsScriptAlone)
+            return PartPicture.Script;
         if (shown.File is not { IsUis: false })
             return "";
         var read = shown.Design ??= Interface.UIDocument.Read(shown.Text.Text, appearance);
@@ -250,7 +259,7 @@ public sealed partial class MainWindow
             },
         };
         AutomationProperties.SetName(name, row.HasUnsavedChanges ? Words.Get(TextKeys.TitleDocumentEdited, row.Name) : row.Name);
-        ToolTip.SetTip(name, shown.File?.Path ?? row.Name);
+        ToolTip.SetTip(name, shown.Main?.Path ?? row.Name);
         name.Click += (_, _) => GoTo(shown);
         Button close = new() { Classes = { "tabClose" }, Content = "×" };
         AutomationProperties.SetName(close, Words.Get(TextKeys.TabClose, row.Name));

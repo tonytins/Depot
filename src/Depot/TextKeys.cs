@@ -47,6 +47,7 @@ public static class TextKeys
     public const string ItemNewPanel = "item new panel";
     public const string ItemNewDrawer = "item new drawer";
     public const string ItemNewShell = "item new shell";
+    public const string ItemNewScript = "item new script";
     public const string ItemSave = "item save";
     public const string ItemSaveAs = "item save as";
     public const string ItemSaveAll = "item save all";
@@ -111,6 +112,7 @@ public static class TextKeys
     public const string CanvasNoDocument = "canvas no document";
     public const string CanvasNoRenderer = "canvas no renderer";
     public const string HintNoDocument = "hint no document";
+    public const string HintScript = "hint script";
     public const string HintUis = "hint uis";
     public const string HintUnreadable = "hint unreadable";
     public const string HintSelect = "hint select";
@@ -179,6 +181,7 @@ public static class TextKeys
     public const string StatusOpenedGame = "status opened game";
     public const string StatusOpenedOutside = "status opened outside";
     public const string StatusOpenOutsideFailed = "status open outside failed";
+    public const string StatusScriptOutside = "status script outside";
     public const string StatusScriptExists = "status script exists";
     public const string StatusPicturesAdded = "status pictures added";
     public const string StatusPicturesAddedMany = "status pictures added many";
@@ -232,6 +235,7 @@ public static class TextKeys
     public const string ChooseAppearance = "choose appearance";
     public const string ChooseSaveAs = "choose save as";
     public const string ChoosePictures = "choose pictures";
+    public const string ChooseNewScript = "choose new script";
     public const string FilesInterface = "files interface";
     public const string FilesUix = "files uix";
     public const string FilesUis = "files uis";

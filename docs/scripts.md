@@ -105,7 +105,7 @@ end
   `game`. Give its functions what they need.
 - Two that need each other as they're read are refused.
 
-Depot lists one under Documents, and opens it in the computer's own program for it.
+File > New Shared Script makes one. Depot lists it under Documents, and opens it in a tab of its own.
 
 ## Data files
 

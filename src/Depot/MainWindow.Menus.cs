@@ -39,6 +39,9 @@ public sealed partial class MainWindow
         new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => New(BlankDocument.Shell)),
     ];
 
+    // It has to be in a game for another script to use it.
+    private MenuCommand NewScriptEntry() => new(Words.Get(TextKeys.ItemNewScript), () => _ = ChooseAndAddScriptAsync(), IsEnabled: () => Game is not null);
+
     private MenuCommand[] LookEntries() =>
         [.. Enum.GetValues<CanvasLook>().Select(look => new MenuCommand(look.Title(), () => Look = look, IsEnabled: () => Game is null, IsChecked: () => Look == look))];
 
@@ -70,11 +73,12 @@ public sealed partial class MainWindow
             [
                 new MenuCommand(Words.Get(TextKeys.ItemNewGame), () => _ = NewGameAsync()),
                 .. NewEntries(),
+                NewScriptEntry(),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
                 new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),
-                new MenuCommand(Words.Get(TextKeys.ItemSaveAll), () => SaveAll(), Ctrl(Key.S, KeyModifiers.Alt), () => tabs.Exists(each => each is { HasUnsavedChanges: true, File.IsUntitled: false })),
+                new MenuCommand(Words.Get(TextKeys.ItemSaveAll), () => SaveAll(), Ctrl(Key.S, KeyModifiers.Alt), () => tabs.Exists(each => each is { HasUnsavedChanges: true, IsUntitled: false })),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemCloseTab), () => _ = CloseShownAsync(), Ctrl(Key.W), () => tabs.Count > 0),
                 new MenuCommand(Words.Get(TextKeys.ItemCloseWindow), Close, Ctrl(Key.W, KeyModifiers.Shift)),
@@ -112,10 +116,10 @@ public sealed partial class MainWindow
                 new AppMenuGroup(Words.Get(TextKeys.ItemZoom), ZoomEntries()),
                 new AppMenuGroup(Words.Get(TextKeys.ItemBackdrop), BackdropEntries()),
                 new MenuSeparator(),
-                new MenuCommand(Words.Get(TextKeys.ItemShowText), () => Toggle(BottomPane.Text), IsChecked: () => ShownPane == BottomPane.Text),
+                new MenuCommand(Words.Get(TextKeys.ItemShowText), () => Toggle(BottomPane.Text), IsEnabled: () => !tab.IsScriptAlone, IsChecked: () => ShownPane == BottomPane.Text),
                 new MenuCommand(Words.Get(TextKeys.ItemShowScript), () => Toggle(BottomPane.Script), IsEnabled: () => Game is not null, IsChecked: () => ShownPane == BottomPane.Script),
                 new MenuCommand(Words.Get(TextKeys.ItemShowLog), () => Toggle(BottomPane.Log), IsChecked: () => ShownPane == BottomPane.Log),
-                new MenuCommand(Words.Get(TextKeys.ItemExpandPane), () => IsPaneExpanded = !IsPaneExpanded, Ctrl(Key.E, KeyModifiers.Shift), IsChecked: () => IsPaneExpanded),
+                new MenuCommand(Words.Get(TextKeys.ItemExpandPane), () => IsPaneExpanded = !IsPaneExpanded, Ctrl(Key.E, KeyModifiers.Shift), () => !tab.IsScriptAlone, IsChecked: () => IsPaneExpanded),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemNextTab), () => GoToNext(1), Ctrl(Key.Tab), () => tabs.Count > 1),
                 new MenuCommand(Words.Get(TextKeys.ItemPreviousTab), () => GoToNext(-1), Ctrl(Key.Tab, KeyModifiers.Shift), () => tabs.Count > 1),

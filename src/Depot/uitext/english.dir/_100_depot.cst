@@ -44,6 +44,7 @@ item new window ^New Window^
 item new panel ^New Panel^
 item new drawer ^New Drawer^
 item new shell ^New Shell^
+item new script ^New Shared Script...^
 item save ^Save^
 item save as ^Save As…^
 item save all ^Save All^
@@ -132,6 +133,7 @@ canvas around ^Around %s^
 canvas no document ^No document open^
 canvas no renderer ^Unable to locate depot-render. Try building and placing it beside Depot, or name it with %s.^
 hint no document ^Open a document to see its elements.^
+hint script ^This script has no document, so there's nothing to design.^
 hint uis ^Can't edit .uis files.^
 hint unreadable ^Depot can't design the text as it is, so only the text can be edited: %s^
 hint select ^Select an element to see its attributes.^
@@ -176,6 +178,7 @@ status changed outside ^Another program changed %s. This is how it is now.^
 status opened game ^Opened %s.^
 status opened outside ^%s was opened in another program.^
 status open outside failed ^Couldn't open %s in another program.^
+status script outside ^%s has to be in the game's folder for its scripts to use. Nothing was made.^
 status script exists ^%s already has a script, %s, which isn't this one's. Nothing was saved.^
 status pictures added ^Added %s.^
 status pictures added many ^Added %s pictures.^
@@ -229,6 +232,7 @@ choose document ^Open a Document^
 choose appearance ^Choose a Hudini Appearance^
 choose save as ^Save the Document As^
 choose pictures ^Add Pictures^
+choose new script ^New Shared Script^
 files interface ^Interface documents^
 files uix ^UIScript^
 files uis ^Maxis interface scripts^

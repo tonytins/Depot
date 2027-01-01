@@ -411,6 +411,9 @@ public sealed partial class MainWindow : Window
             return true;
         }
 
+        if (Path.GetExtension(path).Equals(".lua", StringComparison.OrdinalIgnoreCase))
+            return OpenScript(Path.GetFullPath(path));
+
         DocumentFile opened;
         try
         {
@@ -511,7 +514,7 @@ public sealed partial class MainWindow : Window
     public bool Save()
     {
         // An untitled document is saved with Save As.
-        if (Document is not { IsReadOnly: false, IsUntitled: false } open)
+        if (tab.Main is not { IsReadOnly: false, IsUntitled: false } open)
             return false;
         TakeChanges();
         string[] changed = [.. tab.UnsavedNames];
@@ -890,7 +893,8 @@ public sealed partial class MainWindow : Window
             syncingOutline = false;
         }
 
-        inspectorHint.Text = Document is null ? Words.Get(TextKeys.HintNoDocument)
+        inspectorHint.Text = tab.IsScriptAlone ? Words.Get(TextKeys.HintScript)
+            : Document is null ? Words.Get(TextKeys.HintNoDocument)
             : Document.IsUis ? Words.Get(TextKeys.HintUis)
             : !editable ? Words.Get(TextKeys.HintUnreadable, current?.Problem?.Message ?? "")
             : Selection is null ? Words.Get(TextKeys.HintSelect)
@@ -958,6 +962,12 @@ public sealed partial class MainWindow : Window
         get => isPaneExpanded;
         set
         {
+            if (tab.IsScriptAlone)
+            {
+                expandToggle.IsChecked = true;
+                return;
+            }
+
             // The room is for a pane, so asking for it with none there shows the text.
             if (value && ShownPane == BottomPane.None)
                 Toggle(BottomPane.Text);
@@ -970,6 +980,13 @@ public sealed partial class MainWindow : Window
     public void Toggle(BottomPane pane)
     {
         var next = ShownPane == pane ? BottomPane.None : pane;
+        if (tab.IsScriptAlone)
+        {
+            // There's no canvas to give the room back to, and no text but the script.
+            LayOutPane(next == BottomPane.Log ? next : BottomPane.Script, isExpanded: true);
+            return;
+        }
+
         LayOutPane(next, isPaneExpanded && next != BottomPane.None);
     }
 
@@ -996,6 +1013,7 @@ public sealed partial class MainWindow : Window
         scriptToggle.IsChecked = pane == BottomPane.Script;
         logToggle.IsChecked = pane == BottomPane.Log;
         expandToggle.IsChecked = isExpanded;
+        textToggle.IsEnabled = expandToggle.IsEnabled = !tab.IsScriptAlone;
         if (pane != BottomPane.Script)
             isInScript = false;
         ShowScriptHint();
@@ -1116,9 +1134,9 @@ public sealed partial class MainWindow : Window
 
     private void ShowTitle()
     {
-        var shown = Document is null ? Game?.Name ?? Words.Get(TextKeys.AppName)
-            : Game?.Holds(Document.Path) == true ? Words.Get(TextKeys.TitleInGame, Document.Name, Game.Name)
-            : Document.Name;
+        var shown = tab.Main is not { } main ? Game?.Name ?? Words.Get(TextKeys.AppName)
+            : Game?.Holds(main.Path) == true ? Words.Get(TextKeys.TitleInGame, main.Name, Game.Name)
+            : main.Name;
         Title = Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, shown);
     }
 

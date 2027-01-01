@@ -7,6 +7,9 @@ namespace Depot.Designer;
 /// </summary>
 public static class ScriptEdits
 {
+    /// <summary>What a script for others to use starts as: a table it gives them.</summary>
+    public const string Shared = "local shared = {}\n\nreturn shared\n";
+
     /// <summary>
     /// The functions that hear an element, as the player calls them, or none for one that's only looked at. A field or a
     /// list in a form leaves submitting to the form.

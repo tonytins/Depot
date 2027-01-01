@@ -1,6 +1,7 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
 using Avalonia.Input;
+using Avalonia.Platform.Storage;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 using AvaloniaEdit;
@@ -19,8 +20,11 @@ public sealed partial class MainWindow
     // Whether the script had the keyboard last, rather than something that works on the document.
     private bool isInScript;
 
+    // What was under the canvas before a script that has the whole middle was shown.
+    private (BottomPane Pane, bool IsExpanded)? paneBefore;
+
     /// <summary>Whether Undo and Redo are about the script, since it's what was worked on last.</summary>
-    public bool IsWritingScript => ShownPane == BottomPane.Script && isInScript;
+    public bool IsWritingScript => ShownPane == BottomPane.Script && (isInScript || tab.IsScriptAlone);
 
     private void AttachScript()
     {
@@ -109,7 +113,7 @@ public sealed partial class MainWindow
                 : tab.Script is { } script ? Words.Get(TextKeys.ScriptNoneYet, tab.File.Name)
                 : tab.File.IsUis ? Words.Get(TextKeys.ScriptUis)
                 : Words.Get(TextKeys.ScriptUnsavedDocument));
-        scriptHint.IsVisible = ShownPane == BottomPane.Script && tab.ScriptText.TextLength == 0;
+        scriptHint.IsVisible = ShownPane == BottomPane.Script && tab.ScriptText.TextLength == 0 && !tab.IsScriptAlone;
     }
 
     // Shows in the inspector where the script answers what's selected.
@@ -143,6 +147,89 @@ public sealed partial class MainWindow
         var (script, caret) = ScriptEdits.Answer(tab.ScriptText.Text, function, name);
         ReplaceText(tab.ScriptText, script);
         GoToScript(tab.ScriptText.GetLineByOffset(caret).LineNumber, caret);
+    }
+
+    // A script by itself has the whole middle, since there's nothing to draw. What was there is back with the next document.
+    private void LayOutFor(OpenDocument next)
+    {
+        if (next.IsScriptAlone)
+        {
+            paneBefore ??= (ShownPane, isPaneExpanded);
+            LayOutPane(BottomPane.Script, isExpanded: true);
+        }
+        else if (paneBefore is { } before)
+        {
+            paneBefore = null;
+            LayOutPane(before.Pane, before.IsExpanded);
+        }
+    }
+
+    // Opens a script: in its document's tab, or in one of its own when it has no document in the game.
+    private bool OpenScript(string path)
+    {
+        var document = Path.ChangeExtension(path, ".uix");
+        if (Game?.Holds(path) == true && File.Exists(document))
+        {
+            if (!Open(document))
+                return false;
+            GoToScript(tab.ScriptText.GetLineByOffset(scriptEditor.CaretOffset).LineNumber, scriptEditor.CaretOffset);
+            return true;
+        }
+
+        try
+        {
+            AddTab(OpenDocument.OfScript(DocumentFile.Open(path)), "");
+            return true;
+        }
+        catch (DocumentException exception)
+        {
+            ShowStatus(exception.Message, isProblem: true);
+            return false;
+        }
+    }
+
+    private async Task ChooseAndAddScriptAsync()
+    {
+        if (Game is null)
+            return;
+        var file = await StorageProvider.SaveFilePickerAsync(new FilePickerSaveOptions
+        {
+            Title = Words.Get(TextKeys.ChooseNewScript),
+            SuggestedFileName = "rules.lua",
+            SuggestedStartLocation = await StorageProvider.TryGetFolderFromPathAsync(Game.Folder),
+            DefaultExtension = "lua",
+            // Nothing is ever replaced, so there's nothing to ask about.
+            ShowOverwritePrompt = false,
+        });
+        if (file?.TryGetLocalPath() is { } path)
+            AddScript(path);
+    }
+
+    /// <summary>Makes a script for others to use, and opens it. One that's already there is opened as it is.</summary>
+    /// <returns>Whether it opened; when it didn't, the reason is in the status bar.</returns>
+    public bool AddScript(string path)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(path);
+        var script = Path.GetFullPath(path.EndsWith(".lua", StringComparison.OrdinalIgnoreCase) ? path : path + ".lua");
+        if (Game?.Holds(script) != true)
+        {
+            ShowStatus(Words.Get(TextKeys.StatusScriptOutside, Path.GetFileName(script)), isProblem: true);
+            return false;
+        }
+
+        try
+        {
+            if (!File.Exists(script))
+                DocumentFile.ToCome(script).Save(ScriptEdits.Shared);
+        }
+        catch (DocumentException exception)
+        {
+            ShowStatus(exception.Message, isProblem: true);
+            return false;
+        }
+
+        FindFiles();
+        return Open(script);
     }
 
     // Shows the script at a line, with the keyboard in it.

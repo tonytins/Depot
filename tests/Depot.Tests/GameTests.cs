@@ -291,6 +291,78 @@ public sealed class GameTests : IDisposable
     });
 
     [Fact]
+    public void AScriptWithNoDocumentHasATabOfItsOwn() => TestApp.Run(() =>
+    {
+        folder.File("rules.lua", "return {}\n");
+        var (window, _) = OpenGame();
+        var (canvas, text, expand) = (window.Get<Panel>("CanvasPane"), window.Get<ToggleButton>("TextToggle"), window.Get<ToggleButton>("ExpandToggle"));
+        window.Use(Row(window, "rules.lua"), opensOutside: false);
+        Assert.Equal((2, "return {}\n"), (window.Tabs.Count, ScriptEditor(window).Text));
+        Assert.Equal(Words.Get(TextKeys.TitleInGame, "rules.lua", "Zack"), window.Title);
+        Assert.Equal((BottomPane.Script, false, false, false), (window.ShownPane, canvas.IsVisible, text.IsEnabled, expand.IsEnabled));
+        Assert.Equal("rules.lua", (window.Get<ListBox>("Files").SelectedItem as FileRow)?.Name);
+
+        // Nothing takes it off the screen but the log, which gives it back.
+        window.Toggle(BottomPane.Script);
+        window.Toggle(BottomPane.Text);
+        window.IsPaneExpanded = false;
+        Assert.Equal((BottomPane.Script, true), (window.ShownPane, window.IsPaneExpanded));
+        window.Toggle(BottomPane.Log);
+        window.Toggle(BottomPane.Log);
+        Assert.Equal(BottomPane.Script, window.ShownPane);
+
+        ScriptEditor(window).Document.Insert(0, "-- Mine.\n");
+        Assert.Equal(["rules.lua"], window.UnsavedNames);
+        window.Undo();
+        Assert.False(window.HasUnsavedChanges);
+        window.Redo();
+        Assert.True(window.Save());
+        Assert.True(window.Save());
+        Assert.Equal("-- Mine.\nreturn {}\n", File.ReadAllText(At("rules.lua")));
+
+        // The document is as it was left, and so is what's under its canvas.
+        window.GoTo(window.Tabs[0]);
+        Assert.Equal((BottomPane.Text, false, true, true), (window.ShownPane, window.IsPaneExpanded, canvas.IsVisible, text.IsEnabled));
+        Assert.True(window.Open(At("rules.lua")));
+        Assert.Equal(2, window.Tabs.Count);
+        ScriptEditor(window).Document.Insert(0, "-- More.\n");
+        window.GoTo(window.Tabs[0]);
+        Assert.True(window.SaveAll());
+        Assert.StartsWith("-- More.", File.ReadAllText(At("rules.lua")), StringComparison.Ordinal);
+        Assert.True(window.CloseTabAsync(window.Tabs[1]).Result);
+    });
+
+    [Fact]
+    public void ANewSharedScriptReplacesNothingAndStaysInTheGame() => TestApp.Run(() =>
+    {
+        var (window, _) = OpenGame();
+        Assert.True(window.AddScript(At("rules")));
+        Assert.Equal((At("rules.lua"), Depot.Designer.ScriptEdits.Shared), (window.Tabs[^1].Script!.Path, File.ReadAllText(At("rules.lua"))));
+        Assert.Contains(window.FileRows, row => row.Name == "rules.lua");
+
+        // One that's there is opened, and a document's own is opened with its document.
+        Assert.True(window.AddScript(At("closet.lua")));
+        Assert.Equal((At("closet.uix"), Script), (window.Document!.Path, File.ReadAllText(At("closet.lua"))));
+
+        var outside = Path.Combine(Path.GetTempPath(), $"depot-{Guid.NewGuid():N}.lua");
+        Assert.False(window.AddScript(outside));
+        Assert.False(File.Exists(outside));
+        Assert.Matches(Said.Pattern(TextKeys.StatusScriptOutside), window.Get<TextBlock>("Status").Text!);
+    });
+
+    [Fact]
+    public void AnotherProgramsChangeToASharedScriptIsTakenIn() => TestApp.Run(() =>
+    {
+        folder.File("rules.lua", "return {}\n");
+        var (window, _) = OpenGame();
+        Assert.True(window.Open(At("rules.lua")));
+        File.WriteAllText(At("rules.lua"), "return { 1 }\n");
+        window.NoticeChangesAsync().Wait();
+        Assert.Equal("return { 1 }\n", ScriptEditor(window).Text);
+        Assert.False(window.HasUnsavedChanges);
+    });
+
+    [Fact]
     public void ClosingTheLastTabLeavesTheGameOpen() => TestApp.Run(() =>
     {
         var (window, _) = OpenGame(shown: true);

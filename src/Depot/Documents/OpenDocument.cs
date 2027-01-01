@@ -8,7 +8,7 @@ using Depot.Rendering;
 namespace Depot.Documents;
 
 /// <summary>
-/// A document in a tab: its text and Undo's history, and how it was left, so going to another tab and back loses nothing.
+/// A document in a tab, or a script that has no document: its text and Undo's history, and how it was left, so going to another tab and back loses nothing.
 /// </summary>
 public sealed class OpenDocument
 {
@@ -20,6 +20,23 @@ public sealed class OpenDocument
         File = file;
         Text = new TextDocument(file?.Text ?? "");
     }
+
+    /// <summary>A tab for a script that others use, which has no document.</summary>
+    public static OpenDocument OfScript(DocumentFile script)
+    {
+        OpenDocument opened = new(null);
+        opened.SetScript(script);
+        return opened;
+    }
+
+    /// <summary>Whether it's a script that has no document.</summary>
+    public bool IsScriptAlone => File is null && Script is not null;
+
+    /// <summary>What the tab is about: the document, or a script by itself, or nothing when there's nothing open.</summary>
+    public DocumentFile? Main => File ?? Script;
+
+    /// <summary>Whether it has nowhere to be saved until someone says where.</summary>
+    public bool IsUntitled => File is { IsUntitled: true };
 
     /// <summary>Tells its pictures from another document's, which can come after it's been left.</summary>
     public int Id { get; } = Interlocked.Increment(ref opened);

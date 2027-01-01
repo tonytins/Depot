@@ -148,13 +148,7 @@ public sealed partial class MainWindow
 
     private void GoToPlayMistake()
     {
-        if (mistakeShown is not { } mistake)
-            return;
-        // One that other scripts use has no document, and so no tab to show it in.
-        if (gameEntries.FirstOrDefault(each => string.Equals(each.Path, mistake.Path, FilePaths.Comparison)) is { } script
-            && !gameEntries.Any(each => each.Kind == GameFileKind.Document && IsScriptOf(script, each)))
-            _ = OpenOutsideAsync(script);
-        else if (Open(Path.ChangeExtension(mistake.Path, ".uix")))
+        if (mistakeShown is { } mistake && Open(mistake.Path))
             GoToScript(mistake.Line);
     }
 

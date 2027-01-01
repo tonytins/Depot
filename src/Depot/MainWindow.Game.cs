@@ -49,7 +49,7 @@ public sealed partial class MainWindow
         };
         var add = this.Get<Button>("FilesButton");
         add.Click += (_, _) => ShowFlyout(
-            [.. NewEntries(), new Menus.MenuSeparator(), new Menus.MenuCommand(Words.Get(TextKeys.ItemAddPictures), () => _ = ChooseAndAddPicturesAsync())],
+            [.. NewEntries(), NewScriptEntry(), new Menus.MenuSeparator(), new Menus.MenuCommand(Words.Get(TextKeys.ItemAddPictures), () => _ = ChooseAndAddPicturesAsync())],
             add, PlacementMode.BottomEdgeAlignedRight);
         // Something else may have changed the files while someone was away.
         Activated += (_, _) =>
@@ -196,7 +196,7 @@ public sealed partial class MainWindow
         FileRow[] rows = [.. Rows(Game)];
         if (files.ItemsSource is FileRow[] shown && shown.SequenceEqual(rows))
             return;
-        var selected = (files.SelectedItem as FileRow)?.File?.Path ?? Document?.Path;
+        var selected = (files.SelectedItem as FileRow)?.File?.Path ?? tab.Main?.Path;
         var hadKeyboard = files.IsKeyboardFocusWithin;
         syncingFiles = true;
         files.ItemsSource = rows;
@@ -211,7 +211,7 @@ public sealed partial class MainWindow
     {
         if (Game is null || syncingFiles)
             return;
-        files.SelectedIndex = FileRows.ToList().FindIndex(row => row.File is not null && string.Equals(row.File.Path, Document?.Path, FilePaths.Comparison));
+        files.SelectedIndex = FileRows.ToList().FindIndex(row => row.File is not null && string.Equals(row.File.Path, tab.Main?.Path, FilePaths.Comparison));
     }
 
     private IEnumerable<FileRow> Rows(GameFile game)
@@ -311,8 +311,7 @@ public sealed partial class MainWindow
     private static FileRow? RowUnder(RoutedEventArgs e) =>
         ((e.Source as Visual)?.FindAncestorOfType<ListBoxItem>(includeSelf: true))?.DataContext as FileRow;
 
-    private bool IsForDepot(FileRow row) => row.File is null or { Kind: GameFileKind.Document }
-        || row.File.Kind == GameFileKind.Script && gameEntries.Any(each => each.Kind == GameFileKind.Document && IsScriptOf(row.File, each));
+    private bool IsForDepot(FileRow row) => row.File is null or { Kind: GameFileKind.Document or GameFileKind.Script };
 
     /// <summary>
     /// Does what a row is for: opens a document or its script, folds a group, or shows the game's settings. A picture, a
@@ -334,12 +333,8 @@ public sealed partial class MainWindow
             case { File: null }:
                 _ = ChangeGameAsync();
                 break;
-            case { File: { Kind: GameFileKind.Document } document }:
-                Open(document.Path);
-                break;
-            case { File: { Kind: GameFileKind.Script } script } when IsForDepot(row):
-                if (Open(gameEntries.First(each => each.Kind == GameFileKind.Document && IsScriptOf(script, each)).Path))
-                    GoToScript(tab.ScriptText.GetLineByOffset(scriptEditor.CaretOffset).LineNumber, scriptEditor.CaretOffset);
+            case { File: { Kind: GameFileKind.Document or GameFileKind.Script } own }:
+                Open(own.Path);
                 break;
             case { File: { } other } when opensOutside:
                 _ = OpenOutsideAsync(other);
