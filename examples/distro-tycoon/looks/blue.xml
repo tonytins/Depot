@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Appearance version="1">
+  <Theme mode="light" accent="#2563A8" accentText="#FFFFFF"/>
+  <Theme mode="dark" accent="#2570C2" accentText="#FFFFFF"/>
+</Appearance>

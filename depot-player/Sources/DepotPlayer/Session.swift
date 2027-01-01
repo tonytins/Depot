@@ -410,9 +410,30 @@ final class Session {
             let inside = shell.frame.place(ofViewSized: shell.view.windowSize)
             area = shell.view.bounds(named: name, at: Vector2(x: inside.x, y: inside.y))
         }
-        if windows.workArea != area {
-            windows.workArea = area
+        guard windows.workArea != area else {
+            return
         }
+        // Hudini keeps only enough of a title bar in reach to drag a window back by, so one that was in view
+        // would be left hanging when the game's window shrinks.
+        let old = windows.workArea
+        let lost = windows.windows.filter { window in
+            windows.bounds(of: window).map { Self.isLost($0, from: old, to: area) } ?? false
+        }
+        windows.workArea = area
+        lost.forEach { windows.center($0) }
+    }
+
+    /// Whether a window that was wholly inside one area isn't inside the next. One that already hung past an edge
+    /// isn't lost, since someone may have left it there.
+    static func isLost(_ window: Rectangle, from old: Rectangle?, to new: Rectangle?) -> Bool {
+        func isInside(_ area: Rectangle?) -> Bool {
+            guard let area else {
+                return true
+            }
+            return window.x >= area.x && window.y >= area.y
+                && window.x + window.width <= area.x + area.width && window.y + window.height <= area.y + area.height
+        }
+        return isInside(old) && !isInside(new)
     }
 
     private func setLook(_ mode: String, _ path: String?) throws {

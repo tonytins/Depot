@@ -25,7 +25,7 @@ before users do.
 - [x] Phase 2: Filling the screen. Scripts fill lists and popups, change the look while playing, and keep windows clear of
   the bar. Windows are put away while another system has the screen.
 - [x] Phase 3: The rules. Packages, issues, releases, and the ways to release, in Lua, with tests and no windows.
-- [ ] Phase 4: The desktop. Studio, Hubbub, Terminal, System Settings, and the news, playable from naming a distro to
+- [x] Phase 4: The desktop. Studio, Hubbub, Terminal, System Settings, and the news, playable from naming a distro to
   releasing it.
 - [ ] Phase 5: Bases, Test Drive, and balance. What a distro starts from, the emulator, and numbers that have been played.
 

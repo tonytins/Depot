@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What every system shares. Its accent goes over this, from looks/. -->
+<Appearance version="1">
+  <Theme cornerRadius="6" bodySize="14" titleSize="19" captionSize="12" fontSpacing="0"/>
+  <Theme mode="light" accent="#52606D" accentText="#FFFFFF" panel="#FAFAF9" page="#FFFFFF" inputBackground="#FFFFFF"
+         border="#C9C9C4" text="#26282B" secondaryText="#5E6267" titleBar="#F0F0EE" titleText="#26282B"/>
+  <Theme mode="dark" accent="#63717E" accentText="#FFFFFF" panel="#232629" page="#191B1D" inputBackground="#191B1D"
+         border="#43484C" text="#E9EAEB" secondaryText="#A9AEB3" titleBar="#1C1F21" titleText="#E9EAEB"/>
+  <Font name="firaCode" path="fonts/FiraCode-Regular.ttf" size="32"/>
+  <Fonts monospace="firaCode"/>
+
+  <!-- The bar and the launcher, which stay dark whatever the look, so the wallpaper is what changes. -->
+  <Style name="bar" backgroundColor="#131517" borderColor="#131517"/>
+  <Style name="barButton" backgroundColor="#131517" borderColor="#131517" textColor="#F1F1F0" highlightedTextColor="#FFFFFF"
+         selectedBackgroundColor="#3B4044" selectedTextColor="#FFFFFF" disabledTextColor="#8B9095"/>
+  <Style name="barText" textColor="#F1F1F0"/>
+  <Style name="barName" textColor="#F1F1F0" font="title"/>
+  <Style name="barCaption" textColor="#D5D8DA" fontSize="caption"/>
+  <Style name="running" backgroundColor="#F1F1F0" borderColor="#F1F1F0"/>
+
+  <!-- The side of Studio, which stays put whichever tab shows. -->
+  <Style name="side" backgroundColor="#F0F0EE" borderColor="#F0F0EE" darkBackgroundColor="#1C1F21" darkBorderColor="#1C1F21"/>
+  <Style name="ring" backgroundColor="text" borderColor="text"/>
+  <Style name="gap" backgroundColor="panel" borderColor="panel"/>
+  <Style name="logText" font="monospace" fontSize="13"/>
+
+  <!-- The accents themselves, which are what's being picked. Each is the light one in looks/. -->
+  <Style name="teal" backgroundColor="#0F766E" borderColor="#0F766E" textColor="#FFFFFF" selectedBackgroundColor="#0F766E" selectedTextColor="#FFFFFF" highlightedTextColor="#FFFFFF"/>
+  <Style name="plum" backgroundColor="#8A3A78" borderColor="#8A3A78" textColor="#FFFFFF" selectedBackgroundColor="#8A3A78" selectedTextColor="#FFFFFF" highlightedTextColor="#FFFFFF"/>
+  <Style name="rust" backgroundColor="#B0441C" borderColor="#B0441C" textColor="#FFFFFF" selectedBackgroundColor="#B0441C" selectedTextColor="#FFFFFF" highlightedTextColor="#FFFFFF"/>
+  <Style name="blue" backgroundColor="#2563A8" borderColor="#2563A8" textColor="#FFFFFF" selectedBackgroundColor="#2563A8" selectedTextColor="#FFFFFF" highlightedTextColor="#FFFFFF"/>
+  <Style name="slate" backgroundColor="#52606D" borderColor="#52606D" textColor="#FFFFFF" selectedBackgroundColor="#52606D" selectedTextColor="#FFFFFF" highlightedTextColor="#FFFFFF"/>
+
+  <!-- The wallpaper that goes with each accent, light or dark. -->
+  <Style name="tealWall" backgroundColor="#0B4F4A" borderColor="#0B4F4A"/>
+  <Style name="plumWall" backgroundColor="#4E1F45" borderColor="#4E1F45"/>
+  <Style name="rustWall" backgroundColor="#6B2916" borderColor="#6B2916"/>
+  <Style name="blueWall" backgroundColor="#1A3F6B" borderColor="#1A3F6B"/>
+  <Style name="slateWall" backgroundColor="#333D47" borderColor="#333D47"/>
+</Appearance>

@@ -39,7 +39,12 @@ rules.numbers = {
   days_per_review = 34,
   days_between_reviews = 60,
   review_buzz = 5,
+  releases_kept = 20,
 }
+
+-- What a distro can look like.
+rules.accents = { "teal", "plum", "rust", "blue", "slate" }
+rules.modes = { "light", "dark" }
 local numbers = rules.numbers
 
 local by_id = {}
@@ -47,12 +52,21 @@ for _, package in ipairs(rules.packages) do
   by_id[package.id] = package
 end
 
-local function copy(set)
+local function copy(from)
   local copied = {}
-  for id in pairs(set) do
-    copied[id] = true
+  for key, value in pairs(from) do
+    copied[key] = value
   end
   return copied
+end
+
+local function has(list, value)
+  for _, each in ipairs(list) do
+    if each == value then
+      return true
+    end
+  end
+  return false
 end
 
 -- Writes in the log, and in the news when it's too big to leave there. A game nobody is watching can't pile either up.
@@ -91,6 +105,8 @@ function rules.new()
     news = {},
     -- The packages chosen for the next release, by id.
     included = included,
+    -- What the next release looks like. It changes nothing but that.
+    look = { accent = "teal", mode = "light" },
     -- How it releases: "whenever" the player likes, "rolling" a day after each change, or "predictable", on a schedule.
     cycle = "whenever",
     -- Whether every fourth predictable release is an LTS.
@@ -99,8 +115,10 @@ function rules.new()
     -- The day the next predictable release is due.
     due_day = nil,
     missed_due_day = false,
-    -- What users have: its version, the day it shipped, whether it's an LTS, and its packages, by id.
+    -- What users have: its version, the day it shipped, whether it's an LTS, and its look, and its packages, by id.
     latest = nil,
+    -- Every release but a rolling one, oldest first, with its version, day, and how many fixes it had.
+    releases = {},
     told_of_end_of_support = false,
     -- The day a magazine last reviewed it, or nil when none has.
     reviewed_day = nil,
@@ -116,14 +134,17 @@ end
 
 -- The distro
 
--- Names the distro, and starts its project.
+-- Names the distro, which starts its project, or renames it.
 function rules.name_distro(state, name)
   name = name:match("^%s*(.-)%s*$")
   if name == "" then
     return nil, words.needs_name
   end
+  if name == state.name then
+    return true
+  end
+  record(state, state.name == "" and words.started_work:format(name) or words.renamed:format(state.name, name))
   state.name = name
-  record(state, words.started_work:format(name))
   return true
 end
 
@@ -133,6 +154,28 @@ function rules.set_included(state, id, included)
   if not package.preinstalled then
     state.included[id] = included or nil
   end
+end
+
+-- Changes the "accent" or "mode" the next release has.
+function rules.set_look(state, part, value)
+  if not has(part == "accent" and rules.accents or part == "mode" and rules.modes or {}, value) then
+    error("a distro's " .. tostring(part) .. " can't be '" .. tostring(value) .. "'", 2)
+  end
+  state.look[part] = value
+end
+
+-- What the next release's packages come to.
+function rules.totals(state)
+  local totals = { packages = 0, appeal = 0, nerd_cred = 0, bugginess = 0 }
+  for _, package in ipairs(rules.packages) do
+    if state.included[package.id] then
+      totals.packages = totals.packages + 1
+      totals.appeal = totals.appeal + package.appeal
+      totals.nerd_cred = totals.nerd_cred + package.nerdCred
+      totals.bugginess = totals.bugginess + package.bugginess
+    end
+  end
+  return totals
 end
 
 -- Gives the news since the last time, oldest first, and forgets it.
@@ -199,17 +242,26 @@ function rules.support_end_day(state)
   return state.latest.day + (state.latest.is_lts and numbers.lts_support or numbers.standard_support)
 end
 
--- The names of the packages users have that the next release won't, in order.
-local function dropped_names(state)
-  local names = {}
+-- The names of the packages the next release adds to what users have, and of those it drops, in order.
+function rules.changes(state)
+  local added, dropped = {}, {}
   if state.latest then
     for _, package in ipairs(rules.packages) do
-      if state.latest.packages[package.id] and not state.included[package.id] then
-        table.insert(names, package.name)
+      local was, is = state.latest.packages[package.id], state.included[package.id]
+      if is and not was then
+        table.insert(added, package.name)
+      elseif was and not is then
+        table.insert(dropped, package.name)
       end
     end
   end
-  return names
+  return added, dropped
+end
+
+local function ship(state, is_lts)
+  state.latest = {
+    version = state.version, day = state.day, is_lts = is_lts, packages = copy(state.included), look = copy(state.look),
+  }
 end
 
 -- Releases the next version, with the chosen packages and the fixes so far, and gives what to tell the player.
@@ -220,7 +272,7 @@ function rules.release(state)
   end
   local last = state.latest
   local is_lts = rules.next_is_lts(state)
-  local dropped = dropped_names(state)
+  local _, dropped = rules.changes(state)
 
   if state.cycle == "whenever" then
     -- Releasing again soon is less exciting.
@@ -236,12 +288,16 @@ function rules.release(state)
   end
 
   state.version = state.version + 1
-  state.latest = { version = state.version, day = state.day, is_lts = is_lts, packages = copy(state.included) }
+  ship(state, is_lts)
   state.told_of_end_of_support = false
 
   local message = (is_lts and words.released_lts or words.released):format(state.version, state.name)
   local fixes = #state.fixed_issues
   state.fixed_issues = {}
+  table.insert(state.releases, { version = state.version, day = state.day, is_lts = is_lts, fixes = fixes })
+  if #state.releases > numbers.releases_kept then
+    table.remove(state.releases, 1)
+  end
   if fixes == 1 then
     message = message .. " " .. words.ships_one_fix
   elseif fixes > 1 then
@@ -342,7 +398,7 @@ local function ship_rolling(state)
     state.version = math.max(state.version, 1)
     record(state, words.now_rolling:format(state.name), true)
   end
-  state.latest = { version = state.version, day = state.day, is_lts = false, packages = copy(state.included) }
+  ship(state, false)
 
   local shipped = state.fixed_issues
   state.fixed_issues = {}

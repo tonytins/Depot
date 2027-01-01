@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="680" height="360" resizable="true" minWidth="400" minHeight="200"/>
+  <ToolbarItem name="clear" title="Clear"/>
+  <TextArea name="log" x="8" y="8" width="664" height="344" readOnly="true" follows="true" maximumLength="100000" edgeOffsetLeft="8" edgeOffsetRight="8" edgeOffsetTop="8" edgeOffsetBottom="8" style="logText"/>
+</UIScript>

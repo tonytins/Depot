@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="600" height="400"/>
+  <ToolbarItem name="appearanceItem" title="Appearance" tab="appearance"/>
+  <ToolbarItem name="systemItem" title="System" tab="system"/>
+  <Tab name="appearance">
+    <Text name="modeLabel" x="20" y="20" width="300" height="16" text="Look" style="value"/>
+    <Button name="light" x="20" y="44" width="90" height="32" text="Light"/>
+    <Button name="dark" x="118" y="44" width="90" height="32" text="Dark"/>
+    <Text name="accentLabel" x="20" y="100" width="300" height="16" text="Accent" style="value"/>
+    <Box name="tealRing" x="16" y="122" width="74" height="38" style="ring"/>
+    <Box name="tealGap" x="18" y="124" width="70" height="34" style="gap"/>
+    <Box name="plumRing" x="94" y="122" width="74" height="38" style="ring"/>
+    <Box name="plumGap" x="96" y="124" width="70" height="34" style="gap"/>
+    <Box name="rustRing" x="172" y="122" width="74" height="38" style="ring"/>
+    <Box name="rustGap" x="174" y="124" width="70" height="34" style="gap"/>
+    <Box name="blueRing" x="250" y="122" width="74" height="38" style="ring"/>
+    <Box name="blueGap" x="252" y="124" width="70" height="34" style="gap"/>
+    <Box name="slateRing" x="328" y="122" width="74" height="38" style="ring"/>
+    <Box name="slateGap" x="330" y="124" width="70" height="34" style="gap"/>
+    <Button name="teal" x="20" y="126" width="66" height="30" text="Teal" style="teal"/>
+    <Button name="plum" x="98" y="126" width="66" height="30" text="Plum" style="plum"/>
+    <Button name="rust" x="176" y="126" width="66" height="30" text="Rust" style="rust"/>
+    <Button name="blue" x="254" y="126" width="66" height="30" text="Blue" style="blue"/>
+    <Button name="slate" x="332" y="126" width="66" height="30" text="Slate" style="slate"/>
+    <Button name="reset" x="20" y="176" width="260" height="32" overflow="shorten"/>
+    <Text name="wallpaperLabel" x="20" y="232" width="300" height="16" text="Wallpaper" style="value"/>
+    <Checkbox name="picture" x="20" y="254" width="300" height="24" text="Show its picture"/>
+    <Text name="onlyHere" x="20" y="348" width="560" height="36" overflow="wrap" style="dim"/>
+  </Tab>
+  <Tab name="system">
+    <Visual name="homePicture" x="20" y="20" width="126" height="80"/>
+    <Text name="homeName" x="164" y="34" width="290" height="18" overflow="shorten" style="value"/>
+    <Text name="homeNote" x="164" y="58" width="290" height="36" overflow="wrap" style="dim"/>
+    <Button name="homeUse" x="480" y="42" width="100" height="32" text="Switch"/>
+    <Visual name="distroPicture" x="20" y="124" width="126" height="80"/>
+    <Text name="distroName" x="164" y="138" width="290" height="18" overflow="shorten" style="value"/>
+    <Text name="distroNote" x="164" y="162" width="290" height="36" overflow="wrap" style="dim"/>
+    <Button name="distroUse" x="480" y="146" width="100" height="32" text="Switch"/>
+    <Text name="systemNote" x="20" y="348" width="560" height="36" overflow="wrap" style="dim" text="Studio and your distro come along. Each system remembers its own appearance."/>
+  </Tab>
+</UIScript>

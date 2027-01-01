@@ -127,6 +127,9 @@ Depot fails, even if it works, if:
 | 2026-12-31 | A look's appearance goes over the game's own, rather than in place of it. | An accent is then one line in a file, not a copy of the whole appearance for each. |
 | 2026-12-31 | A script without a document has a tab of its own, where the script has the whole middle. | There's nothing to draw beside it. A document's script stays in the document's tab, so there's one place to write each. |
 | 2026-12-31 | The remade Distro Tycoon is under the GPL 3.0, and its new art under CC0, where the other examples' code is under the Unlicense. | Its packages come from Linux Tycoon by Bryan Lunduke, which is under the GPL, version 2 or later. |
+| 2026-12-31 | A window that was wholly in view goes to the middle of its room when the game's window shrinks. One already hanging past an edge is left alone. | Hudini keeps only enough of a title bar in reach to drag it back by, which left Studio with its right side off the screen. |
+| 2026-12-31 | In Distro Tycoon, the player's computer and the distro are two systems, and each remembers what the player changed about it. | Trying out colours on your own computer shouldn't change what users get, and switching back should find it as it was. |
+| 2026-12-31 | Distro Tycoon's wallpaper is a box for each accent, and one is shown. | The theme's `page` also fills lists, boxes, and plain buttons, so a wallpaper there coloured them too. |
 
 ## What's not there yet
 

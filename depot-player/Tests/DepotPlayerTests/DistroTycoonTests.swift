@@ -163,7 +163,40 @@ func aNameThatIsntThereIsAMistake(call: String) throws {
     #expect(throws: (any Error).self) { try distro(call) }
 }
 
+@Test func theNextReleaseSaysWhatItAddsAndDrops() throws {
+    let distro = try Distro(packages: ["qde", "okayoffice"])
+    #expect(try distro("local a, d = rules.changes(s) return #a, #d") == ["0", "0"], "users have nothing yet")
+    try distro("rules.release(s) rules.set_included(s, 'fir', true) rules.set_included(s, 'okayoffice', false)")
+    #expect(try distro("local a, d = rules.changes(s) return table.concat(a, ','), table.concat(d, ',')") == ["Fir", "OkayOffice"])
+    // Hubbub, Fir, and QDE.
+    #expect(try distro("local t = rules.totals(s) return t.packages, t.appeal, t.nerd_cred, t.bugginess") == ["3", "13", "12", "4"])
+}
+
+@Test func whatItLooksLikeShipsWithARelease() throws {
+    let distro = try Distro()
+    try distro("rules.release(s) rules.set_look(s, 'accent', 'rust') rules.set_look(s, 'mode', 'dark')")
+    #expect(try distro("return s.latest.look.accent, s.latest.look.mode") == ["teal", "light"])
+    try distro("rules.release(s)")
+    #expect(try distro("return s.latest.look.accent, s.latest.look.mode") == ["rust", "dark"])
+    for call in ["rules.set_look(s, 'accent', 'beige')", "rules.set_look(s, 'font', 'light')"] {
+        #expect(throws: (any Error).self) { try distro(call) }
+    }
+}
+
+@Test func renamingADistroIsLogged() throws {
+    let distro = try Distro()
+    try distro("rules.name_distro(s, 'Tuxedo ') rules.name_distro(s, 'Bowtie')")
+    #expect(try distro("return s.name, #s.log, s.log[2]") == ["Bowtie", "2", "[Day 0] " + distro.words("renamed", "'Tuxedo', 'Bowtie'")])
+}
+
 // MARK: - Releases
+
+@Test func onlyTheNewestReleasesAreKept() throws {
+    let distro = try Distro()
+    try distro("for _ = 1, 25 do s.day = s.day + 1 s.fixed_issues = { { id = 1, package = 'qde' } } rules.release(s) end")
+    #expect(try distro("return #s.releases, s.releases[1].version, s.releases[20].version, s.releases[20].day, s.releases[20].fixes")
+        == ["20", "6", "25", "25", "1"])
+}
 
 @Test func aDistroNeedsANameThenADesktop() throws {
     let distro = try Distro(nil, packages: [])

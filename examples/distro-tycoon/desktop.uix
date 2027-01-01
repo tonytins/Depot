@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Shell width="1280" height="720" minWidth="1000" minHeight="660"/>
+  <Image name="studioIcon" path="art/studio.png"/>
+  <Image name="hubbubIcon" path="art/hubbub.png"/>
+  <Image name="terminalIcon" path="art/terminal.png"/>
+  <Image name="settingsIcon" path="art/settings.png"/>
+  <Image name="hillsImage" path="art/hills.png"/>
+  <Image name="markImage" path="art/mark.png"/>
+  <Box name="tealWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="tealWall"/>
+  <Box name="plumWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="plumWall"/>
+  <Box name="rustWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="rustWall"/>
+  <Box name="blueWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="blueWall"/>
+  <Box name="slateWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="slateWall"/>
+  <Box name="topBar" x="-8" y="-8" width="1296" height="40" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="bar"/>
+  <Box name="launcher" x="-8" y="16" width="84" height="712" edgeOffsetTop="16" edgeOffsetBottom="-8" style="bar"/>
+  <Box name="studioOpen" x="0" y="58" width="4" height="16" style="running"/>
+  <Box name="hubbubOpen" x="0" y="136" width="4" height="16" style="running"/>
+  <Box name="terminalOpen" x="0" y="214" width="4" height="16" style="running"/>
+  <Box name="settingsOpen" x="0" y="292" width="4" height="16" style="running"/>
+  <Visual name="hills" image="hillsImage" x="76" y="300" width="1204" height="420" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetBottom="0"/>
+  <Visual name="mark" image="markImage" x="652" y="180" width="588" height="503" edgeOffsetRight="40" edgeOffsetBottom="37"/>
+  <Region name="room" x="76" y="32" width="1204" height="688" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetTop="32" edgeOffsetBottom="0"/>
+  <Text name="system" x="14" y="8" width="300" height="16" overflow="shorten" style="barName"/>
+  <Text name="day" x="540" y="8" width="200" height="16" alignment="center" centerOffsetX="0" style="barText"/>
+  <Button name="pause" x="998" y="3" width="58" height="26" text="Pause" edgeOffsetRight="224" style="barButton"/>
+  <Button name="play" x="1060" y="3" width="58" height="26" text="Play" edgeOffsetRight="162" style="barButton"/>
+  <Button name="fast" x="1122" y="3" width="58" height="26" text="Fast" edgeOffsetRight="100" style="barButton"/>
+  <Button name="news" x="1192" y="3" width="80" height="26" text="News" edgeOffsetRight="8" style="barButton"/>
+  <Button name="studio" x="16" y="44" width="44" height="44" image="studioIcon"/>
+  <Text name="studioName" x="2" y="90" width="72" height="14" text="Studio" alignment="center" style="barCaption"/>
+  <Button name="hubbub" x="16" y="122" width="44" height="44" image="hubbubIcon"/>
+  <Text name="hubbubName" x="2" y="168" width="72" height="14" text="Hubbub" alignment="center" style="barCaption"/>
+  <Button name="terminal" x="16" y="200" width="44" height="44" image="terminalIcon"/>
+  <Text name="terminalName" x="2" y="246" width="72" height="14" text="Terminal" alignment="center" style="barCaption"/>
+  <Button name="settings" x="16" y="278" width="44" height="44" image="settingsIcon"/>
+  <Text name="settingsName" x="2" y="324" width="72" height="14" text="Settings" alignment="center" style="barCaption"/>
+</UIScript>

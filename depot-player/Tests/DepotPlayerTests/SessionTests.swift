@@ -319,6 +319,18 @@ func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
     #expect(game.reported.isEmpty)
 }
 
+@Test func aWindowIsLostWhenTheRoomItWasInShrinks() {
+    func room(_ width: Float, _ height: Float) -> Rectangle { Rectangle(x: 76, y: 32, width: width, height: height) }
+    let window = Rectangle(x: 250, y: 80, width: 800, height: 500)
+    #expect(Session.isLost(window, from: room(1200, 680), to: room(900, 680)))
+    #expect(Session.isLost(window, from: room(1200, 680), to: room(1200, 400)))
+    #expect(Session.isLost(window, from: nil, to: room(900, 680)))
+    #expect(!Session.isLost(window, from: room(1200, 680), to: room(1000, 600)))
+    #expect(!Session.isLost(window, from: room(1200, 680), to: nil))
+    // It already hung past the edge, which may be how someone left it.
+    #expect(!Session.isLost(window, from: room(900, 680), to: room(800, 680)))
+}
+
 @Test func whatsOpenOverAShellIsPutAwayWithIt() throws {
     let game = try TestGame("""
         function on_press(it)

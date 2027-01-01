@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="560" height="440" resizable="true" minWidth="460" minHeight="340"/>
+  <Box name="workCard" x="16" y="16" width="528" height="72" edgeOffsetLeft="16" edgeOffsetRight="16"/>
+  <Text name="work" x="32" y="30" width="496" height="16" edgeOffsetLeft="32" edgeOffsetRight="32" overflow="shorten"/>
+  <ProgressBar name="progress" x="32" y="58" width="496" height="12" edgeOffsetLeft="32" edgeOffsetRight="32"/>
+  <Text name="issuesLabel" x="16" y="106" width="528" height="16" edgeOffsetLeft="16" edgeOffsetRight="16" style="value"/>
+  <List name="issues" x="16" y="130" width="528" height="242" selectable="true" edgeOffsetLeft="16" edgeOffsetRight="16" edgeOffsetTop="130" edgeOffsetBottom="68"/>
+  <Text name="note" x="16" y="388" width="400" height="36" overflow="wrap" edgeOffsetLeft="16" edgeOffsetRight="144" edgeOffsetBottom="16" style="dim"/>
+  <Button name="fix" x="444" y="390" width="100" height="34" text="Fix" edgeOffsetRight="16" edgeOffsetBottom="16" style="primary"/>
+</UIScript>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="360" height="380" resizable="true" minWidth="260" minHeight="200"/>
+  <TextArea name="items" x="8" y="8" width="344" height="364" readOnly="true" maximumLength="20000" edgeOffsetLeft="8" edgeOffsetRight="8" edgeOffsetTop="8" edgeOffsetBottom="8"/>
+</UIScript>

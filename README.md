@@ -183,8 +183,8 @@ placeholder.
 ## Examples
 
 - [Dress Up Zack](examples/dress-up-zack/README.md) is an old dress-up game, made again in Depot without any Swift.
-- [Distro Tycoon](examples/distro-tycoon/README.md), about running a Linux distro, is being made again. So far it has only its
-  rules.
+- [Distro Tycoon](examples/distro-tycoon/README.md), about running a Linux distro, is being made again on a desktop of its own. It can
+  be played, from naming a distro to releasing it, and isn't finished.
 
 ## Documentation
 
@@ -204,7 +204,8 @@ Depot is licensed under the [Mozilla Public License 2.0](LICENSE), apart from wh
 - [Dress Up Zack](examples/dress-up-zack/README.md#licences) is in the public domain, its code under the Unlicense and its
   art under CC0 1.0. Its font is under the SIL Open Font License.
 - [Distro Tycoon](examples/distro-tycoon/README.md#licence) is under the
-  [GNU General Public License, version 3](examples/distro-tycoon/LICENSE).
+  [GNU General Public License, version 3](examples/distro-tycoon/LICENSE), and its art under CC0 1.0. Its font is under the
+  SIL Open Font License.
 - The lemonade stand new games start as is in the public domain, so a game made from it is yours: its code under the
   [Unlicense](src/Depot/Starter/LICENSE) and its art under [CC0 1.0](src/Depot/Starter/art/LICENSE).
 - `tests/Fixtures`, Hudini's examples, are under [Hudini's BSD 3-Clause License](tests/Fixtures/LICENSE).
