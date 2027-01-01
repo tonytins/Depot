@@ -28,13 +28,49 @@ public sealed class DesignEditsTests
     }
 
     [Fact]
-    public void ASecondIsSetOffAndNumbered()
+    public void ASecondGoesUnderTheFirstAndIsNumbered()
     {
         var (once, _) = DesignEdits.Add(Window(), "Button");
         var (twice, element) = DesignEdits.Add(once, "Button");
 
         var added = twice.Xml!.Children[element];
-        Assert.Equal(("button2", "68", "46"), (added["name"], added["x"], added["y"]));
+        Assert.Equal(("button2", "60", "70"), (added["name"], added["x"], added["y"]));
+    }
+
+    [Fact]
+    public void WhatsAddedCoversNothingWhileTheresRoom()
+    {
+        var document = UIDocument.Read("""<UIScript version="1"><Window width="320" height="240"/></UIScript>""");
+        List<(float Top, float Bottom)> rows = [];
+        foreach (var element in (string[])["Text", "VStack", "Button", "Slider", "Checkbox", "Button"])
+        {
+            (document, var added) = DesignEdits.Add(document, element);
+            var control = document.Xml!.Children[added];
+            var top = float.Parse(control["y"]!, System.Globalization.CultureInfo.InvariantCulture);
+            // An empty stack has no height to say.
+            rows.Add((top, top + float.Parse(control["height"] ?? "24", System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
+        rows.Sort();
+        Assert.InRange(rows[0].Top, 0, 240);
+        Assert.InRange(rows[^1].Bottom, 0, 240);
+        Assert.All(rows.Zip(rows.Skip(1)), pair => Assert.True(pair.First.Bottom < pair.Second.Top));
+    }
+
+    [Theory]
+    // On a backdrop it's in the middle, and what's in another tab isn't in its way.
+    [InlineData("""<Box name="card" x="50" y="30" width="100" height="34"/>""", null, "60", "38")]
+    [InlineData("""<ToolbarItem name="i" title="A" tab="a"/><ToolbarItem name="j" title="C" tab="c"/><Tab name="a"><Button name="b" x="60" y="38" width="80" height="24" text="B"/></Tab><Tab name="c"/>""", "c", "60", "38")]
+    // With no room under or over what's there, it's set off.
+    [InlineData("""<List name="list" x="60" y="38" width="80" height="60"/><Text name="top" x="0" y="0" width="200" height="30" text="T"/>""", null, "68", "46")]
+    public void WhatsAddedGoesByWhatsInTheWay(string body, string? selected, string x, string y)
+    {
+        var document = Window(body);
+        int? holder = selected is null ? null : document.Xml!.Children.ToList().FindIndex(each => each["name"] == selected);
+
+        var (edited, element) = DesignEdits.Add(document, "Button", holder);
+
+        Assert.Equal((x, y), (edited.Xml!.Children[element]["x"], edited.Xml.Children[element]["y"]));
     }
 
     [Fact]

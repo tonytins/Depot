@@ -7,7 +7,7 @@ using Depot.Documents;
 
 namespace Depot;
 
-/// <summary>Asks what a new game is called, where it goes, and how big its first screen is, and makes it.</summary>
+/// <summary>Asks what a new game is called, where it goes, what's in it, and how big its first screen is, and makes it.</summary>
 public sealed class NewGameDialog : Window
 {
     private readonly TextBlock makes = new() { Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap };
@@ -25,8 +25,17 @@ public sealed class NewGameDialog : Window
 
         // The starter's own name does for a first game, and typing replaces it.
         var name = Words.Get(TextKeys.NewGameName);
-        NameBox = new TextBox { Text = Path.Exists(Path.Combine(parent, GameFile.IdFrom(name))) ? "" : name, Classes = { "field" }, VerticalContentAlignment = VerticalAlignment.Center };
+        var offered = Path.Exists(Path.Combine(parent, GameFile.IdFrom(name))) ? "" : name;
+        NameBox = new TextBox { Text = offered, Classes = { "field" }, VerticalContentAlignment = VerticalAlignment.Center };
         FolderBox = new TextBox { Classes = { "field" }, Text = parent, VerticalContentAlignment = VerticalAlignment.Center };
+        StartBox = new ComboBox
+        {
+            // In GameStart's order.
+            ItemsSource = new[] { Words.Get(TextKeys.NewGameStarter), Words.Get(TextKeys.NewGameEmpty) },
+            SelectedIndex = 0,
+            Classes = { "field" },
+            HorizontalAlignment = HorizontalAlignment.Stretch,
+        };
         SizeBox = new ComboBox
         {
             ItemsSource = NewGame.Sizes.Select(size => $"{size.Width} × {size.Height}").ToArray(),
@@ -36,6 +45,15 @@ public sealed class NewGameDialog : Window
         };
         NameBox.TextChanged += (_, _) => ShowWhatItMakes();
         FolderBox.TextChanged += (_, _) => ShowWhatItMakes();
+        StartBox.SelectionChanged += (_, _) =>
+        {
+            // The starter's name is only for the starter, and what was typed stays.
+            if (Start == GameStart.EmptyScreen && NameBox.Text == offered)
+                NameBox.Text = "";
+            else if (Start == GameStart.LemonadeStand && string.IsNullOrEmpty(NameBox.Text))
+                NameBox.Text = offered;
+            ShowWhatItMakes();
+        };
 
         Button choose = new() { Content = Words.Get(TextKeys.NewGameChoose), Classes = { "raised" }, Margin = new(8, 0, 0, 0) };
         choose.Click += (_, _) => _ = ChooseFolderAsync();
@@ -52,6 +70,7 @@ public sealed class NewGameDialog : Window
             {
                 Row(TextKeys.GameLabelName, NameBox, NameBox),
                 Row(TextKeys.NewGameIn, FolderBox, new Grid { ColumnDefinitions = new("*,Auto"), Children = { FolderBox, choose } }),
+                Row(TextKeys.NewGameFrom, StartBox, StartBox),
                 Row(TextKeys.NewGameSize, SizeBox, SizeBox),
                 makes,
                 problem,
@@ -78,6 +97,9 @@ public sealed class NewGameDialog : Window
 
     /// <summary>The folder its own folder goes in.</summary>
     public TextBox FolderBox { get; }
+
+    /// <summary>What's in it to start from.</summary>
+    public ComboBox StartBox { get; }
 
     /// <summary>How big its first screen is.</summary>
     public ComboBox SizeBox { get; }
@@ -106,7 +128,7 @@ public sealed class NewGameDialog : Window
         var (width, height) = NewGame.Sizes[SizeBox.SelectedIndex];
         try
         {
-            Made = NewGame.Make(NameBox.Text ?? "", ParentFolder, width, height);
+            Made = NewGame.Make(NameBox.Text ?? "", ParentFolder, width, height, Start);
             Close(Made);
         }
         catch (DocumentException exception)
@@ -115,6 +137,8 @@ public sealed class NewGameDialog : Window
             problem.IsVisible = true;
         }
     }
+
+    private GameStart Start => (GameStart)StartBox.SelectedIndex;
 
     // As it's typed, with ~ for someone's own folder, which is how Depot shows it elsewhere.
     private string ParentFolder
@@ -132,7 +156,9 @@ public sealed class NewGameDialog : Window
     {
         problem.IsVisible = false;
         var id = GameFile.IdFrom(NameBox.Text ?? "");
-        makes.Text = id.Length == 0 ? Words.Get(TextKeys.NewGameMakesOne) : Words.Get(TextKeys.NewGameMakes, id);
+        var isEmpty = Start == GameStart.EmptyScreen;
+        makes.Text = id.Length == 0 ? Words.Get(isEmpty ? TextKeys.NewGameMakesOneEmpty : TextKeys.NewGameMakesOne)
+            : Words.Get(isEmpty ? TextKeys.NewGameMakesEmpty : TextKeys.NewGameMakes, id);
     }
 
     private async Task ChooseFolderAsync()

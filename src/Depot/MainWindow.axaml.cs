@@ -72,6 +72,7 @@ public sealed partial class MainWindow : Window
     private readonly ListBox outline;
     private readonly TextBlock inspectorHint;
     private readonly InspectorPanel inspector;
+    private readonly ScrollViewer inspectorScroll;
     private readonly DispatcherTimer redraw;
     private readonly string pictureFolder = Path.Combine(Path.GetTempPath(), $"depot-{Guid.NewGuid():N}");
     private readonly PreviewQueue? preview;
@@ -145,6 +146,7 @@ public sealed partial class MainWindow : Window
         outline = this.Get<ListBox>("Outline");
         inspectorHint = this.Get<TextBlock>("InspectorHint");
         inspector = this.Get<InspectorPanel>("InspectorView");
+        inspectorScroll = this.Get<ScrollViewer>("InspectorScroll");
         playButton = this.Get<Button>("PlayButton");
         renderOwner = owner;
         AttachGame();

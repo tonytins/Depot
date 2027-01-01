@@ -3,11 +3,33 @@ using Depot.Interface.Xml;
 
 namespace Depot.Documents;
 
-/// <summary>Makes a game to start from: a copy of the one in <c>Starter/</c>, a lemonade stand, under a name of its own.</summary>
+/// <summary>What's in a new game.</summary>
+public enum GameStart
+{
+    /// <summary>The game in <c>Starter/</c>, a lemonade stand that already plays.</summary>
+    LemonadeStand,
+
+    /// <summary>One screen with nothing on it, and the appearance the lemonade stand has.</summary>
+    EmptyScreen,
+}
+
+/// <summary>Makes a game to start from, under a name of its own.</summary>
 public static class NewGame
 {
     private const string Starter = "Starter/";
     private const string Document = "main.uix";
+
+    // What an empty screen takes from the starter.
+    private static readonly string[] Shared = [GameFile.FileName, "appearance.xml"];
+
+    // It has a background, since a shell without one shows nothing behind it, and dark words on that can't be read.
+    private const string Empty = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <UIScript version="1">
+          <Shell width="1280" height="720" style="sky"/>
+        </UIScript>
+
+        """;
 
     /// <summary>The sizes a game's first screen can be, the usual one first.</summary>
     public static IReadOnlyList<(int Width, int Height)> Sizes { get; } = [(1280, 720), (1920, 1080), (1024, 768), (800, 600)];
@@ -18,7 +40,7 @@ public static class NewGame
     /// </summary>
     /// <returns>The game, opened.</returns>
     /// <exception cref="DocumentException">The name or the folder can't be used, or something couldn't be written.</exception>
-    public static GameFile Make(string name, string parent, int width, int height)
+    public static GameFile Make(string name, string parent, int width, int height, GameStart start = GameStart.LemonadeStand)
     {
         ArgumentNullException.ThrowIfNull(name);
         ArgumentNullException.ThrowIfNull(parent);
@@ -42,13 +64,18 @@ public static class NewGame
             foreach (var resource in typeof(NewGame).Assembly.GetManifestResourceNames().Where(each => each.StartsWith(Starter, StringComparison.Ordinal)))
             {
                 // A build on Windows names what's in a folder with a backslash.
-                var file = Path.Combine(making, resource[Starter.Length..].Replace('\\', '/'));
+                var itsPath = resource[Starter.Length..].Replace('\\', '/');
+                if (start == GameStart.EmptyScreen && !Shared.Contains(itsPath))
+                    continue;
+                var file = Path.Combine(making, itsPath);
                 Directory.CreateDirectory(Path.GetDirectoryName(file)!);
                 using var from = typeof(NewGame).Assembly.GetManifestResourceStream(resource)!;
                 using var to = File.Create(file);
                 from.CopyTo(to);
             }
 
+            if (start == GameStart.EmptyScreen)
+                File.WriteAllText(Path.Combine(making, Document), Empty);
             Change(Path.Combine(making, GameFile.FileName), text => With(With(text, FlatXmlEditor.Root, "name", name), FlatXmlEditor.Root, "id", id));
             Change(Path.Combine(making, Document), text => Sized(text, width, height));
             GameFile.Open(making);

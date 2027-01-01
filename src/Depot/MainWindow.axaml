@@ -155,7 +155,7 @@
       <Grid x:Name="Side" Grid.Column="4" RowDefinitions="*,Auto">
         <DockPanel>
           <TextBlock DockPanel.Dock="Top" Text="{local:Words 'pane inspector'}" Classes="heading caption" Margin="12,9,12,5"/>
-          <ScrollViewer Padding="12,0,12,12" HorizontalScrollBarVisibility="Disabled">
+          <ScrollViewer x:Name="InspectorScroll" Padding="12,0,12,12" HorizontalScrollBarVisibility="Disabled">
             <StackPanel>
               <TextBlock x:Name="InspectorHint" Classes="secondary caption" TextWrapping="Wrap" Text="{local:Words 'hint select'}"/>
               <designer:InspectorPanel x:Name="InspectorView"/>

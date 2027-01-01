@@ -140,13 +140,13 @@ public sealed class LayoutEditsTests : IDisposable
     }
 
     [Fact]
-    public void WhatHasntBeenDrawnGoesInTheMiddle()
+    public void WhatHasntBeenDrawnGoesUnderWhatsInTheMiddle()
     {
         var document = UIDocument.Read(Settings);
 
         var (edited, element) = DesignEdits.MoveOut(document, IndexOf(document, "sound"), map: null);
 
-        Assert.Equal(("110", "88"), (edited.Xml!.Children[element]["x"], edited.Xml.Children[element]["y"]));
+        Assert.Equal(("110", "168"), (edited.Xml!.Children[element]["x"], edited.Xml.Children[element]["y"]));
     }
 
     [Fact]

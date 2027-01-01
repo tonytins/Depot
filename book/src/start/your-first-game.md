@@ -14,23 +14,15 @@ If Depot isn't running yet, start with [Getting Depot](getting-depot.md).
 ## Make the game
 
 1. Choose **File ▸ New Game…**, or **Game** in the welcome window.
-2. Name it `Hats`, choose where it goes, and press **Create**.
+2. Beside **Start from**, choose **Empty screen**.
+3. Name it `Hats`, choose where it goes, and press **Create**.
 
-Depot makes a folder named `hats` and opens it. There's a [lemonade stand](../samples/lemonade-stand.md) in it already, so
-there's something to play. This game doesn't use it, apart from its colours.
-
-## Give it a screen
-
-1. Press **+** over the files, and choose **New Shell**. A shell is a whole screen.
-2. Save it with **File ▸ Save**, as `hats.uix`, in the game's folder.
-3. Press **Game Settings…**, choose `hats.uix` beside **Starts with**, and press **Save**.
-
-`hats.uix` is now marked **Start** in the files, so it's what Play opens.
+Depot makes a folder named `hats`, and opens its screen, `main.uix`. It's marked **Start** in the files, since it's what Play opens.
 
 ## Design it
 
-1. Click the canvas, which selects the shell. In the inspector, make its **Width** `480` and its **Height** `320`, and choose
-   **sky** for its **Style**.
+1. Click the canvas, which selects the shell. A shell is a whole screen. In the inspector, make its **Width** `480` and its
+   **Height** `320`.
 2. Under **Add**, click **VStack**. A stack lines up what's in it, so there's nothing to place by hand.
 3. With the stack selected, click **Text**. It goes in the stack. Name it `count`, make its **Text** `No hats`, and choose **till**
    for its **Style**.
@@ -68,8 +60,7 @@ What you did is in the text under the canvas, too:
 2. Replace all of it with this:
 
    ```lua
-   memory = memory or {}
-   memory.hats = memory.hats or 0
+   memory = memory or { hats = 0 }
 
    local function show()
      ui.set_text("count", memory.hats .. " hats")
@@ -87,7 +78,7 @@ What you did is in the text under the canvas, too:
    end
    ```
 
-- `memory` is kept from one play to the next. The first two lines give it a start, since there's nothing in it the first time.
+- `memory` is kept from one play to the next. The first line gives it a start, since there's nothing in it the first time.
 - `show` puts the number of hats in the text named `count`.
 - `on_open` is called when the screen opens, and `on_press` when a button is pressed.
 
@@ -107,9 +98,6 @@ If nothing happens when you press the button, look in **Log**, under the canvas.
 - With one hat, it says "1 hats". Fix that in `show`.
 - Add a button that takes a hat away, and stops at none. Its name goes in another `if` in `on_press`.
 - Turn the button off at ten hats, with [`ui.set_enabled`](../reference/ui.md).
-
-When you're done with the lemonade stand, its files can go. **Game ▸ Open the Game's Folder** shows them, and Depot doesn't delete
-files itself. Keep `appearance.xml`, which has the styles this game uses.
 
 ## See Also
 

@@ -137,7 +137,7 @@ public sealed partial class MainWindow
         }
 
         canvasHost.Focus();
-        return Edit(current => DesignEdits.Add(current, ScenePart(path), Selection));
+        return EditNew(current => DesignEdits.Add(current, ScenePart(path), Selection, Map));
     }
 
     // Why the document can't place a file, or null when it can. Hudini would say most of these too, once it was there.

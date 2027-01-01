@@ -128,6 +128,46 @@ public sealed class DesignerTests : IDisposable
     });
 
     [Fact]
+    public void WhatsAddedGoesUnderAStackAsTallAsItWasDrawn() => TestApp.Run(() =>
+    {
+        var (window, _) = Open("""
+            <UIScript version="1">
+              <Window width="200" height="300"/>
+              <VStack name="stack" x="20" y="130" width="160"><Button name="a" height="40" text="A"/><Button name="b" height="40" text="B"/></VStack>
+            </UIScript>
+            """);
+        var stack = window.Map!.BoundsOf(1)!;
+
+        Assert.True(window.Add("Button"));
+
+        Assert.True(window.Map!.BoundsOf(window.Selection!.Value)!.Y >= stack.Y + stack.Height);
+    });
+
+    [Fact]
+    public void AddingShowsTheInspectorFromTheTopAndEditingLeavesItThere() => TestApp.Run(() =>
+    {
+        var (window, _) = Open();
+        window.Width = 900;
+        window.Height = 560;
+        window.Show();
+        window.Select(1);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        var scroll = window.Get<ScrollViewer>("InspectorScroll");
+        scroll.Offset = new Vector(0, 80);
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(80, scroll.Offset.Y);
+
+        Assert.True(window.Nudge(1, 0));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(80, scroll.Offset.Y);
+
+        Assert.True(window.Add("Button"));
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(0, scroll.Offset.Y);
+        window.Close();
+    });
+
+    [Fact]
     public void TheInspectorEditsAndSaysWhyAChangeIsRefused() => TestApp.Run(() =>
     {
         var (window, _) = Open();

@@ -141,17 +141,23 @@ into placed scenes, and is refused when a scene can't be read to tell whether it
 
 **Kind:** bug · **Seen:** 2027-01-01, 0.5
 
-A test in `tests/Depot.Tests` that waits on work in the background gives up after its 5 or 10 seconds, and passes when it's run
+A test in `tests/Depot.Tests` that waits on work in the background gives up after its 5, 10, or 20 seconds, and passes when it's run
 again. Nobody has seen it outside the tests. These have done it:
 
 | Run | What timed out |
 | --- | --- |
 | All of them at once | `AGameThatWontStopIsEnded` and `AMistakeInASharedScriptOpensThatScript`, in `PlayTests` |
 | A quarter of the classes, beside the other three | `ADocumentThatsGoneIsSaidAndCanBeTakenOffTheList`, in `WelcomeTests` |
+| A third of the classes, beside other runs | `DrawsAsYouType`, in `MainWindowTests`, after 20 seconds |
 
 **Known so far:** the first two wait for a game to end, and the third for Depot to see that a file is gone, so it isn't one feature.
 Both classes pass by themselves. Timeouts like these came from too few threads in 0.3, which `TestApp` makes room for now. The
-third run had only nine classes in it, so that may not be the cause this time.
+second run had only nine classes in it, so that may not be the cause this time.
+
+The order matters. `DrawsAsYouType` takes 3 seconds when it's the first of its class to run, and 7 to over 20 in the middle of the others, with the same
+code. xUnit's order depends on where the build is, so moving the repository or adding a test can start or stop a timeout. All the tests share
+one window thread, and `TestApp.RunUntil` lets it do other work as it waits, which is likely to include whole tests. Their time would then
+count against the one waiting. Nobody has confirmed that part.
 
 **Meanwhile:** run the test's class by itself, with `--filter-class`, to tell this from a real failure.
 

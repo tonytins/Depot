@@ -14,7 +14,8 @@ Every change can be undone, and a whole drag is one change.
 Click a tile under **Add**, or drag it to its place. The **Insert** menu has those and the rest, such as a form or a toolbar
 item.
 
-What's added without dragging goes in the selection when that can hold it, and beside it otherwise.
+What's added without dragging goes in the selection when that can hold it, and beside it otherwise. It starts in
+the middle, or in the nearest room under or over what's there already.
 
 ## Moving and resizing
 

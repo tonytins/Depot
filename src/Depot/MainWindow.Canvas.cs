@@ -286,7 +286,7 @@ public sealed partial class MainWindow
         var dropped = carried;
         carried = null;
         var isAdded = dropped is { Place: { } place } && Map is { } map
-            && Edit(current => DesignEdits.AddAt(current, dropped.Value.Part, place, map, Selection));
+            && EditNew(current => DesignEdits.AddAt(current, dropped.Value.Part, place, map, Selection));
         ShowSelection();
         return isAdded;
     }
@@ -488,7 +488,7 @@ public sealed partial class MainWindow
     /// Adds a control or part from the library, in or beside what's selected, selects it, and says why if Hudini
     /// wouldn't read it.
     /// </summary>
-    public bool Add(string element) => Edit(current => DesignEdits.Add(current, element, Selection));
+    public bool Add(string element) => EditNew(current => DesignEdits.Add(current, element, Selection, Map));
 
     // The canvas gets the keyboard, so the arrows place what was just added.
     private void AddFromTray(string element)
@@ -525,7 +525,7 @@ public sealed partial class MainWindow
 
     /// <summary>Copies the selection just after it, set off down and right, and selects the copy.</summary>
     public bool DuplicateSelection() =>
-        Selection is { } element && Edit(current => DesignEdits.Duplicate(current, element));
+        Selection is { } element && EditNew(current => DesignEdits.Duplicate(current, element));
 
     /// <summary>Moves the selected control or visual in front of the next one.</summary>
     public bool BringForward() => Selection is { } element && Edit(current => DesignEdits.BringForward(current, element));
@@ -538,6 +538,15 @@ public sealed partial class MainWindow
 
     /// <summary>Moves the selection out of what it's in, to just after it.</summary>
     public bool MoveOut() => Selection is { } element && Edit(current => DesignEdits.MoveOut(current, element, Map));
+
+    // Makes an edit that adds something, and shows the inspector from the top, where what's new is named.
+    private bool EditNew(Func<UIDocument, (UIDocument Document, int Element)> edit)
+    {
+        if (!Edit(edit))
+            return false;
+        inspectorScroll.ScrollToHome();
+        return true;
+    }
 
     // Makes a designer edit, selecting what it says to, or says why Hudini wouldn't read the result.
     private bool Edit(Func<UIDocument, (UIDocument Document, int Element)> edit) =>

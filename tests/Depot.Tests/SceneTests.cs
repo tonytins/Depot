@@ -242,8 +242,8 @@ public sealed class SceneTests : IDisposable
 
         listed[0].Run();
 
-        // In the middle, and as large as the scene says, so it follows the scene.
-        Assert.Contains("""<Instance name="card" scene="../parts/card.uix" x="104" y="45"/>""", window.Text);
+        // Over the row, which is in the way in the middle, and as large as the scene says, so it follows the scene.
+        Assert.Contains("""<Instance name="card" scene="../parts/card.uix" x="104" y="32"/>""", window.Text);
         Assert.Equal(Named(window, "card"), window.Selection);
 
         window.Select(Named(window, "b"));

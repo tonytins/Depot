@@ -18,11 +18,14 @@ public sealed record LibraryControl(string Element, int Width, int Height, strin
 /// </summary>
 public static class DesignEdits
 {
-    /// <summary>How far a new or duplicated control is set off from one already in its place.</summary>
+    /// <summary>The room left between a new control and one already there, and how far a copy is set off from its original.</summary>
     public const int Step = 8;
 
     /// <summary>How far an arrow key moves something with Shift held.</summary>
     public const int BigNudge = 10;
+
+    // The height an empty stack is given when finding room, since it has none until something's in it.
+    private const int EmptyStackHeight = 24;
 
     /// <summary>The size a new picture is drawn at.</summary>
     private const int PictureSize = 64;
@@ -83,13 +86,14 @@ public static class DesignEdits
     /// <summary>
     /// Adds a control, one of the <see cref="Layout"/>, or one of the <see cref="Parts"/>, named after its kind
     /// (<c>button</c>, <c>button2</c>, and so on). It goes in what's selected if that can hold it, or else beside it,
-    /// in the nearest thing around it that can. Where it has a place of its own, that's the middle of what it's in, set
-    /// off down and right from one already there. A box added with a stack selected goes around the stack.
+    /// in the nearest thing around it that can. Where it has a place of its own, that's the middle of what it's in, or
+    /// the nearest room under or over what's there already. A box added with a stack selected goes around the stack.
     /// </summary>
     /// <param name="selected">What's selected, or <see langword="null"/> to add directly to the document.</param>
+    /// <param name="map">Where things were drawn, or <see langword="null"/> to go by what the document says.</param>
     /// <exception cref="ArgumentException">The library has no such element.</exception>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result, such as a second title field.</exception>
-    public static (UIDocument Document, int Element) Add(UIDocument document, string element, int? selected = null)
+    public static (UIDocument Document, int Element) Add(UIDocument document, string element, int? selected = null, DesignMap? map = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(element);
@@ -103,22 +107,22 @@ public static class DesignEdits
             case "TitleField":
                 return Insert(document, end, element, [new("name", UniqueName(document, "title")), new("placeholder", "Title")]);
             case "Visual":
-                return AddPicture(document, selected);
+                return AddPicture(document, selected, map);
             case "Box" when selected is { } stack && FrameEdit.IsStack(Child(document, stack).Name):
                 return AddBoxAround(document, stack);
         }
 
-        return Add(document, LibraryItem(element) ?? throw new ArgumentException($"The library has no <{element}>.", nameof(element)), selected);
+        return Add(document, LibraryItem(element) ?? throw new ArgumentException($"The library has no <{element}>.", nameof(element)), selected, map);
     }
 
     /// <summary>Adds something from the library, or a scene, in or beside what's selected.</summary>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
-    public static (UIDocument Document, int Element) Add(UIDocument document, LibraryControl part, int? selected = null)
+    public static (UIDocument Document, int Element) Add(UIDocument document, LibraryControl part, int? selected = null, DesignMap? map = null)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(part);
         var (parent, index) = PlaceFor(document, part.Element, selected);
-        return AddIn(document, part, parent, index, null);
+        return AddIn(document, part, parent, index, FreePlace(document, parent, part.Width, part.Height, map));
     }
 
     /// <summary>
@@ -138,7 +142,7 @@ public static class DesignEdits
             return AddBoxAround(document, place.Parent);
 
         int parent, index;
-        (int X, int Y)? at = null;
+        (int X, int Y) at = default;
         if (place.Kind == DropKind.Among)
         {
             var siblings = xml.ChildrenOf(place.Parent);
@@ -155,9 +159,7 @@ public static class DesignEdits
         if (part.Element != "Visual")
             return AddIn(document, part, parent, index, at);
 
-        // Its image goes in first, which moves everything after it along.
-        var (withImage, name, after) = AddImage(document);
-        return InsertPicture(withImage, name, parent >= after ? parent + 1 : parent, index >= after ? index + 1 : index, at);
+        return InsertPicture(document, parent, index, at);
     }
 
     /// <summary>Something the tray offers, at the size it starts at.</summary>
@@ -194,7 +196,7 @@ public static class DesignEdits
         return (placed, placed.Xml!.ChildrenOf(parent)[to]);
     }
 
-    private static (UIDocument, int) AddIn(UIDocument document, LibraryControl control, int parent, int index, (int X, int Y)? at)
+    private static (UIDocument, int) AddIn(UIDocument document, LibraryControl control, int parent, int index, (int X, int Y) at)
     {
         var element = control.Element;
         if (control.Scene is { } scene)
@@ -298,7 +300,7 @@ public static class DesignEdits
     /// The place and size of something new in <paramref name="parent"/>, as much of it as is its own to say. In a column
     /// it's left as wide as the column, and words are left as tall as they come to.
     /// </summary>
-    private static List<KeyValuePair<string, string>> NewFrame(UIDocument document, int parent, string element, int width, int height, (int X, int Y)? at)
+    private static List<KeyValuePair<string, string>> NewFrame(UIDocument document, int parent, string element, int width, int height, (int X, int Y) at)
     {
         var placement = UIScriptSchema.PlacementInside(document.Xml!, parent);
         var isStack = FrameEdit.IsStack(element);
@@ -315,8 +317,7 @@ public static class DesignEdits
                     frame.Add(new("height", Number(height)));
                 return frame;
             default:
-                var (x, y) = at ?? FreePlace(document, Centred(document, parent, width, height));
-                frame.AddRange([new("x", Number(x)), new("y", Number(y)), new("width", Number(width))]);
+                frame.AddRange([new("x", Number(at.X)), new("y", Number(at.Y)), new("width", Number(width))]);
                 if (!isStack)
                     frame.Add(new("height", Number(height)));
                 return frame;
@@ -492,7 +493,7 @@ public static class DesignEdits
         else
         {
             var size = LibraryItem(target.Name) ?? new LibraryControl(target.Name, PictureSize, PictureSize, null);
-            var (middle, centre) = FreePlace(document, Centred(document, parent, size.Width, size.Height));
+            var (middle, centre) = FreePlace(document, parent, size.Width, size.Height, map);
             (x, y, width, height) = (middle, centre, size.Width, size.Height);
         }
 
@@ -639,16 +640,20 @@ public static class DesignEdits
     /// placed as any new control is. Its path is a placeholder to change in the inspector; until then Hudini outlines it
     /// in red.
     /// </summary>
-    private static (UIDocument, int) AddPicture(UIDocument document, int? selected)
+    private static (UIDocument, int) AddPicture(UIDocument document, int? selected, DesignMap? map)
     {
-        var (withImage, name, after) = AddImage(document);
-        var (parent, index) = PlaceFor(withImage, "Visual", selected >= after ? selected + 1 : selected);
-        return InsertPicture(withImage, name, parent, index, null);
+        var (parent, index) = PlaceFor(document, "Visual", selected);
+        return InsertPicture(document, parent, index, FreePlace(document, parent, PictureSize, PictureSize, map));
     }
 
-    private static (UIDocument, int) InsertPicture(UIDocument document, string name, int parent, int index, (int X, int Y)? at) =>
-        Insert(document, index, "Visual",
-            [new("name", name), new("image", name), .. NewFrame(document, parent, "Visual", PictureSize, PictureSize, at)], parent);
+    // Its image goes in first, which moves everything after it along.
+    private static (UIDocument, int) InsertPicture(UIDocument document, int parent, int index, (int X, int Y) at)
+    {
+        var (withImage, name, after) = AddImage(document);
+        (parent, index) = (parent >= after ? parent + 1 : parent, index >= after ? index + 1 : index);
+        return Insert(withImage, index, "Visual",
+            [new("name", name), new("image", name), .. NewFrame(withImage, parent, "Visual", PictureSize, PictureSize, at)], parent);
+    }
 
     // Gives the image's name, which is free for the picture too, and its index, which moved what was there along.
     private static (UIDocument Document, string Name, int Image) AddImage(UIDocument document)
@@ -665,16 +670,6 @@ public static class DesignEdits
         return (document.InsertElement(after, "Image", [new("name", name), new("path", "picture.png")]), name, after);
     }
 
-    // The top left that centres a size in what holds it: the window, or the room of the page it's on.
-    private static (int X, int Y) Centred(UIDocument document, int parent, int width, int height)
-    {
-        var script = document.Script!;
-        var room = script.Window.Size;
-        if (NearestPage(document, parent) is { } page && script.Scrolls.FirstOrDefault(each => each.Name == document.Xml!.Children[page]["name"]) is { } scroll)
-            room = new UISize(scroll.Frame.Width ?? room.Width, scroll.Frame.Height ?? room.Height);
-        return ((int)MathF.Max(0, MathF.Round((room.Width - width) / 2)), (int)MathF.Max(0, MathF.Round((room.Height - height) / 2)));
-    }
-
     private static (UIDocument, int) Insert(
         UIDocument document, int index, string element, List<KeyValuePair<string, string>> attributes, int parent = UIDocument.Root) =>
         (document.InsertElement(index, element, attributes, parent), index);
@@ -687,21 +682,98 @@ public static class DesignEdits
         return children[element];
     }
 
-    /// <summary>The first place from <paramref name="start"/>, stepping down and right, that no framed element starts at.</summary>
-    private static (int X, int Y) FreePlace(UIDocument document, (int X, int Y) start)
+    /// <summary>
+    /// Where something new goes in <paramref name="parent"/>: its middle, or the nearest room under what's there already, or
+    /// over it. Where there's neither, it's set off down and right from whatever starts in the middle.
+    /// </summary>
+    private static (int X, int Y) FreePlace(UIDocument document, int parent, int width, int height, DesignMap? map)
     {
-        HashSet<(float, float)> starts = [];
-        foreach (var child in document.Xml!.Children)
+        var page = NearestPage(document, parent);
+        var room = document.Script!.Window.Size;
+        if (page is { } on && document.Script.Scrolls.FirstOrDefault(each => each.Name == document.Xml!.Children[on]["name"]) is { } scroll)
+            room = new UISize(scroll.Frame.Width ?? room.Width, scroll.Frame.Height ?? room.Height);
+        // A page goes down as far as what's on it.
+        var bottom = page is null ? room.Height : float.PositiveInfinity;
+        var x = (int)MathF.Max(0, MathF.Round((room.Width - width) / 2));
+        var middle = (int)MathF.Max(0, MathF.Round((room.Height - height) / 2));
+        var tall = Math.Max(height, EmptyStackHeight);
+
+        var there = FramesBeside(document, parent, page, map);
+        FrameRect? InTheWay(int y) => there.Find(each =>
+            each.Frame.X < x + width && each.Frame.X + each.Frame.Width > x && each.Frame.Y < y + tall && each.Frame.Y + each.Frame.Height > y
+            && !(each.IsBackdrop && IsAround(each.Frame, new FrameRect(x, y, width, tall)))).Frame;
+
+        for (var y = middle; y == middle || y + tall <= bottom;)
         {
-            if (FrameEdit.IsFramed(child.Name) && FrameEdit.Number(child["x"]) is { } left && FrameEdit.Number(child["y"]) is { } top)
-                starts.Add((left, top));
+            if (InTheWay(y) is not { } taken)
+                return (x, y);
+            y = (int)MathF.Ceiling(taken.Y + taken.Height) + Step;
         }
 
-        var (x, y) = start;
+        for (var y = middle; y >= 0;)
+        {
+            if (InTheWay(y) is not { } taken)
+                return (x, y);
+            y = (int)MathF.Floor(taken.Y) - Step - tall;
+        }
+
+        var start = (X: x, Y: middle);
         // Bounded, since a document has only so many elements.
-        for (var tries = 0; tries <= starts.Count && starts.Contains((x, y)); tries++)
-            (x, y) = (x + Step, y + Step);
-        return (x, y);
+        for (var tries = 0; tries <= there.Count && there.Exists(each => (each.Frame.X, each.Frame.Y) == start); tries++)
+            start = (start.X + Step, start.Y + Step);
+        return start;
+    }
+
+    // Whether one frame is larger than another and has all of it inside.
+    private static bool IsAround(FrameRect frame, FrameRect inside) =>
+        frame.X <= inside.X && frame.Y <= inside.Y && frame.X + frame.Width >= inside.X + inside.Width && frame.Y + frame.Height >= inside.Y + inside.Height
+        && frame.Width * frame.Height > inside.Width * inside.Height;
+
+    /// <summary>
+    /// What's placed on the same page as something in <paramref name="parent"/> would be, where it was drawn, or else where
+    /// the document says. Boxes and pictures are what other things are put on, so they're backdrops.
+    /// </summary>
+    private static List<(FrameRect Frame, bool IsBackdrop)> FramesBeside(UIDocument document, int parent, int? page, DesignMap? map)
+    {
+        var xml = document.Xml!;
+        List<(FrameRect, bool)> frames = [];
+        var (left, top) = map is null ? (0, 0) : page is { } on ? PageOrigin(document, on, map) : (map.Content.X, map.Content.Y);
+        for (var index = 0; index < xml.Children.Count; index++)
+        {
+            // What a stack or a grid places is inside it, so that's what's in the way.
+            if (FrameEdit.Placement(document, index) is null or UIPlacement.InStack or UIPlacement.InGrid
+                || NearestPage(document, xml.Children[index].Parent) != page)
+            {
+                continue;
+            }
+
+            var element = xml.Children[index];
+            FrameRect frame;
+            if (map?.BoundsOf(index) is { } drawn)
+                frame = drawn with { X = drawn.X - left, Y = drawn.Y - top };
+            else if (!IsInAnotherPart(xml, index, parent) && FrameEdit.Number(element["x"]) is { } x && FrameEdit.Number(element["y"]) is { } y)
+                frame = new FrameRect(x, y, FrameEdit.Number(element["width"]) ?? 0, FrameEdit.Number(element["height"]) ?? 0);
+            else
+                continue;
+
+            if (FrameEdit.IsStack(element.Name))
+                frame = frame with { Height = MathF.Max(frame.Height, EmptyStackHeight) };
+            frames.Add((frame, element.Name is "Box" or "Visual"));
+        }
+
+        return frames;
+    }
+
+    // Whether an element is in a tab or a pane that parent isn't in, which may not be the one shown.
+    private static bool IsInAnotherPart(FlatXmlDocument xml, int element, int parent)
+    {
+        for (var at = xml.Children[element].Parent; at != UIDocument.Root; at = xml.Children[at].Parent)
+        {
+            if (xml.Children[at].Name is "Tab" or "Pane" && (parent == UIDocument.Root || parent < at || parent >= xml.End(at)))
+                return true;
+        }
+
+        return false;
     }
 
     private static string TrimNumber(string name)

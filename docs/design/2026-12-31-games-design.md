@@ -35,7 +35,7 @@ This reversed one of the first design's non-goals, which was running a game's lo
 | The language | Lua, as CityLimits is scripted | |
 | Which script goes with what | The one with the document's name | Saying so in `game.xml` |
 | A file another program changed | Compare the text | Compare times, which asks about files that were only touched |
-| Starting a game | A lemonade stand that already plays | An empty folder, or a screen with one button, which was built first |
+| Starting a game | A lemonade stand that already plays, or from 2027-01-01, an empty screen | An empty folder, or a screen with one button, which was built first |
 | Licence | MPL 2.0 for Depot, BSD 3-Clause for the Swift packages | GPL 3.0, as before. A game ships with the player in it, and would have to take it on |
 
 ## What a game is
@@ -79,6 +79,10 @@ This reversed one of the first design's non-goals, which was running a game's lo
 - **Splitting `depot-core` out changed nothing that's drawn.** 102 pictures and frame maps were the same, byte for byte.
 - **Zack's Save button went.** A game's memory is kept by itself.
 - **`on_tick` came after the phases,** with the lemonade stand, which needed customers to come by on their own.
+
+- **A new game can start empty,** from 2027-01-01. The lemonade stand was the only choice, and someone with a game in mind had to clear it
+  away by hand. It's still the one offered first. An empty game has its appearance, since Depot doesn't design one, and a background, so
+  the first words added can be read.
 
 ## Risks
 

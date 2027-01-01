@@ -41,6 +41,37 @@ public sealed class NewGameTests : IDisposable
         Assert.Contains("width=\"800\" height=\"600\"", DocumentFile.Open(made.Start).Text);
     }
 
+    [Fact]
+    public void AGameCanStartEmpty()
+    {
+        var made = NewGame.Make("Hats", folder.Path, 800, 600, GameStart.EmptyScreen);
+
+        Assert.Equal((At("hats"), "Hats", "hats"), (made.Folder, made.Name, made.Id));
+        Assert.Equal(["appearance.xml", "game.xml", "main.uix"], Directory.GetFileSystemEntries(made.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        var screen = UIDocument.Read(DocumentFile.Open(made.Start).Text, HudiniAppearance.Load(made.Appearance!));
+        Assert.Null(screen.Problem);
+        var shell = Assert.Single(screen.Xml!.Children);
+        Assert.Equal(("Shell", "800", "600"), (shell.Name, shell["width"], shell["height"]));
+    }
+
+    [Fact]
+    public void AnEmptyGameIsntGivenTheStartersNameAndKeepsWhatWasTyped() => TestApp.Run(() =>
+    {
+        NewGameDialog dialog = new(folder.Path);
+        var offered = dialog.NameBox.Text;
+        dialog.StartBox.SelectedIndex = (int)GameStart.EmptyScreen;
+        Assert.Equal("", dialog.NameBox.Text);
+        dialog.StartBox.SelectedIndex = (int)GameStart.LemonadeStand;
+        Assert.Equal(offered, dialog.NameBox.Text);
+
+        dialog.NameBox.Text = "Hats";
+        dialog.StartBox.SelectedIndex = (int)GameStart.EmptyScreen;
+        Assert.Equal("Hats", dialog.NameBox.Text);
+        dialog.Create();
+        Assert.False(File.Exists(At("hats", "stand.uix")));
+        Assert.Equal(At("hats"), dialog.Made?.Folder);
+    });
+
     [Theory]
     [MemberData(nameof(Sizes))]
     public void WhatsHeldToAnEdgeIsWrittenThereAtEverySize(int width, int height)

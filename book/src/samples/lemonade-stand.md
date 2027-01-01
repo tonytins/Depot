@@ -1,6 +1,6 @@
 # Lemonade Stand
 
-Set a price, sell lemonade, and squeeze some more: the game every new one starts as.
+Set a price, sell lemonade, and squeeze some more: a game to start your own from.
 
 ![A lemonade stand on a lawn with five cups on its counter, and a window with the money, a slider for the price, and two buttons.](../pictures/lemonade-stand.png)
 
@@ -16,7 +16,7 @@ It's small enough to read in one sitting, and shows:
 
 ## Opening it
 
-Choose **File ▸ New Game…**, and press **Create**. The copy it makes is yours. Press **Play** (F5) to play it.
+Choose **File ▸ New Game…**, leave **Start from** at **Lemonade stand**, and press **Create**. The copy it makes is yours. Press **Play** (F5) to play it.
 
 Its files are also [in the repository](https://github.com/tonytins/Depot/tree/main/src/Depot/Starter).
 

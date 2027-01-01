@@ -59,13 +59,13 @@ The rest of the app's own folder:
 | --- | --- |
 | `Program`, `StartupArguments` | Starting, and the command line |
 | `WelcomeWindow` | What Depot starts with when it isn't given a document. It says what was chosen, and `App` opens the main window with it |
-| `NewGameDialog`, `GameDialog` | What a new game is called and where it goes, and a game's settings |
+| `NewGameDialog`, `GameDialog` | What a new game is called, where it goes, and what it starts from, and a game's settings |
 | `OpenDialog`, `UnsavedDialog`, `ChangedDialog` | Choosing a document, and asking about changes made here or by another program |
 | `WindowTitleBar`, `TitleBarPanel` | The title bar, which is also the toolbar |
 | `TitleBars`, `MacTitleBar` | When it can be the window's own title bar, and centring macOS's buttons in it |
 | `App.axaml` | The look: colours and sizes, by role, for light and dark |
 | `Words`, `TextKeys`, `uitext/` | The words people read, in `uitext/english.dir/_100_depot.cst`, and a name for each. Built, they're in `uitext/english/` beside Depot |
-| `Starter/` | The game a new one starts as, which is built into Depot |
+| `Starter/` | The lemonade stand a new game can start as, which is built into Depot |
 
 ### `Designer/`
 
@@ -95,7 +95,7 @@ What's opened, saved, and kept.
 | `GameFile` | Reads a `game.xml`, by the same rules as `depot-core`'s `Game` |
 | `GameFiles` | Lists what's in a game's folder |
 | `SceneFiles` | Finds the scenes documents place, and what each lets be changed |
-| `NewGame` | Makes a game from the copy in `Starter/` |
+| `NewGame` | Makes a game, from the copy in `Starter/` or with an empty screen |
 | `BlankDocument` | Has what a new window, panel, drawer, shell, or scene starts from |
 | `RecentDocuments` | Keeps the list of those opened lately |
 

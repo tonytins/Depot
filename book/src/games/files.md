@@ -19,8 +19,11 @@ Everything in the game is in its folder, so it can be moved, copied, or kept in 
 
 ## Starting one
 
-Choose **File ▸ New Game…**, and give it a name, a place, and a size. Depot makes its folder, with a lemonade stand in it that
-already plays. Change it into your own game, or take it apart to see how it works.
+Choose **File ▸ New Game…**, and give it a name, a place, and a size. **Start from** has two choices:
+
+- **Lemonade stand** is [a small game](../samples/lemonade-stand.md) that already plays. Change it into your own, or take it apart
+  to see how it works.
+- **Empty screen** is a blank shell, with the lemonade stand's colours and styles in its `appearance.xml`.
 
 ## Opening one
 

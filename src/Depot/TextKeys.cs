@@ -312,12 +312,17 @@ public static class TextKeys
     public const string NewGameTitle = "new game title";
     public const string NewGameName = "new game name";
     public const string NewGameIn = "new game in";
+    public const string NewGameFrom = "new game from";
+    public const string NewGameStarter = "new game starter";
+    public const string NewGameEmpty = "new game empty";
     public const string NewGameSize = "new game size";
     public const string NewGameChoose = "new game choose";
     public const string NewGameChooseFolder = "new game choose folder";
     public const string NewGameCreate = "new game create";
     public const string NewGameMakes = "new game makes";
     public const string NewGameMakesOne = "new game makes one";
+    public const string NewGameMakesEmpty = "new game makes empty";
+    public const string NewGameMakesOneEmpty = "new game makes one empty";
     public const string NewGameNeedsLetter = "new game needs letter";
     public const string NewGameNoFolder = "new game no folder";
     public const string NewGameTaken = "new game taken";
