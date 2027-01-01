@@ -36,6 +36,7 @@
     {
       "id": "chatchatchat",
       "name": "Chatchatchat",
+      "familiar": "Messenger",
       "description": "You know. For chatting.",
       "type": "communication",
       "appeal": 5,
@@ -49,6 +50,7 @@
     {
       "id": "citylimits",
       "name": "CityLimits",
+      "familiar": "City Game",
       "description": "Design and run a very fancy city.",
       "type": "game",
       "appeal": 15,
@@ -62,6 +64,7 @@
     {
       "id": "fir",
       "name": "Fir",
+      "familiar": "Mail, No Mouse",
       "description": "Terminal-only email client.",
       "type": "communication",
       "appeal": 1,
@@ -75,6 +78,7 @@
     {
       "id": "flamingrodent",
       "name": "FlamingRodent",
+      "familiar": "Web Browser",
       "description": "A big, powerful web browser",
       "type": "webBrowser",
       "appeal": 15,
@@ -102,6 +106,7 @@
     {
       "id": "justcards",
       "name": "JustCards",
+      "familiar": "Solitaire",
       "description": "Just a card game.",
       "type": "game",
       "appeal": 5,
@@ -115,6 +120,7 @@
     {
       "id": "justpascal",
       "name": "JustPascal",
+      "familiar": "Pascal",
       "description": "Pascal compiler.",
       "type": "programming",
       "appeal": 1,
@@ -154,6 +160,7 @@
     {
       "id": "mailinator",
       "name": "Mailinator",
+      "familiar": "E-Mail",
       "description": "Super advanced email client",
       "type": "communication",
       "appeal": 12,
@@ -167,6 +174,7 @@
     {
       "id": "okayoffice",
       "name": "OkayOffice",
+      "familiar": "Office",
       "description": "This office suite... is pretty ok",
       "type": "office",
       "appeal": 10,
@@ -180,6 +188,7 @@
     {
       "id": "paintermcpaint",
       "name": "PainterMcPaint",
+      "familiar": "Paint",
       "description": "Good for painting. Bad for anything else.",
       "type": "graphics",
       "appeal": 3,
@@ -193,6 +202,7 @@
     {
       "id": "picturesinfolders",
       "name": "Pictures-In-Folders",
+      "familiar": "My Pictures",
       "description": "A simple photo gallery for organizing images.",
       "type": "graphics",
       "appeal": 8,
@@ -271,6 +281,7 @@
     {
       "id": "thedork",
       "name": "The Dork",
+      "familiar": "Photo Editor",
       "description": "Robust, powerful graphics editor.",
       "type": "graphics",
       "appeal": 12,

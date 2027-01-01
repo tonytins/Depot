@@ -22,8 +22,10 @@ local DAY = { play = 2, fast = 0.5 }
 local LONGEST_STEP = 0.25
 local NEWS_KEPT = 30
 local UNDOS_KEPT = 50
--- The desktops with their bar along the bottom.
-local LOW = { qde = true }
+-- The desktops that have a layout of their own, by id. Any other looks like QDE.
+local LAYOUTS = { qde = true, start = true, ucde = true }
+-- A name longer than this is smaller on START's wallpaper.
+local LOGO_LETTERS = 9
 
 -- A game that's just begun.
 local function begin()
@@ -243,15 +245,33 @@ function desk.appearance(look)
   return look.mode, "looks/" .. look.accent .. ".xml"
 end
 
--- Where a desktop has its bar, given a distro's packages by id: "top", with a launcher down the side, or "low".
+-- How a distro's desktop is laid out, given its packages by id: the id of its desktop, or "home" when it has none.
 function desk.layout(ids)
-  return LOW[rules.desktop(ids)] and "low" or "top"
+  local desktop = rules.desktop(ids)
+  return desktop and (LAYOUTS[desktop] and desktop or "qde") or "home"
 end
 
 -- The same, for a system.
 function desk.system_layout(system)
   local distro = memory.distro
-  return system == "home" and "top" or desk.layout((distro.latest and distro.latest.packages) or distro.included)
+  return system == "home" and "home" or desk.layout((distro.latest and distro.latest.packages) or distro.included)
+end
+
+-- Puts a distro's name and version across START's wallpaper, or takes them off. `ui` is the window's own, which a shared
+-- script doesn't have. A rolling distro has no version to show.
+function desk.show_logo(ui, shown, version)
+  local name = memory.distro.name
+  local is_long = utf8.len(name) > LOGO_LETTERS
+  for part, is_part in pairs({ logo = not is_long, longLogo = is_long }) do
+    for _, each in ipairs({ part, part .. "Shadow" }) do
+      ui.set_shown(each, shown and is_part)
+      ui.set_text(each, name)
+    end
+  end
+  ui.set_shown("logoVersion", shown and version ~= nil)
+  ui.set_text("logoVersion", version and version .. ".0" or "")
+  ui.set_shown("waves", shown)
+  ui.set_shown("bubbles", shown)
 end
 
 -- Changes a part of how the system in use looks. Choosing what it has anyway follows it as it changes.
@@ -310,9 +330,14 @@ end
 
 -- Pictures
 
--- A small picture of a system in a look, with its bar where the layout has it.
+-- A small picture of a system in a look, laid out as its desktop is.
 function desk.preview(look, layout)
-  return "art/looks/" .. look.accent .. "-" .. look.mode .. (layout == "low" and "-low" or "") .. ".png"
+  return "art/looks/" .. look.accent .. "-" .. look.mode .. (layout == "home" and "" or "-" .. layout) .. ".png"
+end
+
+-- START's sticker, in a look's accent.
+function desk.sticker(look)
+  return "art/start/" .. look.accent .. ".png"
 end
 
 return desk

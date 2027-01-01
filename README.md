@@ -204,7 +204,7 @@ Depot is licensed under the [Mozilla Public License 2.0](LICENSE), apart from wh
 - [Dress Up Zack](examples/dress-up-zack/README.md#licences) is in the public domain, its code under the Unlicense and its
   art under CC0 1.0. Its font is under the SIL Open Font License.
 - [Distro Tycoon](examples/distro-tycoon/README.md#licence) is under the
-  [GNU General Public License, version 3](examples/distro-tycoon/LICENSE), and its art under CC0 1.0. Its font is under the
+  [GNU General Public License, version 3](examples/distro-tycoon/LICENSE), and its art under CC0 1.0. Its fonts are under the
   SIL Open Font License.
 - The lemonade stand new games start as is in the public domain, so a game made from it is yours: its code under the
   [Unlicense](src/Depot/Starter/LICENSE) and its art under [CC0 1.0](src/Depot/Starter/art/LICENSE).

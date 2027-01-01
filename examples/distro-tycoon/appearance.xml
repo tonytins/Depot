@@ -7,6 +7,8 @@
   <Theme mode="dark" accent="#63717E" accentText="#FFFFFF" panel="#232629" page="#191B1D" inputBackground="#191B1D"
          border="#43484C" text="#E9EAEB" secondaryText="#A9AEB3" titleBar="#1C1F21" titleText="#E9EAEB"/>
   <Font name="firaCode" path="fonts/FiraCode-Regular.ttf" size="32"/>
+  <!-- For the big letters on START's wallpaper, where the one built in is too soft. -->
+  <Font name="figtreeBold" path="fonts/Figtree-Bold.ttf" size="160"/>
   <Fonts monospace="firaCode"/>
 
   <!-- The bar and the launcher, which stay dark whatever the look, so the wallpaper is what changes. -->
@@ -23,6 +25,30 @@
          selectedBackgroundColor="#D3D6D8" darkSelectedBackgroundColor="#3B4044" selectedTextColor="text"/>
   <Style name="badge" backgroundColor="accent" borderColor="accent"/>
   <Style name="badgeText" textColor="#FFFFFF" font="title"/>
+
+  <!-- START, which is QDE's bar under a pale coat of paint, and the distro's name across its wallpaper. -->
+  <Style name="paint" backgroundColor="#E6E7EA" borderColor="#E6E7EA" darkBackgroundColor="#34383D" darkBorderColor="#34383D"/>
+  <Style name="paintLine" backgroundColor="#9A9DA5" borderColor="#9A9DA5" darkBackgroundColor="#17191B" darkBorderColor="#17191B"/>
+  <Style name="paintShine" backgroundColor="#FFFFFF" borderColor="#FFFFFF" darkBackgroundColor="#5A6067" darkBorderColor="#5A6067"/>
+  <Style name="paintTask" backgroundColor="#E6E7EA" borderColor="#E6E7EA" darkBackgroundColor="#34383D" darkBorderColor="#34383D" textColor="text"
+         selectedBackgroundColor="#FFFFFF" darkSelectedBackgroundColor="#17191B" selectedTextColor="text"/>
+  <Style name="clock" backgroundColor="#D5DBCB" borderColor="#9A9DA5" darkBackgroundColor="#1B2218" darkBorderColor="#17191B"/>
+  <Style name="clockDay" textColor="#1C2117" darkTextColor="#B9D8A0" font="monospace" fontSize="21"/>
+  <Style name="clockName" textColor="#1C2117" darkTextColor="#B9D8A0" fontSize="10"/>
+  <Style name="logo" textColor="#FFFFFF" font="figtreeBold" fontSize="92"/>
+  <Style name="logoShadow" textColor="accent" font="figtreeBold" fontSize="92"/>
+  <Style name="longLogo" textColor="#FFFFFF" font="figtreeBold" fontSize="44"/>
+  <Style name="longLogoShadow" textColor="accent" font="figtreeBold" fontSize="44"/>
+  <Style name="logoVersion" textColor="#FFFFFF1C" font="figtreeBold" fontSize="250"/>
+
+  <!-- UCDE's panel is a picture, so what's on it only adds words. -->
+  <Style name="clear" backgroundColor="#00000000" borderColor="#00000000" textColor="text" highlightedTextColor="text" selectedTextColor="text"/>
+  <Style name="panelKey" backgroundColor="#00000000" borderColor="#00000000" textColor="#1D1F29" darkTextColor="#F1F1F5"
+         highlightedTextColor="#1D1F29" darkHighlightedTextColor="#F1F1F5" disabledTextColor="#5A5E74" darkDisabledTextColor="#A3A7BA"
+         selectedBackgroundColor="accent" selectedTextColor="#FFFFFF"/>
+  <Style name="panelCaption" textColor="#1D1F29" darkTextColor="#F1F1F5" fontSize="caption"/>
+  <Style name="panelName" textColor="#1D1F29" darkTextColor="#F1F1F5" font="title"/>
+  <Style name="calendar" textColor="#1D1F29" font="title" fontSize="19"/>
 
   <!-- The emulator: its strip is the same whatever runs in it, so it's never mistaken for the distro's. -->
   <Style name="strip" backgroundColor="#F2C14E" borderColor="#F2C14E"/>

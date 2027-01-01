@@ -28,6 +28,7 @@ before users do.
 - [x] Phase 4: The desktop. Studio, Hubbub, Terminal, System Settings, and the news, playable from naming a distro to
   releasing it.
 - [x] Phase 5: Bases, Test Drive, and balance. What a distro starts from, the emulator, and numbers balanced over simulated games.
+  Each desktop environment has a layout of its own.
 
 Contributors, money, rivals, and packing a game up to share are for later.
 

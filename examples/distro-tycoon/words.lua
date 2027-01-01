@@ -57,6 +57,8 @@ return {
   news = "News",
   new_news = "%d new",
   no_news = "Nothing yet.",
+  -- What START calls what's on the player's computer, in its menu.
+  start_menu = { studio = "My Distro", hubbub = "My Issues", terminal = "Command Prompt", settings = "Control Panel" },
   news_item = "Day %d\n%s",
   one_day = "1 day",
   days = "%d days",
@@ -140,6 +142,7 @@ return {
   drive_found = " It has %d new issues, which are on Hubbub.",
   different = "What's Different",
   turned_up = "Turned up in the test drive",
+  familiar_title = "%s (%s)",
   app_is_new = "It %s. That's new, and is on Hubbub as #%d.",
   app_is_known = "It %s. That's #%d, which is still open.",
   app_has_more = "And %d more on Hubbub.",

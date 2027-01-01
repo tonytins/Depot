@@ -50,8 +50,15 @@ There are three ways to release:
 Switching once it has shipped costs buzz.
 
 The player's computer starts on a system of its own, Homestead. Once the distro has shipped, System Settings can switch to
-it, and the whole desktop takes its colours and wallpaper, and the bar along the bottom if its desktop is QDE. Each system remembers what the player changed about it, and none
-of that changes what the distro's users get.
+it, and the whole desktop takes its colours, its wallpaper, and the layout of its desktop environment. Each system remembers
+what the player changed about it, and none of that changes what the distro's users get.
+
+There are three desktop environments, and each is a riff on a real one:
+
+- **QDE** has a flat bar along the bottom, as KDE does.
+- **START** is QDE under a thin coat of paint, as Lindows was KDE. Its Start button is a sticker over QDE's badge, the
+  distro's name is across the wallpaper, and packages go by names anybody would know.
+- **UCDE** has a bevelled panel in the middle, as CDE does, and four workspaces that share out the packages.
 
 ## Changing it
 
@@ -64,18 +71,21 @@ To add a package, add it to `packages.json`, in order of its name. These are wha
 | `bugginess` | How often it gets issues, and how long they can take to fix. With 0 it has none |
 | `type` | A distro needs one that's a `desktopEnvironment` |
 | `preinstalled` | Every distro has it, and it can't be taken out |
+| `familiar` | What START calls it, if that's not its name. Hubbub and the window's title still have the real one |
 
-To add a base, add it to `bases` in the same file, and its button and words to `studio.uix`, named like the others'. A new
-desktop environment needs the same there, and a place in `LOW` in `desk.lua` if its bar goes along the bottom. The emulator
-has room for 24 packages.
+To add a base, add it to `bases` in the same file, and its button and words to `studio.uix`, named like the others'.
+
+A new desktop environment needs its button and words there too. It looks like QDE until it's in `LAYOUTS` in `desk.lua`. Then
+it needs parts in `desktop.uix` and `emulator.uix` that end in its name, a place in the tables at the top of their scripts,
+and a picture in `art/looks` for each accent, light and dark. The emulator has room for 24 packages.
 
 The numbers are together at the top of `rules.lua`. They began as the Swift game's, and were balanced by playing thousands of
 games of two years each, without a person in any of them. Over that time, each way to release does about as well as the
 others, looking after a distro beats leaving it, and a bigger one does better if its bugs are kept up with. The rules'
 tests are `depot-player`'s `DistroTycoonTests`, and `DistroTycoonGameTests` plays the windows.
 
-To add an accent, add its name to `rules.accents` and `words.colours`, a file to `looks`, its four pictures to `art/looks`, and
-its wallpaper, button, and ring to the documents, named like the others'.
+To add an accent, add its name to `rules.accents` and `words.colours`, a file to `looks`, its eight pictures to `art/looks`, its
+sticker to `art/start`, and its wallpaper, button, and ring to the documents, named like the others'.
 
 The documents were written by hand, and so were the scripts. The bird on the distro's wallpaper is a placeholder.
 
@@ -87,4 +97,5 @@ The code and data, which are the `.uix`, `.lua`, `.xml`, and `.json` files, are 
 packages come from there. The packages are parodies, and aren't the software they bring to mind.
 
 - `art` was made for this game, and is in the public domain under [CC0 1.0](art/LICENSE).
-- `fonts` holds Fira Code, under the [SIL Open Font License 1.1](fonts/OFL.txt).
+- `fonts` holds Fira Code and Figtree, both under the SIL Open Font License 1.1, in [Fira Code's copy](fonts/OFL.txt) and
+  [Figtree's](fonts/Figtree-OFL.txt).
