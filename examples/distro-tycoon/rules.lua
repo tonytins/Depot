@@ -13,7 +13,7 @@ local rules = {}
 -- What can be in a distro, by name.
 rules.packages = repository.packages
 
--- The numbers behind the rules, as they were in the Swift game.
+-- The numbers behind the rules. Apart from days_between_reviews, they're the Swift game's.
 rules.numbers = {
   log_limit = 500,
   news_limit = 10,
@@ -35,8 +35,9 @@ rules.numbers = {
   cycle_switch_buzz = 5,
   missed_date_buzz = 10,
   breaking_change_buzz = 8,
-  -- A magazine reviews the distro one day in this many.
+  -- A magazine may review the distro one day in this many, once it has been this long since the last review.
   days_per_review = 34,
+  days_between_reviews = 60,
   review_buzz = 5,
 }
 local numbers = rules.numbers
@@ -101,6 +102,8 @@ function rules.new()
     -- What users have: its version, the day it shipped, whether it's an LTS, and its packages, by id.
     latest = nil,
     told_of_end_of_support = false,
+    -- The day a magazine last reviewed it, or nil when none has.
+    reviewed_day = nil,
     -- Issues waiting for a fix, oldest first, each with its id, package, summary, and days of effort.
     open_issues = {},
     -- The one being fixed, with the days_left on it.
@@ -405,6 +408,15 @@ local function check_schedule(state)
   end
 end
 
+-- Whether a magazine has something to review: what users have is newer than the last review, which was a while ago.
+local function can_be_reviewed(state)
+  if not state.latest then
+    return false
+  end
+  local last = state.reviewed_day
+  return not last or state.latest.day >= last and state.day - last >= numbers.days_between_reviews
+end
+
 -- Moves the game on by a day.
 function rules.advance_day(state)
   state.day = state.day + 1
@@ -423,7 +435,8 @@ function rules.advance_day(state)
     state.stars = state.stars + math.random(0, state.users // numbers.users_per_star)
   end
   check_schedule(state)
-  if math.random(numbers.days_per_review) == 1 then
+  if can_be_reviewed(state) and math.random(numbers.days_per_review) == 1 then
+    state.reviewed_day = state.day
     state.buzz = state.buzz + numbers.review_buzz
     record(state, words.magazine_review, true)
   end

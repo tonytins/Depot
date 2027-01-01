@@ -36,7 +36,7 @@ To add a package, add it to `packages.json`, in order of its name. These are wha
 | `type` | A distro needs one that's a `desktopEnvironment` |
 | `preinstalled` | Every distro has it, and it can't be taken out |
 
-The numbers are together at the top of `rules.lua`. They're the Swift game's, and haven't been balanced. Its tests are
+The numbers are together at the top of `rules.lua`. Nearly all are the Swift game's, and they haven't been balanced. Its tests are
 `depot-player`'s `DistroTycoonTests`.
 
 ## Licence

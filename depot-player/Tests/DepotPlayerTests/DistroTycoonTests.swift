@@ -294,7 +294,7 @@ func aNameThatIsntThereIsAMistake(call: String) throws {
     #expect(try distro("return table.unpack(s.news)") == [distro.words("unsupported", "'\(distro.words("version", "2"))'")])
 }
 
-@Test func buzzFadesAndAReviewBringsSome() throws {
+@Test func buzzFades() throws {
     let distro = try Distro()
     try distro.quieten()
     for (buzz, next) in [(3, 2), (1, 0), (0, 0), (-1, 0), (-3, -2)] {
@@ -302,10 +302,41 @@ func aNameThatIsntThereIsAMistake(call: String) throws {
         try distro.run(days: 1)
         #expect(try distro.whole("s.buzz") == next)
     }
-    try distro("s.buzz, rules.numbers.days_per_review = 0, 1")
+}
+
+@Test func magazinesReviewOnlyWhatHasShippedSinceTheLastReview() throws {
+    let distro = try Distro()
+    try distro.quieten()
+    try distro("rules.numbers.days_per_review = 1")
+    let apart = try distro.whole("rules.numbers.days_between_reviews")
+    try distro.run(days: 100)
+    #expect(try distro.whole("#s.news") == 0, "nothing has shipped")
+
+    try distro("rules.release(s) s.buzz = 0")
     try distro.run(days: 1)
     #expect(try distro.whole("s.buzz") == distro.whole("rules.numbers.review_buzz"))
-    #expect(try distro("return s.news[1]") == [distro.words("magazine_review")])
+    #expect(try distro("return table.unpack(rules.take_news(s))") == [distro.words("magazine_review")])
+    try distro.run(days: apart + 10)
+    #expect(try distro.whole("#s.news") == 0, "it's the same version")
+
+    try distro("rules.release(s)")
+    try distro.run(days: 1)
+    #expect(try distro.whole("#rules.take_news(s)") == 1)
+    try distro("rules.release(s)")
+    try distro.run(days: apart - 1)
+    #expect(try distro.whole("#s.news") == 0, "the last review was too recent")
+    try distro.run(days: 1)
+    #expect(try distro.whole("#s.news") == 1)
+}
+
+@Test func aRollingDistroIsReviewedNoMoreOftenThanOthers() throws {
+    let distro = try Distro()
+    try distro.quieten()
+    try distro("rules.numbers.days_per_review = 1 rules.set_cycle(s, 'rolling')")
+    try distro.run(days: 1)
+    try distro("rules.take_news(s)")
+    try distro.run(days: 3 * distro.whole("rules.numbers.days_between_reviews"))
+    #expect(try distro.whole("#s.news") == 3)
 }
 
 /// What a release on a schedule does to buzz: whether it's an LTS, whether its day was missed, whether the last was an
