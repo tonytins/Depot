@@ -18,6 +18,20 @@ public sealed class GameFileTests : IDisposable
     private GameFile Parse(string attributes) => GameFile.Parse($"<Game {attributes}/>", folder.Path);
 
     [Fact]
+    public void AFileIsInTheNearestGameThatCanBeRead()
+    {
+        Directory.CreateDirectory(Path.Combine(folder.Path, "parts/small"));
+        var file = folder.File("parts/small/icon.uix", "");
+        folder.File("parts/game.xml", "<Something/>");
+        folder.File(GameFile.FileName, "<Game version=\"1\" name=\"G\" start=\"start.uix\"/>");
+        Assert.Equal(Path.GetFullPath(folder.Path), GameFile.Around(file)?.Folder);
+        folder.File("parts/game.xml", "<Game version=\"1\" name=\"Nearer\" start=\"small/icon.uix\"/>");
+        Assert.Equal("Nearer", GameFile.Around(file)?.Name);
+        using TemporaryFolder alone = new();
+        Assert.Null(GameFile.Around(alone.File("a.uix", "")));
+    }
+
+    [Fact]
     public void AGameSaysWhatItIs()
     {
         var game = Parse("version=\"1\" name=\" Dress Up Zack! \" start=\"start.uix\" appearance=\"look.xml\" mode=\"light\"");

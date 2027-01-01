@@ -47,6 +47,7 @@ item new shell ^New Shell^
 item new scene ^New Scene^
 item new script ^New Shared Script...^
 item open scene ^Open Placed Scene^
+item open its game ^Open This Document's Game^
 item save ^Save^
 item save as ^Save As…^
 item save all ^Save All^
@@ -135,6 +136,9 @@ backdrop dark ^Dark^
 backdrop light ^Light^
 canvas into ^Into %s^
 canvas around ^Around %s^
+offer game ^%s is part of %s, which isn't open.^
+offer game open ^Open Game^
+offer game not now ^Not Now^
 canvas no document ^No document open^
 canvas no renderer ^Unable to locate depot-render. Try building and placing it beside Depot, or name it with %s.^
 hint no document ^Open a document to see its elements.^

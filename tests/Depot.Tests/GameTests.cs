@@ -4,6 +4,7 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using AvaloniaEdit;
 using Depot.Documents;
+using Depot.Menus;
 using Depot.Parts;
 using Depot.Rendering;
 
@@ -72,6 +73,70 @@ public sealed class GameTests : IDisposable
         Assert.False(window.Get<ToggleButton>("ScriptToggle").IsVisible);
         Assert.Empty(window.Inspector.ScriptButtons);
         Assert.Null(window.Tabs[0].Script);
+    });
+
+    private static Border Offer(MainWindow window) => window.Get<Border>("GameOffer");
+
+    private static void Click(MainWindow window, string button) =>
+        window.Get<Button>(button).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+
+    [Fact]
+    public void ADocumentFromAGameOffersTheGameAndComesAlong() => TestApp.Run(() =>
+    {
+        Directory.CreateDirectory(At("parts"));
+        var part = folder.File("parts/icon.uix", "<UIScript version=\"1\"><Scene width=\"20\" height=\"20\"/></UIScript>");
+        MainWindow window = new(rendererPath: null);
+        window.Open(part);
+        Assert.True(Offer(window).IsVisible);
+        Assert.Equal(Words.Get(TextKeys.OfferGame, "icon.uix", "Zack"), window.Get<TextBlock>("GameOfferText").Text);
+        Assert.Null(window.Game);
+
+        Click(window, "GameOfferOpen");
+        Assert.Equal("Zack", window.Game!.Name);
+        Assert.Equal(part, window.Document!.Path);
+        Assert.Equal(At("look.xml"), window.AppearancePath);
+        Assert.Single(window.Tabs);
+        Assert.False(Offer(window).IsVisible);
+        window.Open(At("closet.uix"));
+        Assert.False(Offer(window).IsVisible);
+    });
+
+    [Fact]
+    public void AGameTurnedDownIsntOfferedAgainButIsInTheMenu() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        var item = window.Menus.SelectMany(menu => menu.Entries).OfType<MenuCommand>().Single(each => each.Title == Words.Get(TextKeys.ItemOpenItsGame));
+        window.New(BlankDocument.Window);
+        Assert.False(Offer(window).IsVisible);
+        Assert.False(item.IsEnabled!());
+        window.Open(At("closet.uix"));
+        Assert.True(Offer(window).IsVisible);
+        Click(window, "GameOfferHide");
+        Assert.False(Offer(window).IsVisible);
+        window.Open(At("credits.uix"));
+        Assert.False(Offer(window).IsVisible);
+        Assert.True(item.IsEnabled!());
+        item.Run();
+        Assert.Equal(("Zack", At("credits.uix")), (window.Game!.Name, window.Document!.Path));
+    });
+
+    [Fact]
+    public void TakingTheOfferAsksAboutWhatsUnsaved() => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.Show();
+        window.Open(At("credits.uix"));
+        Editor(window).Document.Insert(0, " ");
+        var opening = window.OpenItsGameAsync();
+        TestApp.RunUntil(() => window.OwnedWindows.Count == 1, TimeSpan.FromSeconds(5));
+        ((UnsavedDialog)window.OwnedWindows[0]).Close(UnsavedChoice.Cancel);
+        TestApp.RunUntil(() => opening.IsCompleted, TimeSpan.FromSeconds(5));
+        Assert.False(opening.Result);
+        Assert.Null(window.Game);
+        Assert.Equal(" " + Credits, window.Text);
+        Assert.True(Offer(window).IsVisible);
+        window.Undo();
+        window.Close();
     });
 
     [Fact]

@@ -77,6 +77,7 @@ public sealed partial class MainWindow
                 NewScriptEntry(),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
                 new MenuCommand(Words.Get(TextKeys.ItemOpenScene), () => OpenScene(), Ctrl(Key.O, KeyModifiers.Shift), () => PlacedScene is not null),
+                new MenuCommand(Words.Get(TextKeys.ItemOpenItsGame), () => _ = OpenItsGameAsync(), IsEnabled: () => ItsGame is not null),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
                 new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),

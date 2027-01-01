@@ -57,6 +57,10 @@ game takes the place of what's open, and its files are listed over the outline: 
 Double-click anything else to open it in the computer's own program for it. The + adds documents, and copies pictures into
 the game's `art` folder without replacing any.
 
+A document opened by itself is drawn without its game's appearance, and can't always find its scenes. When there's a game in
+its folder or one above, Depot offers to open that, and goes back to the document in it. So does File ▸ Open This Document's
+Game.
+
 The canvas draws a game's documents as they're played, with the game's appearance over Hudini's own light or dark look.
 Game ▸ Game Settings changes those, the game's name, and the document it starts with.
 

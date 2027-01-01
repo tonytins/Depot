@@ -69,6 +69,16 @@
           <StackPanel x:Name="TabStrip" Orientation="Horizontal" Spacing="2" VerticalAlignment="Bottom"/>
         </ScrollViewer>
       </Border>
+      <!-- Offers the game a document is from, when it was opened without it. -->
+      <Border x:Name="GameOffer" DockPanel.Dock="Top" Classes="bar" BorderThickness="0,0,0,1" Padding="12,5,8,5" IsVisible="False">
+        <DockPanel>
+          <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center" Margin="12,0,0,0">
+            <Button x:Name="GameOfferHide" Classes="raised small" Content="{local:Words 'offer game not now'}"/>
+            <Button x:Name="GameOfferOpen" Classes="raised small" Content="{local:Words 'offer game open'}"/>
+          </StackPanel>
+          <TextBlock x:Name="GameOfferText" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"/>
+        </DockPanel>
+      </Border>
       <Grid x:Name="Centre" RowDefinitions="*,Auto,1,220">
         <Panel x:Name="CanvasPane" Grid.Row="0" Background="{DynamicResource canvasBackground}">
           <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">

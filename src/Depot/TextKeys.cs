@@ -50,6 +50,7 @@ public static class TextKeys
     public const string ItemNewScene = "item new scene";
     public const string ItemNewScript = "item new script";
     public const string ItemOpenScene = "item open scene";
+    public const string ItemOpenItsGame = "item open its game";
     public const string ItemSave = "item save";
     public const string ItemSaveAs = "item save as";
     public const string ItemSaveAll = "item save all";
@@ -113,6 +114,9 @@ public static class TextKeys
     public const string TrayTip = "tray tip";
     public const string OutlineSpace = "outline space";
     public const string TabClose = "tab close";
+    public const string OfferGame = "offer game";
+    public const string OfferGameOpen = "offer game open";
+    public const string OfferGameNotNow = "offer game not now";
     public const string CanvasNoDocument = "canvas no document";
     public const string CanvasNoRenderer = "canvas no renderer";
     public const string HintNoDocument = "hint no document";

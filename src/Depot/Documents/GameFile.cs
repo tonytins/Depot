@@ -71,6 +71,30 @@ public sealed class GameFile
         return Parse(DocumentFile.Open(full).Text, System.IO.Path.GetDirectoryName(full)!);
     }
 
+    /// <summary>
+    /// The game a file belongs to, from the nearest folder above it that's one, or <see langword="null"/> for none. A
+    /// <c>game.xml</c> that can't be read may be some other program's, so it's passed over.
+    /// </summary>
+    public static GameFile? Around(string file)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(file);
+        for (var folder = System.IO.Path.GetDirectoryName(System.IO.Path.GetFullPath(file)); folder is not null; folder = System.IO.Path.GetDirectoryName(folder))
+        {
+            if (!File.Exists(System.IO.Path.Combine(folder, FileName)))
+                continue;
+            try
+            {
+                return Open(folder);
+            }
+            catch (DocumentException)
+            {
+                // Passed over, as above.
+            }
+        }
+
+        return null;
+    }
+
     /// <summary>Reads a game file's text, for the game in <paramref name="folder"/>.</summary>
     /// <exception cref="DocumentException">It isn't a game depot-player would play.</exception>
     public static GameFile Parse(string text, string folder)

@@ -148,6 +148,7 @@ Depot fails, even if it works, if:
 | 2027-01-01 | A placed scene has no size of its own until it's given one, except in a row. | It follows the scene's size when that changes. A row shares its room among what has no width, which would stretch it. |
 | 2027-01-01 | Distro Tycoon's wallpaper is one box, whose style is a property. This replaces the box for each accent. | A scene's property can change a box's style, which nothing could before. |
 | 2027-01-01 | Each of Distro Tycoon's desktops is a scene of its own, sized to its bar, rather than one scene with parts that hide. | One can be opened and changed by itself. What they share, such as QDE's bar and its buttons, is in `parts`. |
+| 2027-01-01 | A document opened without its game is opened as asked, with an offer of the game over the canvas. Going to it comes back to the same document. Not Now lasts until Depot is closed. | Someone may only want the one document, so it isn't a question to answer first. Drawn alone, one made from scenes often can't be read at all. |
 
 ## What's not there yet
 

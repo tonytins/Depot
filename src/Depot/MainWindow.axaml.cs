@@ -1166,6 +1166,7 @@ public sealed partial class MainWindow : Window
             : Game?.Holds(main.Path) == true ? Words.Get(TextKeys.TitleInGame, main.Name, Game.Name)
             : main.Name;
         Title = Words.Get(HasUnsavedChanges ? TextKeys.TitleDocumentEdited : TextKeys.TitleDocument, shown);
+        ShowGameOffer();
     }
 
     // Highlighting in colors that follow Depot's light or dark look.

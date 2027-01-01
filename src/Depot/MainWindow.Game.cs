@@ -27,6 +27,13 @@ public sealed partial class MainWindow
     /// <summary>The game open, or <see langword="null"/> when documents are open by themselves.</summary>
     public GameFile? Game { get; private set; }
 
+    /// <summary>The game the document showing is from, when that isn't the game open, or <see langword="null"/>.</summary>
+    public GameFile? ItsGame { get; private set; }
+
+    // What ItsGame was found for, since the title is shown again at every keystroke, and the games that were turned down.
+    private (string? Document, string? Game) lookedFor;
+    private readonly HashSet<string> turnedDown = new(FilePaths.Comparer);
+
     /// <summary>The rows of the Files pane.</summary>
     public IReadOnlyList<FileRow> FileRows => files.ItemsSource as FileRow[] ?? [];
 
@@ -46,6 +53,13 @@ public sealed partial class MainWindow
         {
             if (RowUnder(e) is { File: not null } row && !IsForDepot(row))
                 Use(row, opensOutside: true);
+        };
+        this.Get<Button>("GameOfferOpen").Click += (_, _) => _ = OpenItsGameAsync();
+        this.Get<Button>("GameOfferHide").Click += (_, _) =>
+        {
+            if (ItsGame is { } game)
+                turnedDown.Add(game.Folder);
+            ShowGameOffer();
         };
         var add = this.Get<Button>("FilesButton");
         add.Click += (_, _) => ShowFlyout(
@@ -73,8 +87,9 @@ public sealed partial class MainWindow
     /// Opens a game in place of what's open, once what's unsaved has been saved or let go of, at the document it starts
     /// with.
     /// </summary>
+    /// <param name="at">The document to open in it, in place of the one it starts with.</param>
     /// <returns>Whether it opened; when it couldn't be read, the reason is in the status bar.</returns>
-    public async Task<bool> OpenGameAsync(string path)
+    public async Task<bool> OpenGameAsync(string path, string? at = null)
     {
         GameFile opened;
         try
@@ -89,8 +104,28 @@ public sealed partial class MainWindow
 
         if (!await LetGoOfAsync(tabs))
             return false;
-        Show(opened);
+        Show(opened, at);
         return true;
+    }
+
+    /// <summary>Opens the game the document showing is from, and the document in it.</summary>
+    /// <returns>Whether it opened.</returns>
+    public async Task<bool> OpenItsGameAsync() => ItsGame is { } game && await OpenGameAsync(game.Path, tab.Main!.Path);
+
+    // Finds the game the document showing is from, and offers it. A game already open has its own documents.
+    private void ShowGameOffer()
+    {
+        var document = tab.Main?.Path;
+        if (lookedFor != (document, Game?.Folder))
+        {
+            lookedFor = (document, Game?.Folder);
+            ItsGame = document is null || Game?.Holds(document) == true ? null : GameFile.Around(document);
+            RefreshMenus();
+        }
+
+        this.Get<Border>("GameOffer").IsVisible = ItsGame is not null && !turnedDown.Contains(ItsGame.Folder);
+        if (ItsGame is { } game)
+            this.Get<TextBlock>("GameOfferText").Text = Words.Get(TextKeys.OfferGame, tab.Main!.Name, game.Name);
     }
 
     /// <summary>
@@ -104,7 +139,8 @@ public sealed partial class MainWindow
     }
 
     /// <summary>Shows a game that's been opened, in place of what's open.</summary>
-    public void Show(GameFile opened)
+    /// <param name="at">The document to open in it, in place of the one it starts with.</param>
+    public void Show(GameFile opened, string? at = null)
     {
         ArgumentNullException.ThrowIfNull(opened);
         StopPlaying();
@@ -119,7 +155,7 @@ public sealed partial class MainWindow
         ShowGame();
         FindFiles();
         var refused = ReadAsGame();
-        Open(opened.Start);
+        Open(at ?? opened.Start);
         ShowStatus(refused ?? Words.Get(TextKeys.StatusOpenedGame, opened.Name), isProblem: refused is not null);
         if (Recent?.Add(new RecentDocument(opened.Path, DateTimeOffset.Now, PartPicture.Game, Name: opened.Name)) is { } problem)
             log.Depot.Warn(Words.Get(TextKeys.LogRecentFailed, problem));
