@@ -1,0 +1,278 @@
+{
+  "version": 1,
+  "issueTemplates": [
+    "crashes on startup",
+    "eats all the memory",
+    "forgets its settings",
+    "freezes when printing",
+    "draws blurry icons",
+    "won't open files with spaces in their names",
+    "has a typo in its About box",
+    "breaks after the latest update",
+    "drains the battery",
+    "ignores the keyboard layout"
+  ],
+  "packages": [
+    {
+      "id": "chatchatchat",
+      "name": "Chatchatchat",
+      "description": "You know. For chatting.",
+      "type": "communication",
+      "appeal": 5,
+      "nerdCred": 0,
+      "bugginess": 1,
+      "hubbub": {
+        "stars": 470,
+        "activity": 1
+      }
+    },
+    {
+      "id": "citylimits",
+      "name": "CityLimits",
+      "description": "Design and run a very fancy city.",
+      "type": "game",
+      "appeal": 15,
+      "nerdCred": 3,
+      "bugginess": 2,
+      "hubbub": {
+        "stars": 1550,
+        "activity": 3
+      }
+    },
+    {
+      "id": "fir",
+      "name": "Fir",
+      "description": "Terminal-only email client.",
+      "type": "communication",
+      "appeal": 1,
+      "nerdCred": 5,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 410,
+        "activity": 1
+      }
+    },
+    {
+      "id": "flamingrodent",
+      "name": "FlamingRodent",
+      "description": "A big, powerful web browser",
+      "type": "webBrowser",
+      "appeal": 15,
+      "nerdCred": 3,
+      "bugginess": 4,
+      "hubbub": {
+        "stars": 1550,
+        "activity": 3
+      }
+    },
+    {
+      "id": "hubbub",
+      "name": "Hubbub",
+      "description": "Where your distro's code, issues, and contributors live.",
+      "type": "programming",
+      "appeal": 2,
+      "nerdCred": 4,
+      "bugginess": 1,
+      "preinstalled": true,
+      "hubbub": {
+        "stars": 4800,
+        "activity": 5
+      }
+    },
+    {
+      "id": "justcards",
+      "name": "JustCards",
+      "description": "Just a card game.",
+      "type": "game",
+      "appeal": 5,
+      "nerdCred": 0,
+      "bugginess": 1,
+      "hubbub": {
+        "stars": 470,
+        "activity": 1
+      }
+    },
+    {
+      "id": "justpascal",
+      "name": "JustPascal",
+      "description": "Pascal compiler.",
+      "type": "programming",
+      "appeal": 1,
+      "nerdCred": 11,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 770,
+        "activity": 2
+      }
+    },
+    {
+      "id": "lunarblackout",
+      "name": "LunarBlackout",
+      "description": "A good, flexible integrated development environment.",
+      "type": "programming",
+      "appeal": 4,
+      "nerdCred": 10,
+      "bugginess": 4,
+      "hubbub": {
+        "stars": 980,
+        "activity": 2
+      }
+    },
+    {
+      "id": "lundukedevelopmentkit",
+      "name": "Lunduke Development Kit",
+      "description": "The most awesome programming language. Ever.",
+      "type": "programming",
+      "appeal": 15,
+      "nerdCred": 15,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 2270,
+        "activity": 4
+      }
+    },
+    {
+      "id": "mailinator",
+      "name": "Mailinator",
+      "description": "Super advanced email client",
+      "type": "communication",
+      "appeal": 12,
+      "nerdCred": 0,
+      "bugginess": 1,
+      "hubbub": {
+        "stars": 1100,
+        "activity": 2
+      }
+    },
+    {
+      "id": "okayoffice",
+      "name": "OkayOffice",
+      "description": "This office suite... is pretty ok",
+      "type": "office",
+      "appeal": 10,
+      "nerdCred": 10,
+      "bugginess": 2,
+      "hubbub": {
+        "stars": 1520,
+        "activity": 3
+      }
+    },
+    {
+      "id": "paintermcpaint",
+      "name": "PainterMcPaint",
+      "description": "Good for painting. Bad for anything else.",
+      "type": "graphics",
+      "appeal": 3,
+      "nerdCred": 0,
+      "bugginess": 1,
+      "hubbub": {
+        "stars": 290,
+        "activity": 1
+      }
+    },
+    {
+      "id": "picturesinfolders",
+      "name": "Pictures-In-Folders",
+      "description": "A simple photo gallery for organizing images.",
+      "type": "graphics",
+      "appeal": 8,
+      "nerdCred": 0,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 740,
+        "activity": 2
+      }
+    },
+    {
+      "id": "pixelpusher",
+      "name": "PixelPusher",
+      "description": "A very simple image editor.",
+      "type": "graphics",
+      "appeal": 2,
+      "nerdCred": 1,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 260,
+        "activity": 1
+      }
+    },
+    {
+      "id": "qde",
+      "name": "QDE",
+      "description": "The Q Desktop Environment. Lots of widgets.",
+      "type": "desktopEnvironment",
+      "appeal": 10,
+      "nerdCred": 3,
+      "bugginess": 3,
+      "hubbub": {
+        "stars": 1100,
+        "activity": 2
+      }
+    },
+    {
+      "id": "shmoogleshrome",
+      "name": "ShmoogleShrome",
+      "description": "Lightweight and superfast browser",
+      "type": "webBrowser",
+      "appeal": 10,
+      "nerdCred": 3,
+      "bugginess": 2,
+      "hubbub": {
+        "stars": 1100,
+        "activity": 2
+      }
+    },
+    {
+      "id": "start",
+      "name": "START",
+      "description": "The Start Desktop Environment",
+      "type": "desktopEnvironment",
+      "appeal": 1,
+      "nerdCred": 1,
+      "bugginess": 2,
+      "hubbub": {
+        "stars": 170,
+        "activity": 1
+      }
+    },
+    {
+      "id": "textoweb",
+      "name": "Text-O-Web",
+      "description": "A text only web browser that runs in the terminal",
+      "type": "webBrowser",
+      "appeal": 0,
+      "nerdCred": 20,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 1220,
+        "activity": 3
+      }
+    },
+    {
+      "id": "thedork",
+      "name": "The Dork",
+      "description": "Robust, powerful graphics editor.",
+      "type": "graphics",
+      "appeal": 12,
+      "nerdCred": 5,
+      "bugginess": 2,
+      "hubbub": {
+        "stars": 1400,
+        "activity": 3
+      }
+    },
+    {
+      "id": "ucde",
+      "name": "UCDE",
+      "description": "The Ultra Confusing Desktop Environment",
+      "type": "desktopEnvironment",
+      "appeal": 1,
+      "nerdCred": 20,
+      "bugginess": 0,
+      "hubbub": {
+        "stars": 1310,
+        "activity": 3
+      }
+    }
+  ]
+}

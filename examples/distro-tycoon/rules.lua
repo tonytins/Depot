@@ -1,0 +1,432 @@
+-- The rules: packages, issues, releases, and the days going by. Nothing here knows of a window.
+--
+-- Everything that changes is in one table, made by rules.new, which every other function is given first. It holds only
+-- text, numbers, and tables of them, so it can be kept in memory. Read it freely, but change it only through these.
+--
+-- What the player can be refused returns nil and why. A name that isn't a package or a cycle is a mistake in a script.
+
+local words = require("words")
+local repository = game.data("packages.json")
+
+local rules = {}
+
+-- What can be in a distro, by name.
+rules.packages = repository.packages
+
+-- The numbers behind the rules, as they were in the Swift game.
+rules.numbers = {
+  log_limit = 500,
+  news_limit = 10,
+  open_issue_limit = 60,
+  -- The chance of an issue each day, for each point of a shipped package's bugginess.
+  issue_chance = 0.004,
+  -- This many users double how often issues arrive.
+  users_doubling_issues = 1000,
+  -- This many users add one more lost each day for each bug they have.
+  users_per_bug_cost = 400,
+  users_per_star = 250,
+  regression_chance = 0.15,
+  release_interval = 60,
+  release_window = 14,
+  lts_every = 4,
+  standard_support = 120,
+  lts_support = 360,
+  unsupported_loss_percent = 1,
+  cycle_switch_buzz = 5,
+  missed_date_buzz = 10,
+  breaking_change_buzz = 8,
+  -- A magazine reviews the distro one day in this many.
+  days_per_review = 34,
+  review_buzz = 5,
+}
+local numbers = rules.numbers
+
+local by_id = {}
+for _, package in ipairs(rules.packages) do
+  by_id[package.id] = package
+end
+
+local function copy(set)
+  local copied = {}
+  for id in pairs(set) do
+    copied[id] = true
+  end
+  return copied
+end
+
+-- Writes in the log, and in the news when it's too big to leave there. A game nobody is watching can't pile either up.
+local function record(state, message, is_news)
+  table.insert(state.log, words.log_entry:format(state.day, message))
+  if #state.log > numbers.log_limit then
+    table.remove(state.log, 1)
+  end
+  if is_news then
+    table.insert(state.news, message)
+    if #state.news > numbers.news_limit then
+      table.remove(state.news, 1)
+    end
+  end
+end
+
+-- A game that's just begun, with nothing made yet.
+function rules.new()
+  local included = {}
+  for _, package in ipairs(rules.packages) do
+    if package.preinstalled then
+      included[package.id] = true
+    end
+  end
+  return {
+    day = 0,
+    name = "",
+    version = 0,
+    users = 0,
+    stars = 0,
+    -- Excitement, which fades a little each day, and can be below nothing.
+    buzz = 0,
+    -- What has happened, oldest first.
+    log = {},
+    -- What's too big to leave in the log, oldest first, until rules.take_news takes it.
+    news = {},
+    -- The packages chosen for the next release, by id.
+    included = included,
+    -- How it releases: "whenever" the player likes, "rolling" a day after each change, or "predictable", on a schedule.
+    cycle = "whenever",
+    -- Whether every fourth predictable release is an LTS.
+    includes_lts = false,
+    scheduled_releases = 0,
+    -- The day the next predictable release is due.
+    due_day = nil,
+    missed_due_day = false,
+    -- What users have: its version, the day it shipped, whether it's an LTS, and its packages, by id.
+    latest = nil,
+    told_of_end_of_support = false,
+    -- Issues waiting for a fix, oldest first, each with its id, package, summary, and days of effort.
+    open_issues = {},
+    -- The one being fixed, with the days_left on it.
+    fixing = nil,
+    -- Fixes users won't have until the next release.
+    fixed_issues = {},
+    last_issue_id = 0,
+  }
+end
+
+-- The distro
+
+-- Names the distro, and starts its project.
+function rules.name_distro(state, name)
+  name = name:match("^%s*(.-)%s*$")
+  if name == "" then
+    return nil, words.needs_name
+  end
+  state.name = name
+  record(state, words.started_work:format(name))
+  return true
+end
+
+-- Puts a package in the next release, or takes it out. One that's preinstalled always stays.
+function rules.set_included(state, id, included)
+  local package = by_id[id] or error("there's no package '" .. tostring(id) .. "'", 2)
+  if not package.preinstalled then
+    state.included[id] = included or nil
+  end
+end
+
+-- Gives the news since the last time, oldest first, and forgets it.
+function rules.take_news(state)
+  local news = state.news
+  state.news = {}
+  return news
+end
+
+-- Empties the log.
+function rules.clear_log(state)
+  state.log = {}
+end
+
+-- Releases
+
+local function has_desktop(ids)
+  for _, package in ipairs(rules.packages) do
+    if package.type == "desktopEnvironment" and ids[package.id] then
+      return true
+    end
+  end
+  return false
+end
+
+-- Whether the next release will be an LTS.
+function rules.next_is_lts(state)
+  return state.cycle == "predictable" and state.includes_lts
+    and (state.scheduled_releases + 1) % numbers.lts_every == 0
+end
+
+-- The version as the player reads it.
+function rules.version_label(state)
+  if not state.latest then
+    return words.unreleased
+  elseif state.cycle == "rolling" then
+    return words.rolling
+  end
+  return (state.latest.is_lts and words.version_lts or words.version):format(state.latest.version)
+end
+
+-- Why the distro can't be released now, or nil when it can.
+function rules.release_problem(state)
+  if state.name == "" then
+    return words.needs_name
+  elseif not has_desktop(state.included) then
+    return words.needs_desktop
+  elseif state.cycle == "rolling" then
+    return words.rolling_ships_as_you_go
+  elseif state.cycle == "predictable" then
+    local opens = state.due_day - numbers.release_window
+    if state.day < opens then
+      return words.release_not_open:format(state.due_day, opens)
+    end
+  end
+  return nil
+end
+
+-- The day the latest release stops being supported, or nil when nothing promises it.
+function rules.support_end_day(state)
+  if state.cycle ~= "predictable" or not state.latest then
+    return nil
+  end
+  return state.latest.day + (state.latest.is_lts and numbers.lts_support or numbers.standard_support)
+end
+
+-- The names of the packages users have that the next release won't, in order.
+local function dropped_names(state)
+  local names = {}
+  if state.latest then
+    for _, package in ipairs(rules.packages) do
+      if state.latest.packages[package.id] and not state.included[package.id] then
+        table.insert(names, package.name)
+      end
+    end
+  end
+  return names
+end
+
+-- Releases the next version, with the chosen packages and the fixes so far, and gives what to tell the player.
+function rules.release(state)
+  local problem = rules.release_problem(state)
+  if problem then
+    return nil, problem
+  end
+  local last = state.latest
+  local is_lts = rules.next_is_lts(state)
+  local dropped = dropped_names(state)
+
+  if state.cycle == "whenever" then
+    -- Releasing again soon is less exciting.
+    local days_since = last and state.day - last.day or numbers.release_interval
+    state.buzz = state.buzz + math.min(10, 2 + days_since // 6)
+  else
+    state.buzz = state.buzz + (state.missed_due_day and 3 or is_lts and 12 or 8)
+    state.scheduled_releases = state.scheduled_releases + 1
+    state.missed_due_day = false
+    repeat
+      state.due_day = state.due_day + numbers.release_interval
+    until state.due_day > state.day
+  end
+
+  state.version = state.version + 1
+  state.latest = { version = state.version, day = state.day, is_lts = is_lts, packages = copy(state.included) }
+  state.told_of_end_of_support = false
+
+  local message = (is_lts and words.released_lts or words.released):format(state.version, state.name)
+  local fixes = #state.fixed_issues
+  state.fixed_issues = {}
+  if fixes == 1 then
+    message = message .. " " .. words.ships_one_fix
+  elseif fixes > 1 then
+    message = message .. " " .. words.ships_fixes:format(fixes)
+  end
+  record(state, message)
+
+  -- Nobody was promised anything without a schedule.
+  if state.cycle == "predictable" and #dropped > 0 then
+    local times = (is_lts or last.is_lts) and 2 or 1
+    state.buzz = state.buzz - numbers.breaking_change_buzz * times
+    record(state, words.dropped_packages:format(state.name, table.concat(dropped, ", ")), true)
+  end
+  return message
+end
+
+-- Changes how the distro releases. Once it has shipped, that's news, and costs buzz.
+function rules.set_cycle(state, cycle)
+  if not words.will_use[cycle] then
+    error("there's no cycle '" .. tostring(cycle) .. "'", 2)
+  elseif state.name == "" then
+    return nil, words.needs_name
+  elseif cycle == state.cycle then
+    return true
+  end
+  state.cycle = cycle
+  state.due_day = cycle == "predictable" and state.day + numbers.release_interval or nil
+  state.missed_due_day = false
+  if state.latest then
+    state.buzz = state.buzz - numbers.cycle_switch_buzz
+    record(state, words.switches_to[cycle]:format(state.name), true)
+  else
+    record(state, words.will_use[cycle]:format(state.name))
+  end
+  return true
+end
+
+-- Chooses whether a schedule has LTS releases. Without a schedule there's nothing to choose.
+function rules.set_includes_lts(state, includes)
+  if state.cycle ~= "predictable" or includes == state.includes_lts then
+    return
+  end
+  state.includes_lts = includes
+  record(state, includes and words.lts_planned:format(numbers.lts_every) or words.lts_dropped)
+end
+
+-- Issues
+
+-- Starts fixing an open issue.
+function rules.start_fixing(state, issue_id)
+  if state.fixing then
+    return nil, words.finish_fix_first
+  end
+  for index, issue in ipairs(state.open_issues) do
+    if issue.id == issue_id then
+      table.remove(state.open_issues, index)
+      issue.days_left = issue.effort
+      state.fixing = issue
+      return true
+    end
+  end
+  return nil, words.issue_not_open
+end
+
+local function open_issue(state, package_id, summary)
+  -- A saved game can have a package that's gone from the list since.
+  local package = by_id[package_id]
+  state.last_issue_id = state.last_issue_id + 1
+  table.insert(state.open_issues, {
+    id = state.last_issue_id,
+    package = package_id,
+    summary = summary,
+    effort = 1 + math.random(0, math.min(4, package and package.bugginess or 1)),
+  })
+end
+
+-- Days
+
+local function progress_fix(state)
+  local issue = state.fixing
+  if not issue then
+    return
+  end
+  issue.days_left = issue.days_left - 1
+  if issue.days_left <= 0 then
+    issue.days_left = nil
+    state.fixing = nil
+    table.insert(state.fixed_issues, issue)
+    record(state, words.fixed:format(issue.id), true)
+  end
+end
+
+local function ship_rolling(state)
+  if not has_desktop(state.included) then
+    return
+  end
+  if not state.latest then
+    state.version = math.max(state.version, 1)
+    record(state, words.now_rolling:format(state.name), true)
+  end
+  state.latest = { version = state.version, day = state.day, is_lts = false, packages = copy(state.included) }
+
+  local shipped = state.fixed_issues
+  state.fixed_issues = {}
+  state.buzz = state.buzz + math.min(3, #shipped)
+  for _, issue in ipairs(shipped) do
+    if math.random() < numbers.regression_chance then
+      open_issue(state, issue.package, words.regressed:format(issue.id))
+    end
+  end
+end
+
+local function report_issues(state)
+  local boost = 1 + state.users / numbers.users_doubling_issues
+  for _, package in ipairs(rules.packages) do
+    if state.latest.packages[package.id] and package.bugginess > 0 then
+      if #state.open_issues >= numbers.open_issue_limit then
+        return
+      end
+      if math.random() < math.min(0.5, package.bugginess * numbers.issue_chance * boost) then
+        local summaries = repository.issueTemplates
+        open_issue(state, package.id, summaries[math.random(#summaries)])
+      end
+    end
+  end
+end
+
+local function update_users(state)
+  local potential = 0
+  for _, package in ipairs(rules.packages) do
+    if state.latest.packages[package.id] then
+      potential = potential + package.appeal + package.nerdCred
+    end
+  end
+  local gain = math.floor(math.random() * potential / 2) + state.buzz
+
+  -- Users have a bug until its fix ships.
+  local bugs = #state.open_issues + (state.fixing and 1 or 0) + #state.fixed_issues
+  local loss = bugs * (1 + state.users // numbers.users_per_bug_cost)
+  if state.cycle == "predictable" and state.latest.is_lts then
+    loss = loss // 2
+  end
+  local support_ends = rules.support_end_day(state)
+  if support_ends and state.day > support_ends then
+    loss = loss + state.users * numbers.unsupported_loss_percent // 100
+  end
+  state.users = math.max(0, state.users + gain - loss)
+end
+
+local function check_schedule(state)
+  if state.cycle ~= "predictable" then
+    return
+  end
+  if state.day > state.due_day and not state.missed_due_day then
+    state.missed_due_day = true
+    local is_lts = rules.next_is_lts(state)
+    state.buzz = state.buzz - numbers.missed_date_buzz * (is_lts and 2 or 1)
+    record(state, (is_lts and words.missed_lts_date or words.missed_date):format(state.name), true)
+  end
+  local support_ends = rules.support_end_day(state)
+  if support_ends and state.day > support_ends and not state.told_of_end_of_support then
+    state.told_of_end_of_support = true
+    record(state, words.unsupported:format(rules.version_label(state)), true)
+  end
+end
+
+-- Moves the game on by a day.
+function rules.advance_day(state)
+  state.day = state.day + 1
+  if state.buzz > 0 then
+    state.buzz = state.buzz - 1
+  elseif state.buzz < 0 then
+    state.buzz = state.buzz + 1
+  end
+  progress_fix(state)
+  if state.cycle == "rolling" then
+    ship_rolling(state)
+  end
+  if state.latest then
+    report_issues(state)
+    update_users(state)
+    state.stars = state.stars + math.random(0, state.users // numbers.users_per_star)
+  end
+  check_schedule(state)
+  if math.random(numbers.days_per_review) == 1 then
+    state.buzz = state.buzz + numbers.review_buzz
+    record(state, words.magazine_review, true)
+  end
+end
+
+return rules

@@ -123,7 +123,7 @@ the newer of `depot-render/.build/release` and `depot-render/.build/debug` in th
 - `depot-player`: a Swift package that plays a game.
 - `tests`: the tests for both .NET projects, and `tests/Fixtures`, Hudini's example documents, which every suite
   reads; `depot-render`'s tests are in its package.
-- `examples`: documents made in Depot, to open and look around in.
+- `examples`: games made in Depot, to open and look around in.
 - `deploy`: the script that makes its packages, with its icon and the licences that go in them.
 -->
 ## depot-render
@@ -180,9 +180,11 @@ a Mac, try to open Depot once, then choose Open Anyway in System Settings ▸ Pr
 made [the Windows ones](docs/known-issues.md#dp-12-depot-is-untried-on-windows) yet. Depot never looks for updates, and its icon is a
 placeholder.
 
-## Example
+## Examples
 
-[Dress Up Zack](examples/dress-up-zack/README.md) is an old dress-up game, made again in Depot without any Swift.
+- [Dress Up Zack](examples/dress-up-zack/README.md) is an old dress-up game, made again in Depot without any Swift.
+- [Distro Tycoon](examples/distro-tycoon/README.md), about running a Linux distro, is being made again. So far it has only its
+  rules.
 
 ## Documentation
 
@@ -199,8 +201,10 @@ placeholder.
 Depot is licensed under the [Mozilla Public License 2.0](LICENSE), apart from what has a licence of its own beside it:
 
 - `depot-core`, `depot-render`, and `depot-player` are under the [BSD 3-Clause License](depot-core/LICENSE).
-- The [example](examples/dress-up-zack/README.md#licences) is in the public domain, its code under the Unlicense and its
+- [Dress Up Zack](examples/dress-up-zack/README.md#licences) is in the public domain, its code under the Unlicense and its
   art under CC0 1.0. Its font is under the SIL Open Font License.
+- [Distro Tycoon](examples/distro-tycoon/README.md#licence) is under the
+  [GNU General Public License, version 3](examples/distro-tycoon/LICENSE).
 - The lemonade stand new games start as is in the public domain, so a game made from it is yours: its code under the
   [Unlicense](src/Depot/Starter/LICENSE) and its art under [CC0 1.0](src/Depot/Starter/art/LICENSE).
 - `tests/Fixtures`, Hudini's examples, are under [Hudini's BSD 3-Clause License](tests/Fixtures/LICENSE).

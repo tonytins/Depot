@@ -104,6 +104,6 @@ the same Hudini and raylib-swift.
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
 | `depot-core/Tests` | Game files, and that the packages pin the same Hudini |
 | `depot-render/Tests` | Requests, looks, and frame maps |
-| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, the code and data they share, memory, the game new ones start as, and Dress Up Zack |
+| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, the code and data they share, memory, the game new ones start as, Dress Up Zack, and Distro Tycoon's rules |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |
-| `examples` | Depot's own example, which `Depot.Interface.Tests` and the tests of `depot-render` and `depot-player` check is whole |
+| `examples` | Depot's own examples. `Depot.Interface.Tests` and the tests of `depot-render` and `depot-player` check they're whole |
