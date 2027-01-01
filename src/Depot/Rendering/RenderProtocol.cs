@@ -67,6 +67,9 @@ public sealed record RenderRequest
     /// <summary>The folder the document's image paths start from.</summary>
     public string? Directory { get; init; }
 
+    /// <summary>The folder of the game the document is in, which the scenes it places can be anywhere in; by default, the document's own.</summary>
+    public string? Game { get; init; }
+
     /// <summary>A Hudini appearance file the document is read with, as a game reads its windows.</summary>
     public string? Appearance { get; init; }
 
@@ -105,6 +108,7 @@ public sealed record FrameRect(float X, float Y, float Width, float Height);
 /// <param name="Clip">The part of <paramref name="Frame"/> its scrolling page shows, or <see langword="null"/> when none of it is cut off.</param>
 /// <param name="Scrolled">How far down a scrolling page is, or <see langword="null"/> for anything else.</param>
 /// <param name="Scrollable">How far down a scrolling page goes, which is 0 when all of it fits.</param>
+/// <param name="Rows">Where each row of a placed scene that repeats shows, or <see langword="null"/> for anything else.</param>
 public sealed record FrameElement(
     string Name,
     string Element,
@@ -112,10 +116,11 @@ public sealed record FrameElement(
     bool Hidden,
     FrameRect? Clip = null,
     float? Scrolled = null,
-    float? Scrollable = null);
+    float? Scrollable = null,
+    IReadOnlyList<FrameRect>? Rows = null);
 
 /// <summary>Where Hudini placed everything a document draws, as depot-render reports it.</summary>
-/// <param name="Kind"><c>window</c>, <c>panel</c>, <c>drawer</c>, or <c>shell</c>.</param>
+/// <param name="Kind"><c>window</c>, <c>panel</c>, <c>drawer</c>, <c>shell</c>, or <c>scene</c>.</param>
 /// <param name="Sidebar">Where a window's sidebar is drawn, or <see langword="null"/> without one.</param>
 /// <param name="Tab">The tab shown, or <see langword="null"/> for a document without tabs.</param>
 /// <param name="Pane">The pane shown, or <see langword="null"/> for a document without panes.</param>

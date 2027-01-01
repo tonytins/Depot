@@ -10,24 +10,32 @@ public struct InterfaceDocument: Sendable {
     public let script: UIScript
     /// The appearance it was read with, whose themes and fonts it's shown in, or `nil` for none or a `.uis` file.
     public let appearance: Appearance?
+    /// What's written in it, in order, for one that places scenes, and nothing for any other.
+    public let written: [WrittenElement]
     /// The folder its own images are relative to.
     public let imageDirectory: URL?
     /// The appearance's folder, where its fonts are, and its images when the document's folder hasn't them.
     public let appearanceDirectory: URL?
 
-    /// The largest document read, in bytes, far beyond any real interface, so a runaway one is refused rather than read.
+    /// The largest document or scene read, in bytes, far beyond any real interface, so a runaway one is refused rather than read.
     public static let maximumSize = 4 * 1024 * 1024
 
-    /// Reads a document on disk. Its images are relative to its own folder unless `imageDirectory` says otherwise.
+    /// Reads a document on disk, and the scenes it places. Its images are relative to its own folder unless
+    /// `imageDirectory` says otherwise.
     ///
+    /// - Parameter game: The folder of the game it's in, which its scenes have to be in too, or `nil` for its own.
     /// - Throws: ``DocumentError``, saying which file it's about.
-    public init(contentsOf url: URL, format: DocumentFormat? = nil, appearance: URL? = nil, imageDirectory: URL? = nil) throws {
+    public init(
+        contentsOf url: URL, format: DocumentFormat? = nil, appearance: URL? = nil, imageDirectory: URL? = nil, game: URL? = nil
+    ) throws {
         let data = try Self.data(at: url)
+        let folder = url.deletingLastPathComponent()
         try self.init(
             data: data,
             format: format ?? DocumentFormat(of: url),
             appearance: appearance,
-            imageDirectory: imageDirectory ?? url.deletingLastPathComponent()
+            imageDirectory: imageDirectory ?? folder,
+            scenes: SceneFolder(ofDocumentIn: folder, game: game)
         )
     }
 
@@ -37,8 +45,11 @@ public struct InterfaceDocument: Sendable {
     ///   - appearance: The appearance's file. A `.uis` file is read without one, though it still has to be readable.
     ///   - imageDirectory: The folder the document's images are relative to. Without one, they're looked for only in the
     ///     appearance's.
+    ///   - scenes: Where the scenes it places are. Without it, a document that places one is refused.
     /// - Throws: ``DocumentError``.
-    public init(data: Data, format: DocumentFormat = .uix, appearance url: URL? = nil, imageDirectory: URL? = nil) throws {
+    public init(
+        data: Data, format: DocumentFormat = .uix, appearance url: URL? = nil, imageDirectory: URL? = nil, scenes: SceneFolder? = nil
+    ) throws {
         guard data.count <= Self.maximumSize else {
             throw DocumentError.tooLarge(bytes: data.count)
         }
@@ -49,10 +60,16 @@ public struct InterfaceDocument: Sendable {
             throw DocumentError.unreadableAppearance(url?.path ?? "", reason: error.localizedDescription)
         }
         do {
-            script = try format == .uis ? UIScript(uisData: data) : UIScript(data: data, appearance: shared)
+            script = try format == .uis ? UIScript(uisData: data) : UIScript(data: data, appearance: shared) { path in
+                guard let scenes else {
+                    throw SceneError.noFolder
+                }
+                return try scenes.data(at: path)
+            }
         } catch {
             throw DocumentError.unreadableDocument(error.localizedDescription)
         }
+        written = script.instances.isEmpty && script.repeaters.isEmpty ? [] : WrittenElement.all(in: data)
         appearance = format == .uis ? nil : shared
         self.imageDirectory = imageDirectory
         appearanceDirectory = url?.deletingLastPathComponent()
@@ -99,16 +116,16 @@ public enum DocumentKind: String, Codable, Sendable {
     case drawer
     /// A `<Shell>`, which takes the whole screen.
     case shell
+    /// A `<Scene>`, which other documents place, with nothing of its own around it.
+    case scene
 
     public init(of script: UIScript) {
-        self = if script.drawer != nil {
-            .drawer
-        } else if script.shell != nil {
-            .shell
-        } else if script.panelEdge != nil {
-            .panel
-        } else {
-            .window
+        self = switch script.role {
+        case .window, .statusItem: .window
+        case .panel: .panel
+        case .drawer: .drawer
+        case .shell: .shell
+        case .scene: .scene
         }
     }
 }

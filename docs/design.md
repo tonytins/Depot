@@ -137,11 +137,18 @@ Depot fails, even if it works, if:
 | 2027-01-01 | A request can say how far down each page is, and then what to `reveal` from there. Supersedes the 2026-12-31 row on `reveal`. | Hudini lets its host scroll a page now, which the wheel needs. Revealing stays, since Depot doesn't know how far down something is until it's drawn. |
 | 2027-01-01 | Pressing something on the canvas never scrolls its page. | What's pressed is in view. A page that moved to show the rest of it took it out from under the pointer. |
 | 2027-01-01 | All of a window stays in the room a shell gives windows. Supersedes the 2026-12-31 row on one that was wholly in view. | Hudini can keep it there now, so a window can't cover a launcher, and the player has nothing to rescue when the game's window shrinks. A shell that names no room leaves windows free to hang off the screen. |
+| 2027-01-01 | The reader follows Hudini `ddcab22`, scenes included. It doesn't read the scenes a document places. | Hudini reads them each time it draws, and says what's wrong on the canvas. Reading them twice would be two answers to one question. |
+| 2027-01-01 | Scenes are found only in the game's folder, or the document's own when it isn't in a game. | The folder is the whole game. One that reached outside it would break when it's moved. |
+| 2027-01-01 | A placed scene is selected as one thing on the canvas, and a script can't reach inside it. | A scene is private, so it can be rearranged without breaking what uses it. Hudini would let a script change some of what's inside, and `depot-player` refuses. |
+| 2027-01-01 | The canvas draws three example rows where a scene repeats, and a scene that's open and unsaved as it was last saved. | Only a game has rows, and without some there's nothing to select. What's saved is what the game would show. |
+| 2027-01-01 | `ui.set_rows` gives a scene its rows too, with their properties under `set`. | It's one idea, a row for each thing. `set` keeps a property called `name` apart from the row's own name. |
+| 2027-01-01 | A scene has no script. The document that places it hears what's pressed in it. | Hudini already says what was pressed and where. Scripts of their own are for later, if a game needs them. |
 
 ## What's not there yet
 
 What's wrong or limited in what is there is in [the known issues](known-issues.md).
 
 - String references show their table and index. Depot doesn't read string tables yet.
+- Scenes are made, placed, and given their properties in the text. The canvas selects, moves, and resizes them.
 - Menus, which Hudini reads, aren't designed yet, so a document with them opens as text only.
 - Depot has no icon of its own. Its packages have a placeholder.

@@ -19,6 +19,9 @@ public struct RenderRequest: Codable, Sendable, Equatable {
     public var title: String?
     /// The folder the document's image paths are relative to, the document's own folder unless given.
     public var directory: String?
+    /// The folder of the game the document is in, which the scenes it places have to be in. Without it, they have to be in
+    /// the document's own.
+    public var game: String?
     /// A Hudini appearance file the document is read with, as a game reads its windows. Its image paths are relative
     /// to its own folder. A `.uis` file reads without one.
     public var appearance: String?
@@ -43,6 +46,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         theme: ThemeName? = nil,
         title: String? = nil,
         directory: String? = nil,
+        game: String? = nil,
         appearance: String? = nil,
         tab: String? = nil,
         pane: String? = nil,
@@ -56,6 +60,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         self.theme = theme
         self.title = title
         self.directory = directory
+        self.game = game
         self.appearance = appearance
         self.tab = tab
         self.pane = pane
@@ -80,9 +85,11 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         public let reveal: [String]
         public let output: URL
 
-        /// Shows the requested tab, pane, and part of each page in `view`, which is made from `document`.
+        /// Shows the requested tab, pane, and part of each page in `view`, which is made from `document`, with
+        /// ``ExampleRows`` where its instances repeat.
         @MainActor
         public func show(in view: UIView) {
+            ExampleRows.fill(view, of: document.script)
             if let tabItem {
                 view.setSelected(true, named: tabItem)
             }
@@ -90,7 +97,8 @@ public struct RenderRequest: Codable, Sendable, Equatable {
                 view.setSelected(true, named: pane)
             }
             scroll.forEach { view.setScrollOffset($0.value, named: $0.key) }
-            reveal.forEach(view.scrollIntoView)
+            // What repeats is where its rows are.
+            reveal.forEach { view.scrollIntoView(ExampleRows.names(of: $0, in: view).first ?? $0) }
         }
     }
 
@@ -101,17 +109,19 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         }
 
         let folder = directory.map { URL(fileURLWithPath: $0, isDirectory: true) }
+        let gameFolder = game.map { URL(fileURLWithPath: $0, isDirectory: true) }
         let appearanceURL = appearance.map { URL(fileURLWithPath: $0) }
         let pathURL = path.map { URL(fileURLWithPath: $0) }
         let read: InterfaceDocument
         switch (document, pathURL) {
         case let (text?, nil):
             read = try InterfaceDocument(
-                data: Data(text.utf8), format: format ?? .uix, appearance: appearanceURL, imageDirectory: folder
+                data: Data(text.utf8), format: format ?? .uix, appearance: appearanceURL, imageDirectory: folder,
+                scenes: folder.map { SceneFolder(ofDocumentIn: $0, game: gameFolder) }
             )
         case let (nil, url?):
             read = try InterfaceDocument(
-                contentsOf: url, format: format, appearance: appearanceURL, imageDirectory: folder
+                contentsOf: url, format: format, appearance: appearanceURL, imageDirectory: folder, game: gameFolder
             )
         case (nil, nil):
             throw RenderError.invalidRequest("it names no document (document or path)")
@@ -133,14 +143,15 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         }
         let placed = Set(
             script.boxes.map(\.name) + script.stacks.map(\.name) + script.scrolls.map(\.name)
-                + script.visuals.map(\.name) + script.controls.map(\.name)
-        )
+                + script.visuals.map(\.name) + script.controls.map(\.name) + script.instances.map(\.name)
+                + script.repeaters.map(\.name)
+        ).filter { !script.isInside($0) }
         if let name = reveal?.first(where: { !placed.contains($0) }) {
             throw RenderError.invalidRequest("it reveals \"\(name)\", which the document doesn't have")
         }
 
         // In an order of their own, so the same request always names the same one.
-        if let name = scroll?.keys.sorted().first(where: { script.scroll(named: $0) == nil }) {
+        if let name = scroll?.keys.sorted().first(where: { script.scroll(named: $0) == nil || script.isInside($0) }) {
             throw RenderError.invalidRequest("it scrolls \"\(name)\", which isn't a page in the document")
         }
 

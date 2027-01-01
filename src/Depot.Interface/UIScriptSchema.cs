@@ -107,7 +107,7 @@ public enum UIPlacement
 /// on a text field, and what's around something decides part of its place for it, as <see cref="UIPlacement"/> says.
 /// </summary>
 /// <remarks>
-/// It's the spec as Hudini keeps it (<c>docs/uiscript/UIX.md</c>), as of Hudini <c>a16839a</c>, which reads all of
+/// It's the spec as Hudini keeps it (<c>docs/uiscript/UIX.md</c>), as of Hudini <c>ddcab22</c>, which reads all of
 /// it but submenus. Tests check it against the reader and every shipped document, so the two can't drift apart.
 /// </remarks>
 public static class UIScriptSchema
@@ -228,6 +228,7 @@ public static class UIScriptSchema
             new("edge", UIAttributeGroup.Frame, UIAttributeKind.Choice, IsRequired: true, Choices: ["left", "right"]),
             RootStyle,
         ],
+        ["Scene"] = RootSize,
         ["Shell"] = [.. RootSize, RootStyle, new("modal", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean)],
         ["StatusItem"] =
         [
@@ -283,6 +284,24 @@ public static class UIScriptSchema
             new("default", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Button"),
             new("cancel", UIAttributeGroup.Behaviour, UIAttributeKind.Reference, RefersTo: "Button"),
             new("clears", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean),
+        ],
+        ["Instance"] =
+        [
+            new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
+            new("scene", UIAttributeGroup.Identity, UIAttributeKind.Path, IsRequired: true),
+            .. Frame,
+            new("repeats", UIAttributeGroup.Behaviour, UIAttributeKind.Boolean),
+        ],
+        ["Set"] =
+        [
+            new("property", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
+            new("value", UIAttributeGroup.Text, UIAttributeKind.Text),
+            new("string", UIAttributeGroup.Text, UIAttributeKind.Reference, RefersTo: "String"),
+        ],
+        ["Property"] =
+        [
+            new("name", UIAttributeGroup.Identity, UIAttributeKind.Name, IsRequired: true),
+            new("sets", UIAttributeGroup.Behaviour, UIAttributeKind.Text, IsRequired: true),
         ],
         ["Menu"] =
         [
@@ -373,7 +392,7 @@ public static class UIScriptSchema
     public static IReadOnlyList<string> Layout { get; } = ["VStack", "HStack", "Box", "Scroll", "Form"];
 
     /// <summary>The elements that say what a document is, one to each.</summary>
-    public static IReadOnlyList<string> Roots { get; } = ["Window", "Panel", "Drawer", "Shell"];
+    public static IReadOnlyList<string> Roots { get; } = ["Window", "Panel", "Drawer", "Shell", "Scene"];
 
     /// <summary>The attributes <paramref name="element"/> takes, in the order an inspector shows them; none for an element UIScript doesn't read.</summary>
     public static IReadOnlyList<UIAttributeInfo> For(string element)
@@ -434,7 +453,7 @@ public static class UIScriptSchema
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(child);
         if (parent == FlatXmlDocument.RootIndex)
-            return Attributes.ContainsKey(child);
+            return Attributes.ContainsKey(child) && child != "Set";
 
         string? form = null, page = null;
         for (var at = parent; at != FlatXmlDocument.RootIndex; at = document.Children[at].Parent)
@@ -450,18 +469,21 @@ public static class UIScriptSchema
 
     /// <summary>
     /// The attributes the element at <paramref name="element"/> takes where it is: its kind's, but for the parts of its
-    /// place that are decided for it, and <c>pane</c> only on a control directly in the document.
+    /// place that are decided for it, <c>pane</c> only on a control directly in the document, and <c>repeats</c> only in a
+    /// stack or a grid.
     /// </summary>
     public static IReadOnlyList<UIAttributeInfo> For(FlatXmlDocument document, int element)
     {
         ArgumentNullException.ThrowIfNull(document);
-        var decided = DecidedBy(PlacementOf(document, element));
+        var placement = PlacementOf(document, element);
+        var decided = DecidedBy(placement);
         var child = document.Children[element];
         var isInside = child.Parent != FlatXmlDocument.RootIndex;
         return
         [
             .. For(child.Name).Where(info => !decided.Contains(info.Name)
                 && !(info.Name == "pane" && isInside)
+                && !(info.Name == "repeats" && placement is not (UIPlacement.InStack or UIPlacement.InGrid))
                 && !(info.Name == "padding" && child["around"] is null)),
         ];
     }

@@ -73,6 +73,11 @@ public sealed class UIScriptSchemaTests
             "Panel" => $"""<UIScript requires="menus shelf"><Style name="s"/><Panel {(attribute is "width" ? "" : "width=\"300\" ")}{(attribute is "height" ? "" : "height=\"72\" ")}{(attribute is "edge" ? "" : "edge=\"top\" ")}{probe}/></UIScript>""",
             "Drawer" => $"""<UIScript><Style name="s"/><Drawer {(attribute is "width" ? "" : "width=\"300\" ")}{(attribute is "height" ? "" : "height=\"72\" ")}{(attribute is "edge" ? "" : "edge=\"left\" ")}{probe}/></UIScript>""",
             "Shell" => $"""<UIScript><Style name="s"/><Shell {(attribute is "width" ? "" : "width=\"300\" ")}{(attribute is "height" ? "" : "height=\"72\" ")}{probe}/></UIScript>""",
+            "Scene" => $"""<UIScript><Scene {(attribute is "width" ? "" : "width=\"300\" ")}{(attribute is "height" ? "" : "height=\"72\" ")}{probe}/></UIScript>""",
+            "Property" => $"""<UIScript><Scene width="300" height="72"/><Text name="t" x="0" y="0" width="1" height="1"/><Property {(attribute == "name" ? "" : """name="p" """)}{(attribute == "sets" ? "sets=\"t.text\"" : "sets=\"t.text\" " + probe)}/></UIScript>""",
+            "Set" => $"""<UIScript><Window width="300" height="200"/>{Declarations}<Instance name="i" scene="i.uix" x="0" y="0"><Set {(attribute == "property" ? """value="v" """ : """property="p" """)}{probe}/></Instance></UIScript>""",
+            // Only a stack or a grid gives each row a place.
+            "Instance" when attribute == "repeats" => $"""<UIScript><Window width="300" height="200"/><VStack name="v" x="0" y="0" width="9"><Instance name="i" scene="i.uix" {probe}/></VStack></UIScript>""",
             // A form's buttons are the ones in it.
             "Form" => $"""<UIScript><Window width="300" height="200"/><Form {(attribute == "name" ? "" : """name="f" """)}{probe}><Button name="b" x="0" y="0" width="1" height="1"/></Form></UIScript>""",
             "StatusItem" => $"""<UIScript><Image name="img" path="img.png"/><StatusItem {(attribute == "name" ? "" : """name="s" """)}{(attribute is "title" or "image" ? "" : """title="t" """)}{probe}/></UIScript>""",
@@ -107,8 +112,8 @@ public sealed class UIScriptSchemaTests
     public void EveryElementTheReaderKnowsIsListed()
     {
         Assert.Equal(
-            ["Box", "Button", "Checkbox", "Drawer", "Form", "FormattedText", "Grid", "HStack", "Image", "List", "Menu", "MenuItem", "MenuSeparator",
-                "Pane", "Panel", "Popup", "ProgressBar", "Region", "Scroll", "Shell", "Sidebar", "Slider", "StatusItem", "String", "Style", "Tab",
+            ["Box", "Button", "Checkbox", "Drawer", "Form", "FormattedText", "Grid", "HStack", "Image", "Instance", "List", "Menu", "MenuItem", "MenuSeparator",
+                "Pane", "Panel", "Popup", "ProgressBar", "Property", "Region", "Scene", "Scroll", "Set", "Shell", "Sidebar", "Slider", "StatusItem", "String", "Style", "Tab",
                 "Text", "TextArea", "TextField", "TitleField", "ToolbarItem", "UIScript", "VStack", "Visual", "Window"],
             UIScriptSchema.Elements.Order(StringComparer.Ordinal));
         Assert.All(UIScriptSchema.Controls, control => Assert.NotNull(UIScriptSchema.Find(control, "x")));

@@ -67,6 +67,26 @@ public sealed class DesignMapTests
     }
 
     [Fact]
+    public void WhatRepeatsIsPickedByAnyOfItsRowsAndOutlinedAroundThemAll()
+    {
+        var list = UIDocument.Read("""
+            <UIScript version="1">
+              <Window width="200" height="100"/>
+              <VStack name="list" x="10" y="0" width="100"><Instance name="saves" scene="save.uix" repeats="true"/></VStack>
+            </UIScript>
+            """);
+        FrameRect whole = new(10, 30, 100, 70);
+        DesignMap map = new(list, Frames(
+            new("list", "VStack", whole, false),
+            new("saves", "Instance", whole, false, Rows: [new(10, 30, 100, 30), new(10, 70, 100, 30)])));
+
+        Assert.Equal(2, map.ElementAt(50, 40));
+        Assert.Equal(2, map.ElementAt(50, 80));
+        Assert.Equal(1, map.ElementAt(50, 65));   // between the rows
+        Assert.Equal(whole, map.BoundsOf(2));
+    }
+
+    [Fact]
     public void AHiddenGridsControlsArentOnTheCanvas()
     {
         // depot-render marks a hidden grid's controls hidden too.

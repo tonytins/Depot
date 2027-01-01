@@ -77,6 +77,11 @@ public enum UIWindowRole
     Shell,
 
     /// <summary>
+    /// A part of an interface, which other documents place: a size and what's in it, with no place on the screen.
+    /// </summary>
+    Scene,
+
+    /// <summary>
     /// An item in the menu bar, as a menu extra is: its title or image in the bar, pressed as a button. See
     /// <see cref="UIStatusItem"/>.
     /// </summary>
@@ -460,7 +465,7 @@ public sealed class UIScriptException(string message, int? line = null)
 /// controls, and what lays them out, plus its title bar, menus, sidebar, and panes.
 /// </summary>
 /// <remarks>
-/// <para>This reads the UIScript spec Hudini keeps (docs/uiscript/UIX.md, Draft, version 1), as of Hudini a16839a,
+/// <para>This reads the UIScript spec Hudini keeps (docs/uiscript/UIX.md, Draft, version 1), as of Hudini ddcab22,
 /// which reads all of it but submenus. A document that Hudini reads, reads the same here, except a slider or a button that scrolls a list by hand
 /// (<c>scrolls</c> or <c>direction</c>), which the spec dropped on 2026-11-24 and this reader refuses, saying why. A
 /// plain slider, choosing a value, came back on 2026-11-25. A document reads completely and validly, or throws
@@ -472,7 +477,7 @@ public sealed class UIScriptException(string message, int? line = null)
 /// <see cref="IgnoredAttributes"/>.</description></item>
 /// </list>
 /// </remarks>
-public sealed class UIScript
+public sealed partial class UIScript
 {
     /// <summary>The newest format version this reader understands.</summary>
     public const int SupportedVersion = 1;
@@ -650,6 +655,11 @@ public sealed class UIScript
         List<UIStack> stacks = [];
         List<UIScroll> scrolls = [];
         List<UIForm> forms = [];
+        List<UIInstance> instances = [];
+        List<UIProperty> properties = [];
+
+        // What each instance gives its scene's properties, by the instance's own place in the document.
+        Dictionary<int, List<UIPropertyValue>> values = [];
 
         // What each container's contents sit in, by the container's own place in the document.
         Dictionary<int, UIPlace> places = [];
@@ -676,6 +686,10 @@ public sealed class UIScript
                 throw new UIScriptException(
                     $"<{element.Name}> was removed from UIScript on {RetiredOn}; see the spec's change log.", element.Line);
 
+            if (element["name"]?.Contains('/', StringComparison.Ordinal) == true)
+                throw new UIScriptException(
+                    $"The name \"{element["name"]}\" has a /, which is kept for what's inside a placed scene.", element.Line);
+
             MenuDraft? holder = null;
             FlatXmlElement? parent = null;
             var place = UIPlace.Root;
@@ -698,10 +712,11 @@ public sealed class UIScript
                 case "Panel":
                 case "Drawer":
                 case "Shell":
+                case "Scene":
                 case "StatusItem":
                     if (window is not null)
                         throw new UIScriptException(
-                            "There's more than one <Window>, <Panel>, <Drawer>, <Shell>, or <StatusItem>.", element.Line);
+                            "There's more than one <Window>, <Panel>, <Drawer>, <Shell>, <Scene>, or <StatusItem>.", element.Line);
                     switch (element.Name)
                     {
                         case "StatusItem":
@@ -709,6 +724,9 @@ public sealed class UIScript
                             break;
                         case "Shell":
                             window = ReadShell(reader);
+                            break;
+                        case "Scene":
+                            window = ReadScene(reader);
                             break;
                         case "Window":
                             window = ReadWindow(reader);
@@ -792,6 +810,27 @@ public sealed class UIScript
                     places[at] = place with { Form = form.Name };
                     break;
                 }
+
+                case "Instance":
+                {
+                    var around = parent?.Name == "Grid" ? controls[grids[element.Parent]] : null;
+                    values[at] = [];
+                    var instance = ReadInstance(reader, element.Line, place, around?.Grid, values[at]);
+                    instances.Add(instance);
+                    if (around is not null)
+                        controls[grids[element.Parent]] = Holding(around, instance.Name);
+                    break;
+                }
+
+                case "Set":
+                    if (parent is null)
+                        throw new UIScriptException("A <Set> is for a property of a placed scene, so it goes inside an <Instance>.", element.Line);
+                    values[element.Parent].Add(ReadSet(reader, element.Line));
+                    break;
+
+                case "Property":
+                    properties.Add(new UIProperty(reader.RequiredString("name"), reader.RequiredString("sets"), element.Line));
+                    break;
 
                 case "Menu":
                 {
@@ -881,7 +920,7 @@ public sealed class UIScript
                     var control = ReadControl(type, reader, element.Line, place, grid?.Grid);
                     if (grid is not null)
                     {
-                        controls[grids[element.Parent]] = grid with { Grid = grid.Grid! with { Contents = [.. grid.Grid.Contents, control.Name] } };
+                        controls[grids[element.Parent]] = Holding(grid, control.Name);
                     }
                     else if (parent is null && reader.String("pane") is { } named)
                     {
@@ -912,7 +951,7 @@ public sealed class UIScript
         }
 
         if (window is null)
-            throw new UIScriptException("A UIScript document needs a <Window>, a <Panel>, a <Drawer>, a <Shell>, or a <StatusItem>.");
+            throw new UIScriptException("A UIScript document needs a <Window>, a <Panel>, a <Drawer>, a <Shell>, a <Scene>, or a <StatusItem>.");
 
         foreach (var (owner, name, line) in menuStrings)
         {
@@ -934,6 +973,8 @@ public sealed class UIScript
             Stacks = stacks,
             Scrolls = scrolls,
             Forms = forms,
+            Instances = instances,
+            Properties = properties,
             Menus = BuildMenus(bar, menus.Values, entries),
             ToolbarItems = toolbar,
             TitleField = titleField,
@@ -948,9 +989,13 @@ public sealed class UIScript
         return script;
     }
 
+    // A grid with one more thing in it.
+    private static UIControl Holding(UIControl grid, string name) =>
+        grid with { Grid = grid.Grid! with { Contents = [.. grid.Grid.Contents, name] } };
+
     /// <summary>Whether an element is something shown in the interface, or a container that lays such things out.</summary>
     internal static bool IsContent(string element) =>
-        element is "Visual" or "Box" or "VStack" or "HStack" or "Scroll" or "Form" || ControlType(element) is not null;
+        element is "Visual" or "Box" or "VStack" or "HStack" or "Scroll" or "Form" or "Instance" || ControlType(element) is not null;
 
     /// <summary>
     /// Why <paramref name="child"/> can't sit in <paramref name="parent"/>, whose contents are at
@@ -967,11 +1012,13 @@ public sealed class UIScript
             case "Sidebar":
                 return "a sidebar lists the document's panes and holds nothing.";
             case "Grid":
-                return child != "Grid" && ControlType(child) is not null ? null : "a grid holds controls other than grids.";
+                return child == "Instance" || (child != "Grid" && ControlType(child) is not null) ? null : "a grid holds controls other than grids, and placed scenes.";
+            case "Instance":
+                return child == "Set" ? null : "a placed scene holds only what it sets.";
             case "VStack" or "HStack":
                 return IsContent(child) && child is not ("Box" or "Form" or "Scroll")
                     ? null
-                    : "a stack holds controls, visuals, and other stacks.";
+                    : "a stack holds controls, visuals, placed scenes, and other stacks.";
             case "Tab" or "Pane" or "Form" or "Scroll":
                 if (child == "Form" && place.Form is not null)
                     return "a form can't be in another form.";
@@ -979,7 +1026,7 @@ public sealed class UIScript
                     return "a scrolling page can't be on another one.";
                 return IsContent(child)
                     ? null
-                    : $"a {(parent == "Scroll" ? "scrolling page" : parent.ToLowerInvariant())} holds controls, visuals, boxes, stacks, forms, and scrolling pages.";
+                    : $"a {(parent == "Scroll" ? "scrolling page" : parent.ToLowerInvariant())} holds controls, visuals, boxes, stacks, forms, scrolling pages, and placed scenes.";
             default:
                 return "it holds nothing.";
         }
@@ -1401,6 +1448,9 @@ public sealed class UIScript
             ValidatePanel();
         if (Window.Role == UIWindowRole.Drawer)
             ValidateDrawer();
+        if (Window.Role == UIWindowRole.Scene)
+            ValidateScene();
+        ValidateProperties();
         if (Window.Role == UIWindowRole.Shell && TitleField is { } shellTitle)
             throw new UIScriptException("A shell has no title, so no title field.", shellTitle.Line);
         if (Window.Style is { } background && !HasStyle(background))
@@ -1436,6 +1486,8 @@ public sealed class UIScript
             Unique(names, scroll.Name, scroll.Line);
         foreach (var form in Forms)
             Unique(names, form.Name, form.Line);
+        foreach (var instance in Instances)
+            Unique(names, instance.Name, instance.Line);
         foreach (var pane in Panes)
             Unique(names, pane.Name, pane.Line);
         foreach (var tab in Tabs)
@@ -1521,6 +1573,8 @@ public sealed class UIScript
 
         foreach (var form in Forms)
             ValidateForm(form);
+        foreach (var instance in Instances)
+            ValidateInstance(instance);
         foreach (var control in Controls)
             ValidateControl(control);
     }
@@ -1565,9 +1619,9 @@ public sealed class UIScript
         {
             if (button is null)
                 continue;
-            if (attribute != "submit" && (Window.Role is UIWindowRole.Panel or UIWindowRole.Drawer || Window is { Role: UIWindowRole.Shell, IsModal: false }))
+            if (attribute != "submit" && (Window.Role is UIWindowRole.Panel or UIWindowRole.Drawer or UIWindowRole.Scene || Window is { Role: UIWindowRole.Shell, IsModal: false }))
                 throw new UIScriptException(
-                    $"The form \"{form.Name}\" can't have {attribute}: Enter and Escape are the game's in a panel, a drawer, or a shell that isn't modal.", form.Line);
+                    $"The form \"{form.Name}\" can't have {attribute}: Enter and Escape are the game's in a scene, a panel, a drawer, or a shell that isn't modal.", form.Line);
             if (!IsOwnButton(button))
                 throw new UIScriptException($"The form \"{form.Name}\" has {attribute}=\"{button}\", which isn't a button in it.", form.Line);
         }
@@ -1628,7 +1682,7 @@ public sealed class UIScript
             var fits = grid.Capacity(width, height);
             if (grid.Contents.Count > fits)
                 throw new UIScriptException(
-                    $"The grid \"{name}\" holds {grid.Contents.Count} controls, but its cells fit {fits}. A grid doesn't scroll, so make it larger or its cells smaller.",
+                    $"The grid \"{name}\" holds {grid.Contents.Count} things, but its cells fit {fits}. A grid doesn't scroll, so make it larger or its cells smaller.",
                     line);
         }
 

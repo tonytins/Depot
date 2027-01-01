@@ -7,6 +7,7 @@ using Avalonia.VisualTree;
 using AvaloniaEdit;
 using Depot.Designer;
 using Depot.Documents;
+using Depot.Interface;
 
 namespace Depot;
 
@@ -95,7 +96,6 @@ public sealed partial class MainWindow
         try
         {
             scriptEditor.Document = tab.ScriptText;
-            scriptEditor.IsReadOnly = tab.Script is null;
             scriptEditor.CaretOffset = Math.Min(tab.ScriptLeft.Caret, tab.ScriptText.TextLength);
         }
         finally
@@ -106,11 +106,18 @@ public sealed partial class MainWindow
         ShowScriptHint();
     }
 
+    // Whether the document is a scene, whose script would never run: what places it hears its controls.
+    private bool IsScene => Design?.Script?.Window.Role == UIWindowRole.Scene;
+
     private void ShowScriptHint()
     {
+        // One that's already there can still be read, and its words taken elsewhere.
+        var isWithout = IsScene && tab is { ScriptText.TextLength: 0, Script: null or { IsToCome: true } };
+        scriptEditor.IsReadOnly = tab.Script is null || isWithout;
         scriptHint.Text = tab.ScriptProblem
             ?? (tab.File is null ? Words.Get(TextKeys.CanvasNoDocument)
-                : tab.Script is { } script ? Words.Get(TextKeys.ScriptNoneYet, tab.File.Name)
+                : isWithout ? Words.Get(TextKeys.ScriptScene)
+                : tab.Script is not null ? Words.Get(TextKeys.ScriptNoneYet, tab.File.Name)
                 : tab.File.IsUis ? Words.Get(TextKeys.ScriptUis)
                 : Words.Get(TextKeys.ScriptUnsavedDocument));
         scriptHint.IsVisible = ShownPane == BottomPane.Script && tab.ScriptText.TextLength == 0 && !tab.IsScriptAlone;
@@ -119,7 +126,7 @@ public sealed partial class MainWindow
     // Shows in the inspector where the script answers what's selected.
     private void ShowScriptPlaces()
     {
-        if (tab.Script is null || Selection is not { } element || Design is not { IsEditable: true, Xml: { } xml } || element >= xml.Children.Count)
+        if (tab.Script is null || IsScene || Selection is not { } element || Design is not { IsEditable: true, Xml: { } xml } || element >= xml.Children.Count)
         {
             inspector.ShowScript([]);
             return;

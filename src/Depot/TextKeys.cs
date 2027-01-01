@@ -130,6 +130,7 @@ public static class TextKeys
     public const string CanvasBarExpand = "canvas bar expand";
     public const string ScriptNoneYet = "script none yet";
     public const string ScriptUnsavedDocument = "script unsaved document";
+    public const string ScriptScene = "script scene";
     public const string ScriptUis = "script uis";
     public const string CanvasBarLog = "canvas bar log";
     public const string CanvasBarLogTip = "canvas bar log tip";

@@ -45,7 +45,7 @@ public final class Renderer {
         defer { assets.unload() }
         let (view, theme) = assets.view(of: resolved.document, over: resolved.look)
         resolved.show(in: view)
-        let stage = Stage(script: resolved.document.script, view: view, theme: theme, title: resolved.title)
+        let stage = Stage(document: resolved.document, view: view, theme: theme, title: resolved.title)
         let map = try FrameMap(stage)
 
         let target = LoadRenderTexture(Int(map.width), Int(map.height))

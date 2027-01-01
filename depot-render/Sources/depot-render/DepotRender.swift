@@ -23,7 +23,7 @@ struct DepotRenderCommand: ParsableCommand {
     @Option(name: .shortAndLong, help: "Where to write the PNG.")
     var output: String?
 
-    @Option(help: "The look: standard, depot, or depot-light.")
+    @Option(help: "The look: standard, standard-light, depot, or depot-light.")
     var theme: ThemeName = .depot
 
     @Option(help: "The title a window's bar shows. Defaults to the document's file name.")
@@ -34,6 +34,9 @@ struct DepotRenderCommand: ParsableCommand {
 
     @Option(help: "A Hudini appearance file to read the document with, as a game reads its windows.")
     var appearance: String?
+
+    @Option(help: "The folder of the game it's in, which the scenes it places have to be in. Defaults to the document's own.")
+    var game: String?
 
     @Option(help: "The tab to show, by name. Defaults to the document's first.")
     var tab: String?
@@ -81,6 +84,7 @@ struct DepotRenderCommand: ParsableCommand {
                 format: format,
                 theme: theme,
                 title: title,
+                game: game,
                 appearance: appearance,
                 tab: tab,
                 pane: pane,

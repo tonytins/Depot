@@ -21,6 +21,7 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-14](#dp-14-depot-doesnt-edit-scripts-without-a-document) | Depot doesn't edit scripts without a document | Limit | Fixed |
 | [DP-15](#dp-15-a-window-can-be-dragged-over-a-shells-launcher) | A window can be dragged over a shell's launcher | Hudini | Fixed |
 | [DP-16](#dp-16-an-unfinished-gamexml-is-accepted-on-linux) | An unfinished `game.xml` is accepted on Linux | Bug | Open |
+| [DP-17](#dp-17-renaming-stops-at-a-scenes-edge) | Renaming stops at a scene's edge | Limit | Open |
 
 ## Open
 
@@ -122,6 +123,17 @@ A `game.xml` that's cut off, such as `<Game version="1" name="Z" start="a.uix">`
 it isn't reported. One of `depot-core`'s tests fails for it, in the Ubuntu container with Swift 6.3.3.
 
 **Known so far:** Foundation's `XMLParser` says it read the file without trouble there. The reader could check that every element was closed.
+
+### DP-17: Renaming stops at a scene's edge
+
+**Kind:** limit · **Seen:** 2027-01-01, 0.5
+
+Renaming an image or style is refused when a `<Set>` has its name as a value. Renaming a scene's property leaves the documents that set it as they
+were, and they stop drawing until they're changed.
+
+**Known so far:** Depot edits a document without reading the scenes it places, so it can't tell whether a value is an image's name or only words.
+
+**Meanwhile:** rename both in the text.
 
 ## Closed
 

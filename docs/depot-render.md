@@ -11,7 +11,7 @@ on a virtual display such as Xvfb.
 ## Drawing one document
 
 ```sh
-depot-render <document> --output <file.png> [--theme depot|depot-light|standard|standard-light] [--title <text>] [--format uix|uis] [--appearance <file>] [--tab <name>] [--pane <name>] [--reveal <name>]
+depot-render <document> --output <file.png> [--theme depot|depot-light|standard|standard-light] [--title <text>] [--format uix|uis] [--appearance <file>] [--game <folder>] [--tab <name>] [--pane <name>] [--reveal <name>]
 ```
 
 | Option | What it does |
@@ -22,9 +22,10 @@ depot-render <document> --output <file.png> [--theme depot|depot-light|standard|
 | `--title` | The title a window's bar shows. Defaults to the document's file name. |
 | `--format` | How the document is written. Defaults to `uis` for a `.uis` file, and `uix` for anything else. |
 | `--appearance` | A Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#appearances) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. Its `<Theme>`s apply over the look, as they would in the game: the one without a mode, then the one for the look's mode, `light` for `depot-light` and `standard-light`, and `dark` for `depot` and `standard`. A `.uis` file is read without it. |
+| `--game` | The folder of the game the document is in. The [scenes](#scenes) it places can be anywhere in there. Defaults to the document's own folder. |
 | `--tab` | The tab to show, by name: its toolbar item shows held down, and only its controls and visuals, and those in no tab, are drawn. Defaults to the document's first. |
 | `--pane` | The pane to show, by name, as `--tab` is. Defaults to the document's first. |
-| `--reveal` | A control, visual, box, or stack to bring into view on its scrolling page, by name. Pages are at their tops otherwise. Something on no page changes nothing. |
+| `--reveal` | A control, visual, box, stack, or instance to bring into view on its scrolling page, by name. Pages are at their tops otherwise. Something on no page changes nothing. |
 
 It prints the [frame map](#the-frame-map) on standard output, and anything wrong on standard error.
 
@@ -55,6 +56,7 @@ A request is an object with these fields:
 | `title` | The title a window's bar shows. Defaults to the file name, or nothing. |
 | `directory` | The folder image paths start from. Defaults to the document's folder. |
 | `appearance` | A Hudini appearance file the document is read with, as `--appearance` is. |
+| `game` | The folder of the game the document is in, as `--game` is. Defaults to `directory`. |
 | `tab` | The tab to show, as `--tab` is. A tab the document doesn't have is an error. |
 | `pane` | The pane to show, as `--pane` is. A pane the document doesn't have is an error. |
 | `scroll` | How far down each scrolling page is, in pixels, by the page's name, such as `{"page": 120}`. One that's left out is at its top, and a page goes no further than its end. A name that isn't a page's is an error. |
@@ -67,6 +69,19 @@ A request is an object with these fields:
 
 Each answer is `{"frames": {...}}`, the frame map, or `{"error": "..."}`, a sentence saying what's wrong. A request
 that fails is answered with its error, and the next line is read as usual. Blank lines are skipped.
+
+## Scenes
+
+A document can place others with [`<Instance>`](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#instances).
+`depot-render` reads them from disk as they were last saved, each time it draws.
+
+- Their paths start from the document's folder, which for a `document` sent as text is `directory`. Without one, a document
+  that places a scene is an error.
+- A scene has to be in the game's folder. Without `game`, that's the document's own folder and what's in it.
+- A scene that's missing, outside that folder, larger than 4 MiB, or refused by Hudini is an error that names its file.
+- Rows come from a game while it runs, so an instance that repeats is drawn with three examples, named `1`, `2`, and `3`,
+  with what the scene says in each.
+- A document that is a scene itself can be drawn too, with nothing behind it or around it.
 
 ## The frame map
 
@@ -95,31 +110,39 @@ Whatever the document doesn't draw on is clear, such as what's behind a shell wi
 
 | Field | |
 | --- | --- |
-| `kind` | `window` for a `<Window>`, drawn in a `WindowFrame`; `panel` for a `<Panel>`, drawn in its style, or on a plain fill without one; `drawer` for a `<Drawer>`; `shell` for a `<Shell>`. |
+| `kind` | `window` for a `<Window>`, drawn in a `WindowFrame`; `panel` for a `<Panel>`, drawn in its style, or on a plain fill without one; `drawer` for a `<Drawer>`; `shell` for a `<Shell>`; `scene` for a `<Scene>`. |
 | `width`, `height` | The picture's size. |
 | `content` | Where the document's own content is: below any bar, and beside any sidebar or handle. |
 | `sidebar` | Where the sidebar is, for a window or shell with one; absent otherwise. Hudini draws it on the left, whatever its `edge`. |
 | `tab` | The tab shown, for a document with tabs; absent otherwise. |
 | `pane` | The pane shown, for a document with a sidebar of panes; absent otherwise. |
-| `elements` | Every box, stack, visual, and control, and every scrolling page, in the order Hudini draws them, so later ones are in front: what's on no page, then each page followed by what's on it. |
+| `elements` | Every box, stack, visual, control, and instance, and every scrolling page, in the order Hudini draws them, so later ones are in front: what's on no page, then each page followed by what's on it. |
 | `missingImages` | Images the document names that couldn't be loaded, which Hudini outlines in red. |
 | `missingStrings` | Strings the document names, which `depot-render` can't look up yet. |
-| `ignoredAttributes` | Attributes Hudini didn't recognize, as `element.attribute (line n)`. |
-| `notes` | What a `.uis` file held that Hudini couldn't represent, as `line n: message`. |
+| `ignoredAttributes` | Attributes Hudini didn't recognize, as `element.attribute (line n)`. One in a scene the document places comes after the scene's path, as `parts/icon.uix: Text.sparkle (line 5)`. |
+| `notes` | What a `.uis` file held that Hudini couldn't represent, as `line n: message`, after its path if it's placed as a scene. |
 
 Each element has these fields:
 
 | Field | |
 | --- | --- |
 | `name` | Its name in the document. |
-| `element` | Its element in the document, such as `Button`, `Visual`, `HStack`, or `Scroll`. |
+| `element` | Its element in the document, such as `Button`, `Visual`, `HStack`, `Scroll`, or `Instance`. |
 | `frame` | Where Hudini places it. For a control in a grid, that's its cell. On a scrolling page, it can be past the page's edges. |
 | `clip` | The part of `frame` its scrolling page shows; absent when the page doesn't cut it off. |
 | `hidden` | Whether the picture doesn't show it: it's in a tab or pane that isn't shown, its grid has no cell for it, its page is scrolled away from it, it's a box around an empty stack, or it starts hidden, which only a `.uis` file has. What's in something that isn't shown is hidden too. |
+| `rows` | For an instance that repeats, where each row that shows is, as much of it as its page shows. `frame` goes around them all. Absent for anything else. |
 | `scrolled`, `scrollable` | For a scrolling page, how far down it is, and how far down it goes, in pixels, which is 0 when all of it fits; absent for anything else. |
 
 A stack draws nothing of its own, so it comes before what it holds. A form has no place of its own, so it isn't listed,
 and what it holds is.
+
+An instance is one thing. What's inside is its scene's, and isn't listed.
+
+```json
+{"name": "saves", "element": "Instance", "frame": {"x": 180, "y": 20, "width": 130, "height": 196}, "hidden": false,
+ "rows": [{"x": 180, "y": 20, "width": 130, "height": 60}, {"x": 180, "y": 88, "width": 130, "height": 60}, {"x": 180, "y": 156, "width": 130, "height": 60}]}
+```
 
 Before 2026-12-10, when grids held `<Item>`s, a grid's entry also had `items`, its items' cells. A grid's controls
 are elements now, so `depot-render` no longer writes `items`; a reader that still looks for it finds none.
@@ -136,6 +159,9 @@ before finds `element` names it doesn't know, which it can skip.
 
 Since 2027-01-01, a request can have `scroll`, and a page has `scrolled` and `scrollable`. A `depot-render` from before ignores
 the one and leaves out the others, so a caller that finds no `scrollable` knows it can't scroll.
+
+Also since 2027-01-01, `kind` can be `scene`, `element` can be `Instance`, and a request can have `game`. A `depot-render`
+from before refuses a document with a scene in it.
 
 ## Limits
 

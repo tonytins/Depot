@@ -31,6 +31,8 @@ dress-up-zack/
 
 - Files are named from the game's folder, with `/` between folders. One outside the folder is refused, and so is one that
   isn't there.
+- The [scenes](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#scene) a document places are in the game's folder
+  too, by paths that start from the document.
 - It's UTF-8, and can't have a DOCTYPE.
 - [Scripts](scripts.md) aren't named here. Each is beside its document, with the same name.
 

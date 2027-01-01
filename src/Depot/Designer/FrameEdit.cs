@@ -11,9 +11,9 @@ namespace Depot.Designer;
 /// </summary>
 public static class FrameEdit
 {
-    /// <summary>Whether an element has a place of its own on the canvas: a control, a visual, a box, a stack, or a scrolling page.</summary>
+    /// <summary>Whether an element has a place of its own on the canvas: a control, a visual, a box, a stack, a scrolling page, or a placed scene.</summary>
     public static bool IsFramed(string element) =>
-        element is "Visual" or "Box" or "Scroll" || IsStack(element) || UIScriptSchema.Controls.Contains(element);
+        element is "Visual" or "Box" or "Scroll" or "Instance" || IsStack(element) || UIScriptSchema.Controls.Contains(element);
 
     /// <summary>Whether an element is a stack, which is as tall as what's in it.</summary>
     public static bool IsStack(string element) => element is "VStack" or "HStack";

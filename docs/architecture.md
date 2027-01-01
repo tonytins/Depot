@@ -64,6 +64,7 @@ CSTNet.
 | --- | --- |
 | `UIScript` | The reader, which reads a whole document or says what's wrong with it, and where |
 | `UIScriptLayout` | What holds other things: stacks, boxes, scrolling pages, forms, and the place each thing is in |
+| `UIScriptScenes` | Scenes, where they're placed, and their properties. It doesn't read the scenes a document places, which Hudini checks as it draws |
 | `UIDocument` | A document's exact text, and changes made in place |
 | `UIScriptSchema` | The elements and attributes the inspector offers, and what Depot doesn't design yet |
 | `HudiniAppearance` | The names of an appearance's images and styles, which a document can use. Hudini checks the rest |
@@ -83,14 +84,14 @@ Depot to finish setting up.
 
 | Where | Holds |
 | --- | --- |
-| `depot-core` | `InterfaceDocument`, a document read with its appearance; `Assets`, its pictures and fonts, and the view made with them; `Look`, light or dark and an appearance over the game's; `Game`, a [`game.xml`](game-file.md); and how much room a frame needs around its view |
-| `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it; `GameScript`, the scripts' Lua, and the ones they share; `GameData`, the data files they read; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
+| `depot-core` | `InterfaceDocument`, a document read with its appearance and the scenes it places; `SceneFolder`, which finds those, and only in the game's folder; `WrittenElement`, what's in what in a document, for what Hudini doesn't say of scenes; `Assets`, its pictures and fonts, and the view made with them; `Look`, light or dark and an appearance over the game's; `Game`, a [`game.xml`](game-file.md); and how much room a frame needs around its view |
+| `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it, with `Screen+Properties` for the scenes in it; `GameScript`, the scripts' Lua, and the ones they share; `GameData`, the data files they read; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
 
 ### `depot-render`
 
 | Where | Holds |
 | --- | --- |
-| `Sources/DepotRender` | `RenderRequest`, what to draw; `Stage`, which sets a document up as a game shows it; `Renderer`, which draws that in a hidden window; `FrameMap`, where everything went; and `DepotLooks`, Depot's two looks |
+| `Sources/DepotRender` | `RenderRequest`, what to draw; `Stage`, which sets a document up as a game shows it; `Renderer`, which draws that in a hidden window; `FrameMap`, where everything went; `ExampleRows`, the rows a scene that repeats is drawn with; and `DepotLooks`, Depot's two looks |
 | `Sources/depot-render` | The command line, and `--serve` |
 
 All three follow Hudini's `main` branch, each pinned in its own `Package.resolved`. A test in `depot-core` holds them to
@@ -102,7 +103,7 @@ the same Hudini and raylib-swift.
 | --- | --- |
 | `tests/Depot.Interface.Tests` | The reader, the schema, and edits to the text |
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
-| `depot-core/Tests` | Game files, and that the packages pin the same Hudini |
+| `depot-core/Tests` | Game files, finding scenes, and that the packages pin the same Hudini |
 | `depot-render/Tests` | Requests, looks, and frame maps |
 | `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, the code and data they share, memory, the game new ones start as, Dress Up Zack, and Distro Tycoon's rules and windows |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |

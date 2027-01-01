@@ -99,7 +99,7 @@ public struct Game: Sendable, Equatable {
     ///
     /// - Throws: ``DocumentError``.
     public func document(at url: URL) throws -> InterfaceDocument {
-        try InterfaceDocument(contentsOf: url, appearance: appearance)
+        try InterfaceDocument(contentsOf: url, appearance: appearance, game: folder)
     }
 
     /// The look the game's appearance goes over: Hudini's standard one, light or dark.

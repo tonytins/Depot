@@ -15,7 +15,7 @@ namespace Depot.Designer;
 /// </remarks>
 public sealed class DesignMap
 {
-    private readonly List<(int Element, FrameRect Bounds, FrameRect Shown)> drawn = [];
+    private readonly List<(int Element, FrameRect Bounds, IReadOnlyList<FrameRect> Shown)> drawn = [];
     private readonly HashSet<int> cutOff = [];
     private readonly FrameMap frames;
 
@@ -41,7 +41,7 @@ public sealed class DesignMap
 
         // In the order Hudini drew them, so later entries are in front: boxes, stacks, visuals, and controls, then each
         // scrolling page and what's on it. What holds something comes before it, so a click between a grid's or a
-        // stack's contents picks the grid or the stack.
+        // stack's contents picks the grid or the stack. What repeats is picked by its rows, and not between them.
         foreach (var element in frames.Elements)
         {
             if (!byName.TryGetValue((element.Element, element.Name), out var index))
@@ -49,7 +49,7 @@ public sealed class DesignMap
             if (element.Hidden || element.Clip is not null)
                 cutOff.Add(index);
             if (!element.Hidden)
-                drawn.Add((index, element.Frame, element.Clip ?? element.Frame));
+                drawn.Add((index, element.Frame, element.Rows ?? [element.Clip ?? element.Frame]));
         }
     }
 
@@ -68,7 +68,7 @@ public sealed class DesignMap
     {
         for (var index = drawn.Count - 1; index >= 0; index--)
         {
-            if (drawn[index].Shown.Contains(x, y) && skip?.Invoke(drawn[index].Element) != true)
+            if (drawn[index].Shown.Any(each => each.Contains(x, y)) && skip?.Invoke(drawn[index].Element) != true)
                 return drawn[index].Element;
         }
 

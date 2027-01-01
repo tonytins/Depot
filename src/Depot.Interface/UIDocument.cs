@@ -163,13 +163,15 @@ public sealed class UIDocument
 
     /// <summary>
     /// Changes an element's name, and every attribute that names it, such as a button's <c>style</c> or a box's
-    /// <c>around</c>, which would otherwise name nothing.
+    /// <c>around</c>, or a scene's <c>sets</c>, which would otherwise name nothing.
     /// </summary>
     /// <param name="element">The element's index in <see cref="Xml"/>'s children.</param>
     /// <returns>The edited document; this one is unchanged.</returns>
     /// <exception cref="InvalidOperationException">The document can only be edited as text; see <see cref="Problem"/>.</exception>
     /// <exception cref="ArgumentOutOfRangeException">There's no such element.</exception>
-    /// <exception cref="UIScriptException">Hudini would refuse the result, such as a name that's taken.</exception>
+    /// <exception cref="UIScriptException">
+    /// Hudini would refuse the result, such as a name that's taken, or a placed scene may use the name and Depot can't tell.
+    /// </exception>
     public UIDocument Rename(int element, string name)
     {
         ArgumentNullException.ThrowIfNull(name);
@@ -179,6 +181,7 @@ public sealed class UIDocument
         var renamed = xml.Children[element];
         var kind = renamed.Name is "VStack" or "HStack" ? "Stack" : renamed.Name;
         var text = Text;
+        var wasFor = renamed["name"] is { } was ? SetsNaming(was, renamed) : [];
         for (var index = 0; index < xml.Children.Count; index++)
         {
             KeyValuePair<string, string?>[] naming =
@@ -190,7 +193,33 @@ public sealed class UIDocument
             (text, xml) = Rewrite(text, xml, index, naming);
         }
 
+        foreach (var index in wasFor)
+            (text, xml) = Rewrite(text, xml, index, [new("sets", name + xml.Children[index]["sets"]![renamed["name"]!.Length..])]);
+
         return Finish(Rewrite(text, xml, element, [new("name", name)]).Text);
+    }
+
+    /// <summary>
+    /// The properties that change what's being renamed, by their index. An image or a style that a <c>&lt;Set&gt;</c> may
+    /// name is refused, since only the scene says whether the value is its name or words that happen to match.
+    /// </summary>
+    private int[] SetsNaming(string was, FlatXmlElement renamed)
+    {
+        if (renamed.Name is "Image" or "Style")
+        {
+            var set = Script!.Instances.SelectMany(each => each.Values)
+                .FirstOrDefault(each => !each.Value.IsReference && each.Value.Value == was && !UIScript.InstanceProperties.Contains(each.Property));
+            return set is null ? [] : throw new UIScriptException(
+                $"This <Set> gives \"{set.Property}\" the value \"{was}\", which may be the {renamed.Name.ToLowerInvariant()}'s name or only words. Rename both in the text.",
+                set.Line);
+        }
+
+        // Resources and properties have names of their own, apart from what's in the scene.
+        if (renamed.Name is "String" or "Property")
+            return [];
+        var children = Xml!.Children;
+        return [.. Enumerable.Range(0, children.Count)
+            .Where(index => children[index] is { Name: "Property" } property && Script!.OwnerOf(property["sets"]!) == was)];
     }
 
     /// <summary>

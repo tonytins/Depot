@@ -56,6 +56,9 @@ public sealed partial class MainWindow
         {
             _ = NoticeChangesAsync();
             ReadGameAgain();
+            // A placed scene has no tab of its own to notice it in.
+            if (drag is null && Design?.Script?.Instances.Count > 0)
+                RequestPicture();
         };
     }
 

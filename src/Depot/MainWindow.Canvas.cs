@@ -25,7 +25,7 @@ public sealed partial class MainWindow
     // Page Up and Page Down leave a little of what was showing, to find your place by.
     private const float PageShare = 0.9f;
 
-    // What stands in for a game behind a shell: plain, and far enough from the canvas's own colour to have an edge.
+    // What stands in for a game behind a shell or a scene: plain, and far enough from the canvas's own colour to have an edge.
     private static readonly IBrush DarkBackdrop = new ImmutableSolidColorBrush(Color.FromRgb(0x20, 0x24, 0x2C));
     private static readonly IBrush LightBackdrop = new ImmutableSolidColorBrush(Color.FromRgb(0xE9, 0xEB, 0xEF));
 
@@ -61,8 +61,8 @@ public sealed partial class MainWindow
         }
     }
 
-    /// <summary>Whether what's behind the document shows: a shell without a style, which the game shows through.</summary>
-    public bool HasBackdrop => Design?.Xml?.Children.FirstOrDefault(child => child.Name == "Shell") is { } shell && shell["style"] is null;
+    /// <summary>Whether what's behind the document shows: a shell without a style, which the game shows through, or a scene.</summary>
+    public bool HasBackdrop => Design?.Xml?.Children.Any(child => child.Name == "Scene" || (child.Name == "Shell" && child["style"] is null)) == true;
 
     /// <summary>What's drawn over the canvas now, for tests.</summary>
     public Overlay Overlay => overlay.Shown;
@@ -98,7 +98,7 @@ public sealed partial class MainWindow
     {
         backdropGroup.IsVisible = HasBackdrop;
         backdropButton.Content = Words.Get(isBackdropLight ? TextKeys.BackdropLight : TextKeys.BackdropDark) + " ▾";
-        backdropFill.IsVisible = canvas.Source is not null && Frames?.Kind == "shell";
+        backdropFill.IsVisible = canvas.Source is not null && Frames?.Kind is "shell" or "scene";
         backdropFill.Background = isBackdropLight ? LightBackdrop : DarkBackdrop;
     }
 

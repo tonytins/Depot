@@ -111,7 +111,7 @@ tab close ^Close %s^
 canvas bar zoom ^Zoom^
 canvas bar zoom tip ^How large the canvas is shown^
 canvas bar backdrop ^Backdrop^
-canvas bar backdrop tip ^What stands in for the game behind a shell^
+canvas bar backdrop tip ^What stands in for the game behind a shell or a scene^
 canvas bar text ^Text^
 canvas bar text tip ^Show or hide the document's text^
 canvas bar script ^Script^
@@ -120,6 +120,7 @@ canvas bar expand tip ^Give this pane the whole middle, or put it back under the
 canvas bar expand ^Expand the Lower Pane^
 script none yet ^%s has no script. Typing here starts one.^
 script unsaved document ^A document can have a script once it's saved in the game's folder.^
+script scene ^A scene has no script: what places it has one.^
 script uis ^Depot writes no scripts for .uis files.^
 canvas bar log ^Log^
 canvas bar log tip ^Show or hide what Hudini said about the document^

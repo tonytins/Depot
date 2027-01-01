@@ -10,7 +10,7 @@ import Testing
 // back from the views.
 
 /// Makes views without pictures, which need a window, and remembers which were asked for.
-private final class FakeArtist: Artist {
+final class FakeArtist: Artist {
     var asked: [String] = []
     var looks: [Look] = []
 
@@ -30,7 +30,7 @@ private final class FakeArtist: Artist {
 }
 
 /// A game in a folder of its own, which goes when it does.
-private final class TestGame {
+final class TestGame {
     let folder: URL
     let artist = FakeArtist()
     var printed: [String] = []
@@ -86,7 +86,7 @@ private final class TestGame {
     }
 }
 
-private extension Session {
+extension Session {
     func press(_ name: String) throws { try tell(.pressed(control: name)) }
     /// Tells it of something on the shell.
     func tell(_ event: UIView.Event) throws { handle(.view(event), on: try #require(shell)) }

@@ -3,13 +3,13 @@ import Hudini
 import Raylib
 
 /// A document set up the way a game shows it, in a picture just large enough for it: a window in its frame, a panel on
-/// its own, a drawer against its edge with its handle, or a shell over the whole picture.
+/// its own, a drawer against its edge with its handle, a shell over the whole picture, or a scene with nothing around it.
 ///
 /// The frame map and the renderer share one, so what's reported can't drift from what's drawn. Making one needs no
 /// window; drawing it does.
 @MainActor
 struct Stage {
-    let script: UIScript
+    let document: InterfaceDocument
     let view: UIView
     let kind: DocumentKind
     /// The picture's size.
@@ -17,14 +17,17 @@ struct Stage {
     /// The area the view is drawn in, which leaves out any title bar, top bar, sidebar, and handle.
     let content: Rectangle
 
+    var script: UIScript { document.script }
+
     private let theme: InterfaceTheme
     private let frame: WindowFrame
     // Only a manager can show a frame as a drawer or a shell.
     private let manager = WindowManager()
 
-    /// Sets the stage for `view`, made from `script` and drawn in `theme`, at the size it has now.
-    init(script: UIScript, view: UIView, theme: InterfaceTheme, title: String = "") {
-        self.script = script
+    /// Sets the stage for `view`, made from `document` and drawn in `theme`, at the size it has now.
+    init(document: InterfaceDocument, view: UIView, theme: InterfaceTheme, title: String = "") {
+        self.document = document
+        let script = document.script
         self.view = view
         self.theme = theme
         kind = DocumentKind(of: script)
@@ -34,7 +37,7 @@ struct Stage {
         switch kind {
         case .window:
             break
-        case .panel:
+        case .panel, .scene:
             size = designed
             content = Rectangle(x: 0, y: 0, width: designed.x, height: designed.y)
             return
@@ -71,6 +74,8 @@ struct Stage {
             if script.panelStyle == nil {
                 DrawRectangleRec(bounds, theme.panel)
             }
+            view.draw(at: Vector2(x: 0, y: 0))
+        case .scene:
             view.draw(at: Vector2(x: 0, y: 0))
         case .drawer:
             manager.workArea = bounds

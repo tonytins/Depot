@@ -197,7 +197,7 @@ final class Session {
         let title = DocumentKind(of: document.script) == .shell ? game.name : url.deletingPathExtension().lastPathComponent
         let screen = Screen(file: file, document: document, title: title, look: look, artist: artist)
         screens[url] = screen
-        document.script.ignoredAttributes.forEach { report("\(file): ignored \($0.element).\($0.attribute) (line \($0.line))") }
+        document.script.ignoredAttributes.forEach { report("\(file): ignored \($0.place)") }
         screen.view.missingImages.forEach { report("\(file): couldn't load the image \"\($0)\"") }
         startScript(of: screen, at: url.deletingPathExtension().appendingPathExtension("lua"))
         return screen
@@ -250,7 +250,15 @@ final class Session {
             try screen.setImage(name, path.map(session.picture))
             return .nil
         }
-        try add("ui.set_rows") { (_, screen, name: String, rows: LuaValue) in try screen.setRows(name, rows); return .nil }
+        try add("ui.set_rows") { (session, screen, name: String, rows: LuaValue) in
+            try screen.setRows(name, rows, picture: session.picture)
+            return .nil
+        }
+        try add("ui.set_property") { (session, screen, name: String, property: String, value: LuaValue) in
+            try screen.setProperty(property, of: name, value, picture: session.picture)
+            return .nil
+        }
+        try add("ui.property") { (_, screen, name: String, property: String) in try screen.property(property, of: name) }
         try add("ui.set_window_area") { (session, screen, name: String?) in
             try screen.setWindowArea(name)
             session.keepWindowsClear()
@@ -285,7 +293,7 @@ final class Session {
         requests?.append(request)
     }
 
-    private func picture(_ path: String) throws -> Texture2D {
+    private func picture(_ path: String) throws(ScriptMistake) -> Texture2D {
         guard let picture = try artist.picture(at: file(path)) else {
             throw ScriptMistake("couldn't load the picture \"\(path)\"")
         }
@@ -303,8 +311,13 @@ final class Session {
         } catch {
             throw ScriptMistake("\"\(path)\" can't be opened. \(error.localizedDescription)")
         }
-        guard DocumentKind(of: document.script) != .panel else {
+        switch DocumentKind(of: document.script) {
+        case .panel:
             throw ScriptMistake("\"\(path)\" is a <Panel>, which a game can't open")
+        case .scene:
+            throw ScriptMistake("\"\(path)\" is a <Scene>, which other documents place, and a game can't open by itself")
+        case .window, .drawer, .shell:
+            break
         }
         return screen(for: document, at: url)
     }
@@ -377,7 +390,7 @@ final class Session {
             windows.open(screen.frame, handler: handler)
             windows.bringToFront(screen.frame)
             return !wasShowing
-        case .panel:
+        case .panel, .scene:
             return false
         }
     }

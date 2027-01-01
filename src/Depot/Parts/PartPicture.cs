@@ -119,6 +119,11 @@ public sealed class PartPicture : Control
             new Shape(Geometry.Parse("M1.7,13.3 V10.3 H4.7 V8.5 H7.7 V11 H10.7 V7 H13.2 V10.5 H14.4 V13.3 Z"), Violet, 0, null),
             Line("M4,4.5 H8 M4,6.7 H7"),
         ],
+        // A piece of an interface, with the notch and the tab that fit it to others, and where one goes.
+        ["Scene"] = [Solid("M1.7,3 H6 V5.5 H9 V3 H14.3 V14 H1.7 Z", Teal), Line("M4.5,8.5 H11.5 M4.5,11 H9", 1.3, White)],
+        ["Instance"] = [new Shape(Rounded(1.5, 1.5, 13, 13, 1), null, 1.3, null, IsDashed: true), Solid("M4,4.5 H6.5 V6.5 H9.5 V4.5 H12 V12 H4 Z", Teal)],
+        ["Property"] = [Box(1, 4, 14, 8, Teal, 2), Box(9, 5.5, 4.5, 5, Paper)],
+        ["Set"] = [Box(1, 4, 14, 8, Paper, 2), Box(9, 5.5, 4.5, 5, Teal)],
         ["ToolbarItem"] = [Box(1, 2, 14, 5, Red), Box(4, 5, 8, 8, Green, 2)],
         ["TitleField"] = [Box(1, 2, 14, 12, Red), Box(3, 5, 10, 5, Paper), Line("M5,6.5 V8.5")],
         ["Tab"] = [Box(1, 6, 14, 8, Paper), Box(1, 2, 7, 5, Violet)],

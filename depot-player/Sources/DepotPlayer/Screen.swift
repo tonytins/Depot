@@ -30,7 +30,7 @@ final class Screen {
     /// Its script, for one that has it.
     var script: GameScript.ID?
 
-    private let document: InterfaceDocument
+    let document: InterfaceDocument
     private let names: Set<String>
 
     init(file: String, document: InterfaceDocument, title: String, look: Look, artist: any Artist) {
@@ -46,7 +46,7 @@ final class Screen {
                 + script.stacks.map(\.name) + script.scrolls.map(\.name) + script.forms.map(\.name)
                 + script.tabs.map(\.name) + (script.sidebar?.panes ?? []).map(\.name)
                 + script.toolbarItems.map(\.name) + [script.titleField?.name].compactMap(\.self)
-        )
+        ).filter { !script.isInside($0) }
     }
 
     /// Shows it in another look. What's typed, picked, and scrolled stays.
@@ -61,13 +61,22 @@ final class Screen {
         guard kind == .shell else {
             throw ScriptMistake("only a shell has windows over it")
         }
-        try name.map(check)
+        if let name {
+            try check(name)
+            guard view.bounds(named: name, at: Vector2(x: 0, y: 0)) != nil else {
+                throw ScriptMistake("\"\(name)\" has no place of its own on the screen")
+            }
+        }
         windowArea = name
     }
 
-    /// Fills a list or popup. What was picked stays picked if it's still there.
-    func setRows(_ name: String, _ rows: LuaValue) throws(ScriptMistake) {
+    /// Fills a list or popup, where what was picked stays picked if it's still there, or places an instance that repeats once
+    /// for each row.
+    func setRows(_ name: String, _ rows: LuaValue, picture: PictureLoader) throws(ScriptMistake) {
         try check(name)
+        if document.script.repeaters.contains(where: { $0.name == name }) {
+            return try setProperty("rows", of: name, rows, picture: picture)
+        }
         guard let rows = rows.list else {
             throw ScriptMistake("\"\(name)\" needs a list of rows, not a \(rows.typeName)")
         }
@@ -91,7 +100,7 @@ final class Screen {
             return
         }
         guard view.rows(named: name) != nil else {
-            throw ScriptMistake("\"\(name)\" isn't a list or a popup, so it has no rows")
+            throw ScriptMistake("\"\(name)\" isn't a list, a popup, or an instance that repeats, so it has no rows")
         }
         var made: [PopupRow] = []
         for (place, row) in rows.enumerated() {
@@ -163,7 +172,8 @@ final class Screen {
     func setEnabled(_ name: String, _ isEnabled: Bool) throws(ScriptMistake) {
         try check(name)
         let canBe: [UIScript.ControlType] = [.button, .checkbox, .popup, .slider]
-        guard type(of: name).map(canBe.contains) == true || toolbarItem(name) != nil || name == document.script.titleField?.name else {
+        guard type(of: name).map(canBe.contains) == true || toolbarItem(name) != nil || isInstance(name)
+            || name == document.script.titleField?.name else {
             throw ScriptMistake("\"\(name)\" can't be turned off. Hide it instead")
         }
         view.setDisabled(!isEnabled, named: name)
@@ -234,10 +244,21 @@ final class Screen {
         }
     }
 
-    private func check(_ name: String) throws(ScriptMistake) {
-        guard names.contains(name) else {
-            throw ScriptMistake("\(file) has nothing named \"\(name)\"")
+    func check(_ name: String) throws(ScriptMistake) {
+        guard !names.contains(name), !isInstance(name) else {
+            return
         }
+        // Hudini changes some of these anyway. A scene is private so that it can be rearranged without breaking a script.
+        if let owner = document.script.owner(of: name), isInstance(owner) {
+            throw ScriptMistake("\"\(name)\" is inside \"\(owner)\", or a row it doesn't have. What's in a scene is set with ui.set_property")
+        }
+        throw ScriptMistake("\(file) has nothing named \"\(name)\"")
+    }
+
+    /// Whether it's an instance, one that repeats, or a row of one.
+    func isInstance(_ name: String) -> Bool {
+        // Hudini gives every one of them this, and nothing else.
+        view.property("shown", of: name) != nil
     }
 
     private func type(of name: String) -> UIScript.ControlType? {
@@ -259,7 +280,7 @@ final class Screen {
     }
 }
 
-private extension LuaValue {
+extension LuaValue {
     /// Its values in order, for a list, or `nil` for anything else. An empty table is an empty list.
     var list: [LuaValue]? {
         guard case let .table(entries) = self else {

@@ -767,6 +767,7 @@ public sealed partial class MainWindow : Window
             Title = Path.GetFileNameWithoutExtension(open.Name),
             // An untitled document has no folder, so its images and strings aren't found until it's saved.
             Directory = open.Path is null ? null : Path.GetDirectoryName(open.Path),
+            Game = Game?.Holds(open.Path) == true ? Game.Folder : null,
             Appearance = open.IsUis ? null : AppearancePath,
             Tab = shown.Tab,
             Pane = shown.Pane,
@@ -911,6 +912,7 @@ public sealed partial class MainWindow : Window
             : "";
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
         inspector.Show(xml, editable ? Selection : null, appearance);
+        ShowScriptHint();
         ShowScriptPlaces();
         ShowCrumbs(xml);
         ShowBackdrop();

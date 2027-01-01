@@ -23,7 +23,8 @@ public sealed record OutlineRow(string Kind, string Name, string? Note, int Dept
         var listed = document.Children[element];
         var kind = KindOf(document, element);
         var said = kind == PartPicture.Space ? Words.Get(TextKeys.OutlineSpace) : listed.Name;
-        return listed["name"] is { } name ? new(kind, name, said, listed.Depth) : new(kind, listed.Name, null, listed.Depth);
+        // What a placed scene is given is known by the property it's for.
+        return (listed["name"] ?? listed["property"]) is { } name ? new(kind, name, said, listed.Depth) : new(kind, listed.Name, null, listed.Depth);
     }
 
     /// <summary>

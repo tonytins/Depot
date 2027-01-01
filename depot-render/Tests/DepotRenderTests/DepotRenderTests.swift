@@ -35,7 +35,7 @@ private func frames(_ request: RenderRequest) throws -> FrameMap {
     let resolved = try request.resolve()
     let view = UIView(script: resolved.document.script, theme: resolved.look)
     resolved.show(in: view)
-    return try FrameMap(Stage(script: resolved.document.script, view: view, theme: resolved.look))
+    return try FrameMap(Stage(document: resolved.document, view: view, theme: resolved.look))
 }
 
 private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"#
