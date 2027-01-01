@@ -1,4 +1,4 @@
-# Project Guidelines
+# Project Guidelines for Coding Agents
 
 ## Project structure
 
@@ -7,7 +7,8 @@ in Lua, and pictures, played with [Hudini](https://github.com/tonytins/Hudini). 
 written in Swift with Hudini. The app is written in C# with Avalonia, and its canvas is drawn by Hudini itself, through a
 Swift program called `depot-render`.
 
-This file holds the rules every change follows. Read the guide for the work at hand rather than all of the docs.
+This file is for coding agents. [The docs](docs/README.md) and [the guide](book/src/index.md) are the guidelines for people, and
+have the last word where this differs. Read the page for the work at hand rather than all of them.
 
 | Working on | Read |
 | --- | --- |
@@ -35,7 +36,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 - `tests/` covers both .NET projects, and each Swift package has its own `Tests`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
-- `src/Depot/Starter` is the game a new one starts as. `depot-player`'s tests play it.
+- `src/Depot/Starter` is the lemonade stand a new game can start as. `depot-player`'s tests play it.
 - `book/` is the guide for people using Depot, made with mdBook and published to GitHub Pages. `docs/` is for people
   working on it.
 - `deploy/` makes Depot's packages, with Velopack. It has the licences that go in them, so a new dependency is added there too.
@@ -302,7 +303,8 @@ Describe only what works today. Plans belong in the roadmap.
   - [depot-render](book/src/reference/depot-render.md)'s command line, protocol, and frame map;
   - [shortcuts](book/src/reference/shortcuts.md).
 - [deploy/README.md](deploy/README.md) when how packages are made or opened changes.
-- This file, and [REVIEW.md](REVIEW.md) with it, when the rules change.
+- [docs/contributing.md](docs/contributing.md) and [REVIEW.md](REVIEW.md) when the rules change, and this file with them. People
+  are never sent to this file, so what they need to know goes in the docs.
 
 State breaking changes, new dependencies, and anything you couldn't check in the commit message. If you notice a risk
 outside your task, report it rather than fixing it quietly, and suggest it for the known issues.

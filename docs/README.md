@@ -5,6 +5,7 @@ For people working on Depot. How to use it is in [the guide](../book/src/index.m
 
 | Page | What's in it |
 | --- | --- |
+| [Contributing](contributing.md) | How to build and test Depot, and what a change keeps to |
 | [Architecture](architecture.md) | The parts of Depot, where they are, and how a change goes through them |
 | [Designs](design/README.md) | Why it's built this way, and what it leaves out, with a page for each release |
 | [Roadmap](ROADMAP.md) | What's done, and what's next |
@@ -13,6 +14,5 @@ For people working on Depot. How to use it is in [the guide](../book/src/index.m
 
 Elsewhere in the repository:
 
-- [AGENTS.md](../AGENTS.md) has the rules every change follows, and the commands that build and test Depot.
 - [REVIEW.md](../REVIEW.md) is what a change is checked against.
 - [deploy/README.md](../deploy/README.md) says how to make Depot's packages.

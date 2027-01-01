@@ -1,6 +1,7 @@
 # Review Guide
 
-Use this checklist when reviewing a change to Depot. The rules it checks against are in [AGENTS.md](AGENTS.md).
+Use this checklist when reviewing a change to Depot. The rules it checks against are in
+[Contributing](docs/contributing.md).
 
 ## Before reviewing
 
@@ -10,7 +11,7 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - Run `dotnet build Depot.slnx` and both .NET test suites, and `swift test` in all three Swift packages when one changes. Run
   `tests/Depot.Tests` with a display, so the test that draws through `depot-render` isn't skipped.
 - When the change affects what Depot shows or how it responds, run it and look, as
-  [Visual checks](AGENTS.md#visual-checks) says. Report checks that couldn't be run.
+  [Contributing](docs/contributing.md#build-and-test) says. Report checks that couldn't be run.
 
 ## Review checklist
 
@@ -38,13 +39,13 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - **Keyboard:** Can everything the change adds be done without the mouse? Is it plain which part has the keyboard?
 - **Look:** Does it draw with the roles in `App.axaml`, in light and dark? Is anything said by colour alone? Does it fit
   at the smallest size the window allows?
-- **Words:** Are they in the table, and in [Depot's voice](AGENTS.md#voice)? Is every command in the menus? Does a test
+- **Words:** Are they in the table, and in [Depot's voice](docs/contributing.md#words)? Is every command in the menus? Does a test
   copy the table's words, or re-test CSTNet, rather than check Depot by its keys?
 - **Concerns:** Does each decision have one owner? Has logic that doesn't need a window gone into `MainWindow`?
 - **Threads:** Does code that touches Avalonia run on its thread, tests included?
 - **Dependencies:** Are new packages or version bumps approved, called out, and in a change of their own?
 - **Tests:** Do focused tests cover the change and a failure, and would a new test fail without it?
-- **Docs:** Are the documents under [Keeping docs current](AGENTS.md#keeping-docs-current) right after the change, and
+- **Docs:** Are the documents under [Docs](docs/contributing.md#docs) right after the change, and
   do they describe only what works? Is a problem it leaves behind, or settles, in
   [the known issues](docs/known-issues.md)?
 

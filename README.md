@@ -44,9 +44,9 @@ Then press Play. Without a game named, Depot starts with its welcome window, whe
 Bug reports and changes are welcome on [GitHub](https://github.com/tonytins/Depot/issues). For anything large, open an issue
 first, so nobody builds something Depot isn't meant to do.
 
+- [Contributing](docs/contributing.md) says how to build and test Depot, and what a change keeps to.
 - [Architecture](docs/architecture.md) says what the parts are and where to find them.
 - [The designs](docs/design/README.md) say why it's built this way.
-- [AGENTS.md](AGENTS.md) has the rules every change follows, and the commands that build and test it.
 - [REVIEW.md](REVIEW.md) is what a change is checked against.
 
 ## Licence
@@ -55,7 +55,7 @@ Depot is under the [Mozilla Public License 2.0](LICENSE), and copies from before
 License, version 3. Some folders have a licence of their own:
 
 - The Swift packages, which ship with the games people make, are under the [BSD 3-Clause License](depot-core/LICENSE).
-- The lemonade stand that new games start as is in the public domain, [its code](src/Depot/Starter/LICENSE) and
+- The lemonade stand that new games can start as is in the public domain, [its code](src/Depot/Starter/LICENSE) and
   [its art](src/Depot/Starter/art/LICENSE), so a game made from it is yours.
 - [Dress Up Zack](examples/dress-up-zack/README.md#licences), [Distro Tycoon](examples/distro-tycoon/README.md#licence), and
   [Hudini's examples](tests/Fixtures/LICENSE) in the tests each say their own.

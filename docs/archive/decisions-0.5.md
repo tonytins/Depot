@@ -3,6 +3,9 @@
 Every decision about Depot from 25 November 2026 to 1 January 2027, in the order they were made, with the ones that were later
 reversed. It's kept as it was written, and isn't added to. [The designs](../design/README.md) have the ones that still hold.
 
+Two of them mention AGENTS.md, which had everyone's guidelines then. It's only for coding agents now, and people's are in
+[Contributing](../contributing.md).
+
 | Date | Decision | Why |
 | --- | --- | --- |
 | 2026-11-25 | A C#/Avalonia shell from Roundhouse, with a Swift renderer, rather than a fork drawing with VentureOS's painter or a designer written on Hudini. | The canvas has to be Hudini's own, and nearly everything else (lossless editing, the designer, the text editor) already existed in C#. |

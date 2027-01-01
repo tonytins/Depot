@@ -79,7 +79,7 @@ newest text waits to be drawn.
 - **The log says each of Hudini's notes once,** as it appears, and keeps 2000 lines in memory. One at every redraw would bury the rest.
 - **On macOS, Save As has no file-type filter.** macOS knows no type for `.uix`, and added the extension twice.
 - **There's no page of interface guidelines,** from 2026-12-31. Two of them drifted from the program they described.
-  [AGENTS.md](../../AGENTS.md#interface) has the few rules nothing else says.
+  [Contributing](../contributing.md#how-depot-looks) has the few rules nothing else says.
 
 ## Packages and versions
 
