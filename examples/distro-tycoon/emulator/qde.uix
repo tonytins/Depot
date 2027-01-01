@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="1280" height="44"/>
+  <Property name="system" sets="system.text"/>
+  <Property name="day" sets="day.text"/>
+  <Instance name="bar" scene="../parts/qde-bar.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0"/>
+  <Text name="system" x="58" y="14" width="300" height="16" text="System" overflow="shorten" style="value"/>
+  <Text name="day" x="1164" y="14" width="100" height="16" text="Day 0" alignment="right" edgeOffsetRight="16"/>
+</UIScript>

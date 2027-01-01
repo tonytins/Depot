@@ -1,7 +1,7 @@
 -- The player's computer: the bar, the launcher, and the wallpaper. It's always there, so it's what counts the days.
 --
--- It's laid out as the system's desktop environment is. Every layout is in the document, and what belongs to one ends in its
--- name, such as studioQde. Homestead's has no ending.
+-- It's laid out as the system's desktop environment is. Each layout is a scene in desktop/, placed under the name it has in
+-- LAYOUTS, and only the one in use is shown.
 
 local desk = require("desk")
 local rules = require("rules")
@@ -13,47 +13,66 @@ local APPS = {
   terminal = { "terminal.uix", "Terminal" },
   settings = { "settings.uix", "System Settings" },
 }
--- The order they're in, which START's menu follows.
+-- The order they're in, on every bar and in START's menu.
 local ORDER = { "studio", "hubbub", "terminal", "settings" }
 local SPEEDS = { "pause", "play", "fast" }
 
--- Each layout's ending, and what it has beyond the buttons they all have. `number` is for a day without the word.
+-- What's different about each layout's scene. All of them have apps, speeds, news, hasNews, and day.
+--   pictures   its apps have a picture
+--   number     its day is a number, without the word
+--   system     it says which system it is
+--   split      this many of its apps come first, and the rest are in moreApps
 local LAYOUTS = {
-  home = { ending = "", room = "room", parts = { "topBar", "launcher", "system" } },
-  qde = { ending = "Qde", room = "qdeRoom", parts = { "qdeBar", "qdeBadge", "qdeQ", "systemQde" } },
-  start = {
-    ending = "Start", room = "startRoom", number = true,
-    parts = {
-      "startLine", "startShine", "startBar", "startBadge", "startSticker", "startMenu", "startArrowCover", "startQ",
-      "startClock", "startClockName",
-    },
-  },
-  ucde = { ending = "Ucde", room = "ucdeRoom", number = true, parts = { "ucdeDay" } },
+  home = { pictures = true, system = true },
+  qde = { system = true },
+  start = { number = true },
+  ucde = { pictures = true, number = true, split = 2 },
 }
 
 local seen = {}
 
--- Fills in one of the layouts, or hides it.
-local function show_layout(layout, shown)
-  local ending = layout.ending
-  for _, part in ipairs(layout.parts) do
-    ui.set_shown(part, shown)
+-- The apps, as rows, with the ones that are open marked.
+local function apps(layout)
+  local rows = {}
+  for _, app in ipairs(ORDER) do
+    table.insert(rows, { name = app, set = {
+      title = words.apps[app], chosen = desk.open[app] == true, picture = layout.pictures and "art/" .. app .. ".png" or nil,
+    } })
   end
-  for _, part in ipairs({ "day", "news", table.unpack(SPEEDS) }) do
-    ui.set_shown(part .. ending, shown)
-  end
-  for app in pairs(APPS) do
-    ui.set_shown(app .. ending, shown)
-  end
-  local day = desk.distro().day
-  ui.set_text("day" .. ending, layout.number and tostring(day) or words.day:format(day))
+  return rows
+end
+
+local function speeds()
+  local rows = {}
   for _, speed in ipairs(SPEEDS) do
-    ui.set_value(speed .. ending, memory.speed == speed)
-    ui.set_enabled(speed .. ending, desk.distro().name ~= "")
+    table.insert(rows, { name = speed, set = {
+      title = words.speeds[speed], chosen = memory.speed == speed, usable = desk.distro().name ~= "",
+    } })
   end
+  return rows
+end
+
+-- Fills in a layout's scene, by the name it's placed under.
+local function fill(name)
+  local layout = LAYOUTS[name]
+  local function set(property, value)
+    ui.set_property(name, property, value)
+  end
+  local rows = apps(layout)
+  if layout.split then
+    set("moreApps", table.move(rows, layout.split + 1, #rows, 1, {}))
+    rows = table.move(rows, 1, layout.split, 1, {})
+  end
+  set("apps", rows)
+  set("speeds", speeds())
   local unseen = desk.unseen()
-  ui.set_text("news" .. ending, unseen > 0 and words.new_news:format(unseen) or words.news)
-  ui.set_value("news" .. ending, unseen > 0)
+  set("news", unseen > 0 and words.new_news:format(unseen) or words.news)
+  set("hasNews", unseen > 0)
+  local day = desk.distro().day
+  set("day", layout.number and day or words.day:format(day))
+  if layout.system then
+    set("system", desk.system_name(desk.system()))
+  end
 end
 
 local function show()
@@ -62,31 +81,19 @@ local function show()
   local look = desk.look(system)
   local now = desk.system_layout(system)
   game.set_look(desk.appearance(look))
-  for _, accent in ipairs(rules.accents) do
-    ui.set_shown(accent .. "Wall", look.accent == accent)
+  desk.show_wallpaper(ui, look, now, look.picture and system == "distro",
+    distro.cycle ~= "rolling" and distro.latest and distro.latest.version or nil)
+  for name in pairs(LAYOUTS) do
+    ui.set_shown(name, name == now)
   end
-  ui.set_shown("hills", look.picture and system == "home")
-  ui.set_shown("mark", look.picture and system == "distro" and now ~= "start")
-  desk.show_logo(ui, look.picture and now == "start", distro.cycle ~= "rolling" and distro.latest and distro.latest.version or nil)
-  for name, layout in pairs(LAYOUTS) do
-    show_layout(layout, name == now)
+  for _, part in ipairs(desk.start_menu) do
+    ui.set_shown(part, now == "start")
   end
-  ui.set_text("system", desk.system_name(system))
-  ui.set_text("systemQde", desk.system_name(system))
-  ui.set_image("startSticker", desk.sticker(look))
-  ui.set_shown("ucdePanelLight", now == "ucde" and look.mode == "light")
-  ui.set_shown("ucdePanelDark", now == "ucde" and look.mode == "dark")
-  for app in pairs(APPS) do
-    local is_open = desk.open[app] == true
-    ui.set_shown(app .. "Open", is_open and now == "home")
-    ui.set_shown(app .. "Name", now == "home")
-    ui.set_value(app .. "Qde", is_open)
-    ui.set_value(app .. "Start", is_open)
-    ui.set_shown(app .. "OpenUcde", is_open and now == "ucde")
-    ui.set_shown(app .. "IconUcde", now == "ucde")
-    ui.set_shown(app .. "NameUcde", now == "ucde")
-  end
-  ui.set_window_area(LAYOUTS[now].room)
+  fill(now)
+  ui.set_property("home", "hills", look.picture)
+  ui.set_property("start", "sticker", desk.sticker(look))
+  ui.set_property("ucde", "panel", desk.panel(look, "desktop"))
+  ui.set_window_area(now .. "Room")
 end
 
 function on_open()
@@ -112,8 +119,9 @@ function on_change(it)
   game.open(table.unpack(APPS[it.value]))
 end
 
+-- A button on a bar is called open, in a row or a place named for what it opens, such as qde/apps/studio/open.
 function on_press(it)
-  local name = it.name:gsub("%u%l+$", "")
+  local name = it.name:match("([^/]+)/open$")
   if APPS[name] then
     game.open(table.unpack(APPS[name]))
   elseif name == "news" then

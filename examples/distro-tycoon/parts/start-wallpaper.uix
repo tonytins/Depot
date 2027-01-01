@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- What START puts over the wallpaper. The distro's name goes in name and its shadow, or in the long ones if it's too long. -->
+<UIScript version="1">
+  <Scene width="1280" height="720"/>
+  <Property name="name" sets="name.text"/>
+  <Property name="nameShadow" sets="nameShadow.text"/>
+  <Property name="longName" sets="longName.text"/>
+  <Property name="longNameShadow" sets="longNameShadow.text"/>
+  <Property name="version" sets="version.text"/>
+  <Image name="wavesImage" path="../art/waves.png"/>
+  <Image name="bubblesImage" path="../art/bubbles.png"/>
+  <Visual name="waves" image="wavesImage" x="0" y="300" width="1280" height="375" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="45"/>
+  <Visual name="bubbles" image="bubblesImage" x="970" y="100" width="100" height="290" edgeOffsetRight="210" edgeOffsetBottom="330"/>
+  <Text name="version" x="640" y="216" width="604" height="250" alignment="right" style="logoVersion" edgeOffsetRight="36" edgeOffsetBottom="254"/>
+  <Text name="nameShadow" x="653" y="422" width="560" height="92" alignment="right" style="logoShadow" edgeOffsetRight="67" edgeOffsetBottom="206"/>
+  <Text name="name" x="650" y="418" width="560" height="92" alignment="right" style="logo" edgeOffsetRight="70" edgeOffsetBottom="210"/>
+  <Text name="longNameShadow" x="652" y="450" width="560" height="44" alignment="right" style="longLogoShadow" edgeOffsetRight="68" edgeOffsetBottom="226"/>
+  <Text name="longName" x="650" y="448" width="560" height="44" alignment="right" style="longLogo" edgeOffsetRight="70" edgeOffsetBottom="228"/>
+</UIScript>

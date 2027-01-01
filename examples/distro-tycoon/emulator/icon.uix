@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="92" height="80"/>
+  <Property name="title" sets="title.text"/>
+  <Property name="letter" sets="open.text"/>
+  <Button name="open" x="26" y="0" width="40" height="40" text="A" style="tile"/>
+  <Text name="title" x="0" y="45" width="92" height="14" text="App" alignment="center" overflow="shorten" style="barCaption"/>
+</UIScript>

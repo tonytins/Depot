@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The accent's colour, and the bird every distro but START's has. -->
+<UIScript version="1">
+  <Scene width="1280" height="720"/>
+  <Property name="colour" sets="wall.style"/>
+  <Property name="bird" sets="bird.shown"/>
+  <Image name="birdImage" path="../art/mark.png"/>
+  <Box name="wall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="slateWall"/>
+  <Visual name="bird" image="birdImage" x="652" y="153" width="588" height="503" edgeOffsetRight="40" edgeOffsetBottom="64"/>
+</UIScript>

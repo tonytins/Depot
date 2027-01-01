@@ -20,11 +20,14 @@ public sealed class DepotExampleTests
 
     [Theory]
     [MemberData(nameof(Documents))]
-    public void ReadsWholeAndHasItsPictures(string file)
+    public void ReadsWholeAndHasItsFiles(string file)
     {
         var path = Path.Combine(Folder, file);
-        var document = UIDocument.Load(path, Examples.AppearanceFor(path));
-        var script = UIScript.Parse(document.Text, Examples.AppearanceFor(path));
+        // A scene in a folder of the game has the game's.
+        var game = Path.Combine(Folder, file.Split(Path.DirectorySeparatorChar)[0]);
+        var appearance = HudiniAppearance.Load(Path.Combine(game, "appearance.xml"));
+        var document = UIDocument.Load(path, appearance);
+        var script = UIScript.Parse(document.Text, appearance);
 
         Assert.Empty(script.IgnoredAttributes);
         Assert.True(document.IsEditable);
@@ -41,6 +44,6 @@ public sealed class DepotExampleTests
     }
 
     private static void AssertFilesExist(string path, FlatXmlDocument xml) =>
-        Assert.All(xml.Children.Select(child => child["path"]).OfType<string>(),
+        Assert.All(xml.Children.SelectMany(child => new[] { child["path"], child["scene"] }).OfType<string>(),
             named => Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(path)!, named)), $"{named} is missing"));
 }

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="76" height="60"/>
+  <Property name="title" sets="title.text"/>
+  <Property name="picture" sets="open.image"/>
+  <Property name="chosen" sets="running.shown"/>
+  <Image name="pictureImage" path="../art/studio.png"/>
+  <Box name="running" x="0" y="14" width="4" height="16" style="running"/>
+  <Button name="open" x="16" y="0" width="44" height="44" image="pictureImage"/>
+  <Text name="title" x="2" y="46" width="72" height="14" text="App" alignment="center" style="barCaption"/>
+</UIScript>

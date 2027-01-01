@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Icons go down and then across, which a grid doesn't, so the screen is a row of these. -->
+<UIScript version="1">
+  <Scene width="92" height="500"/>
+  <Property name="icons" sets="icons.rows"/>
+  <VStack name="column" x="0" y="0" width="92" spacing="4">
+    <Instance name="icons" scene="icon.uix" repeats="true"/>
+  </VStack>
+</UIScript>

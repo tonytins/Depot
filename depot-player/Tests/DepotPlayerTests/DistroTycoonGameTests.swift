@@ -28,6 +28,11 @@ private final class Painter: Artist {
     }
 }
 
+private struct WrongKind: Error {
+    let name: String
+    let value: PropertyValue
+}
+
 /// A game being played. It fails the test if anything was reported by the time it goes.
 private final class Desk {
     private let saves = FileManager.default.temporaryDirectory.appendingPathComponent("depot-desk-\(UUID())", isDirectory: true)
@@ -78,6 +83,52 @@ private final class Desk {
     func isShowing(_ name: String) -> Bool { window(name).map { !session.windows.isMinimized($0.frame) } ?? false }
     func isOpen(_ name: String) -> Bool { window(name) != nil }
     func text(_ name: String, in window: String = "studio") throws -> String { try #require(screen(window).view.text(named: name)) }
+    /// What a property of a placed scene is, or of a row of one that repeats, such as `bases/everyday`.
+    private func property(_ name: String, of instance: String, in window: String) throws -> PropertyValue {
+        try #require(screen(window).view.property(name, of: instance), "\(instance) has no \(name)")
+    }
+
+    func text(_ name: String, of instance: String, in window: String = "desktop") throws -> String {
+        let value = try property(name, of: instance, in: window)
+        guard case let .text(text) = value else { throw WrongKind(name: name, value: value) }
+        return text
+    }
+
+    func isOn(_ name: String, of instance: String, in window: String = "desktop") throws -> Bool {
+        try property(name, of: instance, in: window) == .flag(true)
+    }
+
+    func rows(_ name: String, of instance: String, in window: String = "desktop") throws -> [SceneRow] {
+        let value = try property(name, of: instance, in: window)
+        guard case let .rows(rows) = value else { throw WrongKind(name: name, value: value) }
+        return rows
+    }
+
+    /// The desktops that are showing, on the player's computer or in the emulator. There's only ever one.
+    func layouts() throws -> [String] {
+        let screen = try screen("desktop")
+        return ["home", "qde", "start", "ucde"].filter { screen.isInstance($0) && !screen.view.isHidden(named: $0) }
+    }
+
+    /// Whether a button on one of the desktops' bars is marked, as open or as the speed.
+    func isMarked(_ row: String, in name: String, of desktop: String) throws -> Bool {
+        try #require(rows(name, of: desktop).first { $0.name == row }).values["chosen"] == .flag(true)
+    }
+
+    /// One of the figures in Studio.
+    func figure(_ name: String) throws -> String { try text("value", of: name, in: "studio") }
+
+    /// The icons in the emulator, down each column.
+    func icons() throws -> [SceneRow] {
+        try rows("rows", of: "columns").flatMap { try rows("icons", of: "columns/\($0.name)") }
+    }
+
+    /// Presses one of them, counting from 1 in each column.
+    func pressIcon(_ place: Int, inColumn column: Int = 1) throws {
+        let icon = try rows("icons", of: "columns/\(column)")[place - 1]
+        try press("columns/\(column)/icons/\(icon.name)/open", in: "desktop")
+    }
+
     func rows(_ name: String, in window: String = "studio") throws -> [String] { try #require(screen(window).view.list(named: name)).items }
     func bounds(_ name: String, in window: String) throws -> Rectangle? { try screen(window).view.bounds(named: name, at: Vector2()) }
     func isOn(_ name: String, in window: String = "studio") throws -> Bool { try screen(window).view.isSelected(named: name) }
@@ -126,7 +177,7 @@ private final class Desk {
     func waitForAnIssue() throws {
         for _ in 0..<1000 {
             wait(days: 1)
-            if try text("known") != "0" { return }
+            if try figure("known") != "0" { return }
         }
         Issue.record("nothing was reported")
     }
@@ -138,8 +189,8 @@ private final class Desk {
     try desk.name(" Tuxedo ")
     #expect(try desk.text("distroName") == "Tuxedo")
     #expect(try desk.isOff("release"), "it has no desktop")
-    try desk.press("qdeDesktop")
-    #expect(try desk.isOn("qdeDesktop"))
+    try desk.press("desktops/qde/choose")
+    #expect(try desk.isOn("chosen", of: "desktops/qde", in: "studio"))
     #expect(try !desk.isOff("release"))
 
     try desk.press("release")
@@ -148,26 +199,26 @@ private final class Desk {
     #expect(try desk.isOff("undo"), "what's out can't be taken back")
     desk.wait(days: 20)
     #expect(try !desk.isOff("release"))
-    #expect(try desk.text("users") != "0")
+    #expect(try desk.figure("users") != "0")
     #expect(desk.reported.isEmpty)
 }
 
 @Test func theClockWaitsForANameAndForThePlayer() throws {
     let desk = try Desk()
-    let first = try desk.text("day", in: "desktop")
+    let first = try desk.text("day", of: "home")
     desk.wait(days: 3)
-    #expect(try desk.text("day", in: "desktop") == first)
-    #expect(try desk.isOff("fast", in: "desktop"))
+    #expect(try desk.text("day", of: "home") == first)
+    #expect(try desk.rows("speeds", of: "home").allSatisfy { $0.values["usable"] == .flag(false) })
     try desk.name("Tuxedo")
     desk.wait(days: 3)
-    #expect(try desk.text("day", in: "desktop").contains("3"))
-    try desk.press("fast", in: "desktop")
+    #expect(try desk.text("day", of: "home").contains("3"))
+    try desk.press("home/speeds/fast/open", in: "desktop")
     desk.wait(days: 3)
-    #expect(try desk.text("day", in: "desktop").contains("15"))
-    try desk.press("pause", in: "desktop")
+    #expect(try desk.text("day", of: "home").contains("15"))
+    try desk.press("home/speeds/pause/open", in: "desktop")
     desk.wait(days: 3)
-    #expect(try desk.text("day", in: "desktop").contains("15"))
-    #expect(try desk.isOn("pause", in: "desktop"))
+    #expect(try desk.text("day", of: "home").contains("15"))
+    #expect(try desk.isMarked("pause", in: "speeds", of: "home"))
 }
 
 @Test func aBlankNameIsRefusedWhereItWasTyped() throws {
@@ -175,7 +226,7 @@ private final class Desk {
     let note = try desk.text("nameNote")
     try desk.name("   ")
     #expect(try desk.text("nameNote") != note)
-    #expect(try desk.isOff("play", in: "desktop"))
+    #expect(try desk.rows("speeds", of: "home").allSatisfy { $0.values["usable"] == .flag(false) })
 }
 
 @Test func severalPackagesCanBeAddedInARowAndTakenBack() throws {
@@ -185,7 +236,7 @@ private final class Desk {
     for _ in 0..<3 { try desk.press("toggle") }
     #expect(try desk.rows("included") == ["Fir", "FlamingRodent", "Hubbub", "JustCards"])
     #expect(try desk.text("packageName") == "JustPascal")
-    #expect(try desk.text("packages") == "4")
+    #expect(try desk.figure("packages") == "4")
 
     try desk.press("undo")
     #expect(try desk.rows("included") == ["Fir", "FlamingRodent", "Hubbub"])
@@ -207,8 +258,8 @@ private final class Desk {
 
 @Test func choosingADesktopPutsItInPlaceOfAnother() throws {
     let desk = try Desk()
-    try desk.press("qdeDesktop")
-    try desk.press("ucdeDesktop")
+    try desk.press("desktops/qde/choose")
+    try desk.press("desktops/ucde/choose")
     #expect(try desk.rows("included") == ["Hubbub", "UCDE"])
     try desk.press("undo")
     #expect(try desk.rows("included") == ["Hubbub", "QDE"])
@@ -217,9 +268,9 @@ private final class Desk {
 @Test func anIssueIsFixedFromHubbubAndShipsWithARelease() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     try desk.press("release")
-    try desk.press("hubbub", in: "desktop")
+    try desk.press("home/apps/hubbub/open", in: "desktop")
     #expect(try desk.isOff("fix", in: "hubbub"))
     try desk.waitForAnIssue()
 
@@ -229,53 +280,55 @@ private final class Desk {
     #expect(try !desk.rows("issues", in: "hubbub").contains(issue))
     #expect(try desk.isOff("fix", in: "hubbub"))
     desk.wait(days: 5)
-    #expect(try desk.text("fixed") == "1")
-    #expect(try desk.text("news", in: "desktop").contains { $0.isNumber }, "it's news that it's fixed")
+    #expect(try desk.figure("fixed") == "1")
+    #expect(try desk.text("news", of: "home").contains { $0.isNumber }, "it's news that it's fixed")
     try desk.press("release")
-    #expect(try desk.text("fixed") == "0")
+    #expect(try desk.figure("fixed") == "0")
     #expect(desk.reported.isEmpty)
 }
 
 @Test func newsIsCountedUntilItsSeen() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
-    let quiet = try desk.text("news", in: "desktop")
+    try desk.press("desktops/qde/choose")
+    let quiet = try desk.text("news", of: "home")
     try desk.press("rolling")
     desk.wait(days: 1)
-    #expect(try desk.text("news", in: "desktop") != quiet)
-    try desk.press("news", in: "desktop")
+    #expect(try desk.text("news", of: "home") != quiet)
+    try desk.press("home/news/open", in: "desktop")
     desk.blink()
-    #expect(try desk.text("news", in: "desktop") == quiet)
+    #expect(try desk.text("news", of: "home") == quiet)
     #expect(try desk.text("items", in: "news").contains("Tuxedo"))
 }
 
 @Test func thePlayersComputerAndTheirDistroLookDifferent() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
-    try desk.press("plum")
+    try desk.press("desktops/qde/choose")
+    try desk.press("accents/plum/choose")
     try desk.press("dark")
     desk.blink()
     #expect(desk.look == ["light", "slate.xml"], "the distro's look is its users'")
 
-    try desk.press("settings", in: "desktop")
-    #expect(try desk.isOff("distroUse", in: "settings"), "it hasn't been released")
-    try desk.press("rust", in: "settings")
+    try desk.press("home/apps/settings/open", in: "desktop")
+    #expect(try !desk.isOn("usable", of: "distro", in: "settings"), "it hasn't been released")
+    try desk.press("accents/rust/choose", in: "settings")
     desk.blink()
     #expect(desk.look == ["light", "rust.xml"])
     #expect(try desk.isOn("dark"), "Studio's is as it was")
+    #expect(try desk.isOn("chosen", of: "accents/rust", in: "settings") && !desk.isOn("chosen", of: "accents/slate", in: "settings"))
+    #expect(try desk.isOn("chosen", of: "accents/plum", in: "studio") && !desk.isOn("chosen", of: "accents/rust", in: "studio"))
 
     try desk.press("release")
     desk.blink()
-    try desk.press("distroUse", in: "settings")
+    try desk.press("distro/use", in: "settings")
     desk.blink()
     #expect(desk.look == ["dark", "plum.xml"])
-    #expect(try desk.isShown("plumWall") && desk.isShown("mark") && !desk.isShown("hills") && !desk.isShown("rustWall"))
+    #expect(try desk.text("colour", of: "wallpaper") == "plumWall" && desk.isOn("bird", of: "wallpaper") && desk.layouts() == ["qde"])
 
     // It follows each release, apart from what the player has changed.
     try desk.press("light", in: "settings")
-    try desk.press("teal")
+    try desk.press("accents/teal/choose")
     desk.blink()
     #expect(desk.look == ["light", "plum.xml"])
     desk.wait(days: 1)
@@ -287,18 +340,18 @@ private final class Desk {
     #expect(desk.look == ["dark", "teal.xml"])
 
     // The one it came with is as it was left.
-    try desk.press("homeUse", in: "settings")
+    try desk.press("home/use", in: "settings")
     desk.blink()
     #expect(desk.look == ["light", "rust.xml"])
     try desk.check("picture", false, in: "settings")
     desk.blink()
-    #expect(try !desk.isShown("hills"))
+    #expect(try !desk.isOn("hills", of: "home"))
     #expect(desk.reported.isEmpty)
 }
 
 @Test func terminalShowsTheLogAndClearsIt() throws {
     let desk = try Desk()
-    try desk.press("terminal", in: "desktop")
+    try desk.press("home/apps/terminal/open", in: "desktop")
     #expect(try desk.isOff("clear", in: "terminal"))
     try desk.name("Tuxedo")
     desk.blink()
@@ -311,12 +364,12 @@ private final class Desk {
 @Test func theLauncherMarksWhatsOpen() throws {
     let desk = try Desk()
     desk.blink()
-    #expect(try desk.isShown("studioOpen") && !desk.isShown("hubbubOpen"))
-    try desk.press("hubbub", in: "desktop")
+    #expect(try desk.isMarked("studio", in: "apps", of: "home") && !desk.isMarked("hubbub", in: "apps", of: "home"))
+    try desk.press("home/apps/hubbub/open", in: "desktop")
     try desk.close("studio")
     desk.blink()
-    #expect(try !desk.isShown("studioOpen") && desk.isShown("hubbubOpen"))
-    try desk.press("studio", in: "desktop")
+    #expect(try !desk.isMarked("studio", in: "apps", of: "home") && desk.isMarked("hubbub", in: "apps", of: "home"))
+    try desk.press("home/apps/studio/open", in: "desktop")
     #expect(desk.isOpen("studio"))
 }
 
@@ -324,7 +377,7 @@ private final class Desk {
     let desk = try Desk()
     #expect(try desk.isOff("predictable"), "it has no name")
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     #expect(try desk.isOff("lts"))
     try desk.press("predictable")
     #expect(try desk.isOn("predictable") && !desk.isOff("lts"))
@@ -338,18 +391,18 @@ private final class Desk {
 @Test func aGameIsThereTheNextTimeItsPlayed() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     try desk.press("release")
-    try desk.press("plum")
+    try desk.press("accents/plum/choose")
     desk.wait(days: 30)
-    let (day, users) = try (desk.text("day", in: "desktop"), desk.text("users"))
+    let (day, users) = try (desk.text("day", of: "home"), desk.figure("users"))
     try desk.play()
-    #expect(try desk.text("day", in: "desktop") == day)
-    #expect(try desk.text("users") == users)
+    #expect(try desk.text("day", of: "home") == day)
+    #expect(try desk.figure("users") == users)
     #expect(try desk.text("distroName") == "Tuxedo")
     #expect(try !desk.isOff("undo"))
     try desk.press("undo")
-    #expect(try desk.isOn("teal") || desk.isOff("undo"))
+    #expect(try desk.isOn("chosen", of: "accents/teal", in: "studio") || desk.isOff("undo"))
     desk.wait(days: 100)
     #expect(desk.reported.isEmpty)
 }
@@ -366,32 +419,32 @@ private final class Desk {
 @Test func aStallIsNoLongerThanAMoment() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    let first = try desk.text("day", in: "desktop")
+    let first = try desk.text("day", of: "home")
     for _ in 0..<7 { desk.stall() }
-    #expect(try desk.text("day", in: "desktop") == first)
+    #expect(try desk.text("day", of: "home") == first)
     desk.stall()
-    #expect(try desk.text("day", in: "desktop") != first)
+    #expect(try desk.text("day", of: "home") != first)
 }
 
 @Test func onlyASystemThatIsOutAndNotInUseCanBeSwitchedTo() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
-    try desk.press("settings", in: "desktop")
-    #expect(try desk.isOff("homeUse", in: "settings"))
-    #expect(try desk.isOff("distroUse", in: "settings"))
+    try desk.press("desktops/qde/choose")
+    try desk.press("home/apps/settings/open", in: "desktop")
+    #expect(try !desk.isOn("usable", of: "home", in: "settings"))
+    #expect(try !desk.isOn("usable", of: "distro", in: "settings"))
     // A press that was on its way as the button went off does nothing.
-    try desk.press("distroUse", in: "settings")
-    #expect(try desk.isOff("homeUse", in: "settings"))
-    #expect(try desk.isShown("hills") && !desk.isShown("mark"))
+    try desk.press("distro/use", in: "settings")
+    #expect(try !desk.isOn("usable", of: "home", in: "settings"))
+    #expect(try desk.layouts() == ["home"] && desk.isOn("hills", of: "home") && !desk.isOn("bird", of: "wallpaper"))
 
     try desk.press("release")
     desk.blink()
-    try desk.press("distroUse", in: "settings")
+    try desk.press("distro/use", in: "settings")
     desk.blink()
-    #expect(try desk.isOff("distroUse", in: "settings"))
-    #expect(try !desk.isOff("homeUse", in: "settings"))
-    #expect(try desk.isShown("mark") && !desk.isShown("hills"))
+    #expect(try !desk.isOn("usable", of: "distro", in: "settings"))
+    #expect(try desk.isOn("usable", of: "home", in: "settings"))
+    #expect(try desk.isOn("bird", of: "wallpaper") && desk.layouts() == ["qde"])
     #expect(desk.reported.isEmpty)
 }
 
@@ -400,19 +453,19 @@ private final class Desk {
 @Test func aBaseBringsItsPackagesUntilTheFirstRelease() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    #expect(try desk.isOn("bareBase"))
-    try desk.press("qdeDesktop")
-    try desk.press("everydayBase")
-    #expect(try desk.isOn("everydayBase") && !desk.isOn("bareBase"))
+    #expect(try desk.isOn("chosen", of: "bases/bare", in: "studio"))
+    try desk.press("desktops/qde/choose")
+    try desk.press("bases/everyday/choose")
+    #expect(try desk.isOn("chosen", of: "bases/everyday", in: "studio") && !desk.isOn("chosen", of: "bases/bare", in: "studio"))
     #expect(try desk.rows("included") == ["FlamingRodent", "Hubbub", "Mailinator", "OkayOffice", "QDE"])
-    try desk.press("workshopBase")
+    try desk.press("bases/workshop/choose")
     #expect(try !desk.rows("included").contains("Mailinator") && desk.rows("included").contains("QDE"))
     try desk.press("undo")
-    #expect(try desk.isOn("everydayBase") && desk.rows("included").contains("Mailinator"))
+    #expect(try desk.isOn("chosen", of: "bases/everyday", in: "studio") && desk.rows("included").contains("Mailinator"))
 
     try desk.press("release")
-    #expect(try desk.isOff("everydayBase") && desk.isOff("workshopBase"))
-    #expect(try !desk.isOff("startDesktop"), "the desktop can still change")
+    #expect(try !desk.isOn("usable", of: "bases/everyday", in: "studio") && !desk.isOn("usable", of: "bases/workshop", in: "studio"))
+    #expect(try desk.isOn("enabled", of: "desktops/start", in: "studio"), "the desktop can still change")
     #expect(desk.reported.isEmpty)
 }
 
@@ -421,45 +474,45 @@ private final class Desk {
     #expect(try desk.isOff("drive"), "it has no name")
     try desk.name("Tuxedo")
     #expect(try desk.isOff("drive"), "it has no desktop")
-    try desk.press("everydayBase")
-    try desk.press("qdeDesktop")
-    try desk.press("plum")
+    try desk.press("bases/everyday/choose")
+    try desk.press("desktops/qde/choose")
+    try desk.press("accents/plum/choose")
     try desk.press("dark")
-    try desk.press("hubbub", in: "desktop")
-    let day = try desk.text("day", in: "desktop")
+    try desk.press("home/apps/hubbub/open", in: "desktop")
+    let day = try desk.text("day", of: "home")
     try desk.press("drive")
     desk.blink()
     #expect(desk.shell == "emulator.uix")
     #expect(!desk.isShowing("studio") && !desk.isShowing("hubbub"))
     #expect(desk.look == ["dark", "plum.xml"])
-    #expect(try desk.isShown("qdeBar") && !desk.isShown("startBar"), "it's laid out as QDE is")
-    #expect(try desk.isShown("icon5") && !desk.isShown("icon6"))
-    let driven = try desk.text("dayQde", in: "desktop")
+    #expect(try desk.layouts() == ["qde"], "it's laid out as QDE is")
+    #expect(try desk.icons().count == 5)
+    let driven = try desk.text("day", of: "qde")
     #expect(driven != day)
     desk.wait(days: 5)
-    #expect(try desk.text("dayQde", in: "desktop") == driven, "nothing happens in there")
+    #expect(try desk.text("day", of: "qde") == driven, "nothing happens in there")
 
-    try desk.press("different", in: "desktop")
+    try desk.press("strip/different", in: "desktop")
     #expect(desk.isShowing("different"))
-    try desk.press("icon1", in: "desktop")
+    try desk.pressIcon(1)
     #expect(desk.title(of: "app") == "FlamingRodent")
     let about = try desk.text("about", in: "app")
-    try desk.press("icon3", in: "desktop")
+    try desk.pressIcon(3)
     #expect(desk.title(of: "app") == "Mailinator")
     desk.blink()
     #expect(try desk.text("about", in: "app") != about)
 
-    try desk.press("back", in: "desktop")
+    try desk.press("strip/back", in: "desktop")
     #expect(desk.look == ["light", "slate.xml"], "it never shows in the distro's look")
     desk.blink()
     #expect(desk.shell == "desktop.uix")
     #expect(desk.isShowing("studio") && desk.isShowing("hubbub") && !desk.isShowing("app"))
     #expect(desk.look == ["light", "slate.xml"])
-    #expect(try desk.text("day", in: "desktop") == driven)
+    #expect(try desk.text("day", of: "home") == driven)
     // A second look at the same thing takes no time.
     try desk.press("drive")
     desk.blink()
-    #expect(try desk.text("dayQde", in: "desktop") == driven)
+    #expect(try desk.text("day", of: "qde") == driven)
     #expect(desk.reported.isEmpty)
 }
 
@@ -468,17 +521,17 @@ private final class Desk {
     for _ in 0..<12 {
         let desk = try Desk()
         try desk.name("Tuxedo")
-        try desk.press("everydayBase")
-        try desk.press("qdeDesktop")
-        try desk.press("hubbub", in: "desktop")
+        try desk.press("bases/everyday/choose")
+        try desk.press("desktops/qde/choose")
+        try desk.press("home/apps/hubbub/open", in: "desktop")
         try desk.press("drive")
         desk.blink()
-        try desk.press("icon1", in: "desktop")
+        try desk.pressIcon(1)
         let found = try desk.text("found", in: "app")
-        try desk.press("icon2", in: "desktop")
+        try desk.pressIcon(2)
         desk.blink()
         let fine = try desk.text("found", in: "app")
-        try desk.press("back", in: "desktop")
+        try desk.press("strip/back", in: "desktop")
         desk.blink()
         let issues = try desk.rows("issues", in: "hubbub").filter { $0.contains("FlamingRodent") }
         #expect(desk.reported.isEmpty)
@@ -493,14 +546,14 @@ private final class Desk {
 @Test func anAppLeftOpenGoesWithItsPackage() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("everydayBase")
-    try desk.press("qdeDesktop")
+    try desk.press("bases/everyday/choose")
+    try desk.press("desktops/qde/choose")
     try desk.press("drive")
     desk.blink()
-    try desk.press("icon1", in: "desktop")
-    try desk.press("back", in: "desktop")
+    try desk.pressIcon(1)
+    try desk.press("strip/back", in: "desktop")
     desk.blink()
-    try desk.press("bareBase")
+    try desk.press("bases/bare/choose")
     try desk.press("drive")
     desk.blink()
     #expect(!desk.isShowing("app"))
@@ -510,32 +563,31 @@ private final class Desk {
 @Test func thePlayersBarFollowsTheDesktopOfTheSystemInUse() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     try desk.press("release")
-    try desk.press("settings", in: "desktop")
+    try desk.press("home/apps/settings/open", in: "desktop")
     desk.blink()
-    #expect(try desk.isShown("topBar") && desk.isShown("studio") && !desk.isShown("studioQde"))
-    try desk.press("distroUse", in: "settings")
+    #expect(try desk.layouts() == ["home"])
+    try desk.press("distro/use", in: "settings")
     desk.blink()
-    #expect(try desk.isShown("qdeBar") && desk.isShown("studioQde"))
-    #expect(try !desk.isShown("topBar") && !desk.isShown("studio") && !desk.isShown("studioName") && !desk.isShown("studioOpen"))
-    #expect(try desk.isOn("settingsQde", in: "desktop") && !desk.isOn("hubbubQde", in: "desktop"))
+    #expect(try desk.layouts() == ["qde"])
+    #expect(try desk.isMarked("settings", in: "apps", of: "qde") && !desk.isMarked("hubbub", in: "apps", of: "qde"))
     // Its bar does what the other does.
-    try desk.press("hubbubQde", in: "desktop")
+    try desk.press("qde/apps/hubbub/open", in: "desktop")
     #expect(desk.isOpen("hubbub"))
-    try desk.press("pauseQde", in: "desktop")
+    try desk.press("qde/speeds/pause/open", in: "desktop")
     desk.blink()
-    #expect(try desk.isOn("pauseQde", in: "desktop"))
+    #expect(try desk.isMarked("pause", in: "speeds", of: "qde"))
 
     // Another desktop takes its bar along once it ships.
-    try desk.press("startDesktop")
+    try desk.press("desktops/start/choose")
     desk.blink()
-    #expect(try desk.isShown("qdeBar"))
-    try desk.press("play", in: "desktop")
+    #expect(try desk.layouts() == ["qde"])
+    try desk.press("qde/speeds/play/open", in: "desktop")
     desk.wait(days: 1)
     try desk.press("release")
     desk.blink()
-    #expect(try desk.isShown("startBar") && !desk.isShown("qdeBar"))
+    #expect(try desk.layouts() == ["start"])
     #expect(desk.reported.isEmpty)
 }
 
@@ -543,8 +595,8 @@ private final class Desk {
 private func desk(named name: String = "Tuxedo", with desktop: String) throws -> Desk {
     let desk = try Desk()
     try desk.name(name)
-    try desk.press("everydayBase")
-    try desk.press(desktop + "Desktop")
+    try desk.press("bases/everyday/choose")
+    try desk.press("desktops/\(desktop)/choose")
     return desk
 }
 
@@ -552,13 +604,13 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
     let desk = try desk(with: "start")
     try desk.press("drive")
     desk.blink()
-    #expect(try desk.isShown("startBar") && desk.isShown("startMenu") && !desk.isShown("qdeBar") && !desk.isShown("ucdeDay"))
-    #expect(try desk.isShown("logo") && desk.text("logo", in: "desktop") == "Tuxedo" && !desk.isShown("longLogo"))
-    #expect(try desk.text("logoVersion", in: "desktop") == "1.0")
+    #expect(try desk.layouts() == ["start"] && desk.isShown("startMenu"))
+    #expect(try desk.isShown("startWallpaper") && desk.text("name", of: "startWallpaper") == "Tuxedo" && desk.text("longName", of: "startWallpaper").isEmpty)
+    #expect(try desk.text("version", of: "startWallpaper") == "1.0")
     // The real name is under the familiar one in the menu, and in the window's title.
     let rodent = try #require(desk.choices("startMenu").first { $0.name == "flamingrodent" })
     #expect(rodent.detail == "FlamingRodent" && rodent.title != rodent.detail)
-    #expect(try desk.text("caption1", in: "desktop") == rodent.title)
+    #expect(try desk.icons().first?.values["title"] == .text(rodent.title))
     let hubbub = try #require(desk.choices("startMenu").first { $0.name == "hubbub" })
     #expect(hubbub.title == "Hubbub" && hubbub.detail == nil, "it has no other name")
     for _ in 1...2 {
@@ -567,7 +619,7 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
         #expect(title.contains(rodent.title) && title.contains("FlamingRodent"))
         try desk.close("app")
     }
-    try desk.press("icon2", in: "desktop")
+    try desk.pressIcon(2)
     #expect(desk.title(of: "app") == "Hubbub")
     #expect(desk.reported.isEmpty)
 }
@@ -576,8 +628,36 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
     let desk = try desk(named: "A Name With Many Letters", with: "start")
     try desk.press("drive")
     desk.blink()
-    #expect(try desk.isShown("longLogo") && desk.isShown("longLogoShadow") && !desk.isShown("logo") && !desk.isShown("logoShadow"))
+    for shadow in ["", "Shadow"] {
+        #expect(try desk.text("longName" + shadow, of: "startWallpaper") == "A Name With Many Letters")
+        #expect(try desk.text("name" + shadow, of: "startWallpaper").isEmpty)
+    }
     #expect(desk.reported.isEmpty)
+}
+
+@Test func iconsGoDownAndThenAcross() throws {
+    let desk = try desk(with: "qde")
+    for package in ["Fir", "JustCards"] {
+        try desk.pick(package, from: "available")
+        try desk.press("toggle")
+    }
+    try desk.press("drive")
+    desk.blink()
+    #expect(try desk.rows("rows", of: "columns").map(\.name) == ["1", "2"])
+    #expect(try desk.rows("icons", of: "columns/1").count == 6 && desk.rows("icons", of: "columns/2").count == 1)
+    try desk.pressIcon(1, inColumn: 2)
+    #expect(desk.title(of: "app") == "QDE")
+    #expect(desk.reported.isEmpty)
+}
+
+@Test func aFullWorkspaceLeavesTheNextOneOff() throws {
+    let desk = try desk(with: "ucde")
+    try desk.pick("Fir", from: "available")
+    try desk.press("toggle")
+    try desk.press("drive")
+    desk.blink()
+    #expect(try desk.icons().count == 6)
+    #expect(try desk.rows("workspaces", of: "ucde").map { $0.values["usable"] == .flag(true) } == [true, false, false, false])
 }
 
 @Test func ucdeSharesThePackagesAmongItsWorkspaces() throws {
@@ -589,48 +669,53 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
     }
     try desk.press("drive")
     desk.blink()
-    #expect(try desk.isShown("ucdePanelLight") && desk.isShown("dayUcde") && !desk.isShown("startBar") && !desk.isShown("qdeBar"))
-    #expect(try desk.isOn("workspace1Ucde", in: "desktop") && desk.isShown("icon6") && !desk.isShown("icon7"))
-    #expect(try !desk.isOff("workspace2Ucde", in: "desktop") && desk.isOff("workspace3Ucde", in: "desktop"))
-    try desk.press("workspace2Ucde", in: "desktop")
-    #expect(try desk.isOn("workspace2Ucde", in: "desktop") && !desk.isOn("workspace1Ucde", in: "desktop"))
-    #expect(try desk.isShown("icon1") && !desk.isShown("icon2"))
-    try desk.press("icon1", in: "desktop")
+    #expect(try desk.layouts() == ["ucde"] && !desk.isShown("startMenu") && desk.text("day", of: "ucde") != "0")
+    #expect(try desk.isMarked("1", in: "workspaces", of: "ucde") && desk.icons().count == 6)
+    #expect(try desk.rows("workspaces", of: "ucde").map { $0.values["usable"] == .flag(true) } == [true, true, false, false])
+    try desk.press("ucde/workspaces/2/open", in: "desktop")
+    #expect(try desk.isMarked("2", in: "workspaces", of: "ucde") && !desk.isMarked("1", in: "workspaces", of: "ucde"))
+    #expect(try desk.icons().count == 1)
+    try desk.pressIcon(1)
     #expect(desk.title(of: "app") == "UCDE")
 
     // Another test drive starts on the first again.
-    try desk.press("back", in: "desktop")
+    try desk.press("strip/back", in: "desktop")
     desk.blink()
     try desk.press("drive")
     desk.blink()
-    #expect(try desk.isOn("workspace1Ucde", in: "desktop") && desk.isShown("icon6"))
+    #expect(try desk.isMarked("1", in: "workspaces", of: "ucde") && desk.icons().count == 6)
     #expect(desk.reported.isEmpty)
 }
 
-@Test(arguments: ["Start", "Ucde"]) func eachDesktopRunsThePlayersComputer(ending: String) throws {
-    let desk = try desk(with: ending.lowercased())
+@Test(arguments: ["start", "ucde"]) func eachDesktopRunsThePlayersComputer(desktop: String) throws {
+    let desk = try desk(with: desktop)
     try desk.press("release")
-    try desk.press("settings", in: "desktop")
-    try desk.press("distroUse", in: "settings")
+    try desk.press("home/apps/settings/open", in: "desktop")
+    try desk.press("distro/use", in: "settings")
     desk.blink()
-    #expect(try desk.isShown("studio" + ending) && !desk.isShown("topBar") && !desk.isShown("studio") && !desk.isShown("qdeBar"))
-    #expect(try desk.isShown("startBar") == (ending == "Start") && desk.isShown("ucdePanelLight") == (ending == "Ucde"))
-    #expect(try desk.isShown("logo") == (ending == "Start") && desk.isShown("mark") == (ending == "Ucde"))
-    for app in ["hubbub", "terminal"] {
-        try desk.press(app + ending, in: "desktop")
-        #expect(desk.isOpen(app))
+    #expect(try desk.layouts() == [desktop])
+    #expect(try desk.isShown("startWallpaper") == (desktop == "start") && desk.isShown("startMenu") == (desktop == "start"))
+    #expect(try desk.isOn("bird", of: "wallpaper") == (desktop == "ucde"))
+    // UCDE has the rest of them past its keys.
+    let apps = try desk.rows("apps", of: desktop).map { "apps/" + $0.name }
+        + (desktop == "ucde" ? desk.rows("moreApps", of: desktop).map { "moreApps/" + $0.name } : [])
+    #expect(apps.map { $0.split(separator: "/")[1] } == ["studio", "hubbub", "terminal", "settings"])
+    for app in apps[1...2] {
+        try desk.press("\(desktop)/\(app)/open", in: "desktop")
+        #expect(desk.isOpen(String(app.split(separator: "/")[1])))
     }
-    try desk.press("news" + ending, in: "desktop")
+    try desk.press("\(desktop)/news/open", in: "desktop")
     #expect(desk.isOpen("news"))
-    try desk.press("pause" + ending, in: "desktop")
+    desk.wait(days: 1)
+    #expect(try desk.text("day", of: desktop) == "1")
+    try desk.press("\(desktop)/speeds/pause/open", in: "desktop")
     desk.blink()
-    #expect(try desk.isOn("pause" + ending, in: "desktop"))
-    #expect(try desk.text("day", in: "desktop").hasSuffix(" " + desk.text("day" + ending, in: "desktop")))
+    #expect(try desk.isMarked("pause", in: "speeds", of: desktop))
 
     // The wallpaper's picture is the player's to turn off.
     try desk.check("picture", false, in: "settings")
     desk.blink()
-    #expect(try !desk.isShown("logo") && !desk.isShown("logoVersion") && !desk.isShown("waves") && !desk.isShown("mark"))
+    #expect(try !desk.isShown("startWallpaper") && !desk.isOn("bird", of: "wallpaper"))
     #expect(desk.reported.isEmpty)
 }
 
@@ -650,10 +735,10 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
 
 @Test func startingOverIsAskedAboutAndForgetsEverything() throws {
     let desk = try Desk()
-    try desk.press("settings", in: "desktop")
+    try desk.press("home/apps/settings/open", in: "desktop")
     #expect(try desk.isOff("startOver", in: "settings"), "there's nothing to lose")
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     try desk.press("release")
     desk.wait(days: 10)
     desk.blink()
@@ -680,7 +765,7 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
 @Test func aNameBeingTypedIsLeftAlone() throws {
     let desk = try Desk()
     try desk.screen("studio").setText("newName", "Tux")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     desk.wait(days: 1)
     #expect(try desk.text("newName") == "Tux")
 }
@@ -691,15 +776,15 @@ private func desk(named name: String = "Tuxedo", with desktop: String) throws ->
         try desk.pick(package, from: "available")
         try desk.press("toggle")
     }
-    try desk.press("everydayBase")
+    try desk.press("bases/everyday/choose")
     try desk.press("undo")
-    #expect(try desk.isOn("bareBase") && desk.rows("included").contains("OkayOffice"))
+    #expect(try desk.isOn("chosen", of: "bases/bare", in: "studio") && desk.rows("included").contains("OkayOffice"))
 }
 
 @Test func aGameSavedBeforeTestDrivesCanBePlayed() throws {
     let desk = try Desk()
     try desk.name("Tuxedo")
-    try desk.press("qdeDesktop")
+    try desk.press("desktops/qde/choose")
     try desk.press("release")
     try desk.play { saved in
         // A table is a list of its names and values.

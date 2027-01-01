@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A Start sticker over QDE's badge, and a clock that tells the day. START's menu is a popup, which a script can't fill in a
+     scene, so it's in desktop.uix and emulator.uix, with the rest of the badge that goes over it. -->
+<UIScript version="1">
+  <Scene width="1280" height="45"/>
+  <Property name="sticker" sets="sticker.image"/>
+  <Property name="day" sets="day.text"/>
+  <Image name="stickerImage" path="../art/start/slate.png"/>
+  <Box name="line" x="-8" y="0" width="1296" height="53" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="paintLine"/>
+  <Box name="shine" x="-8" y="1" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="paintShine"/>
+  <Box name="bar" x="-8" y="2" width="1296" height="51" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="paint"/>
+  <Box name="badge" x="72" y="8" width="38" height="30" style="badge"/>
+  <Visual name="sticker" image="stickerImage" x="5" y="4" width="84" height="38"/>
+  <FormattedText name="clock" x="1204" y="5" width="68" height="37" text=" " style="clock" edgeOffsetRight="8"/>
+  <Text name="day" x="1204" y="7" width="68" height="21" text="0" alignment="center" style="clockDay" edgeOffsetRight="8"/>
+  <Text name="word" x="1204" y="28" width="68" height="11" text="Day" alignment="center" style="clockName" edgeOffsetRight="8"/>
+</UIScript>

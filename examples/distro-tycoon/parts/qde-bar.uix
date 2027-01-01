@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="1280" height="44"/>
+  <Box name="bar" x="-8" y="0" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="side"/>
+  <Box name="badge" x="8" y="7" width="38" height="30" style="badge"/>
+  <Text name="q" x="8" y="14" width="38" height="16" text="Q" alignment="center" style="badgeText"/>
+</UIScript>

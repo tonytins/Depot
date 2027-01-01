@@ -57,6 +57,8 @@ return {
   news = "News",
   new_news = "%d new",
   no_news = "Nothing yet.",
+  apps = { studio = "Studio", hubbub = "Hubbub", terminal = "Terminal", settings = "Settings" },
+  speeds = { pause = "Pause", play = "Play", fast = "Fast" },
   -- What START calls what's on the player's computer, in its menu.
   start_menu = { studio = "My Distro", hubbub = "My Issues", terminal = "Command Prompt", settings = "Control Panel" },
   news_item = "Day %d\n%s",
@@ -95,6 +97,8 @@ return {
     office = "Office", programming = "Programming", webBrowser = "Web browser",
   },
   colours = { teal = "teal", plum = "plum", rust = "rust", blue = "blue", slate = "slate" },
+  -- The same, on the buttons that pick them.
+  accents = { teal = "Teal", plum = "Plum", rust = "Rust", blue = "Blue", slate = "Slate" },
   modes = { light = "light", dark = "dark" },
   cycle_notes = {
     whenever = "Release when it's ready. Waiting longer earns more buzz, and releasing again too soon costs some.",
@@ -140,6 +144,7 @@ return {
   drive_found_none = " Nothing new turned up.",
   drive_found_one = " It has 1 new issue, which is on Hubbub.",
   drive_found = " It has %d new issues, which are on Hubbub.",
+  workspaces = { "One", "Two", "Three", "Four" },
   different = "What's Different",
   turned_up = "Turned up in the test drive",
   familiar_title = "%s (%s)",

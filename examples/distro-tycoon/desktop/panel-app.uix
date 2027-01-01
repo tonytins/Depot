@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="84" height="82"/>
+  <Property name="title" sets="title.text"/>
+  <Property name="picture" sets="picture.image"/>
+  <Property name="chosen" sets="running.shown"/>
+  <Image name="runningImage" path="../art/panel/open.png"/>
+  <Image name="pictureImage" path="../art/studio.png"/>
+  <Visual name="running" image="runningImage" x="0" y="0" width="84" height="82"/>
+  <Visual name="picture" image="pictureImage" x="22" y="7" width="40" height="40"/>
+  <Text name="title" x="2" y="57" width="80" height="14" text="App" alignment="center" style="panelCaption"/>
+  <Button name="open" x="0" y="0" width="84" height="82" style="clear"/>
+</UIScript>

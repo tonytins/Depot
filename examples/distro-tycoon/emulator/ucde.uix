@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- UCDE's panel with its workspaces. What looks bevelled is the picture. -->
+<UIScript version="1">
+  <Scene width="450" height="88"/>
+  <Property name="system" sets="system.text"/>
+  <Property name="day" sets="day.text"/>
+  <Property name="panel" sets="panel.image"/>
+  <Property name="workspaces" sets="workspaces.rows"/>
+  <Image name="panelImage" path="../art/panel/emulator-light.png"/>
+  <Box name="dayColour" x="20" y="14" width="50" height="16" style="badge"/>
+  <Visual name="panel" image="panelImage" x="0" y="0" width="450" height="88"/>
+  <Text name="day" x="13" y="37" width="64" height="20" text="0" alignment="center" style="calendar"/>
+  <Text name="system" x="95" y="36" width="144" height="18" text="System" alignment="center" overflow="shorten" style="panelName"/>
+  <Grid name="keys" x="254" y="9" width="186" height="70" cellWidth="89" cellHeight="31" spacing="8">
+    <Instance name="workspaces" scene="../parts/task.uix" repeats="true">
+      <Set property="look" value="panelKey"/>
+    </Instance>
+  </Grid>
+</UIScript>

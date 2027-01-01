@@ -12,10 +12,7 @@ local function show()
   local distro = desk.distro()
   local system = desk.system()
   local look = desk.look(system)
-  for _, accent in ipairs(rules.accents) do
-    ui.set_shown(accent .. "Ring", look.accent == accent)
-    ui.set_shown(accent .. "Gap", look.accent == accent)
-  end
+  ui.set_rows("accents", desk.accents(look.accent))
   for _, mode in ipairs(rules.modes) do
     ui.set_value(mode, look.mode == mode)
   end
@@ -26,10 +23,10 @@ local function show()
   ui.set_text("onlyHere", (system == "home" and words.only_home or words.only_distro):format(name))
 
   for _, each in ipairs({ "home", "distro" }) do
-    ui.set_image(each .. "Picture", desk.preview(desk.look(each), desk.system_layout(each)))
-    ui.set_text(each .. "Name", desk.system_name(each))
-    ui.set_text(each .. "Use", each == system and words.in_use or words.switch)
-    ui.set_enabled(each .. "Use", each ~= system and (each == "home" or distro.latest ~= nil))
+    ui.set_property(each, "picture", desk.preview(desk.look(each), desk.system_layout(each)))
+    ui.set_property(each, "title", desk.system_name(each))
+    ui.set_property(each, "action", each == system and words.in_use or words.switch)
+    ui.set_property(each, "usable", each ~= system and (each == "home" or distro.latest ~= nil))
   end
   ui.set_shown("startOver", not asking)
   ui.set_enabled("startOver", distro.name ~= "")
@@ -37,11 +34,11 @@ local function show()
     ui.set_shown(part, asking)
   end
   ui.set_text("overNote", words.start_over:format(name))
-  ui.set_text("homeNote", words.came_with)
+  ui.set_property("home", "note", words.came_with)
   if not distro.latest then
-    ui.set_text("distroNote", words.not_released)
+    ui.set_property("distro", "note", words.not_released)
   else
-    ui.set_text("distroNote", distro.cycle == "rolling" and words.rolls or words.your_release:format(distro.latest.day))
+    ui.set_property("distro", "note", distro.cycle == "rolling" and words.rolls or words.your_release:format(distro.latest.day))
   end
 end
 
@@ -66,13 +63,13 @@ end
 function on_press(it)
   if it.name == "light" or it.name == "dark" then
     desk.set_look("mode", it.name)
-  elseif words.colours[it.name] then
-    desk.set_look("accent", it.name)
+  elseif it.name:find("^accents/") then
+    desk.set_look("accent", it.name:match("^accents/(%l+)/"))
   elseif it.name == "reset" then
     desk.reset_look()
-  elseif it.name == "homeUse" then
+  elseif it.name == "home/use" then
     desk.use_system("home")
-  elseif it.name == "distroUse" then
+  elseif it.name == "distro/use" then
     desk.use_system("distro")
   elseif it.name == "startOver" or it.name == "overNo" then
     asking = it.name == "startOver"

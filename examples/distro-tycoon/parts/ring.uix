@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Goes around what's chosen. It's a scene so that one property shows both of its boxes. -->
+<UIScript version="1">
+  <Scene width="74" height="38"/>
+  <Box name="ring" x="0" y="0" width="74" height="38" style="ring"/>
+  <Box name="gap" x="2" y="2" width="70" height="34" style="gap"/>
+</UIScript>

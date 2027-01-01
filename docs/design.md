@@ -146,6 +146,8 @@ Depot fails, even if it works, if:
 | 2027-01-01 | The inspector reads the scene of what's placed, to offer its properties. `UIScript` still doesn't. | A field has to know whether a property takes words, a picture, or a number. Reading a document doesn't, and Hudini still decides what's right. |
 | 2027-01-01 | A scene's properties are made by naming a part of what they change, in the inspector. | `caption.text` is for a file to say. Someone designing already has the caption selected. |
 | 2027-01-01 | A placed scene has no size of its own until it's given one, except in a row. | It follows the scene's size when that changes. A row shares its room among what has no width, which would stretch it. |
+| 2027-01-01 | Distro Tycoon's wallpaper is one box, whose style is a property. This replaces the box for each accent. | A scene's property can change a box's style, which nothing could before. |
+| 2027-01-01 | Each of Distro Tycoon's desktops is a scene of its own, sized to its bar, rather than one scene with parts that hide. | One can be opened and changed by itself. What they share, such as QDE's bar and its buttons, is in `parts`. |
 
 ## What's not there yet
 

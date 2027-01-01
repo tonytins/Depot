@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A button on a desktop's bar. It fills whatever size it's placed at. -->
+<UIScript version="1">
+  <Scene width="92" height="30"/>
+  <Property name="title" sets="open.text"/>
+  <Property name="chosen" sets="open.selected"/>
+  <Property name="usable" sets="open.enabled"/>
+  <Property name="look" sets="open.style"/>
+  <Button name="open" x="0" y="0" width="92" height="30" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0" text="Task" style="task"/>
+</UIScript>

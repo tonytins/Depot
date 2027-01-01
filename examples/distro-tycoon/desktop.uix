@@ -1,110 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <UIScript version="1">
   <Shell width="1280" height="720" minWidth="1000" minHeight="680"/>
-  <Image name="studioIcon" path="art/studio.png"/>
-  <Image name="hubbubIcon" path="art/hubbub.png"/>
-  <Image name="terminalIcon" path="art/terminal.png"/>
-  <Image name="settingsIcon" path="art/settings.png"/>
-  <Image name="hillsImage" path="art/hills.png"/>
-  <Image name="markImage" path="art/mark.png"/>
-  <Image name="wavesImage" path="art/waves.png"/>
-  <Image name="bubblesImage" path="art/bubbles.png"/>
-  <Image name="startImage" path="art/start/slate.png"/>
-  <Image name="panelLightImage" path="art/panel/desktop-light.png"/>
-  <Image name="panelDarkImage" path="art/panel/desktop-dark.png"/>
-  <Image name="openImage" path="art/panel/open.png"/>
-  <Box name="tealWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="tealWall"/>
-  <Box name="plumWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="plumWall"/>
-  <Box name="rustWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="rustWall"/>
-  <Box name="blueWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="blueWall"/>
-  <Box name="slateWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="slateWall"/>
-  <Box name="topBar" x="-8" y="-8" width="1296" height="40" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="bar"/>
-  <Box name="launcher" x="-8" y="16" width="84" height="712" edgeOffsetTop="16" edgeOffsetBottom="-8" style="bar"/>
-  <Box name="qdeBar" x="-8" y="676" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="side"/>
-  <Box name="qdeBadge" x="8" y="683" width="38" height="30" edgeOffsetBottom="7" style="badge"/>
-  <Box name="startLine" x="-8" y="675" width="1296" height="53" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="paintLine"/>
-  <Box name="startShine" x="-8" y="676" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="paintShine"/>
-  <Box name="startBar" x="-8" y="677" width="1296" height="51" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="paint"/>
-  <Box name="startBadge" x="72" y="683" width="38" height="30" style="badge" edgeOffsetBottom="7"/>
-  <Box name="ucdeDay" x="347" y="634" width="50" height="16" style="badge" centerOffsetX="-268" edgeOffsetBottom="70"/>
-  <Box name="studioOpen" x="0" y="58" width="4" height="16" style="running"/>
-  <Box name="hubbubOpen" x="0" y="136" width="4" height="16" style="running"/>
-  <Box name="terminalOpen" x="0" y="214" width="4" height="16" style="running"/>
-  <Box name="settingsOpen" x="0" y="292" width="4" height="16" style="running"/>
-  <Visual name="hills" image="hillsImage" x="76" y="300" width="1204" height="420" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetBottom="0"/>
-  <Visual name="mark" image="markImage" x="652" y="153" width="588" height="503" edgeOffsetRight="40" edgeOffsetBottom="64"/>
-  <Visual name="waves" image="wavesImage" x="0" y="300" width="1280" height="375" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="45"/>
-  <Visual name="bubbles" image="bubblesImage" x="970" y="100" width="100" height="290" edgeOffsetRight="210" edgeOffsetBottom="330"/>
-  <Visual name="startSticker" image="startImage" x="5" y="679" width="84" height="38" edgeOffsetBottom="3"/>
-  <Visual name="ucdePanelLight" image="panelLightImage" x="327" y="620" width="626" height="88" centerOffsetX="0" edgeOffsetBottom="12"/>
-  <Visual name="ucdePanelDark" image="panelDarkImage" x="327" y="620" width="626" height="88" centerOffsetX="0" edgeOffsetBottom="12"/>
-  <Visual name="studioOpenUcde" image="openImage" x="414" y="623" width="84" height="82" centerOffsetX="-184" edgeOffsetBottom="15"/>
-  <Visual name="studioIconUcde" image="studioIcon" x="436" y="630" width="40" height="40" centerOffsetX="-184" edgeOffsetBottom="50"/>
-  <Visual name="hubbubOpenUcde" image="openImage" x="498" y="623" width="84" height="82" centerOffsetX="-100" edgeOffsetBottom="15"/>
-  <Visual name="hubbubIconUcde" image="hubbubIcon" x="520" y="630" width="40" height="40" centerOffsetX="-100" edgeOffsetBottom="50"/>
-  <Visual name="terminalOpenUcde" image="openImage" x="782" y="623" width="84" height="82" centerOffsetX="184" edgeOffsetBottom="15"/>
-  <Visual name="terminalIconUcde" image="terminalIcon" x="804" y="630" width="40" height="40" centerOffsetX="184" edgeOffsetBottom="50"/>
-  <Visual name="settingsOpenUcde" image="openImage" x="866" y="623" width="84" height="82" centerOffsetX="268" edgeOffsetBottom="15"/>
-  <Visual name="settingsIconUcde" image="settingsIcon" x="888" y="630" width="40" height="40" centerOffsetX="268" edgeOffsetBottom="50"/>
-  <Region name="room" x="76" y="32" width="1204" height="688" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetTop="32" edgeOffsetBottom="0"/>
+  <Region name="homeRoom" x="76" y="32" width="1204" height="688" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetTop="32" edgeOffsetBottom="0"/>
   <Region name="qdeRoom" x="0" y="0" width="1280" height="676" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="44"/>
   <Region name="startRoom" x="0" y="0" width="1280" height="675" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="45"/>
   <Region name="ucdeRoom" x="0" y="0" width="1280" height="620" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="100"/>
-  <Text name="system" x="14" y="8" width="300" height="16" overflow="shorten" style="barName"/>
-  <Text name="day" x="540" y="8" width="200" height="16" alignment="center" centerOffsetX="0" style="barText"/>
-  <Button name="pause" x="998" y="3" width="58" height="26" text="Pause" edgeOffsetRight="224" style="barButton"/>
-  <Button name="play" x="1060" y="3" width="58" height="26" text="Play" edgeOffsetRight="162" style="barButton"/>
-  <Button name="fast" x="1122" y="3" width="58" height="26" text="Fast" edgeOffsetRight="100" style="barButton"/>
-  <Button name="news" x="1192" y="3" width="80" height="26" text="News" edgeOffsetRight="8" style="barButton"/>
-  <Button name="studio" x="16" y="44" width="44" height="44" image="studioIcon"/>
-  <Text name="studioName" x="2" y="90" width="72" height="14" text="Studio" alignment="center" style="barCaption"/>
-  <Button name="hubbub" x="16" y="122" width="44" height="44" image="hubbubIcon"/>
-  <Text name="hubbubName" x="2" y="168" width="72" height="14" text="Hubbub" alignment="center" style="barCaption"/>
-  <Button name="terminal" x="16" y="200" width="44" height="44" image="terminalIcon"/>
-  <Text name="terminalName" x="2" y="246" width="72" height="14" text="Terminal" alignment="center" style="barCaption"/>
-  <Button name="settings" x="16" y="278" width="44" height="44" image="settingsIcon"/>
-  <Text name="settingsName" x="2" y="324" width="72" height="14" text="Settings" alignment="center" style="barCaption"/>
-  <Text name="qdeQ" x="8" y="690" width="38" height="16" text="Q" alignment="center" edgeOffsetBottom="14" style="badgeText"/>
-  <Button name="studioQde" x="56" y="683" width="92" height="30" text="Studio" edgeOffsetBottom="7" style="task"/>
-  <Button name="hubbubQde" x="152" y="683" width="92" height="30" text="Hubbub" edgeOffsetBottom="7" style="task"/>
-  <Button name="terminalQde" x="248" y="683" width="92" height="30" text="Terminal" edgeOffsetBottom="7" style="task"/>
-  <Button name="settingsQde" x="344" y="683" width="92" height="30" text="Settings" edgeOffsetBottom="7" style="task"/>
-  <Text name="systemQde" x="452" y="690" width="160" height="16" overflow="shorten" edgeOffsetBottom="14" style="value"/>
-  <Text name="dayQde" x="900" y="690" width="84" height="16" alignment="right" edgeOffsetRight="296" edgeOffsetBottom="14"/>
-  <Button name="pauseQde" x="998" y="683" width="58" height="30" text="Pause" edgeOffsetRight="224" edgeOffsetBottom="7" style="task"/>
-  <Button name="playQde" x="1060" y="683" width="58" height="30" text="Play" edgeOffsetRight="162" edgeOffsetBottom="7" style="task"/>
-  <Button name="fastQde" x="1122" y="683" width="58" height="30" text="Fast" edgeOffsetRight="100" edgeOffsetBottom="7" style="task"/>
-  <Button name="newsQde" x="1192" y="683" width="80" height="30" text="News" edgeOffsetRight="8" edgeOffsetBottom="7" style="task"/>
-  <Text name="logoVersion" x="640" y="216" width="604" height="250" alignment="right" style="logoVersion" edgeOffsetRight="36" edgeOffsetBottom="254"/>
-  <Text name="logoShadow" x="653" y="422" width="560" height="92" alignment="right" style="logoShadow" edgeOffsetRight="67" edgeOffsetBottom="206"/>
-  <Text name="logo" x="650" y="418" width="560" height="92" alignment="right" style="logo" edgeOffsetRight="70" edgeOffsetBottom="210"/>
-  <Text name="longLogoShadow" x="652" y="450" width="560" height="44" alignment="right" style="longLogoShadow" edgeOffsetRight="68" edgeOffsetBottom="226"/>
-  <Text name="longLogo" x="650" y="448" width="560" height="44" alignment="right" style="longLogo" edgeOffsetRight="70" edgeOffsetBottom="228"/>
+  <Instance name="wallpaper" scene="parts/wallpaper.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0"/>
+  <Instance name="startWallpaper" scene="parts/start-wallpaper.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0"/>
+  <Instance name="home" scene="desktop/home.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0"/>
+  <Instance name="qde" scene="desktop/qde.uix" x="0" y="676" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="0"/>
+  <Instance name="start" scene="desktop/start.uix" x="0" y="675" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="0"/>
   <Popup name="startMenu" x="5" y="679" width="107" height="38" style="clear" edgeOffsetBottom="3"/>
   <FormattedText name="startArrowCover" x="90" y="683" width="20" height="30" text=" " style="badge" edgeOffsetBottom="7"/>
   <Text name="startQ" x="89" y="690" width="20" height="16" text="Q" alignment="center" style="badgeText" edgeOffsetBottom="14"/>
-  <Button name="studioStart" x="116" y="683" width="92" height="30" text="Studio" style="paintTask" edgeOffsetBottom="7"/>
-  <Button name="hubbubStart" x="212" y="683" width="92" height="30" text="Hubbub" style="paintTask" edgeOffsetBottom="7"/>
-  <Button name="terminalStart" x="308" y="683" width="92" height="30" text="Terminal" style="paintTask" edgeOffsetBottom="7"/>
-  <Button name="settingsStart" x="404" y="683" width="92" height="30" text="Settings" style="paintTask" edgeOffsetBottom="7"/>
-  <Button name="pauseStart" x="920" y="683" width="58" height="30" text="Pause" style="paintTask" edgeOffsetRight="302" edgeOffsetBottom="7"/>
-  <Button name="playStart" x="982" y="683" width="58" height="30" text="Play" style="paintTask" edgeOffsetRight="240" edgeOffsetBottom="7"/>
-  <Button name="fastStart" x="1044" y="683" width="58" height="30" text="Fast" style="paintTask" edgeOffsetRight="178" edgeOffsetBottom="7"/>
-  <Button name="newsStart" x="1114" y="683" width="80" height="30" text="News" style="paintTask" edgeOffsetRight="86" edgeOffsetBottom="7"/>
-  <FormattedText name="startClock" x="1204" y="680" width="68" height="37" text=" " style="clock" edgeOffsetRight="8" edgeOffsetBottom="3"/>
-  <Text name="dayStart" x="1204" y="682" width="68" height="21" alignment="center" style="clockDay" edgeOffsetRight="8" edgeOffsetBottom="17"/>
-  <Text name="startClockName" x="1204" y="703" width="68" height="11" text="Day" alignment="center" style="clockName" edgeOffsetRight="8" edgeOffsetBottom="6"/>
-  <Text name="dayUcde" x="340" y="657" width="64" height="20" alignment="center" style="calendar" centerOffsetX="-268" edgeOffsetBottom="43"/>
-  <Text name="studioNameUcde" x="416" y="680" width="80" height="14" text="Studio" alignment="center" style="panelCaption" centerOffsetX="-184" edgeOffsetBottom="26"/>
-  <Button name="studioUcde" x="414" y="623" width="84" height="82" style="clear" centerOffsetX="-184" edgeOffsetBottom="15"/>
-  <Text name="hubbubNameUcde" x="500" y="680" width="80" height="14" text="Hubbub" alignment="center" style="panelCaption" centerOffsetX="-100" edgeOffsetBottom="26"/>
-  <Button name="hubbubUcde" x="498" y="623" width="84" height="82" style="clear" centerOffsetX="-100" edgeOffsetBottom="15"/>
-  <Text name="terminalNameUcde" x="784" y="680" width="80" height="14" text="Terminal" alignment="center" style="panelCaption" centerOffsetX="184" edgeOffsetBottom="26"/>
-  <Button name="terminalUcde" x="782" y="623" width="84" height="82" style="clear" centerOffsetX="184" edgeOffsetBottom="15"/>
-  <Text name="settingsNameUcde" x="868" y="680" width="80" height="14" text="Settings" alignment="center" style="panelCaption" centerOffsetX="268" edgeOffsetBottom="26"/>
-  <Button name="settingsUcde" x="866" y="623" width="84" height="82" style="clear" centerOffsetX="268" edgeOffsetBottom="15"/>
-  <Button name="pauseUcde" x="589" y="629" width="89" height="31" text="Pause" style="panelKey" centerOffsetX="-6.5" edgeOffsetBottom="60"/>
-  <Button name="playUcde" x="686" y="629" width="89" height="31" text="Play" style="panelKey" centerOffsetX="90.5" edgeOffsetBottom="60"/>
-  <Button name="fastUcde" x="589" y="668" width="89" height="31" text="Fast" style="panelKey" centerOffsetX="-6.5" edgeOffsetBottom="21"/>
-  <Button name="newsUcde" x="686" y="668" width="89" height="31" text="News" style="panelKey" centerOffsetX="90.5" edgeOffsetBottom="21"/>
+  <Instance name="ucde" scene="desktop/ucde.uix" x="327" y="620" centerOffsetX="0" edgeOffsetBottom="12"/>
 </UIScript>

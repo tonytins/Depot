@@ -57,7 +57,10 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     let documents = documents(in: depotExamples)
     #expect(!documents.isEmpty, "expected Depot's examples at \(depotExamples.path)")
     for url in documents {
-        let map = try frames(RenderRequest(path: url.path, appearance: appearance(beside: url), output: "unused.png"))
+        // A scene can be in a folder of the game, and has the game's appearance.
+        let name = url.path.dropFirst(depotExamples.path.count + 1).prefix { $0 != "/" }
+        let game = depotExamples.appendingPathComponent(String(name)).path
+        let map = try frames(RenderRequest(path: url.path, game: game, appearance: game + "/appearance.xml", output: "unused.png"))
         #expect(!map.elements.isEmpty, "\(url.lastPathComponent)")
         #expect(map.ignoredAttributes.isEmpty, "\(url.lastPathComponent)")
     }

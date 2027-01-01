@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Along the top of a test drive, whatever runs in it. -->
+<UIScript version="1">
+  <Scene width="1280" height="38"/>
+  <Property name="status" sets="status.text"/>
+  <Box name="strip" x="-8" y="-8" width="1296" height="46" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="strip"/>
+  <Text name="title" x="14" y="11" width="90" height="16" text="Test Drive" style="stripTitle"/>
+  <Text name="status" x="108" y="11" width="880" height="16" overflow="shorten" edgeOffsetLeft="108" edgeOffsetRight="292" style="stripText"/>
+  <Button name="different" x="1000" y="5" width="134" height="28" text="What's Different" edgeOffsetRight="146" style="stripButton"/>
+  <Button name="back" x="1142" y="5" width="130" height="28" text="Back to Studio" edgeOffsetRight="8" style="stripButton"/>
+</UIScript>

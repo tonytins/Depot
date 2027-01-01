@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A panel in the middle, with apps on either side of the keys. What looks bevelled is the picture. -->
+<UIScript version="1">
+  <Scene width="626" height="88"/>
+  <Property name="apps" sets="apps.rows"/>
+  <Property name="speeds" sets="speeds.rows"/>
+  <Property name="news" sets="news.title"/>
+  <Property name="hasNews" sets="news.chosen"/>
+  <Property name="day" sets="day.text"/>
+  <Property name="moreApps" sets="moreApps.rows"/>
+  <Property name="panel" sets="panel.image"/>
+  <Image name="panelImage" path="../art/panel/desktop-light.png"/>
+  <Box name="dayColour" x="20" y="14" width="50" height="16" style="badge"/>
+  <Visual name="panel" image="panelImage" x="0" y="0" width="626" height="88"/>
+  <Text name="day" x="13" y="37" width="64" height="20" text="0" alignment="center" style="calendar"/>
+  <HStack name="appRow" x="87" y="3" width="168" spacing="0">
+    <Instance name="apps" scene="panel-app.uix" width="84" repeats="true"/>
+  </HStack>
+  <HStack name="moreAppRow" x="455" y="3" width="168" spacing="0">
+    <Instance name="moreApps" scene="panel-app.uix" width="84" repeats="true"/>
+  </HStack>
+  <Grid name="keys" x="262" y="9" width="186" height="70" cellWidth="89" cellHeight="31" spacing="8">
+    <Instance name="speeds" scene="../parts/task.uix" repeats="true">
+      <Set property="look" value="panelKey"/>
+    </Instance>
+    <Instance name="news" scene="../parts/task.uix">
+      <Set property="look" value="panelKey"/>
+      <Set property="title" value="News"/>
+    </Instance>
+  </Grid>
+</UIScript>

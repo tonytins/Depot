@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="168" height="16"/>
+  <Property name="title" sets="title.text"/>
+  <Property name="value" sets="value.text"/>
+  <Text name="title" x="0" y="0" width="100" height="16" edgeOffsetLeft="0" edgeOffsetRight="68" text="Figure"/>
+  <Text name="value" x="80" y="0" width="88" height="16" edgeOffsetRight="0" text="0" alignment="right" style="value"/>
+</UIScript>

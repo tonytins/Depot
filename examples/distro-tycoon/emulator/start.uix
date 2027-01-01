@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="1280" height="45"/>
+  <Property name="system" sets="system.text"/>
+  <Property name="day" sets="bar.day"/>
+  <Property name="sticker" sets="bar.sticker"/>
+  <Instance name="bar" scene="../parts/start-bar.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0"/>
+  <Text name="system" x="120" y="15" width="300" height="16" text="System" overflow="shorten" style="value"/>
+</UIScript>

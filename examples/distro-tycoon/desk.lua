@@ -257,22 +257,23 @@ function desk.system_layout(system)
   return system == "home" and "home" or desk.layout((distro.latest and distro.latest.packages) or distro.included)
 end
 
--- Puts a distro's name and version across START's wallpaper, or takes them off. `ui` is the window's own, which a shared
--- script doesn't have. A rolling distro has no version to show.
-function desk.show_logo(ui, shown, version)
+-- Shows a system's wallpaper. `ui` is the window's own, which a shared script doesn't have. START's has the distro's name
+-- across it, and its version, unless that's nil.
+function desk.show_wallpaper(ui, look, layout, has_picture, version)
+  ui.set_property("wallpaper", "colour", look.accent .. "Wall")
+  ui.set_property("wallpaper", "bird", has_picture and layout ~= "start")
+  ui.set_shown("startWallpaper", has_picture and layout == "start")
   local name = memory.distro.name
   local is_long = utf8.len(name) > LOGO_LETTERS
-  for part, is_part in pairs({ logo = not is_long, longLogo = is_long }) do
-    for _, each in ipairs({ part, part .. "Shadow" }) do
-      ui.set_shown(each, shown and is_part)
-      ui.set_text(each, name)
-    end
+  for property, text in pairs({ name = is_long and "" or name, longName = is_long and name or "" }) do
+    ui.set_property("startWallpaper", property, text)
+    ui.set_property("startWallpaper", property .. "Shadow", text)
   end
-  ui.set_shown("logoVersion", shown and version ~= nil)
-  ui.set_text("logoVersion", version and version .. ".0" or "")
-  ui.set_shown("waves", shown)
-  ui.set_shown("bubbles", shown)
+  ui.set_property("startWallpaper", "version", version and version .. ".0" or "")
 end
+
+-- What START's menu is made of, which shows over its bar.
+desk.start_menu = { "startMenu", "startArrowCover", "startQ" }
 
 -- Changes a part of how the system in use looks. Choosing what it has anyway follows it as it changes.
 function desk.set_look(part, value)
@@ -333,6 +334,20 @@ end
 -- A small picture of a system in a look, laid out as its desktop is.
 function desk.preview(look, layout)
   return "art/looks/" .. look.accent .. "-" .. look.mode .. (layout == "home" and "" or "-" .. layout) .. ".png"
+end
+
+-- UCDE's panel, in a look's mode, for the "desktop" or the "emulator".
+function desk.panel(look, shell)
+  return "art/panel/" .. shell .. "-" .. look.mode .. ".png"
+end
+
+-- The accents to pick from, as rows for parts/accent.uix.
+function desk.accents(chosen)
+  local rows = {}
+  for _, accent in ipairs(rules.accents) do
+    table.insert(rows, { name = accent, set = { title = words.accents[accent], look = accent, chosen = accent == chosen } })
+  end
+  return rows
 end
 
 -- START's sticker, in a look's accent.

@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Homestead: a bar along the top, and a launcher down the left. -->
+<UIScript version="1">
+  <Scene width="1280" height="720"/>
+  <Property name="apps" sets="apps.rows"/>
+  <Property name="speeds" sets="speeds.rows"/>
+  <Property name="news" sets="news.title"/>
+  <Property name="hasNews" sets="news.chosen"/>
+  <Property name="day" sets="day.text"/>
+  <Property name="system" sets="system.text"/>
+  <Property name="hills" sets="hills.shown"/>
+  <Image name="hillsImage" path="../art/hills.png"/>
+  <Box name="bar" x="-8" y="-8" width="1296" height="40" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="bar"/>
+  <Box name="launcher" x="-8" y="16" width="84" height="712" edgeOffsetTop="16" edgeOffsetBottom="-8" style="bar"/>
+  <Visual name="hills" image="hillsImage" x="76" y="300" width="1204" height="420" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetBottom="0"/>
+  <Text name="system" x="14" y="8" width="300" height="16" text="System" overflow="shorten" style="barName"/>
+  <Text name="day" x="540" y="8" width="200" height="16" text="Day 0" alignment="center" centerOffsetX="0" style="barText"/>
+  <HStack name="speedRow" x="998" y="3" width="182" spacing="4" edgeOffsetRight="100">
+    <Instance name="speeds" scene="../parts/task.uix" width="58" height="26" repeats="true">
+      <Set property="look" value="barButton"/>
+    </Instance>
+  </HStack>
+  <Instance name="news" scene="../parts/task.uix" x="1192" y="3" width="80" height="26" edgeOffsetRight="8">
+    <Set property="look" value="barButton"/>
+    <Set property="title" value="News"/>
+  </Instance>
+  <VStack name="appColumn" x="0" y="44" width="76" spacing="18">
+    <Instance name="apps" scene="launcher-app.uix" repeats="true"/>
+  </VStack>
+</UIScript>

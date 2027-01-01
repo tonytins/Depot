@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A base or a desktop to choose, with what it's like under it. -->
+<UIScript version="1">
+  <Scene width="196" height="120"/>
+  <Property name="title" sets="choose.text"/>
+  <Property name="about" sets="about.text"/>
+  <Property name="figures" sets="figures.text"/>
+  <Property name="chosen" sets="choose.selected"/>
+  <Property name="usable" sets="choose.enabled"/>
+  <Button name="choose" x="0" y="0" width="196" height="34" text="Choice"/>
+  <VStack name="words" x="0" y="42" width="196" spacing="4">
+    <Text name="about" overflow="wrap"/>
+    <Text name="figures" overflow="wrap" style="dim"/>
+  </VStack>
+</UIScript>

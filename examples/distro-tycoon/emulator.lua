@@ -5,24 +5,15 @@ local desk = require("desk")
 local rules = require("rules")
 local words = require("words")
 
--- How many icons the document has.
-local ICONS = 24
+-- The screen has room for this many columns of icons, each this long.
+local COLUMNS, COLUMN_ICONS = 4, 6
 -- UCDE shares them out, this many to each of its workspaces.
 local WORKSPACES, WORKSPACE_ICONS = 4, 6
 
--- What only one desktop has. UCDE's panel is in two colours, so it's shown apart.
-local PARTS = {
-  qde = { "qdeBar", "qdeBadge", "qdeQ", "systemQde", "dayQde" },
-  start = {
-    "startLine", "startShine", "startBar", "startBadge", "startSticker", "startMenu", "startArrowCover", "startQ",
-    "startClock", "startClockName", "systemStart", "dayStart",
-  },
-  ucde = { "ucdeDay", "systemUcde", "dayUcde" },
-}
+-- Each layout is a scene in emulator/, placed under its name.
+local LAYOUTS = { "qde", "start", "ucde" }
 
 local seen = {}
--- The package each icon opens, by id.
-local icons = {}
 local workspace = 1
 
 -- What a package goes by: on START, a name anybody would know, when it has one.
@@ -41,75 +32,84 @@ local function status(distro)
   return text .. (drive.count == 1 and words.drive_found_one or words.drive_found:format(drive.count))
 end
 
--- The packages in the distro, as many as there are icons for.
+-- The packages in the distro, as many as there's room for.
 local function included()
   local found = {}
   for _, package in ipairs(rules.packages) do
-    if desk.distro().included[package.id] and #found < ICONS then
+    if desk.distro().included[package.id] and #found < COLUMNS * COLUMN_ICONS then
       table.insert(found, package)
     end
   end
   return found
 end
 
-local function show()
-  local distro = desk.distro()
-  local now = desk.layout(distro.included)
-  for _, accent in ipairs(rules.accents) do
-    ui.set_shown(accent .. "Wall", distro.look.accent == accent)
+-- Packages as rows for emulator/column.uix, each with rows of its own for emulator/icon.uix.
+local function columns(packages)
+  local made = {}
+  for index, package in ipairs(packages) do
+    local column = (index - 1) // COLUMN_ICONS + 1
+    made[column] = made[column] or { name = tostring(column), set = { icons = {} } }
+    table.insert(made[column].set.icons, { name = package.id, set = { title = called(package), letter = package.name:sub(1, 1) } })
   end
-  for desktop, parts in pairs(PARTS) do
-    for _, part in ipairs(parts) do
-      ui.set_shown(part, desktop == now)
-    end
-  end
-  ui.set_window_area(now .. "Room")
-  ui.set_shown("mark", now ~= "start")
-  desk.show_logo(ui, now == "start", distro.version + 1)
-  ui.set_image("startSticker", desk.sticker(distro.look))
-  ui.set_shown("ucdePanelLight", now == "ucde" and distro.look.mode == "light")
-  ui.set_shown("ucdePanelDark", now == "ucde" and distro.look.mode == "dark")
-  ui.set_text("status", status(distro))
-  for _, ending in ipairs({ "Qde", "Start", "Ucde" }) do
-    ui.set_text("system" .. ending, distro.name)
-  end
-  ui.set_text("dayQde", words.day:format(distro.day))
-  ui.set_text("dayStart", tostring(distro.day))
-  ui.set_text("dayUcde", tostring(distro.day))
+  return made
+end
 
-  icons = included()
+local function show_start_menu(packages)
   local rows = {}
-  for _, package in ipairs(icons) do
+  for _, package in ipairs(packages) do
     local name = called(package)
     table.insert(rows, { name = package.id, title = name, detail = name ~= package.name and package.name or nil })
   end
   ui.set_rows("startMenu", rows)
-  for index = 1, WORKSPACES do
-    local key = "workspace" .. index .. "Ucde"
-    ui.set_shown(key, now == "ucde")
-    ui.set_value(key, index == workspace)
-    ui.set_enabled(key, #icons > (index - 1) * WORKSPACE_ICONS)
-  end
-  if now == "ucde" then
-    local first = (workspace - 1) * WORKSPACE_ICONS + 1
-    icons = table.move(icons, first, first + WORKSPACE_ICONS - 1, 1, {})
-  end
-  for index = 1, ICONS do
-    local package = icons[index]
-    ui.set_shown("icon" .. index, package ~= nil)
-    ui.set_shown("caption" .. index, package ~= nil)
-    if package then
-      ui.set_text("icon" .. index, package.name:sub(1, 1))
-      ui.set_text("caption" .. index, called(package))
-    end
-  end
 end
 
-local function open(package)
-  desk.trying = package.id
-  desk.changed()
-  local name = called(package)
-  game.open("app.uix", name == package.name and name or words.familiar_title:format(name, package.name))
+local function show_workspaces(packages)
+  local rows = {}
+  for index = 1, WORKSPACES do
+    table.insert(rows, { name = tostring(index), set = {
+      title = words.workspaces[index], chosen = index == workspace, usable = #packages > (index - 1) * WORKSPACE_ICONS,
+    } })
+  end
+  ui.set_property("ucde", "workspaces", rows)
+end
+
+local function show()
+  local distro = desk.distro()
+  local now = desk.layout(distro.included)
+  desk.show_wallpaper(ui, distro.look, now, true, distro.version + 1)
+  for _, layout in ipairs(LAYOUTS) do
+    ui.set_shown(layout, layout == now)
+    ui.set_property(layout, "system", distro.name)
+    ui.set_property(layout, "day", layout == "qde" and words.day:format(distro.day) or distro.day)
+  end
+  for _, part in ipairs(desk.start_menu) do
+    ui.set_shown(part, now == "start")
+  end
+  ui.set_property("start", "sticker", desk.sticker(distro.look))
+  ui.set_property("ucde", "panel", desk.panel(distro.look, "emulator"))
+  ui.set_property("strip", "status", status(distro))
+  ui.set_window_area(now .. "Room")
+
+  local packages = included()
+  show_start_menu(packages)
+  show_workspaces(packages)
+  if now == "ucde" then
+    local first = (workspace - 1) * WORKSPACE_ICONS + 1
+    packages = table.move(packages, first, first + WORKSPACE_ICONS - 1, 1, {})
+  end
+  ui.set_rows("columns", columns(packages))
+end
+
+-- Opens a package, by its id.
+local function open(id)
+  for _, package in ipairs(rules.packages) do
+    if package.id == id then
+      desk.trying = id
+      desk.changed()
+      local name = called(package)
+      game.open("app.uix", name == package.name and name or words.familiar_title:format(name, package.name))
+    end
+  end
 end
 
 function on_open()
@@ -123,26 +123,23 @@ function on_tick()
   end
 end
 
+-- An icon is columns/1/icons/fir/open, and a workspace ucde/workspaces/2/open.
 function on_press(it)
-  if it.name == "back" then
+  if it.name == "strip/back" then
     -- It's told on_open again, which puts its own look back and Studio in front.
     game.open("desktop.uix")
-  elseif it.name == "different" then
+  elseif it.name == "strip/different" then
     game.open("different.uix", words.different)
-  elseif it.name:find("^workspace") then
-    workspace = tonumber(it.name:match("%d+"))
+  elseif it.name:find("^ucde/") then
+    workspace = tonumber(it.name:match("(%d+)/open$"))
     show()
   else
-    open(icons[tonumber(it.name:match("%d+"))])
+    open(it.name:match("([^/]+)/open$"))
   end
 end
 
 -- Something was chosen from START's menu, which forgets it, so it can be chosen again.
 function on_change(it)
   ui.set_value("startMenu", nil)
-  for _, package in ipairs(icons) do
-    if package.id == it.value then
-      open(package)
-    end
-  end
+  open(it.value)
 end

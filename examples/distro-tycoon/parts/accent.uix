@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="74" height="38"/>
+  <Property name="title" sets="choose.text"/>
+  <Property name="look" sets="choose.style"/>
+  <Property name="chosen" sets="ring.shown"/>
+  <Instance name="ring" scene="ring.uix" x="0" y="0"/>
+  <Button name="choose" x="4" y="4" width="66" height="30" text="Accent" style="slate"/>
+</UIScript>

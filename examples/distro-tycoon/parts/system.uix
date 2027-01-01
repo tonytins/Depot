@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- One of the systems the player's computer can run. -->
+<UIScript version="1">
+  <Scene width="560" height="80"/>
+  <Property name="title" sets="title.text"/>
+  <Property name="note" sets="note.text"/>
+  <Property name="picture" sets="picture.image"/>
+  <Property name="action" sets="use.text"/>
+  <Property name="usable" sets="use.enabled"/>
+  <Visual name="picture" x="0" y="0" width="126" height="80"/>
+  <Text name="title" x="144" y="14" width="290" height="18" text="System" overflow="shorten" style="value"/>
+  <Text name="note" x="144" y="38" width="290" height="36" overflow="wrap" style="dim"/>
+  <Button name="use" x="460" y="22" width="100" height="32" text="Switch"/>
+</UIScript>

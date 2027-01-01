@@ -50,12 +50,12 @@ local function show_side(distro)
     ui.set_text("distroVersion", words.next_version:format(distro.version + 1))
   end
   local totals = rules.totals(distro)
-  ui.set_text("users", desk.figure(distro.users))
-  ui.set_text("stars", desk.figure(distro.stars))
-  ui.set_text("packages", tostring(totals.packages))
-  ui.set_text("appeal", tostring(totals.appeal))
-  ui.set_text("nerdCred", tostring(totals.nerd_cred))
-  ui.set_text("bugginess", tostring(totals.bugginess))
+  ui.set_property("users", "value", desk.figure(distro.users))
+  ui.set_property("stars", "value", desk.figure(distro.stars))
+  ui.set_property("packages", "value", tostring(totals.packages))
+  ui.set_property("appeal", "value", tostring(totals.appeal))
+  ui.set_property("nerdCred", "value", tostring(totals.nerd_cred))
+  ui.set_property("bugginess", "value", tostring(totals.bugginess))
   show_changes(distro)
   ui.set_enabled("undo", desk.can_undo())
 end
@@ -66,20 +66,32 @@ local function figures(package)
   return words.figures:format(package.appeal, package.nerdCred, package.bugginess)
 end
 
+-- The bases and desktops to choose from, as rows for parts/choice.uix.
+local function bases(distro)
+  local rows = {}
+  for _, base in ipairs(rules.bases) do
+    table.insert(rows, { name = base.id, set = {
+      title = base.name, about = base.description, chosen = distro.base == base.id, usable = not distro.latest,
+    } })
+  end
+  return rows
+end
+
+local function desktop_rows(distro)
+  local rows = {}
+  for _, package in ipairs(desktops) do
+    table.insert(rows, { name = package.id, set = {
+      title = package.name, about = package.description, figures = figures(package), chosen = distro.included[package.id] == true,
+    } })
+  end
+  return rows
+end
+
 local function show_start(distro)
   ui.set_text("setName", distro.name == "" and words.name_it or words.rename)
   ui.set_text("nameNote", distro.name == "" and words.name_starts or "")
-  for _, base in ipairs(rules.bases) do
-    ui.set_text(base.id .. "Base", base.name)
-    ui.set_value(base.id .. "Base", distro.base == base.id)
-    ui.set_enabled(base.id .. "Base", not distro.latest)
-    ui.set_text(base.id .. "About", base.description)
-  end
-  for _, package in ipairs(desktops) do
-    ui.set_value(package.id .. "Desktop", distro.included[package.id] == true)
-    ui.set_text(package.id .. "About", package.description)
-    ui.set_text(package.id .. "Figures", figures(package))
-  end
+  ui.set_rows("bases", bases(distro))
+  ui.set_rows("desktops", desktop_rows(distro))
   ui.set_text("desktopNote", distro.latest and words.desktop_note or words.base_note)
 end
 
@@ -157,10 +169,7 @@ end
 -- Configuration
 
 local function show_configuration(distro)
-  for _, accent in ipairs(rules.accents) do
-    ui.set_shown(accent .. "Ring", distro.look.accent == accent)
-    ui.set_shown(accent .. "Gap", distro.look.accent == accent)
-  end
+  ui.set_rows("accents", desk.accents(distro.look.accent))
   for _, mode in ipairs(rules.modes) do
     ui.set_value(mode, distro.look.mode == mode)
   end
@@ -244,10 +253,10 @@ local function show_build(distro)
   ui.set_text("driveNote", problem or drive_note(distro))
 
   local added, dropped = rules.changes(distro)
-  ui.set_text("fixed", tostring(#distro.fixed_issues))
-  ui.set_text("known", tostring(#distro.open_issues + (distro.fixing and 1 or 0)))
-  ui.set_text("added", tostring(distro.latest and #added or rules.totals(distro).packages))
-  ui.set_text("dropped", tostring(#dropped))
+  ui.set_property("fixed", "value", tostring(#distro.fixed_issues))
+  ui.set_property("known", "value", tostring(#distro.open_issues + (distro.fixing and 1 or 0)))
+  ui.set_property("added", "value", tostring(distro.latest and #added or rules.totals(distro).packages))
+  ui.set_property("dropped", "value", tostring(#dropped))
 
   local rows = {}
   for _, release in ipairs(distro.releases) do
@@ -290,14 +299,16 @@ function on_tick()
 end
 
 function on_press(it)
-  local desktop = it.name:match("^(%l+)Desktop$")
-  local base = it.name:match("^(%l+)Base$")
+  -- What's pressed in a row is such as bases/everyday/choose.
+  local kind, chosen = it.name:match("^(%l+)/(%l+)/choose$")
   if it.name == "undo" then
     desk.undo()
-  elseif desktop then
-    choose_desktop(desktop)
-  elseif base then
-    desk.change(function(distro) rules.set_base(distro, base) end)
+  elseif kind == "desktops" then
+    choose_desktop(chosen)
+  elseif kind == "bases" then
+    desk.change(function(distro) rules.set_base(distro, chosen) end)
+  elseif kind == "accents" then
+    desk.change(function(distro) rules.set_look(distro, "accent", chosen) end)
   elseif it.name == "toggle" then
     toggle()
   elseif it.name == "release" then
@@ -309,8 +320,6 @@ function on_press(it)
     end
   elseif it.name == "light" or it.name == "dark" then
     desk.change(function(distro) rules.set_look(distro, "mode", it.name) end)
-  elseif words.colours[it.name] then
-    desk.change(function(distro) rules.set_look(distro, "accent", it.name) end)
   elseif words.cycle_notes[it.name] then
     rules.set_cycle(desk.distro(), it.name)
     desk.changed()

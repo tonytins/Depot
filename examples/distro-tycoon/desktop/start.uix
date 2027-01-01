@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Scene width="1280" height="45"/>
+  <Property name="apps" sets="apps.rows"/>
+  <Property name="speeds" sets="speeds.rows"/>
+  <Property name="news" sets="news.title"/>
+  <Property name="hasNews" sets="news.chosen"/>
+  <Property name="day" sets="bar.day"/>
+  <Property name="sticker" sets="bar.sticker"/>
+  <Instance name="bar" scene="../parts/start-bar.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0"/>
+  <HStack name="appRow" x="116" y="8" width="380" spacing="4">
+    <Instance name="apps" scene="../parts/task.uix" width="92" repeats="true">
+      <Set property="look" value="paintTask"/>
+    </Instance>
+  </HStack>
+  <HStack name="speedRow" x="920" y="8" width="182" spacing="4" edgeOffsetRight="178">
+    <Instance name="speeds" scene="../parts/task.uix" width="58" repeats="true">
+      <Set property="look" value="paintTask"/>
+    </Instance>
+  </HStack>
+  <Instance name="news" scene="../parts/task.uix" x="1114" y="8" width="80" edgeOffsetRight="86">
+    <Set property="look" value="paintTask"/>
+    <Set property="title" value="News"/>
+  </Instance>
+</UIScript>

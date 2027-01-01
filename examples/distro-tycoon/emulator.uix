@@ -1,105 +1,19 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <UIScript version="1">
   <Shell width="1280" height="720" minWidth="1000" minHeight="680"/>
-  <Image name="markImage" path="art/mark.png"/>
-  <Image name="wavesImage" path="art/waves.png"/>
-  <Image name="bubblesImage" path="art/bubbles.png"/>
-  <Image name="startImage" path="art/start/slate.png"/>
-  <Image name="panelLightImage" path="art/panel/emulator-light.png"/>
-  <Image name="panelDarkImage" path="art/panel/emulator-dark.png"/>
-  <Box name="tealWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="tealWall"/>
-  <Box name="plumWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="plumWall"/>
-  <Box name="rustWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="rustWall"/>
-  <Box name="blueWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="blueWall"/>
-  <Box name="slateWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="slateWall"/>
-  <Box name="qdeBar" x="-8" y="676" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="side"/>
-  <Box name="qdeBadge" x="8" y="683" width="38" height="30" edgeOffsetBottom="7" style="badge"/>
-  <Box name="startLine" x="-8" y="675" width="1296" height="53" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="paintLine"/>
-  <Box name="startShine" x="-8" y="676" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="paintShine"/>
-  <Box name="startBar" x="-8" y="677" width="1296" height="51" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="paint"/>
-  <Box name="startBadge" x="72" y="683" width="38" height="30" style="badge" edgeOffsetBottom="7"/>
-  <Box name="ucdeDay" x="435" y="634" width="50" height="16" style="badge" centerOffsetX="-180" edgeOffsetBottom="70"/>
-  <Box name="strip" x="-8" y="-8" width="1296" height="46" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="strip"/>
-  <Visual name="mark" image="markImage" x="652" y="153" width="588" height="503" edgeOffsetRight="40" edgeOffsetBottom="64"/>
-  <Visual name="waves" image="wavesImage" x="0" y="300" width="1280" height="375" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="45"/>
-  <Visual name="bubbles" image="bubblesImage" x="970" y="100" width="100" height="290" edgeOffsetRight="210" edgeOffsetBottom="330"/>
-  <Visual name="startSticker" image="startImage" x="5" y="679" width="84" height="38" edgeOffsetBottom="3"/>
-  <Visual name="ucdePanelLight" image="panelLightImage" x="415" y="620" width="450" height="88" centerOffsetX="0" edgeOffsetBottom="12"/>
-  <Visual name="ucdePanelDark" image="panelDarkImage" x="415" y="620" width="450" height="88" centerOffsetX="0" edgeOffsetBottom="12"/>
   <Region name="qdeRoom" x="0" y="38" width="1280" height="638" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="38" edgeOffsetBottom="44"/>
   <Region name="startRoom" x="0" y="38" width="1280" height="637" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="38" edgeOffsetBottom="45"/>
   <Region name="ucdeRoom" x="0" y="38" width="1280" height="582" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="38" edgeOffsetBottom="100"/>
-  <Text name="logoVersion" x="640" y="216" width="604" height="250" alignment="right" style="logoVersion" edgeOffsetRight="36" edgeOffsetBottom="254"/>
-  <Text name="logoShadow" x="653" y="422" width="560" height="92" alignment="right" style="logoShadow" edgeOffsetRight="67" edgeOffsetBottom="206"/>
-  <Text name="logo" x="650" y="418" width="560" height="92" alignment="right" style="logo" edgeOffsetRight="70" edgeOffsetBottom="210"/>
-  <Text name="longLogoShadow" x="652" y="450" width="560" height="44" alignment="right" style="longLogoShadow" edgeOffsetRight="68" edgeOffsetBottom="226"/>
-  <Text name="longLogo" x="650" y="448" width="560" height="44" alignment="right" style="longLogo" edgeOffsetRight="70" edgeOffsetBottom="228"/>
+  <Instance name="wallpaper" scene="parts/wallpaper.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0"/>
+  <Instance name="startWallpaper" scene="parts/start-wallpaper.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="0"/>
+  <Instance name="qde" scene="emulator/qde.uix" x="0" y="676" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="0"/>
+  <Instance name="start" scene="emulator/start.uix" x="0" y="675" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetBottom="0"/>
   <Popup name="startMenu" x="5" y="679" width="107" height="38" style="clear" edgeOffsetBottom="3"/>
   <FormattedText name="startArrowCover" x="90" y="683" width="20" height="30" text=" " style="badge" edgeOffsetBottom="7"/>
   <Text name="startQ" x="89" y="690" width="20" height="16" text="Q" alignment="center" style="badgeText" edgeOffsetBottom="14"/>
-  <Text name="systemStart" x="120" y="690" width="300" height="16" overflow="shorten" style="value" edgeOffsetBottom="14"/>
-  <FormattedText name="startClock" x="1204" y="680" width="68" height="37" text=" " style="clock" edgeOffsetRight="8" edgeOffsetBottom="3"/>
-  <Text name="dayStart" x="1204" y="682" width="68" height="21" alignment="center" style="clockDay" edgeOffsetRight="8" edgeOffsetBottom="17"/>
-  <Text name="startClockName" x="1204" y="703" width="68" height="11" text="Day" alignment="center" style="clockName" edgeOffsetRight="8" edgeOffsetBottom="6"/>
-  <Text name="dayUcde" x="428" y="657" width="64" height="20" alignment="center" style="calendar" centerOffsetX="-180" edgeOffsetBottom="43"/>
-  <Text name="systemUcde" x="510" y="656" width="144" height="18" alignment="center" overflow="shorten" style="panelName" centerOffsetX="-58" edgeOffsetBottom="46"/>
-  <Button name="workspace1Ucde" x="669" y="629" width="89" height="31" text="One" style="panelKey" centerOffsetX="73.5" edgeOffsetBottom="60"/>
-  <Button name="workspace2Ucde" x="766" y="629" width="89" height="31" text="Two" style="panelKey" centerOffsetX="170.5" edgeOffsetBottom="60"/>
-  <Button name="workspace3Ucde" x="669" y="668" width="89" height="31" text="Three" style="panelKey" centerOffsetX="73.5" edgeOffsetBottom="21"/>
-  <Button name="workspace4Ucde" x="766" y="668" width="89" height="31" text="Four" style="panelKey" centerOffsetX="170.5" edgeOffsetBottom="21"/>
-  <Text name="stripTitle" x="14" y="11" width="90" height="16" text="Test Drive" style="stripTitle"/>
-  <Text name="status" x="108" y="11" width="880" height="16" overflow="shorten" edgeOffsetLeft="108" edgeOffsetRight="292" style="stripText"/>
-  <Button name="different" x="1000" y="5" width="134" height="28" text="What's Different" edgeOffsetRight="146" style="stripButton"/>
-  <Button name="back" x="1142" y="5" width="130" height="28" text="Back to Studio" edgeOffsetRight="8" style="stripButton"/>
-  <Text name="qdeQ" x="8" y="690" width="38" height="16" text="Q" alignment="center" edgeOffsetBottom="14" style="badgeText"/>
-  <Text name="systemQde" x="58" y="690" width="300" height="16" overflow="shorten" edgeOffsetBottom="14" style="value"/>
-  <Text name="dayQde" x="1164" y="690" width="100" height="16" alignment="right" edgeOffsetRight="16" edgeOffsetBottom="14"/>
-  <Button name="icon1" x="28" y="78" width="40" height="40" style="tile"/>
-  <Text name="caption1" x="2" y="123" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon2" x="28" y="162" width="40" height="40" style="tile"/>
-  <Text name="caption2" x="2" y="207" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon3" x="28" y="246" width="40" height="40" style="tile"/>
-  <Text name="caption3" x="2" y="291" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon4" x="28" y="330" width="40" height="40" style="tile"/>
-  <Text name="caption4" x="2" y="375" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon5" x="28" y="414" width="40" height="40" style="tile"/>
-  <Text name="caption5" x="2" y="459" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon6" x="28" y="498" width="40" height="40" style="tile"/>
-  <Text name="caption6" x="2" y="543" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon7" x="124" y="78" width="40" height="40" style="tile"/>
-  <Text name="caption7" x="98" y="123" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon8" x="124" y="162" width="40" height="40" style="tile"/>
-  <Text name="caption8" x="98" y="207" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon9" x="124" y="246" width="40" height="40" style="tile"/>
-  <Text name="caption9" x="98" y="291" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon10" x="124" y="330" width="40" height="40" style="tile"/>
-  <Text name="caption10" x="98" y="375" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon11" x="124" y="414" width="40" height="40" style="tile"/>
-  <Text name="caption11" x="98" y="459" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon12" x="124" y="498" width="40" height="40" style="tile"/>
-  <Text name="caption12" x="98" y="543" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon13" x="220" y="78" width="40" height="40" style="tile"/>
-  <Text name="caption13" x="194" y="123" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon14" x="220" y="162" width="40" height="40" style="tile"/>
-  <Text name="caption14" x="194" y="207" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon15" x="220" y="246" width="40" height="40" style="tile"/>
-  <Text name="caption15" x="194" y="291" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon16" x="220" y="330" width="40" height="40" style="tile"/>
-  <Text name="caption16" x="194" y="375" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon17" x="220" y="414" width="40" height="40" style="tile"/>
-  <Text name="caption17" x="194" y="459" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon18" x="220" y="498" width="40" height="40" style="tile"/>
-  <Text name="caption18" x="194" y="543" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon19" x="316" y="78" width="40" height="40" style="tile"/>
-  <Text name="caption19" x="290" y="123" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon20" x="316" y="162" width="40" height="40" style="tile"/>
-  <Text name="caption20" x="290" y="207" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon21" x="316" y="246" width="40" height="40" style="tile"/>
-  <Text name="caption21" x="290" y="291" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon22" x="316" y="330" width="40" height="40" style="tile"/>
-  <Text name="caption22" x="290" y="375" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon23" x="316" y="414" width="40" height="40" style="tile"/>
-  <Text name="caption23" x="290" y="459" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
-  <Button name="icon24" x="316" y="498" width="40" height="40" style="tile"/>
-  <Text name="caption24" x="290" y="543" width="92" height="14" alignment="center" overflow="shorten" style="barCaption"/>
+  <Instance name="ucde" scene="emulator/ucde.uix" x="415" y="620" centerOffsetX="0" edgeOffsetBottom="12"/>
+  <Instance name="strip" scene="emulator/strip.uix" x="0" y="0" edgeOffsetLeft="0" edgeOffsetRight="0"/>
+  <HStack name="iconColumns" x="2" y="78" width="380" spacing="4">
+    <Instance name="columns" scene="emulator/column.uix" width="92" repeats="true"/>
+  </HStack>
 </UIScript>
