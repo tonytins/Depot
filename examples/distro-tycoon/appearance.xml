@@ -18,6 +18,19 @@
   <Style name="barCaption" textColor="#D5D8DA" fontSize="caption"/>
   <Style name="running" backgroundColor="#F1F1F0" borderColor="#F1F1F0"/>
 
+  <!-- QDE's bar, along the bottom, follows the look. -->
+  <Style name="task" backgroundColor="#F0F0EE" borderColor="#F0F0EE" darkBackgroundColor="#1C1F21" darkBorderColor="#1C1F21" textColor="text"
+         selectedBackgroundColor="#D3D6D8" darkSelectedBackgroundColor="#3B4044" selectedTextColor="text"/>
+  <Style name="badge" backgroundColor="accent" borderColor="accent"/>
+  <Style name="badgeText" textColor="#FFFFFF" font="title"/>
+
+  <!-- The emulator: its strip is the same whatever runs in it, so it's never mistaken for the distro's. -->
+  <Style name="strip" backgroundColor="#F2C14E" borderColor="#F2C14E"/>
+  <Style name="stripTitle" textColor="#241A02" font="title"/>
+  <Style name="stripText" textColor="#241A02"/>
+  <Style name="stripButton" backgroundColor="#FFF6DC" borderColor="#B08A2E" textColor="#241A02" highlightedTextColor="#241A02"/>
+  <Style name="tile" backgroundColor="panel" borderColor="border" textColor="text" font="title"/>
+
   <!-- The side of Studio, which stays put whichever tab shows. -->
   <Style name="side" backgroundColor="#F0F0EE" borderColor="#F0F0EE" darkBackgroundColor="#1C1F21" darkBorderColor="#1C1F21"/>
   <Style name="ring" backgroundColor="text" borderColor="text"/>

@@ -9,9 +9,9 @@ Releases ship when they work, not on a date.
 | 0.1 | Designing windows and panels on a canvas Hudini draws, with grids, appearances, new documents, and packages | Built, not released |
 | 0.2 | Everything Hudini reads now, in a window designed again | Built, not released |
 | 0.3 | Playing what's designed: a game is a folder, with scripts, and Zack is the first | Built, not released |
-| 0.4 | Distro Tycoon, remade in Depot | Being built |
+| 0.4 | Distro Tycoon, remade in Depot | Built, not released |
 
-## Being built: 0.4
+## Built: 0.4
 
 [Distro Tycoon](https://github.com/tonytins/DistroTycoon2), remade in Depot beside the Swift one, which stays as it is
 until the new one is better. It looks like a Linux desktop, with a bar along the top and a launcher down the side. The
@@ -27,7 +27,7 @@ before users do.
 - [x] Phase 3: The rules. Packages, issues, releases, and the ways to release, in Lua, with tests and no windows.
 - [x] Phase 4: The desktop. Studio, Hubbub, Terminal, System Settings, and the news, playable from naming a distro to
   releasing it.
-- [ ] Phase 5: Bases, Test Drive, and balance. What a distro starts from, the emulator, and numbers that have been played.
+- [x] Phase 5: Bases, Test Drive, and balance. What a distro starts from, the emulator, and numbers balanced over simulated games.
 
 Contributors, money, rivals, and packing a game up to share are for later.
 

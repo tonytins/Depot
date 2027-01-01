@@ -1,8 +1,7 @@
 # Distro Tycoon
 
 [Distro Tycoon](https://github.com/tonytins/DistroTycoon2), a game about running your own Linux distro, made again in Depot.
-It plays on a Linux desktop: the distro is made in Studio, its users report issues on Hubbub, and Terminal keeps a log. It
-isn't finished, and [the roadmap](../../docs/ROADMAP.md) says what's next.
+It plays on a Linux desktop: the distro is made in Studio, its users report issues on Hubbub, and Terminal keeps a log.
 
 ![A Linux desktop with a bar along the top and a launcher down the left. Studio is open, choosing the software in a distro called Tuxedo](desktop.png)
 
@@ -12,8 +11,7 @@ To play it, open `desktop.uix` in Depot and press Play, or:
 cd depot-player && swift run depot-player ../examples/distro-tycoon
 ```
 
-It's kept by itself as you go. There's no way to start over in the game yet. Until there is, `--memory` names another folder
-to keep it in, which starts a new one.
+It's kept by itself as you go. Start Over is in System Settings, under System.
 
 | File | What it is |
 | --- | --- |
@@ -21,22 +19,30 @@ to keep it in, which starts a new one.
 | `desktop.uix` | The player's computer: the bar, the launcher, and the wallpaper. Its script counts the days |
 | `studio.uix` | Where the distro is made, with a tab for each step: Start, Software, Configuration, and Build |
 | `hubbub.uix`, `terminal.uix`, `news.uix` | Users' issues, the log, and the news |
+| `emulator.uix` | A test drive: the next release on a screen of its own, under a strip that goes back |
+| `app.uix`, `different.uix` | What opens in the emulator: a package, with what's wrong with it, and what the release changes |
 | `settings.uix` | System Settings, for the player's computer rather than the distro |
 | `desk.lua` | What the windows share: what's remembered, the days, Undo, and the two systems |
 | `rules.lua` | Packages, issues, releases, and what each day does to a distro and its users. It knows nothing of windows |
 | `words.lua` | What the scripts say, to reword or translate. Labels that never change are in the documents |
-| `packages.json` | The software a distro can have, and what can be wrong with it |
+| `packages.json` | The software a distro can have, what it can start from, and what can be wrong with it |
 | `appearance.xml`, `looks/` | The look, light and dark, and a file for each accent |
 | `art/`, `fonts/` | The icons, the wallpapers' pictures, and a small picture of each look |
 
 ## How it plays
 
-A distro starts with a name and a desktop environment. Its packages bring users, and bugs with them. Fixing one takes days,
-and the fix helps nobody until it ships. Buzz brings users too, and fades a little each day.
+A distro starts with a name, a base, and a desktop environment. The base is a few packages to begin with, and is settled once
+it ships. The rest can change with any release. Packages bring users, and bugs with them: some are there from a package's
+first release, and others turn up later. Fixing one takes days, and users wait for the fix until it ships. Buzz brings more users
+for a while, and fades a little each day. There are only so many nerds, so nerd cred does most for a small distro.
+
+**Test Drive** opens the next release in an emulator before anyone has it. It takes 3 days when there's something new in it,
+and finds some of the bugs users would have. They can be fixed first, or shipped as they are. Nothing is fixed during those
+days. It pays best before a release with a lot of new software.
 
 There are three ways to release:
 
-- **Whenever you like.** Releasing again soon earns little buzz.
+- **Whenever you like.** Waiting longer earns more buzz, for up to 60 days. Releasing again within 14 costs some.
 - **Rolling.** Changes ship the next day, but a fix can bring its bug back.
 - **Predictable.** A release is due every 60 days, and earns the most. Missing the date or dropping a package makes news, and
   a release loses users once its support ends. Every fourth can be an LTS, which is supported for longer.
@@ -44,7 +50,7 @@ There are three ways to release:
 Switching once it has shipped costs buzz.
 
 The player's computer starts on a system of its own, Homestead. Once the distro has shipped, System Settings can switch to
-it, and the whole desktop takes its colours and wallpaper. Each system remembers what the player changed about it, and none
+it, and the whole desktop takes its colours and wallpaper, and the bar along the bottom if its desktop is QDE. Each system remembers what the player changed about it, and none
 of that changes what the distro's users get.
 
 ## Changing it
@@ -59,10 +65,16 @@ To add a package, add it to `packages.json`, in order of its name. These are wha
 | `type` | A distro needs one that's a `desktopEnvironment` |
 | `preinstalled` | Every distro has it, and it can't be taken out |
 
-The numbers are together at the top of `rules.lua`. Nearly all are the Swift game's, and they haven't been balanced. The
-rules' tests are `depot-player`'s `DistroTycoonTests`, and `DistroTycoonGameTests` plays the windows.
+To add a base, add it to `bases` in the same file, and its button and words to `studio.uix`, named like the others'. A new
+desktop environment needs the same there, and a place in `LOW` in `desk.lua` if its bar goes along the bottom. The emulator
+has room for 24 packages.
 
-To add an accent, add its name to `rules.accents` and `words.colours`, a file to `looks`, its two pictures to `art/looks`, and
+The numbers are together at the top of `rules.lua`. They began as the Swift game's, and were balanced by playing thousands of
+games of two years each, without a person in any of them. Over that time, each way to release does about as well as the
+others, looking after a distro beats leaving it, and a bigger one does better if its bugs are kept up with. The rules'
+tests are `depot-player`'s `DistroTycoonTests`, and `DistroTycoonGameTests` plays the windows.
+
+To add an accent, add its name to `rules.accents` and `words.colours`, a file to `looks`, its four pictures to `art/looks`, and
 its wallpaper, button, and ring to the documents, named like the others'.
 
 The documents were written by hand, and so were the scripts. The bird on the distro's wallpaper is a placeholder.

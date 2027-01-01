@@ -10,6 +10,10 @@ local desk = {
   open = {},
   -- What the last release said, for Studio to show that day.
   message = nil,
+  -- The test drive that's on: the issues it found, by id, and how many. Only the emulator looks at it.
+  drive = { found = {}, count = 0, took = 0 },
+  -- The package that's open in the emulator, by id.
+  trying = nil,
 }
 
 -- Seconds in a day, at each speed.
@@ -18,19 +22,27 @@ local DAY = { play = 2, fast = 0.5 }
 local LONGEST_STEP = 0.25
 local NEWS_KEPT = 30
 local UNDOS_KEPT = 50
+-- The desktops with their bar along the bottom.
+local LOW = { qde = true }
 
-memory = memory or {
-  distro = rules.new(),
-  speed = "play",
-  -- The system the player's computer runs, "home" or "distro", and what they've changed about each.
-  system = "home",
-  systems = { home = {}, distro = {} },
-  -- The news there's been, newest first, and how much of it hasn't been seen.
-  news = {},
-  unseen = 0,
-  -- What the next release was before each change to it, oldest first.
-  undo = {},
-}
+-- A game that's just begun.
+local function begin()
+  return {
+    distro = rules.new(),
+    speed = "play",
+    -- The system the player's computer runs, "home" or "distro", and what they've changed about each.
+    system = "home",
+    systems = { home = {}, distro = {} },
+    -- The news there's been, newest first, and how much of it hasn't been seen.
+    news = {},
+    unseen = 0,
+    -- What the next release was before each change to it, oldest first.
+    undo = {},
+  }
+end
+
+memory = memory or begin()
+rules.update(memory.distro)
 
 local home = { accent = "slate", mode = "light" }
 local changes = 0
@@ -101,12 +113,12 @@ end
 -- Does `change`, which changes the next release, and remembers how it was.
 function desk.change(change)
   local distro = memory.distro
-  local was = { included = {}, accent = distro.look.accent, mode = distro.look.mode }
+  local was = { included = {}, base = distro.base, accent = distro.look.accent, mode = distro.look.mode }
   for id in pairs(distro.included) do
     was.included[id] = true
   end
   change(distro)
-  local same = was.accent == distro.look.accent and was.mode == distro.look.mode
+  local same = was.base == distro.base and was.accent == distro.look.accent and was.mode == distro.look.mode
   for _, package in ipairs(rules.packages) do
     same = same and was.included[package.id] == distro.included[package.id]
   end
@@ -130,6 +142,7 @@ function desk.undo()
     for _, package in ipairs(rules.packages) do
       rules.set_included(memory.distro, package.id, was.included[package.id])
     end
+    memory.distro.base = was.base
     rules.set_look(memory.distro, "accent", was.accent)
     rules.set_look(memory.distro, "mode", was.mode)
     desk.changed()
@@ -144,6 +157,55 @@ function desk.release()
     memory.undo = {}
     desk.changed()
   end
+end
+
+-- What the next release changes from the latest, a line for each.
+function desk.changes()
+  local distro = memory.distro
+  local latest = distro.latest
+  local lines = {}
+  local added, dropped = rules.changes(distro)
+  for _, name in ipairs(added) do
+    table.insert(lines, words.added:format(name))
+  end
+  for _, name in ipairs(dropped) do
+    table.insert(lines, words.dropped:format(name))
+  end
+  if latest and latest.look.accent ~= distro.look.accent then
+    table.insert(lines, words.accent_changed:format(words.colours[distro.look.accent]))
+  end
+  if latest and latest.look.mode ~= distro.look.mode then
+    table.insert(lines, words.mode_changed:format(words.modes[distro.look.mode]))
+  end
+  return lines
+end
+
+-- Test drives
+
+-- Test drives the next release, and says whether it could. The window that asks opens the emulator, which a shared script
+-- can't do.
+function desk.test_drive()
+  local distro = memory.distro
+  local took = rules.drive_days(distro)
+  local found = rules.test_drive(distro)
+  if not found then
+    return false
+  end
+  desk.drive = { found = {}, count = #found, took = took }
+  for _, id in ipairs(found) do
+    desk.drive.found[id] = true
+  end
+  desk.changed()
+  return true
+end
+
+-- Starting over
+
+function desk.start_over()
+  for key, value in pairs(begin()) do
+    memory[key] = value
+  end
+  desk.changed()
 end
 
 -- The player's computer
@@ -174,6 +236,22 @@ function desk.look(system)
     mode = mine.mode or own(system).mode,
     picture = not mine.no_picture,
   }
+end
+
+-- A look as game.set_look takes it.
+function desk.appearance(look)
+  return look.mode, "looks/" .. look.accent .. ".xml"
+end
+
+-- Where a desktop has its bar, given a distro's packages by id: "top", with a launcher down the side, or "low".
+function desk.layout(ids)
+  return LOW[rules.desktop(ids)] and "low" or "top"
+end
+
+-- The same, for a system.
+function desk.system_layout(system)
+  local distro = memory.distro
+  return system == "home" and "top" or desk.layout((distro.latest and distro.latest.packages) or distro.included)
 end
 
 -- Changes a part of how the system in use looks. Choosing what it has anyway follows it as it changes.
@@ -232,9 +310,9 @@ end
 
 -- Pictures
 
--- A small picture of a system in a look.
-function desk.preview(look)
-  return "art/looks/" .. look.accent .. "-" .. look.mode .. ".png"
+-- A small picture of a system in a look, with its bar where the layout has it.
+function desk.preview(look, layout)
+  return "art/looks/" .. look.accent .. "-" .. look.mode .. (layout == "low" and "-low" or "") .. ".png"
 end
 
 return desk

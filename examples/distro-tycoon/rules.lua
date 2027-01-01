@@ -13,32 +13,62 @@ local rules = {}
 -- What can be in a distro, by name.
 rules.packages = repository.packages
 
--- The numbers behind the rules. Apart from days_between_reviews, they're the Swift game's.
+-- What a distro can start from, each a name for a few of those packages.
+rules.bases = repository.bases
+
+-- The numbers behind the rules. They're balanced together, over two years of play, so changing one can upset the rest.
 rules.numbers = {
   log_limit = 500,
   news_limit = 10,
   open_issue_limit = 60,
   -- The chance of an issue each day, for each point of a shipped package's bugginess.
-  issue_chance = 0.004,
+  issue_chance = 0.005,
   -- This many users double how often issues arrive.
-  users_doubling_issues = 1000,
+  users_doubling_issues = 2000,
   -- This many users add one more lost each day for each bug they have.
-  users_per_bug_cost = 400,
+  users_per_bug_cost = 800,
+  -- This many users in a thousand move on each day, whatever it's like.
+  users_moving_on = 3,
+  -- How much of a bug is left, to users, once it's fixed and waiting for a release.
+  waiting_fix_percent = 25,
   users_per_star = 250,
-  regression_chance = 0.15,
+  -- What each point of buzz adds to the users who come each day, or takes away below nothing.
+  buzz_percent = 10,
+  -- There are only so many nerds. At this many users, nerd cred draws half what it did at first.
+  nerds_run_out = 1000,
+  -- A release with no schedule earns a point of buzz for each of these days since the last, up to a limit.
+  days_per_buzz = 3,
+  release_buzz_limit = 20,
+  -- One this soon after the last is a nuisance instead, and costs this much.
+  hasty_days = 14,
+  hasty_buzz = 5,
+  -- What a predictable release earns: on time, as an LTS, and late.
+  scheduled_buzz = 24,
+  lts_buzz = 30,
+  late_buzz = 5,
+  -- The most that fixes earn in a day on a rolling distro, a point each.
+  rolling_buzz_limit = 1,
+  regression_chance = 0.3,
+  -- A package is new until it has shipped. This is the chance that each point of its bugginess is a bug in it.
+  new_bug_chance = 1,
+  -- The chance, each day, that users notice one of those once it has shipped.
+  notice_chance = 0.05,
+  -- A test drive's days, and its chance of finding each bug in what's new.
+  drive_days = 3,
+  drive_find_chance = 0.7,
   release_interval = 60,
   release_window = 14,
   lts_every = 4,
   standard_support = 120,
   lts_support = 360,
   unsupported_loss_percent = 1,
-  cycle_switch_buzz = 5,
-  missed_date_buzz = 10,
-  breaking_change_buzz = 8,
+  cycle_switch_buzz = 10,
+  missed_date_buzz = 20,
+  breaking_change_buzz = 15,
   -- A magazine may review the distro one day in this many, once it has been this long since the last review.
   days_per_review = 34,
   days_between_reviews = 60,
-  review_buzz = 5,
+  review_buzz = 10,
   releases_kept = 20,
 }
 
@@ -50,6 +80,11 @@ local numbers = rules.numbers
 local by_id = {}
 for _, package in ipairs(rules.packages) do
   by_id[package.id] = package
+end
+
+local bases = {}
+for _, base in ipairs(rules.bases) do
+  bases[base.id] = base
 end
 
 local function copy(from)
@@ -105,6 +140,8 @@ function rules.new()
     news = {},
     -- The packages chosen for the next release, by id.
     included = included,
+    -- What it started from, by id, or nil when that isn't known.
+    base = rules.bases[1].id,
     -- What the next release looks like. It changes nothing but that.
     look = { accent = "teal", mode = "light" },
     -- How it releases: "whenever" the player likes, "rolling" a day after each change, or "predictable", on a schedule.
@@ -129,7 +166,19 @@ function rules.new()
     -- Fixes users won't have until the next release.
     fixed_issues = {},
     last_issue_id = 0,
+    -- The new packages that have been test driven, by id, and the bugs in them it didn't find.
+    tested = {},
+    missed = {},
+    -- The bugs users have and haven't noticed yet, each with its package and summary.
+    unnoticed = {},
   }
+end
+
+-- Gives a game saved before there were test drives what it's missing.
+function rules.update(state)
+  state.tested = state.tested or {}
+  state.missed = state.missed or {}
+  state.unnoticed = state.unnoticed or {}
 end
 
 -- The distro
@@ -154,6 +203,31 @@ function rules.set_included(state, id, included)
   if not package.preinstalled then
     state.included[id] = included or nil
   end
+end
+
+-- Starts the next release over from a base, with its packages and whatever desktop it has. It's settled once it has shipped.
+function rules.set_base(state, id)
+  local base = bases[id] or error("there's no base '" .. tostring(id) .. "'", 2)
+  if state.latest then
+    return nil, words.base_is_settled
+  end
+  for _, package in ipairs(rules.packages) do
+    if package.type ~= "desktopEnvironment" then
+      rules.set_included(state, package.id, has(base.packages, package.id))
+    end
+  end
+  state.base = id
+  return true
+end
+
+-- The desktop that `ids`, packages by id, come up with, or nil without one. With several it's the first.
+function rules.desktop(ids)
+  for _, package in ipairs(rules.packages) do
+    if package.type == "desktopEnvironment" and ids[package.id] then
+      return package.id
+    end
+  end
+  return nil
 end
 
 -- Changes the "accent" or "mode" the next release has.
@@ -192,15 +266,6 @@ end
 
 -- Releases
 
-local function has_desktop(ids)
-  for _, package in ipairs(rules.packages) do
-    if package.type == "desktopEnvironment" and ids[package.id] then
-      return true
-    end
-  end
-  return false
-end
-
 -- Whether the next release will be an LTS.
 function rules.next_is_lts(state)
   return state.cycle == "predictable" and state.includes_lts
@@ -221,7 +286,7 @@ end
 function rules.release_problem(state)
   if state.name == "" then
     return words.needs_name
-  elseif not has_desktop(state.included) then
+  elseif not rules.desktop(state.included) then
     return words.needs_desktop
   elseif state.cycle == "rolling" then
     return words.rolling_ships_as_you_go
@@ -258,7 +323,59 @@ function rules.changes(state)
   return added, dropped
 end
 
+-- The bugs a new package comes with, no two the same.
+local function new_bugs(package)
+  local bugs = {}
+  local summaries = copy(repository.issueTemplates)
+  for _ = 1, math.min(package.bugginess, #summaries) do
+    if math.random() < numbers.new_bug_chance then
+      local summary = table.remove(summaries, math.random(#summaries))
+      table.insert(bugs, { package = package.id, summary = summary })
+    end
+  end
+  return bugs
+end
+
+-- The packages in the next release that users haven't had.
+local function new_packages(state)
+  local new = {}
+  for _, package in ipairs(rules.packages) do
+    if state.included[package.id] and not (state.latest and state.latest.packages[package.id]) then
+      table.insert(new, package)
+    end
+  end
+  return new
+end
+
+-- Gives users the bugs in what's new: what a test drive found, what it missed, and all there is in what had none.
+local function ship_bugs(state)
+  for _, package in ipairs(new_packages(state)) do
+    if not state.tested[package.id] then
+      table.move(new_bugs(package), 1, package.bugginess, #state.unnoticed + 1, state.unnoticed)
+    end
+  end
+  table.move(state.missed, 1, #state.missed, #state.unnoticed + 1, state.unnoticed)
+  -- What was found in a package that isn't in it after all is nobody's problem.
+  local open = {}
+  for _, issue in ipairs(state.open_issues) do
+    if not issue.is_unreleased or state.included[issue.package] then
+      issue.is_unreleased = nil
+      table.insert(open, issue)
+    end
+  end
+  state.open_issues = open
+  if state.fixing and state.fixing.is_unreleased then
+    if state.included[state.fixing.package] then
+      state.fixing.is_unreleased = nil
+    else
+      state.fixing = nil
+    end
+  end
+  state.tested, state.missed = {}, {}
+end
+
 local function ship(state, is_lts)
+  ship_bugs(state)
   state.latest = {
     version = state.version, day = state.day, is_lts = is_lts, packages = copy(state.included), look = copy(state.look),
   }
@@ -277,9 +394,10 @@ function rules.release(state)
   if state.cycle == "whenever" then
     -- Releasing again soon is less exciting.
     local days_since = last and state.day - last.day or numbers.release_interval
-    state.buzz = state.buzz + math.min(10, 2 + days_since // 6)
+    state.buzz = state.buzz + (days_since < numbers.hasty_days and -numbers.hasty_buzz
+      or math.min(numbers.release_buzz_limit, days_since // numbers.days_per_buzz))
   else
-    state.buzz = state.buzz + (state.missed_due_day and 3 or is_lts and 12 or 8)
+    state.buzz = state.buzz + (state.missed_due_day and numbers.late_buzz or is_lts and numbers.lts_buzz or numbers.scheduled_buzz)
     state.scheduled_releases = state.scheduled_releases + 1
     state.missed_due_day = false
     repeat
@@ -362,7 +480,8 @@ function rules.start_fixing(state, issue_id)
   return nil, words.issue_not_open
 end
 
-local function open_issue(state, package_id, summary)
+-- Opens an issue. `is_unreleased` is for one that users don't have yet.
+local function open_issue(state, package_id, summary, is_unreleased)
   -- A saved game can have a package that's gone from the list since.
   local package = by_id[package_id]
   state.last_issue_id = state.last_issue_id + 1
@@ -371,7 +490,9 @@ local function open_issue(state, package_id, summary)
     package = package_id,
     summary = summary,
     effort = 1 + math.random(0, math.min(4, package and package.bugginess or 1)),
+    is_unreleased = is_unreleased or nil,
   })
+  return state.last_issue_id
 end
 
 -- Days
@@ -391,7 +512,7 @@ local function progress_fix(state)
 end
 
 local function ship_rolling(state)
-  if not has_desktop(state.included) then
+  if not rules.desktop(state.included) then
     return
   end
   if not state.latest then
@@ -402,10 +523,23 @@ local function ship_rolling(state)
 
   local shipped = state.fixed_issues
   state.fixed_issues = {}
-  state.buzz = state.buzz + math.min(3, #shipped)
+  state.buzz = state.buzz + math.min(numbers.rolling_buzz_limit, #shipped)
   for _, issue in ipairs(shipped) do
     if math.random() < numbers.regression_chance then
       open_issue(state, issue.package, words.regressed:format(issue.id))
+    end
+  end
+end
+
+-- Lets users come across the bugs that shipped.
+local function notice_bugs(state)
+  for index = #state.unnoticed, 1, -1 do
+    local bug = state.unnoticed[index]
+    if not state.latest.packages[bug.package] then
+      table.remove(state.unnoticed, index)
+    elseif #state.open_issues < numbers.open_issue_limit and math.random() < numbers.notice_chance then
+      table.remove(state.unnoticed, index)
+      open_issue(state, bug.package, bug.summary)
     end
   end
 end
@@ -425,21 +559,37 @@ local function report_issues(state)
   end
 end
 
+-- What the bugs users have count for. One counts whether or not it has been noticed, less once it's fixed and on its way,
+-- and not at all when a test drive found it and it hasn't shipped.
+local function users_bugs(state)
+  local function count(issues)
+    local bugs = 0
+    for _, issue in ipairs(issues) do
+      bugs = bugs + (issue.is_unreleased and 0 or 1)
+    end
+    return bugs
+  end
+  return #state.unnoticed + count(state.open_issues) + count({ state.fixing })
+    + count(state.fixed_issues) * numbers.waiting_fix_percent / 100
+end
+
 local function update_users(state)
-  local potential = 0
+  local appeal, nerd_cred = 0, 0
   for _, package in ipairs(rules.packages) do
     if state.latest.packages[package.id] then
-      potential = potential + package.appeal + package.nerdCred
+      appeal = appeal + package.appeal
+      nerd_cred = nerd_cred + package.nerdCred
     end
   end
-  local gain = math.floor(math.random() * potential / 2) + state.buzz
+  local potential = appeal + nerd_cred * numbers.nerds_run_out / (numbers.nerds_run_out + state.users)
+  local gain = math.floor(math.random() * potential / 2 * (1 + state.buzz * numbers.buzz_percent / 100))
 
-  -- Users have a bug until its fix ships.
-  local bugs = #state.open_issues + (state.fixing and 1 or 0) + #state.fixed_issues
-  local loss = bugs * (1 + state.users // numbers.users_per_bug_cost)
+  local bugs = users_bugs(state)
+  local loss = math.ceil(bugs * (1 + state.users // numbers.users_per_bug_cost))
   if state.cycle == "predictable" and state.latest.is_lts then
     loss = loss // 2
   end
+  loss = loss + state.users * numbers.users_moving_on // 1000
   local support_ends = rules.support_end_day(state)
   if support_ends and state.day > support_ends then
     loss = loss + state.users * numbers.unsupported_loss_percent // 100
@@ -473,19 +623,22 @@ local function can_be_reviewed(state)
   return not last or state.latest.day >= last and state.day - last >= numbers.days_between_reviews
 end
 
--- Moves the game on by a day.
-function rules.advance_day(state)
+-- Moves the game on by a day. Nothing is fixed while `is_driving`.
+function rules.advance_day(state, is_driving)
   state.day = state.day + 1
   if state.buzz > 0 then
     state.buzz = state.buzz - 1
   elseif state.buzz < 0 then
     state.buzz = state.buzz + 1
   end
-  progress_fix(state)
+  if not is_driving then
+    progress_fix(state)
+  end
   if state.cycle == "rolling" then
     ship_rolling(state)
   end
   if state.latest then
+    notice_bugs(state)
     report_issues(state)
     update_users(state)
     state.stars = state.stars + math.random(0, state.users // numbers.users_per_star)
@@ -496,6 +649,60 @@ function rules.advance_day(state)
     state.buzz = state.buzz + numbers.review_buzz
     record(state, words.magazine_review, true)
   end
+end
+
+-- Test drives
+
+-- Why the next release can't be test driven, or nil when it can.
+function rules.drive_problem(state)
+  if state.name == "" then
+    return words.needs_name
+  elseif not rules.desktop(state.included) then
+    return words.needs_desktop
+  elseif state.cycle == "rolling" then
+    return words.rolling_cant_wait
+  end
+  return nil
+end
+
+-- How many days a test drive would take. It takes none when everything in it has shipped or been driven already.
+function rules.drive_days(state)
+  for _, package in ipairs(new_packages(state)) do
+    if not state.tested[package.id] then
+      return numbers.drive_days
+    end
+  end
+  return 0
+end
+
+-- Tries the next release before users do, and gives the ids of the issues that turned up.
+function rules.test_drive(state)
+  local problem = rules.drive_problem(state)
+  if problem then
+    return nil, problem
+  end
+  local found = {}
+  local days = rules.drive_days(state)
+  if days == 0 then
+    return found
+  end
+  for _ = 1, days do
+    rules.advance_day(state, true)
+  end
+  for _, package in ipairs(new_packages(state)) do
+    if not state.tested[package.id] then
+      state.tested[package.id] = true
+      for _, bug in ipairs(new_bugs(package)) do
+        if #state.open_issues < numbers.open_issue_limit and math.random() < numbers.drive_find_chance then
+          table.insert(found, open_issue(state, bug.package, bug.summary, true))
+        else
+          table.insert(state.missed, bug)
+        end
+      end
+    end
+  end
+  record(state, (#found == 1 and words.drove_one or words.drove):format(state.name, #found))
+  return found
 end
 
 return rules

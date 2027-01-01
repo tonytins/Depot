@@ -106,10 +106,11 @@ private final class Distro {
         }
     }
 
-    /// Leaves nothing to chance: no reviews, no new issues, and packages that draw nobody.
+    /// Leaves nothing to chance: no reviews, no bugs, and packages that draw nobody.
     func quieten() throws {
         try self("""
-            rules.numbers.days_per_review, rules.numbers.issue_chance = 1000000, 0
+            rules.numbers.days_per_review, rules.numbers.issue_chance, rules.numbers.new_bug_chance = 1000000, 0, 0
+            rules.numbers.users_moving_on = 0
             for _, package in ipairs(rules.packages) do package.appeal, package.nerdCred = 0, 0 end
             """)
     }
@@ -223,7 +224,7 @@ func aNameThatIsntThereIsAMistake(call: String) throws {
 @Test func aReleaseBringsUsersAndIssues() throws {
     let distro = try Distro()
     try distro("rules.release(s)")
-    try distro.run(days: 200)
+    try distro.run(days: 60)
     #expect(try distro.whole("s.users") > 0)
     #expect(try distro.whole("s.stars") > 0)
     #expect(try distro.whole("#s.open_issues") > 0)
@@ -241,8 +242,16 @@ func aNameThatIsntThereIsAMistake(call: String) throws {
     let distro = try Distro()
     try distro("rules.release(s)")
     let first = try distro.whole("s.buzz")
-    try distro("rules.release(s)")
-    #expect(try distro.whole("s.buzz") - first < first)
+    let hasty = try distro.whole("rules.numbers.hasty_days")
+    func earned(after days: Int) throws -> Int {
+        try distro("s.buzz, s.latest.day = 0, s.day - \(days) rules.release(s)")
+        return try distro.whole("s.buzz")
+    }
+    try distro("s.day = 1000")
+    #expect(try earned(after: 60) == first)
+    #expect(try earned(after: 30) == first / 2)
+    #expect(try earned(after: hasty) > 0)
+    #expect(try earned(after: hasty - 1) == -distro.whole("rules.numbers.hasty_buzz"))
 }
 
 @Test func rollingShipsChangesTheNextDay() throws {
@@ -375,8 +384,8 @@ func aNameThatIsntThereIsAMistake(call: String) throws {
 /// What a release on a schedule does to buzz: whether it's an LTS, whether its day was missed, whether the last was an
 /// LTS, and whether it drops a package.
 @Test(arguments: [
-    (false, false, false, false, 8), (true, false, false, false, 12), (false, true, false, false, 3), (true, true, false, false, 3),
-    (false, false, false, true, 0), (true, false, false, true, -4), (false, false, true, true, -8),
+    (false, false, false, false, 24), (true, false, false, false, 30), (false, true, false, false, 5), (true, true, false, false, 5),
+    (false, false, false, true, 9), (true, false, false, true, 0), (false, false, true, true, -6),
 ])
 func aScheduledReleaseIsExcitingUnlessItBreaksAPromise(
     isLTS: Bool, missed: Bool, wasLTS: Bool, drops: Bool, buzz: Int
@@ -406,8 +415,9 @@ func aScheduledReleaseIsExcitingUnlessItBreaksAPromise(
 
 @Test func droppingAPackageWithoutAScheduleIsntNews() throws {
     let distro = try Distro()
-    try distro("rules.release(s) s.buzz = 0 rules.set_included(s, 'okayoffice', false) rules.release(s)")
-    #expect(try distro("return s.buzz, #s.news") == ["2", "0"])
+    try distro("rules.release(s) rules.set_included(s, 'okayoffice', false)")
+    try distro("s.day, s.buzz = 60, 0 rules.release(s)")
+    #expect(try distro("return s.buzz, #s.news") == ["20", "0"])
 }
 
 @Test func switchingCyclesIsNewsOnlyOnceItHasShipped() throws {
@@ -465,7 +475,7 @@ func rollingFixesShipTheNextDayAndCanComeBack(chance: Int) throws {
     let distro = try Distro()
     try distro.quieten()
     try distro("rules.numbers.regression_chance = 0 rules.set_cycle(s, 'rolling')")
-    for (fixes, buzz) in [(1, 1), (3, 3), (5, 3)] {
+    for (fixes, buzz) in [(1, 1), (3, 1)] {
         try distro("s.buzz = 0 for id = 1, \(fixes) do s.fixed_issues[id] = { id = id, package = 'qde' } end")
         try distro.run(days: 1)
         #expect(try distro.whole("s.buzz") == buzz)
@@ -476,8 +486,8 @@ func rollingFixesShipTheNextDayAndCanComeBack(chance: Int) throws {
     let distro = try Distro()
     try distro.quieten()
     try distro("rules.set_cycle(s, 'predictable') s.day = s.due_day rules.release(s)")
-    for (isLTS, users) in [(false, 988), (true, 994)] {
-        // Two open, one being fixed, and one whose fix hasn't shipped, for a thousand users.
+    for (isLTS, users) in [(false, 993), (true, 997)] {
+        // Two open, one being fixed, and a quarter for one whose fix hasn't shipped, each costing two of a thousand users.
         try distro("""
             local function issue() return { id = 1, package = 'qde', effort = 5, days_left = 5 } end
             s.open_issues, s.fixing, s.fixed_issues = { issue(), issue() }, issue(), { issue() }
@@ -494,6 +504,32 @@ func rollingFixesShipTheNextDayAndCanComeBack(chance: Int) throws {
     try distro.run(days: 200)
     #expect(try distro.whole("#s.open_issues") == distro.whole("rules.numbers.open_issue_limit"))
     #expect(try distro.whole("s.users") == 0)
+}
+
+/// How many users come and go in a day when every roll is in the middle.
+@Test(arguments: [
+    // 20 appeal and 20 nerd cred bring up to 20, and 10 in the middle. Each point of buzz is a tenth of that.
+    (0, 0, 10), (0, 10, 20), (0, -5, 5), (0, -20, -10),
+    // The nerds have half run out, and 3 in a thousand move on.
+    (1000, 0, 7 - 3),
+])
+func usersComeForThePackagesAndTheBuzz(users: Int, buzz: Int, change: Int) throws {
+    let distro = try Distro()
+    try distro.quieten()
+    try distro("""
+        rules.release(s)
+        rules.numbers.users_moving_on = 3
+        for _, package in ipairs(rules.packages) do
+          if package.id == 'qde' then package.appeal, package.nerdCred = 20, 20 end
+        end
+        math.random = function(from) return from or 0.5 end
+        s.buzz, s.reviewed_day = \(buzz) + (\(buzz) > 0 and 1 or \(buzz) < 0 and -1 or 0), 1000000
+        s.users = \(users)
+        """)
+    if change < 0 { try distro("s.users = 100") }
+    let before = try distro.whole("s.users")
+    try distro.run(days: 1)
+    #expect(try distro.whole("s.users") - before == change)
 }
 
 // MARK: - The whole game
@@ -563,4 +599,160 @@ func lookingAfterADistroDoesBetterThanNeglectingIt(seed: Int) throws {
     // Whole numbers have to come back whole, since the words are filled with them.
     #expect(try distro(all) == before)
     try distro.run(days: 200)
+}
+
+// MARK: - Bases and test drives
+
+@Test func aBaseIsPackagesThatAreThere() throws {
+    let distro = try Distro(packages: ["ucde", "citylimits"])
+    for base in try distro("local ids = {} for i, base in ipairs(rules.bases) do ids[i] = base.id end return table.unpack(ids)") {
+        try distro("rules.set_base(s, '\(base)')")
+        #expect(try distro.isTrue("s.base == '\(base)' and s.included.ucde and s.included.hubbub and not s.included.citylimits"))
+        #expect(try distro.isTrue("rules.release_problem(s) == nil"))
+    }
+    #expect(throws: (any Error).self) { try distro("rules.set_base(s, 'sand')") }
+    try distro("rules.release(s)")
+    #expect(try distro("return select(2, rules.set_base(s, 'bare'))") == [distro.words("base_is_settled")])
+}
+
+@Test func aNewPackageBringsItsBugsOnce() throws {
+    let distro = try Distro(packages: ["qde"])
+    try distro("rules.numbers.issue_chance, rules.numbers.new_bug_chance, rules.numbers.notice_chance = 0, 1, 0 rules.release(s)")
+    // QDE's three, and Hubbub's one.
+    #expect(try distro.whole("#s.unnoticed") == 4)
+    try distro("rules.release(s)")
+    #expect(try distro.whole("#s.unnoticed") == 4, "nothing in it is new")
+    try distro.run(days: 5)
+    #expect(try distro.whole("#s.open_issues") == 0)
+    try distro("rules.numbers.notice_chance = 1")
+    try distro.run(days: 1)
+    #expect(try distro("return #s.unnoticed, #s.open_issues") == ["0", "4"])
+}
+
+@Test func whatUsersHaventNoticedGoesWithItsPackage() throws {
+    let distro = try Distro(packages: ["start", "okayoffice"])
+    try distro("rules.numbers.issue_chance, rules.numbers.new_bug_chance, rules.numbers.notice_chance = 0, 1, 0 rules.release(s)")
+    try distro("rules.set_included(s, 'okayoffice', false) rules.release(s)")
+    try distro.run(days: 1)
+    #expect(try distro.isTrue("#s.unnoticed == 3"), "START's two, and Hubbub's")
+}
+
+@Test func aTestDriveFindsBugsUsersWouldHaveHad() throws {
+    let distro = try Distro(packages: ["qde"])
+    try distro("rules.numbers.issue_chance, rules.numbers.new_bug_chance, rules.numbers.drive_find_chance = 0, 1, 1")
+    #expect(try distro.whole("rules.drive_days(s)") == distro.whole("rules.numbers.drive_days"))
+    #expect(try distro.whole("#rules.test_drive(s)") == 4)
+    #expect(try distro("return s.day, #s.open_issues") == ["3", "4"])
+    // The same again has nothing new in it.
+    #expect(try distro("return rules.drive_days(s), #rules.test_drive(s), s.day") == ["0", "0", "3"])
+
+    // One is fixed before anyone has it, and the rest go out.
+    try distro("rules.start_fixing(s, 1)")
+    try distro.run(days: 5)
+    try distro("rules.release(s)")
+    #expect(try distro("return #s.open_issues, #s.unnoticed, s.releases[1].fixes") == ["3", "0", "1"])
+    #expect(try distro.isTrue("not s.open_issues[1].is_unreleased"))
+}
+
+@Test func whatATestDriveMissesIsStillThere() throws {
+    let distro = try Distro(packages: ["qde"])
+    try distro("rules.numbers.new_bug_chance, rules.numbers.drive_find_chance = 1, 0")
+    #expect(try distro.whole("#rules.test_drive(s)") == 0)
+    try distro("rules.release(s)")
+    #expect(try distro.whole("#s.unnoticed") == 4)
+}
+
+@Test func usersDontLeaveOverABugTheyDontHave() throws {
+    let distro = try Distro(packages: ["start"])
+    try distro("rules.release(s)")
+    try distro.quieten()
+    try distro("""
+        rules.numbers.new_bug_chance, rules.numbers.drive_find_chance = 1, 1
+        s.unnoticed, s.open_issues, s.users, s.buzz = {}, {}, 1000, 0
+        rules.set_included(s, 'okayoffice', true)
+        """)
+    #expect(try distro.whole("#rules.test_drive(s)") == 2)
+    try distro.run(days: 1)
+    #expect(try distro.whole("s.users") == 1000)
+    try distro("rules.release(s) s.buzz = 0")
+    try distro.run(days: 1)
+    // Two bugs, each costing one and one more for every 800 users.
+    #expect(try distro.whole("s.users") == 1000 - 2 * 2)
+}
+
+@Test func nothingIsFixedDuringATestDriveAndTheDaysCount() throws {
+    let distro = try Distro(packages: ["start"])
+    try distro("rules.release(s) s.open_issues = { { id = 99, package = 'start', summary = 'x', effort = 5 } }")
+    try distro("rules.start_fixing(s, 99) rules.set_included(s, 'okayoffice', true) rules.test_drive(s)")
+    #expect(try distro("return s.fixing.days_left, s.day") == ["5", "3"])
+}
+
+@Test func whatsFoundInAPackageThatIsTakenOutIsForgottenAtTheRelease() throws {
+    let distro = try Distro(packages: ["start", "okayoffice"])
+    try distro("""
+        rules.numbers.issue_chance, rules.numbers.new_bug_chance, rules.numbers.drive_find_chance = 0, 1, 1
+        rules.test_drive(s)
+        for _, issue in ipairs(s.open_issues) do if issue.package == 'okayoffice' then rules.start_fixing(s, issue.id) break end end
+        rules.set_included(s, 'okayoffice', false)
+        rules.release(s)
+        """)
+    #expect(try distro("return #s.open_issues, tostring(s.fixing)") == ["3", "nil"], "START's two, and Hubbub's")
+}
+
+@Test func aTestDriveNeedsSomethingToDrive() throws {
+    let distro = try Distro(nil, packages: [])
+    #expect(try distro("return select(2, rules.test_drive(s))") == [distro.words("needs_name")])
+    try distro("rules.name_distro(s, 'Tuxedo')")
+    #expect(try distro("return select(2, rules.test_drive(s))") == [distro.words("needs_desktop")])
+    try distro("rules.set_included(s, 'qde', true) rules.set_cycle(s, 'rolling')")
+    #expect(try distro("return select(2, rules.test_drive(s))") == [distro.words("rolling_cant_wait")])
+    #expect(try distro.whole("s.day") == 0)
+}
+
+@Test func aGameFromBeforeTestDrivesGoesOn() throws {
+    let distro = try Distro()
+    try distro("rules.release(s) s.tested, s.missed, s.unnoticed, s.base = nil, nil, nil, nil rules.update(s)")
+    try distro("rules.set_included(s, 'fir', true) rules.test_drive(s) rules.release(s)")
+    try distro.run(days: 30)
+    #expect(try distro.whole("s.day") == 33)
+}
+
+@Test func whatShipsIsUsersFromThenOn() throws {
+    let distro = try Distro(packages: ["start", "okayoffice"])
+    try distro("""
+        rules.numbers.issue_chance, rules.numbers.new_bug_chance, rules.numbers.notice_chance = 0, 1, 0
+        rules.numbers.drive_find_chance = 1 rules.test_drive(s) rules.start_fixing(s, 1)
+        """)
+    #expect(try distro.isTrue("s.fixing.is_unreleased"))
+    try distro("rules.release(s)")
+    #expect(try distro.isTrue("s.fixing.is_unreleased == nil"))
+
+    // What a drive missed ships once.
+    try distro("rules.set_included(s, 'qde', true) rules.numbers.drive_find_chance = 0 rules.test_drive(s) rules.release(s)")
+    #expect(try distro.whole("#s.unnoticed") == 3)
+    try distro("rules.release(s)")
+    #expect(try distro.whole("#s.unnoticed") == 3)
+}
+
+@Test func usersLeaveOverBugsNobodyHasReported() throws {
+    let distro = try Distro(packages: ["start"])
+    try distro("rules.release(s)")
+    try distro.quieten()
+    try distro("rules.numbers.notice_chance = 0 s.users, s.buzz = 1000, 0 s.unnoticed = { { package = 'start', summary = 'x' } }")
+    try distro.run(days: 1)
+    #expect(try distro.whole("s.users") == 1000 - 2)
+}
+
+@Test func noTwoBugsInAPackageAreTheSame() throws {
+    let distro = try Distro(packages: ["flamingrodent", "qde"])
+    try distro("rules.numbers.new_bug_chance, rules.numbers.drive_find_chance, rules.numbers.issue_chance = 1, 1, 0 rules.test_drive(s)")
+    #expect(try distro("""
+        local seen, count = {}, 0
+        for _, issue in ipairs(s.open_issues) do
+          local key = issue.package .. issue.summary
+          count = count + (seen[key] and 0 or 1)
+          seen[key] = true
+        end
+        return count, #s.open_issues
+        """) == ["8", "8"])
 }

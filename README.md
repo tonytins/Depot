@@ -183,8 +183,8 @@ placeholder.
 ## Examples
 
 - [Dress Up Zack](examples/dress-up-zack/README.md) is an old dress-up game, made again in Depot without any Swift.
-- [Distro Tycoon](examples/distro-tycoon/README.md), about running a Linux distro, is being made again on a desktop of its own. It can
-  be played, from naming a distro to releasing it, and isn't finished.
+- [Distro Tycoon](examples/distro-tycoon/README.md), about running a Linux distro, is made again on a desktop of its own, with an
+  emulator to try each release in.
 
 ## Documentation
 

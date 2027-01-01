@@ -31,7 +31,7 @@ local function show()
 
   local rows = {}
   for _, issue in ipairs(distro.open_issues) do
-    table.insert(rows, words.issue:format(issue.id, name(issue), issue.summary, desk.days(issue.effort)))
+    table.insert(rows, (issue.is_unreleased and words.issue_unreleased or words.issue):format(issue.id, name(issue), issue.summary, desk.days(issue.effort)))
   end
   ui.set_rows("issues", rows)
   ui.set_text("issuesLabel", #rows == 0 and words.no_issues or #rows == 1 and words.one_issue or words.issues:format(#rows))

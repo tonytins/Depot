@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="470" height="230"/>
+  <Text name="about" x="18" y="18" width="434" height="40" overflow="wrap"/>
+  <Box name="card" x="18" y="70" width="434" height="142"/>
+  <Text name="found" x="34" y="84" width="402" height="114" overflow="wrap"/>
+</UIScript>

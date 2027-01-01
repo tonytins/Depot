@@ -30,23 +30,30 @@
       <Button name="setName" x="536" y="44" width="100" height="32" text="Name It"/>
     </Form>
     <Text name="nameNote" x="224" y="84" width="600" height="16" style="dim"/>
-    <Text name="desktopLabel" x="224" y="128" width="300" height="16" text="Desktop environment" style="value"/>
-    <Button name="qdeDesktop" x="224" y="152" width="196" height="34" text="QDE"/>
-    <VStack name="qdeWords" x="224" y="194" width="196" spacing="4">
+    <Text name="baseLabel" x="224" y="116" width="300" height="16" text="Base" style="value"/>
+    <Button name="bareBase" x="224" y="140" width="196" height="34"/>
+    <Text name="bareAbout" x="224" y="182" width="196" height="40" overflow="wrap"/>
+    <Button name="everydayBase" x="432" y="140" width="196" height="34"/>
+    <Text name="everydayAbout" x="432" y="182" width="196" height="40" overflow="wrap"/>
+    <Button name="workshopBase" x="640" y="140" width="196" height="34"/>
+    <Text name="workshopAbout" x="640" y="182" width="196" height="40" overflow="wrap"/>
+    <Text name="desktopLabel" x="224" y="244" width="300" height="16" text="Desktop environment" style="value"/>
+    <Button name="qdeDesktop" x="224" y="268" width="196" height="34" text="QDE"/>
+    <VStack name="qdeWords" x="224" y="310" width="196" spacing="4">
       <Text name="qdeAbout" overflow="wrap"/>
       <Text name="qdeFigures" overflow="wrap" style="dim"/>
     </VStack>
-    <Button name="startDesktop" x="432" y="152" width="196" height="34" text="START"/>
-    <VStack name="startWords" x="432" y="194" width="196" spacing="4">
+    <Button name="startDesktop" x="432" y="268" width="196" height="34" text="START"/>
+    <VStack name="startWords" x="432" y="310" width="196" spacing="4">
       <Text name="startAbout" overflow="wrap"/>
       <Text name="startFigures" overflow="wrap" style="dim"/>
     </VStack>
-    <Button name="ucdeDesktop" x="640" y="152" width="196" height="34" text="UCDE"/>
-    <VStack name="ucdeWords" x="640" y="194" width="196" spacing="4">
+    <Button name="ucdeDesktop" x="640" y="268" width="196" height="34" text="UCDE"/>
+    <VStack name="ucdeWords" x="640" y="310" width="196" spacing="4">
       <Text name="ucdeAbout" overflow="wrap"/>
       <Text name="ucdeFigures" overflow="wrap" style="dim"/>
     </VStack>
-    <Text name="desktopNote" x="224" y="292" width="612" height="40" overflow="wrap" style="dim"/>
+    <Text name="desktopNote" x="224" y="424" width="612" height="40" overflow="wrap" style="dim"/>
   </Tab>
   <Tab name="software">
     <Text name="availableLabel" x="224" y="20" width="296" height="16" text="Available" style="value"/>
@@ -102,9 +109,13 @@
     <Text name="added" x="404" y="190" width="100" height="16" alignment="right" style="value"/>
     <Text name="droppedLabel" x="240" y="216" width="180" height="16" text="Dropped packages"/>
     <Text name="dropped" x="404" y="216" width="100" height="16" alignment="right" style="value"/>
-    <Button name="release" x="540" y="96" width="296" height="40" text="Release" style="primary"/>
-    <Text name="releaseNote" x="540" y="148" width="296" height="108" overflow="wrap"/>
-    <Text name="beforeLabel" x="224" y="280" width="300" height="16" text="Before this" style="value"/>
-    <List name="releases" x="224" y="304" width="612" height="228"/>
+    <Box name="driveCard" x="540" y="96" width="296" height="160"/>
+    <Text name="driveLabel" x="556" y="110" width="264" height="16" text="Test Drive" style="value"/>
+    <Text name="driveNote" x="556" y="134" width="264" height="74" overflow="wrap"/>
+    <Button name="drive" x="556" y="212" width="120" height="32" text="Test Drive"/>
+    <Text name="releaseNote" x="224" y="272" width="296" height="56" overflow="wrap"/>
+    <Button name="release" x="540" y="272" width="296" height="40" text="Release" style="primary"/>
+    <Text name="beforeLabel" x="224" y="336" width="300" height="16" text="Before this" style="value"/>
+    <List name="releases" x="224" y="360" width="612" height="172"/>
   </Tab>
 </UIScript>

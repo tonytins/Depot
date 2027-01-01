@@ -130,6 +130,9 @@ Depot fails, even if it works, if:
 | 2026-12-31 | A window that was wholly in view goes to the middle of its room when the game's window shrinks. One already hanging past an edge is left alone. | Hudini keeps only enough of a title bar in reach to drag it back by, which left Studio with its right side off the screen. |
 | 2026-12-31 | In Distro Tycoon, the player's computer and the distro are two systems, and each remembers what the player changed about it. | Trying out colours on your own computer shouldn't change what users get, and switching back should find it as it was. |
 | 2026-12-31 | Distro Tycoon's wallpaper is a box for each accent, and one is shown. | The theme's `page` also fills lists, boxes, and plain buttons, so a wallpaper there coloured them too. |
+| 2026-12-31 | Distro Tycoon's desktop has both its layouts in one document, and shows one. | Opening another shell puts away the windows over the last, so switching systems would have closed System Settings under the player's hand. The emulator is a shell of its own for that very reason. |
+| 2026-12-31 | A test drive finds all it will as it starts, and puts it on Hubbub. Opening a package there shows what's wrong with it, and isn't needed. | Having to open every package to find the bugs would be a chore with nothing to decide. |
+| 2026-12-31 | Distro Tycoon's numbers, and some of what they multiply, no longer match the Swift game's. | Played for two simulated years, releasing every week beat waiting, rolling beat a schedule by more than double, and a distro of packages with no bugs beat them all by four times. |
 
 ## What's not there yet
 

@@ -14,13 +14,16 @@
   <Box name="slateWall" x="-8" y="-8" width="1296" height="736" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetTop="-8" edgeOffsetBottom="-8" style="slateWall"/>
   <Box name="topBar" x="-8" y="-8" width="1296" height="40" edgeOffsetLeft="-8" edgeOffsetRight="-8" style="bar"/>
   <Box name="launcher" x="-8" y="16" width="84" height="712" edgeOffsetTop="16" edgeOffsetBottom="-8" style="bar"/>
+  <Box name="lowBar" x="-8" y="676" width="1296" height="52" edgeOffsetLeft="-8" edgeOffsetRight="-8" edgeOffsetBottom="-8" style="side"/>
+  <Box name="lowBadge" x="8" y="683" width="38" height="30" edgeOffsetBottom="7" style="badge"/>
   <Box name="studioOpen" x="0" y="58" width="4" height="16" style="running"/>
   <Box name="hubbubOpen" x="0" y="136" width="4" height="16" style="running"/>
   <Box name="terminalOpen" x="0" y="214" width="4" height="16" style="running"/>
   <Box name="settingsOpen" x="0" y="292" width="4" height="16" style="running"/>
   <Visual name="hills" image="hillsImage" x="76" y="300" width="1204" height="420" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetBottom="0"/>
-  <Visual name="mark" image="markImage" x="652" y="180" width="588" height="503" edgeOffsetRight="40" edgeOffsetBottom="37"/>
+  <Visual name="mark" image="markImage" x="652" y="153" width="588" height="503" edgeOffsetRight="40" edgeOffsetBottom="64"/>
   <Region name="room" x="76" y="32" width="1204" height="688" edgeOffsetLeft="76" edgeOffsetRight="0" edgeOffsetTop="32" edgeOffsetBottom="0"/>
+  <Region name="lowRoom" x="0" y="0" width="1280" height="676" edgeOffsetLeft="0" edgeOffsetRight="0" edgeOffsetTop="0" edgeOffsetBottom="44"/>
   <Text name="system" x="14" y="8" width="300" height="16" overflow="shorten" style="barName"/>
   <Text name="day" x="540" y="8" width="200" height="16" alignment="center" centerOffsetX="0" style="barText"/>
   <Button name="pause" x="998" y="3" width="58" height="26" text="Pause" edgeOffsetRight="224" style="barButton"/>
@@ -35,4 +38,15 @@
   <Text name="terminalName" x="2" y="246" width="72" height="14" text="Terminal" alignment="center" style="barCaption"/>
   <Button name="settings" x="16" y="278" width="44" height="44" image="settingsIcon"/>
   <Text name="settingsName" x="2" y="324" width="72" height="14" text="Settings" alignment="center" style="barCaption"/>
+  <Text name="lowQ" x="8" y="690" width="38" height="16" text="Q" alignment="center" edgeOffsetBottom="14" style="badgeText"/>
+  <Button name="studioLow" x="56" y="683" width="92" height="30" text="Studio" edgeOffsetBottom="7" style="task"/>
+  <Button name="hubbubLow" x="152" y="683" width="92" height="30" text="Hubbub" edgeOffsetBottom="7" style="task"/>
+  <Button name="terminalLow" x="248" y="683" width="92" height="30" text="Terminal" edgeOffsetBottom="7" style="task"/>
+  <Button name="settingsLow" x="344" y="683" width="92" height="30" text="Settings" edgeOffsetBottom="7" style="task"/>
+  <Text name="systemLow" x="452" y="690" width="160" height="16" overflow="shorten" edgeOffsetBottom="14" style="value"/>
+  <Text name="dayLow" x="900" y="690" width="84" height="16" alignment="right" edgeOffsetRight="296" edgeOffsetBottom="14"/>
+  <Button name="pauseLow" x="998" y="683" width="58" height="30" text="Pause" edgeOffsetRight="224" edgeOffsetBottom="7" style="task"/>
+  <Button name="playLow" x="1060" y="683" width="58" height="30" text="Play" edgeOffsetRight="162" edgeOffsetBottom="7" style="task"/>
+  <Button name="fastLow" x="1122" y="683" width="58" height="30" text="Fast" edgeOffsetRight="100" edgeOffsetBottom="7" style="task"/>
+  <Button name="newsLow" x="1192" y="683" width="80" height="30" text="News" edgeOffsetRight="8" edgeOffsetBottom="7" style="task"/>
 </UIScript>

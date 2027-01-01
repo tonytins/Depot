@@ -5,6 +5,8 @@ local rules = require("rules")
 local words = require("words")
 
 local seen = {}
+-- Whether the player has been asked if they mean to start over.
+local asking = false
 
 local function show()
   local distro = desk.distro()
@@ -24,11 +26,17 @@ local function show()
   ui.set_text("onlyHere", (system == "home" and words.only_home or words.only_distro):format(name))
 
   for _, each in ipairs({ "home", "distro" }) do
-    ui.set_image(each .. "Picture", desk.preview(desk.look(each)))
+    ui.set_image(each .. "Picture", desk.preview(desk.look(each), desk.system_layout(each)))
     ui.set_text(each .. "Name", desk.system_name(each))
     ui.set_text(each .. "Use", each == system and words.in_use or words.switch)
     ui.set_enabled(each .. "Use", each ~= system and (each == "home" or distro.latest ~= nil))
   end
+  ui.set_shown("startOver", not asking)
+  ui.set_enabled("startOver", distro.name ~= "")
+  for _, part in ipairs({ "overYes", "overNo", "overNote" }) do
+    ui.set_shown(part, asking)
+  end
+  ui.set_text("overNote", words.start_over:format(name))
   ui.set_text("homeNote", words.came_with)
   if not distro.latest then
     ui.set_text("distroNote", words.not_released)
@@ -39,6 +47,7 @@ end
 
 function on_open()
   desk.open.settings = true
+  asking = false
   desk.changed()
   show()
 end
@@ -65,6 +74,11 @@ function on_press(it)
     desk.use_system("home")
   elseif it.name == "distroUse" then
     desk.use_system("distro")
+  elseif it.name == "startOver" or it.name == "overNo" then
+    asking = it.name == "startOver"
+  elseif it.name == "overYes" then
+    asking = false
+    desk.start_over()
   end
   show()
 end

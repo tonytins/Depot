@@ -12,6 +12,26 @@
     "drains the battery",
     "ignores the keyboard layout"
   ],
+  "bases": [
+    {
+      "id": "bare",
+      "name": "Bare Bones",
+      "description": "Hubbub and a desktop. Few bugs, few users.",
+      "packages": []
+    },
+    {
+      "id": "everyday",
+      "name": "Everyday",
+      "description": "A browser, mail, and an office suite.",
+      "packages": ["flamingrodent", "mailinator", "okayoffice"]
+    },
+    {
+      "id": "workshop",
+      "name": "Workshop",
+      "description": "Compilers and editors. Nerds approve.",
+      "packages": ["justpascal", "lunarblackout", "textoweb"]
+    }
+  ],
   "packages": [
     {
       "id": "chatchatchat",

@@ -39,9 +39,16 @@ private final class Desk {
 
     deinit { try? FileManager.default.removeItem(at: saves) }
 
-    func play() throws {
+    /// Plays it again from what was saved, which `edit` can change first.
+    func play(editing edit: ((inout [String: Any]) throws -> Void)? = nil) throws {
         session?.save()
         session = nil
+        if let edit {
+            let file = saves.appendingPathComponent("distro-tycoon/memory.json")
+            var saved = try #require(JSONSerialization.jsonObject(with: Data(contentsOf: file)) as? [String: Any])
+            try edit(&saved)
+            try JSONSerialization.data(withJSONObject: saved).write(to: file)
+        }
         session = try Session(
             Opening(Game(contentsOf: example)), artist: painter, memoryIn: saves,
             print: { _ in }, report: { [unowned self] in
@@ -57,13 +64,22 @@ private final class Desk {
         if name == "desktop" {
             return try #require(session.shell)
         }
-        let open = session.windows.windows.compactMap(session.screen(showing:))
-        return try #require(open.first { $0.file == name + ".uix" }, "\(name) isn't open")
+        return try #require(window(name), "\(name) isn't open")
     }
 
-    func isOpen(_ name: String) -> Bool { (try? screen(name)) != nil }
+    private func window(_ name: String) -> Screen? {
+        session.windows.windows.compactMap(session.screen(showing:)).first { $0.file == name + ".uix" }
+    }
+
+    /// The document that fills the screen. `screen("desktop")` is that one, whichever it is.
+    var shell: String? { session.shell?.file }
+    func title(of window: String) -> String? { self.window(window)?.frame.title }
+    /// Whether a window is open and isn't put away with another shell.
+    func isShowing(_ name: String) -> Bool { window(name).map { !session.windows.isMinimized($0.frame) } ?? false }
+    func isOpen(_ name: String) -> Bool { window(name) != nil }
     func text(_ name: String, in window: String = "studio") throws -> String { try #require(screen(window).view.text(named: name)) }
     func rows(_ name: String, in window: String = "studio") throws -> [String] { try #require(screen(window).view.list(named: name)).items }
+    func bounds(_ name: String, in window: String) throws -> Rectangle? { try screen(window).view.bounds(named: name, at: Vector2()) }
     func isOn(_ name: String, in window: String = "studio") throws -> Bool { try screen(window).view.isSelected(named: name) }
     func isOff(_ name: String, in window: String = "studio") throws -> Bool { try screen(window).view.isDisabled(named: name) }
     func isShown(_ name: String, in window: String = "desktop") throws -> Bool { try !screen(window).view.isHidden(named: name) }
@@ -365,5 +381,223 @@ private final class Desk {
     #expect(try desk.isOff("distroUse", in: "settings"))
     #expect(try !desk.isOff("homeUse", in: "settings"))
     #expect(try desk.isShown("mark") && !desk.isShown("hills"))
+    #expect(desk.reported.isEmpty)
+}
+
+// MARK: - Bases, test drives, and starting over
+
+@Test func aBaseBringsItsPackagesUntilTheFirstRelease() throws {
+    let desk = try Desk()
+    try desk.name("Tuxedo")
+    #expect(try desk.isOn("bareBase"))
+    try desk.press("qdeDesktop")
+    try desk.press("everydayBase")
+    #expect(try desk.isOn("everydayBase") && !desk.isOn("bareBase"))
+    #expect(try desk.rows("included") == ["FlamingRodent", "Hubbub", "Mailinator", "OkayOffice", "QDE"])
+    try desk.press("workshopBase")
+    #expect(try !desk.rows("included").contains("Mailinator") && desk.rows("included").contains("QDE"))
+    try desk.press("undo")
+    #expect(try desk.isOn("everydayBase") && desk.rows("included").contains("Mailinator"))
+
+    try desk.press("release")
+    #expect(try desk.isOff("everydayBase") && desk.isOff("workshopBase"))
+    #expect(try !desk.isOff("startDesktop"), "the desktop can still change")
+    #expect(desk.reported.isEmpty)
+}
+
+@Test func aTestDriveSwapsTheScreenAndComesBack() throws {
+    let desk = try Desk()
+    #expect(try desk.isOff("drive"), "it has no name")
+    try desk.name("Tuxedo")
+    #expect(try desk.isOff("drive"), "it has no desktop")
+    try desk.press("everydayBase")
+    try desk.press("qdeDesktop")
+    try desk.press("plum")
+    try desk.press("dark")
+    try desk.press("hubbub", in: "desktop")
+    let day = try desk.text("day", in: "desktop")
+    try desk.press("drive")
+    desk.blink()
+    #expect(desk.shell == "emulator.uix")
+    #expect(!desk.isShowing("studio") && !desk.isShowing("hubbub"))
+    #expect(desk.look == ["dark", "plum.xml"])
+    #expect(try desk.isShown("lowBar") && !desk.isShown("topBar"), "QDE has its bar along the bottom")
+    #expect(try desk.isShown("icon5") && !desk.isShown("icon6"))
+    let driven = try desk.text("day", in: "desktop")
+    #expect(driven != day)
+    desk.wait(days: 5)
+    #expect(try desk.text("day", in: "desktop") == driven, "nothing happens in there")
+
+    try desk.press("different", in: "desktop")
+    #expect(desk.isShowing("different"))
+    try desk.press("icon1", in: "desktop")
+    #expect(desk.title(of: "app") == "FlamingRodent")
+    let about = try desk.text("about", in: "app")
+    try desk.press("icon3", in: "desktop")
+    #expect(desk.title(of: "app") == "Mailinator")
+    desk.blink()
+    #expect(try desk.text("about", in: "app") != about)
+
+    try desk.press("back", in: "desktop")
+    #expect(desk.look == ["light", "slate.xml"], "it never shows in the distro's look")
+    desk.blink()
+    #expect(desk.shell == "desktop.uix")
+    #expect(desk.isShowing("studio") && desk.isShowing("hubbub") && !desk.isShowing("app"))
+    #expect(desk.look == ["light", "slate.xml"])
+    #expect(try desk.text("day", in: "desktop") == driven)
+    // A second look at the same thing takes no time.
+    try desk.press("drive")
+    desk.blink()
+    #expect(try desk.text("day", in: "desktop") == driven)
+    #expect(desk.reported.isEmpty)
+}
+
+@Test func whatATestDriveFindsIsOnHubbubAndInTheApp() throws {
+    // Each finds something nine times in ten, by itself.
+    for _ in 0..<12 {
+        let desk = try Desk()
+        try desk.name("Tuxedo")
+        try desk.press("everydayBase")
+        try desk.press("qdeDesktop")
+        try desk.press("hubbub", in: "desktop")
+        try desk.press("drive")
+        desk.blink()
+        try desk.press("icon1", in: "desktop")
+        let found = try desk.text("found", in: "app")
+        try desk.press("icon2", in: "desktop")
+        desk.blink()
+        let fine = try desk.text("found", in: "app")
+        try desk.press("back", in: "desktop")
+        desk.blink()
+        let issues = try desk.rows("issues", in: "hubbub").filter { $0.contains("FlamingRodent") }
+        #expect(desk.reported.isEmpty)
+        guard let issue = issues.first, found != fine else { continue }
+        let id = try #require(issue.firstMatch(of: /#\d+/)).output
+        #expect(found.contains(id))
+        return
+    }
+    Issue.record("nothing turned up in any of them")
+}
+
+@Test func anAppLeftOpenGoesWithItsPackage() throws {
+    let desk = try Desk()
+    try desk.name("Tuxedo")
+    try desk.press("everydayBase")
+    try desk.press("qdeDesktop")
+    try desk.press("drive")
+    desk.blink()
+    try desk.press("icon1", in: "desktop")
+    try desk.press("back", in: "desktop")
+    desk.blink()
+    try desk.press("bareBase")
+    try desk.press("drive")
+    desk.blink()
+    #expect(!desk.isShowing("app"))
+    #expect(desk.reported.isEmpty)
+}
+
+@Test func thePlayersBarFollowsTheDesktopOfTheSystemInUse() throws {
+    let desk = try Desk()
+    try desk.name("Tuxedo")
+    try desk.press("qdeDesktop")
+    try desk.press("release")
+    try desk.press("settings", in: "desktop")
+    desk.blink()
+    #expect(try desk.isShown("topBar") && desk.isShown("studio") && !desk.isShown("studioLow"))
+    try desk.press("distroUse", in: "settings")
+    desk.blink()
+    #expect(try desk.isShown("lowBar") && desk.isShown("studioLow"))
+    #expect(try !desk.isShown("topBar") && !desk.isShown("studio") && !desk.isShown("studioName") && !desk.isShown("studioOpen"))
+    #expect(try desk.isOn("settingsLow", in: "desktop") && !desk.isOn("hubbubLow", in: "desktop"))
+    // Its bar does what the other does.
+    try desk.press("hubbubLow", in: "desktop")
+    #expect(desk.isOpen("hubbub"))
+    try desk.press("pauseLow", in: "desktop")
+    desk.blink()
+    #expect(try desk.isOn("pauseLow", in: "desktop"))
+
+    // Another desktop takes its bar along once it ships.
+    try desk.press("startDesktop")
+    desk.blink()
+    #expect(try desk.isShown("lowBar"))
+    try desk.press("play", in: "desktop")
+    desk.wait(days: 1)
+    try desk.press("release")
+    desk.blink()
+    #expect(try desk.isShown("topBar") && !desk.isShown("lowBar"))
+    #expect(desk.reported.isEmpty)
+}
+
+@Test func startingOverIsAskedAboutAndForgetsEverything() throws {
+    let desk = try Desk()
+    try desk.press("settings", in: "desktop")
+    #expect(try desk.isOff("startOver", in: "settings"), "there's nothing to lose")
+    try desk.name("Tuxedo")
+    try desk.press("qdeDesktop")
+    try desk.press("release")
+    desk.wait(days: 10)
+    desk.blink()
+    let asked = try desk.bounds("startOver", in: "settings")
+    try desk.press("startOver", in: "settings")
+    #expect(try desk.bounds("overNo", in: "settings") == asked, "a second click keeps the game")
+    #expect(try desk.isShown("overYes", in: "settings") && !desk.isShown("startOver", in: "settings"))
+    try desk.press("overNo", in: "settings")
+    #expect(try !desk.isShown("overYes", in: "settings"))
+    #expect(try desk.text("distroName") == "Tuxedo")
+
+    try desk.press("startOver", in: "settings")
+    try desk.press("overYes", in: "settings")
+    desk.blink()
+    #expect(try desk.text("distroName") != "Tuxedo")
+    #expect(try desk.text("newName").isEmpty)
+    #expect(try desk.rows("included") == ["Hubbub"] && desk.rows("releases").isEmpty)
+    #expect(try !desk.isShown("overYes", in: "settings"))
+    try desk.play()
+    #expect(try desk.rows("releases").isEmpty)
+    #expect(desk.reported.isEmpty)
+}
+
+@Test func aNameBeingTypedIsLeftAlone() throws {
+    let desk = try Desk()
+    try desk.screen("studio").setText("newName", "Tux")
+    try desk.press("qdeDesktop")
+    desk.wait(days: 1)
+    #expect(try desk.text("newName") == "Tux")
+}
+
+@Test func choosingABaseCanBeTakenBackEvenIfItAddsNothing() throws {
+    let desk = try Desk()
+    for package in ["FlamingRodent", "Mailinator", "OkayOffice"] {
+        try desk.pick(package, from: "available")
+        try desk.press("toggle")
+    }
+    try desk.press("everydayBase")
+    try desk.press("undo")
+    #expect(try desk.isOn("bareBase") && desk.rows("included").contains("OkayOffice"))
+}
+
+@Test func aGameSavedBeforeTestDrivesCanBePlayed() throws {
+    let desk = try Desk()
+    try desk.name("Tuxedo")
+    try desk.press("qdeDesktop")
+    try desk.press("release")
+    try desk.play { saved in
+        // A table is a list of its names and values.
+        typealias Entry = [String: Any]
+        var memory = try #require((saved["memory"] as? Entry)?["table"] as? [Entry])
+        let index = try #require(memory.firstIndex { $0["name"] as? String == "distro" })
+        var distro = try #require((memory[index]["value"] as? Entry)?["table"] as? [Entry])
+        let count = distro.count
+        distro.removeAll { ["tested", "missed", "unnoticed", "base"].contains($0["name"] as? String) }
+        #expect(distro.count == count - 4)
+        memory[index]["value"] = ["table": distro]
+        saved["memory"] = ["table": memory]
+    }
+    desk.wait(days: 20)
+    try desk.pick("Fir", from: "available")
+    try desk.press("toggle")
+    try desk.press("drive")
+    desk.blink()
+    #expect(desk.shell == "emulator.uix")
     #expect(desk.reported.isEmpty)
 }

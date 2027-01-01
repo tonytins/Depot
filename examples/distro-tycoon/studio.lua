@@ -12,6 +12,8 @@ local seen = {}
 -- What the two lists of software show, in order, and the package that's picked.
 local lists = { available = {}, included = {} }
 local picked
+-- The distro that's showing, which is another one once the player starts over.
+local shown
 
 local by_id, desktops = {}, {}
 for _, package in ipairs(rules.packages) do
@@ -31,20 +33,7 @@ local function show_changes(distro)
     return
   end
   ui.set_text("changesTitle", distro.cycle == "rolling" and words.not_shipped or words.since:format(latest.version))
-  local lines = {}
-  local added, dropped = rules.changes(distro)
-  for _, name in ipairs(added) do
-    table.insert(lines, words.added:format(name))
-  end
-  for _, name in ipairs(dropped) do
-    table.insert(lines, words.dropped:format(name))
-  end
-  if latest.look.accent ~= distro.look.accent then
-    table.insert(lines, words.accent_changed:format(words.colours[distro.look.accent]))
-  end
-  if latest.look.mode ~= distro.look.mode then
-    table.insert(lines, words.mode_changed:format(words.modes[distro.look.mode]))
-  end
+  local lines = desk.changes()
   if #lines > CHANGES_SHOWN then
     local more = words.more_changes:format(#lines - CHANGES_SHOWN + 1)
     lines = table.move(lines, 1, CHANGES_SHOWN - 1, 1, {})
@@ -80,12 +69,18 @@ end
 local function show_start(distro)
   ui.set_text("setName", distro.name == "" and words.name_it or words.rename)
   ui.set_text("nameNote", distro.name == "" and words.name_starts or "")
+  for _, base in ipairs(rules.bases) do
+    ui.set_text(base.id .. "Base", base.name)
+    ui.set_value(base.id .. "Base", distro.base == base.id)
+    ui.set_enabled(base.id .. "Base", not distro.latest)
+    ui.set_text(base.id .. "About", base.description)
+  end
   for _, package in ipairs(desktops) do
     ui.set_value(package.id .. "Desktop", distro.included[package.id] == true)
     ui.set_text(package.id .. "About", package.description)
     ui.set_text(package.id .. "Figures", figures(package))
   end
-  ui.set_text("desktopNote", words.desktop_note)
+  ui.set_text("desktopNote", distro.latest and words.desktop_note or words.base_note)
 end
 
 -- Makes one desktop the only one.
@@ -170,7 +165,7 @@ local function show_configuration(distro)
     ui.set_value(mode, distro.look.mode == mode)
   end
   ui.set_text("previewLabel", distro.name ~= "" and distro.name or words.no_name)
-  ui.set_image("preview", desk.preview(distro.look))
+  ui.set_image("preview", desk.preview(distro.look, desk.layout(distro.included)))
   for _, cycle in ipairs(CYCLES) do
     ui.set_value(cycle, distro.cycle == cycle)
     ui.set_enabled(cycle, distro.name ~= "")
@@ -203,13 +198,24 @@ local function build_note(distro)
   elseif distro.cycle == "predictable" then
     return when_due(distro)
   elseif latest and distro.day - latest.day < rules.numbers.release_interval and not was_released_today(distro) then
-    return words.release_soon:format(desk.days(distro.day - latest.day))
+    local since = distro.day - latest.day
+    return (since < rules.numbers.hasty_days and words.release_hasty or words.release_soon):format(desk.days(since))
   end
   return ""
 end
 
 local function fixes(count)
   return count == 0 and words.no_fixes or count == 1 and words.one_fix or words.fixes:format(count)
+end
+
+local function drive_note(distro)
+  local days = rules.drive_days(distro)
+  if days == 0 then
+    return words.drive_is_free
+  elseif distro.cycle == "predictable" and distro.day <= distro.due_day and distro.day + days > distro.due_day then
+    return words.drive_is_late:format(desk.days(days))
+  end
+  return words.drive_takes:format(desk.days(days))
 end
 
 local function show_build(distro)
@@ -233,6 +239,10 @@ local function show_build(distro)
     ui.set_text("releaseNote", problem or words.release_ready)
   end
 
+  problem = rules.drive_problem(distro)
+  ui.set_enabled("drive", not problem)
+  ui.set_text("driveNote", problem or drive_note(distro))
+
   local added, dropped = rules.changes(distro)
   ui.set_text("fixed", tostring(#distro.fixed_issues))
   ui.set_text("known", tostring(#distro.open_issues + (distro.fixing and 1 or 0)))
@@ -251,6 +261,10 @@ end
 
 local function show()
   local distro = desk.distro()
+  if distro ~= shown then
+    shown, picked = distro, nil
+    ui.set_text("newName", distro.name)
+  end
   show_side(distro)
   show_start(distro)
   show_software(distro)
@@ -260,7 +274,6 @@ end
 
 function on_open()
   desk.open.studio = true
-  ui.set_text("newName", desk.distro().name)
   desk.changed()
   show()
 end
@@ -278,14 +291,22 @@ end
 
 function on_press(it)
   local desktop = it.name:match("^(%l+)Desktop$")
+  local base = it.name:match("^(%l+)Base$")
   if it.name == "undo" then
     desk.undo()
   elseif desktop then
     choose_desktop(desktop)
+  elseif base then
+    desk.change(function(distro) rules.set_base(distro, base) end)
   elseif it.name == "toggle" then
     toggle()
   elseif it.name == "release" then
     desk.release()
+  elseif it.name == "drive" then
+    if desk.test_drive() then
+      game.set_look(desk.appearance(desk.distro().look))
+      game.open("emulator.uix")
+    end
   elseif it.name == "light" or it.name == "dark" then
     desk.change(function(distro) rules.set_look(distro, "mode", it.name) end)
   elseif words.colours[it.name] then
