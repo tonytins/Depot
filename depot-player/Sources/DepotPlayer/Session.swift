@@ -30,6 +30,9 @@ final class Session {
     private let memory: GameMemory?
     private let report: (String) -> Void
     private var screens: [URL: Screen] = [:]
+    private var look: Look
+    // What was open over each shell when another took its place, by the shell's file, from the back to the front.
+    private var putAway: [String: [Screen]] = [:]
     // What the scripts have asked for in the function that's running, or `nil` when none is.
     private var requests: [Request]?
     private var remembered: LuaValue
@@ -48,6 +51,7 @@ final class Session {
         print: @escaping (String) -> Void, report: @escaping (String) -> Void
     ) throws {
         game = opening.game
+        look = try Look(mode: opening.game.mode)
         self.artist = artist
         self.report = report
         var memory = folder.map { GameMemory(of: opening.game, in: $0) }
@@ -95,6 +99,7 @@ final class Session {
 
     /// Tells the scripts of what's showing how long it's been since they were last told.
     func tick(_ seconds: Double) {
+        keepWindowsClear()
         let event = ScriptEvent.ticked(min(seconds, Self.longestTick))
         // In an order of their own, so a game plays the same way each time.
         // What opens meanwhile wasn't there for the time that's gone by.
@@ -109,7 +114,7 @@ final class Session {
     }
 
     private func isShowing(_ screen: Screen) -> Bool {
-        windows.shell === screen.frame || windows.drawer === screen.frame || windows.isOpen(screen.frame)
+        windows.shell === screen.frame || windows.drawer === screen.frame || (windows.isOpen(screen.frame) && !windows.isMinimized(screen.frame))
     }
 
     /// Saves what the game remembers, if it has changed since it was last saved.
@@ -190,7 +195,7 @@ final class Session {
         }
         let file = Self.path(of: url, in: game)
         let title = DocumentKind(of: document.script) == .shell ? game.name : url.deletingPathExtension().lastPathComponent
-        let screen = Screen(file: file, document: document, title: title, look: game.look, artist: artist)
+        let screen = Screen(file: file, document: document, title: title, look: look, artist: artist)
         screens[url] = screen
         document.script.ignoredAttributes.forEach { report("\(file): ignored \($0.element).\($0.attribute) (line \($0.line))") }
         screen.view.missingImages.forEach { report("\(file): couldn't load the image \"\($0)\"") }
@@ -243,6 +248,16 @@ final class Session {
         try add("ui.set_enabled") { (_, screen, name: String, isOn: Bool) in try screen.setEnabled(name, isOn); return .nil }
         try add("ui.set_image") { (session, screen, name: String, path: String?) in
             try screen.setImage(name, path.map(session.picture))
+            return .nil
+        }
+        try add("ui.set_rows") { (_, screen, name: String, rows: LuaValue) in try screen.setRows(name, rows); return .nil }
+        try add("ui.set_window_area") { (session, screen, name: String?) in
+            try screen.setWindowArea(name)
+            session.keepWindowsClear()
+            return .nil
+        }
+        try add("game.set_look") { (session, _, mode: String, appearance: String?) in
+            try session.setLook(mode, appearance)
             return .nil
         }
         try add("game.open") { (session, _, path: String, title: String?) in
@@ -349,20 +364,71 @@ final class Session {
             guard windows.shell !== screen.frame else {
                 return false
             }
-            return windows.showShell(screen.frame, handler: handler)
+            return show(screen, handler: handler)
         case .drawer:
             guard windows.drawer !== screen.frame else {
                 return false
             }
             return windows.openDrawer(screen.frame, handler: handler)
         case .window:
-            let wasOpen = windows.isOpen(screen.frame)
+            let wasShowing = isShowing(screen)
+            // One put away with another shell is over this one from now on.
+            putAway = putAway.mapValues { $0.filter { $0 !== screen } }
             windows.open(screen.frame, handler: handler)
             windows.bringToFront(screen.frame)
-            return !wasOpen
+            return !wasShowing
         case .panel:
             return false
         }
+    }
+
+    // A shell is a place of its own, such as another computer's screen, so what was open over the last one is put away
+    // with it, and is as it was when that one is back.
+    private func show(_ shell: Screen, handler: @escaping WindowManager.Handler) -> Bool {
+        if let last = self.shell {
+            var away = windows.windows.compactMap(screen(showing:)).filter(isShowing)
+            away.forEach { windows.minimize($0.frame) }
+            if let drawer = windows.drawer, let open = screen(showing: drawer) {
+                windows.closeDrawer()
+                away.append(open)
+            }
+            putAway[last.file] = away
+        }
+        guard windows.showShell(shell.frame, handler: handler) else {
+            return false
+        }
+        keepWindowsClear()
+        putAway.removeValue(forKey: shell.file)?.forEach { _ = open($0) }
+        return true
+    }
+
+    // Keeps windows off a shell's own bars, which can move as the game's window changes size.
+    private func keepWindowsClear() {
+        var area: Rectangle?
+        if let shell, let name = shell.windowArea {
+            // Its corner is the same however large the screen is.
+            let inside = shell.frame.place(ofViewSized: shell.view.windowSize)
+            area = shell.view.bounds(named: name, at: Vector2(x: inside.x, y: inside.y))
+        }
+        if windows.workArea != area {
+            windows.workArea = area
+        }
+    }
+
+    private func setLook(_ mode: String, _ path: String?) throws {
+        guard let mode = Appearance.Theme.Mode(rawValue: mode) else {
+            throw ScriptMistake("a look is \"light\" or \"dark\", not \"\(mode)\"")
+        }
+        let appearance = try path.map(file)
+        guard mode != look.mode || appearance != look.appearance else {
+            return
+        }
+        do {
+            look = try Look(mode: mode, appearance: appearance)
+        } catch {
+            throw ScriptMistake(error.localizedDescription)
+        }
+        screens.values.forEach { $0.show(in: look, artist: artist) }
     }
 
     @discardableResult

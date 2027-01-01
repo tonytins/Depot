@@ -55,12 +55,15 @@ A script changes its own document, by the names in it.
 | --- | --- |
 | `ui.set_text(name, text)` | Sets the words of a text, button, checkbox, field, or the title field |
 | `ui.text(name)` | Gives them |
-| `ui.set_value(name, value)` | Sets a slider or progress bar to a number, or a checkbox, button, toolbar item, or pane to `true` or `false`. Turning on a tab's toolbar item shows the tab |
-| `ui.value(name)` | Gives it, or the name of what's picked in a popup |
+| `ui.set_value(name, value)` | Sets a slider or progress bar to a number, or a checkbox, button, toolbar item, or pane to `true` or `false`. Turning on a tab's toolbar item shows the tab. For a popup it's the name of a row, and for a list which one, counting from 1. `nil` picks nothing |
+| `ui.value(name)` | Gives it. Nothing picked in a list or popup is `nil` |
 | `ui.set_shown(name, shown)` | Shows or hides something. What's in the title bar can't be hidden |
 | `ui.set_enabled(name, enabled)` | Turns a button, checkbox, popup, slider, toolbar item, or the title field on or off |
+| `ui.set_rows(name, rows)` | Fills a [list or popup](#lists-and-popups) |
+| `ui.set_window_area(name)` | Keeps windows inside something on a shell, such as a `<Region>` between its bars, as they open and are dragged. It follows it as the game's window changes size. `nil` gives them the whole screen |
 | `ui.set_image(name, file)` | Shows a picture in a visual or button, scaled to fit. `nil` puts back the document's own. A button shows it over its style's background and border, so give it a style with both clear, `#00000000`, for the picture alone |
 | `game.open(file, title)` | Opens another document. A shell takes the place of the last. The title is optional, and is for a window's title bar |
+| `game.set_look(mode, file)` | Shows the whole game `"light"` or `"dark"`, and with [another appearance](#changing-the-look) over its own. The file is optional |
 | `game.close()` | Closes this window or drawer. `on_close` isn't called, since the script knows |
 | `game.quit()` | Ends the game |
 | `game.data(file)` | Gives what's in a [data file](#data-files), as tables |
@@ -70,8 +73,41 @@ A script changes its own document, by the names in it.
 - Files are named from the game's folder, as they are in [`game.xml`](game-file.md).
 - `game.open`, `game.close`, and `game.quit` happen when the function that called them is done, and can only be used in
   one of the functions above, or something it calls.
+- Opening a shell puts away the windows and drawer over the last one. They're as they were when that shell is opened
+  again, and aren't told `on_open` or `on_close`. Until then they don't hear `on_tick`.
 - A document that's closed and opened again is as the player left it.
 - Lua's `table`, `string`, `math`, and `utf8` are there. Nothing reaches the network, or files outside the game's folder.
+
+## Lists and popups
+
+```lua
+ui.set_rows("packages", { "Fir", "Mailinator" })
+ui.set_rows("kind", {
+  "Everything",
+  { name = "web", title = "Browsers", detail = "For the web", figure = 3, disabled = false },
+})
+```
+
+- A list's rows are text. A popup's are text, or a table with a `name`, which is what `ui.value` and `on_change` give,
+  and any of the rest. `style` names a style for the figure's colour. No two can have the same name.
+- What's picked stays picked if it's still there. In a list, that goes by its words.
+- Only a list with `selectable="true"` can have something picked.
+
+## Changing the look
+
+`game.set_look("dark")` changes every document at once, and what's opened after. Use it in `on_open` to bring back a look
+kept in `memory`.
+
+An appearance given with it goes over the game's own, so it can be as small as an accent:
+
+```xml
+<Appearance version="1">
+  <Theme accent="#8A3A78" accentText="#FFFFFF"/>
+</Appearance>
+```
+
+Only its themes and fonts are used. Documents keep the styles they were read with, so a style follows the look where its
+colours name roles, such as `accent`.
 
 ## Sharing code
 
@@ -159,5 +195,5 @@ These limits are for mistakes. They don't make it safe to play a game from someo
 
 ## What's not there yet
 
-- Sounds, menus, and filling a list or popup from a script.
+- Sounds and menus.
 - A script changing a document other than its own.

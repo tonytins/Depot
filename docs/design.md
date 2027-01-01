@@ -122,6 +122,9 @@ Depot fails, even if it works, if:
 | 2026-12-31 | The package is called `TonyBark.Depot`, not `Depot`. | On Windows it's installed in a folder of that name beside the one Depot keeps games' memories in, which is `Depot`, and uninstalling deletes it. |
 | 2026-12-31 | Scripts share code with `require`, as Lua does elsewhere. It names a file in the game's folder, which is read once and has no `ui`. | Distro Tycoon's rules are used by every window it has, and are easier to test when they can't touch one. |
 | 2026-12-31 | Data files are JSON. | A table in a shared script would do for Lua, but other programs can write JSON, and the original's packages already are. |
+| 2026-12-31 | Opening a shell puts away what's over the last one, and brings it back with it. | A shell is a place, such as another computer's screen. Distro Tycoon's emulator would have had the desktop's windows over it. |
+| 2026-12-31 | Windows are kept inside something the shell names, rather than numbers in a script. | It's placed on the canvas like the rest, and its edges follow the game's window. |
+| 2026-12-31 | A look's appearance goes over the game's own, rather than in place of it. | An accent is then one line in a file, not a copy of the whole appearance for each. |
 | 2026-12-31 | A script without a document has a tab of its own, where the script has the whole middle. | There's nothing to draw beside it. A document's script stays in the document's tab, so there's one place to write each. |
 | 2026-12-31 | The remade Distro Tycoon is under the GPL 3.0, and its new art under CC0, where the other examples' code is under the Unlicense. | Its packages come from Linux Tycoon by Bryan Lunduke, which is under the GPL, version 2 or later. |
 

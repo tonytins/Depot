@@ -15,6 +15,8 @@ private final class PlainArtist: Artist {
         (UIView(script: document.script, theme: look), look)
     }
 
+    func theme(of document: InterfaceDocument, in look: Look) -> InterfaceTheme { look.base }
+
     func picture(at url: URL) -> Texture2D? { nil }
 }
 

@@ -18,6 +18,8 @@ private final class Wardrobe: Artist {
         (UIView(script: document.script, theme: look), look)
     }
 
+    func theme(of document: InterfaceDocument, in look: Look) -> InterfaceTheme { look.base }
+
     func picture(at url: URL) -> Texture2D? {
         asked[url.deletingLastPathComponent().lastPathComponent, default: []].append(url.lastPathComponent)
         return FileManager.default.fileExists(atPath: url.path) ? Texture2D() : nil

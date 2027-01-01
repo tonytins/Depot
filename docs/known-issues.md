@@ -18,7 +18,8 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-11](#dp-11-corners-are-jagged-on-the-canvas) | Corners are jagged on the canvas | Limit | Open |
 | [DP-12](#dp-12-depot-is-untried-on-windows) | Depot is untried on Windows | Risk | Open |
 | [DP-13](#dp-13-the-packages-arent-signed) | The packages aren't signed | Limit | Open |
-| [DP-14](#dp-14-depot-doesnt-edit-scripts-without-a-document) | Depot doesn't edit scripts without a document | Limit | Open |
+| [DP-14](#dp-14-depot-doesnt-edit-scripts-without-a-document) | Depot doesn't edit scripts without a document | Limit | Fixed |
+| [DP-15](#dp-15-a-window-can-be-dragged-over-a-shells-launcher) | A window can be dragged over a shell's launcher | Hudini | Open |
 
 ## Open
 
@@ -131,17 +132,25 @@ macOS refuses to open Depot until someone allows it in System Settings, and Wind
 
 **Meanwhile:** [the README](../README.md#packages) says how to allow it.
 
-### DP-14: Depot doesn't edit scripts without a document
+### DP-15: A window can be dragged over a shell's launcher
 
-**Kind:** limit · **Seen:** 2026-12-31, 0.4
+**Kind:** Hudini · **Seen:** 2026-12-31, 0.4
 
-A script that others use opens in another program, and not at the line a mistake is on. Depot shows a script only in its document's tab.
+`ui.set_window_area` keeps a window's title bar below a bar along the top. Dragged sideways, a window can still cover something down the left or
+right of a shell, and its own close button can go off the screen.
 
-**Meanwhile:** Play uses what was saved there, and the status bar says which line a mistake is on.
+**Known so far:** Hudini keeps only enough of a title bar inside the area to drag it back by.
+
+**Meanwhile:** drag it back.
 
 ## Closed
 
-Nothing yet.
+### DP-14: Depot doesn't edit scripts without a document
+
+**Kind:** limit · **Seen:** 2026-12-31, 0.4 · **Fixed:** 2026-12-31, `a1e0e9f`
+
+A script that others use opened in another program, and not at the line a mistake was on. A tab had to have a document. One can now be a script by
+itself.
 
 ## Keeping it
 

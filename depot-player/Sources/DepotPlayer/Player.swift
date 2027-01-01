@@ -66,7 +66,7 @@ public final class Player {
                 lastSave = GetTime()
             }
             BeginDrawing()
-            ClearBackground(session.shell?.theme.page ?? .black)
+            ClearBackground(session.shell?.frame.theme.page ?? .black)
             session.windows.draw()
             session.windows.drawTooltip()
             EndDrawing()

@@ -134,7 +134,7 @@ final class GameScript {
         do {
             try work()
         } catch {
-            try? lua.call("depot_stopped")
+            _ = try? lua.call("depot_stopped")
             throw error
         }
     }

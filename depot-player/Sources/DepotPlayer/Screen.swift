@@ -8,6 +8,7 @@ import Raylib
 @MainActor
 protocol Artist {
     func view(of document: InterfaceDocument, over look: InterfaceTheme) -> (view: UIView, theme: InterfaceTheme)
+    func theme(of document: InterfaceDocument, in look: Look) -> InterfaceTheme
     func picture(at url: URL) -> Texture2D?
 }
 
@@ -24,20 +25,22 @@ final class Screen {
     let kind: DocumentKind
     let view: UIView
     let frame: WindowFrame
-    let theme: InterfaceTheme
+    /// What windows over it are kept inside, by name, for a shell that says.
+    private(set) var windowArea: String?
     /// Its script, for one that has it.
     var script: GameScript.ID?
 
     private let document: InterfaceDocument
     private let names: Set<String>
 
-    init(file: String, document: InterfaceDocument, title: String, look: InterfaceTheme, artist: any Artist) {
+    init(file: String, document: InterfaceDocument, title: String, look: Look, artist: any Artist) {
         self.file = file
         self.document = document
         let script = document.script
         kind = DocumentKind(of: script)
-        (view, theme) = artist.view(of: document, over: look)
+        view = artist.view(of: document, over: look.base).view
         frame = WindowFrame(view: view, title: title)
+        frame.theme = artist.theme(of: document, in: look)
         names = Set(
             script.controls.map(\.name) + script.visuals.map(\.name) + script.boxes.map(\.name)
                 + script.stacks.map(\.name) + script.scrolls.map(\.name) + script.forms.map(\.name)
@@ -46,7 +49,83 @@ final class Screen {
         )
     }
 
+    /// Shows it in another look. What's typed, picked, and scrolled stays.
+    func show(in look: Look, artist: any Artist) {
+        frame.theme = artist.theme(of: document, in: look)
+    }
+
     // MARK: What scripts can do
+
+    /// Keeps windows inside something on a shell, such as what its bars leave, or with `nil`, anywhere.
+    func setWindowArea(_ name: String?) throws(ScriptMistake) {
+        guard kind == .shell else {
+            throw ScriptMistake("only a shell has windows over it")
+        }
+        try name.map(check)
+        windowArea = name
+    }
+
+    /// Fills a list or popup. What was picked stays picked if it's still there.
+    func setRows(_ name: String, _ rows: LuaValue) throws(ScriptMistake) {
+        try check(name)
+        guard let rows = rows.list else {
+            throw ScriptMistake("\"\(name)\" needs a list of rows, not a \(rows.typeName)")
+        }
+        if let list = view.list(named: name) {
+            var items: [String] = []
+            for (place, row) in rows.enumerated() {
+                guard let text = row.text else {
+                    throw ScriptMistake("row \(place + 1) of \"\(name)\" needs to be text, not a \(row.typeName)")
+                }
+                items.append(text)
+            }
+            guard items != list.items else {
+                return
+            }
+            let picked = list.selectedIndex
+            let was = picked.map { list.items[$0] }
+            list.items = items
+            // Where it was first, since two rows can say the same.
+            list.selectedIndex = picked.flatMap { items.indices.contains($0) && items[$0] == was ? $0 : nil }
+                ?? was.flatMap(items.firstIndex)
+            return
+        }
+        guard view.rows(named: name) != nil else {
+            throw ScriptMistake("\"\(name)\" isn't a list or a popup, so it has no rows")
+        }
+        var made: [PopupRow] = []
+        for (place, row) in rows.enumerated() {
+            let next = try popupRow(row, place: "row \(place + 1) of \"\(name)\"")
+            guard !made.contains(where: { $0.name == next.name }) else {
+                throw ScriptMistake("\"\(name)\" has two rows named \"\(next.name)\"")
+            }
+            made.append(next)
+        }
+        view.setRows(made, named: name)
+        if let picked = view.picked(named: name), !made.contains(where: { $0.name == picked }) {
+            view.setPicked(nil, named: name)
+        }
+    }
+
+    private func popupRow(_ row: LuaValue, place: String) throws(ScriptMistake) -> PopupRow {
+        if let text = row.text {
+            return PopupRow(name: text, title: text)
+        }
+        guard case let .table(parts) = row else {
+            throw ScriptMistake("\(place) needs to be text or a table, not a \(row.typeName)")
+        }
+        let known: Set<LuaValue.Key> = ["name", "title", "detail", "figure", "style", "disabled"]
+        if let other = parts.keys.filter({ !known.contains($0) }).min() {
+            throw ScriptMistake("\(place) has \(other), which a row doesn't take")
+        }
+        guard let name = row["name"].text else {
+            throw ScriptMistake("\(place) needs a name")
+        }
+        return PopupRow(
+            name: name, title: row["title"].text ?? name, detail: row["detail"].text, figure: row["figure"].text,
+            figureStyle: row["style"].text, isDisabled: row["disabled"] == true
+        )
+    }
 
     func setText(_ name: String, _ text: String) throws(ScriptMistake) {
         try check(name)
@@ -95,6 +174,15 @@ final class Screen {
     func setValue(_ name: String, _ value: LuaValue) throws(ScriptMistake) {
         try check(name)
         switch (type(of: name), value) {
+        case (.popup, .nil):
+            view.setPicked(nil, named: name)
+        case (.popup, _):
+            guard let row = value.text, view.rows(named: name)?.contains(where: { $0.name == row }) == true else {
+                throw ScriptMistake("\"\(name)\" has no row named \(value)")
+            }
+            view.setPicked(row, named: name)
+        case (.list, _):
+            try pick(value, in: name)
         case let (.slider, .integer(number)), let (.progressBar, .integer(number)):
             view.setValue(Float(number), named: name)
         case let (.slider, .number(number)), let (.progressBar, .number(number)):
@@ -122,10 +210,28 @@ final class Screen {
         if type(of: name) == .popup {
             return view.picked(named: name).map(LuaValue.string) ?? .nil
         }
+        if let list = view.list(named: name) {
+            return list.selectedIndex.map { .integer($0 + 1) } ?? .nil
+        }
         guard canBeOn(name) else {
             throw ScriptMistake("\"\(name)\" has no value")
         }
         return .boolean(view.isSelected(named: name))
+    }
+
+    // Lists count from 1 in Lua.
+    private func pick(_ row: LuaValue, in name: String) throws(ScriptMistake) {
+        guard let list = view.list(named: name), list.isSelectable else {
+            throw ScriptMistake("\"\(name)\" isn't selectable, so nothing in it can be picked")
+        }
+        switch row {
+        case .nil:
+            list.selectedIndex = nil
+        case let .integer(number) where list.items.indices.contains(number - 1):
+            list.selectedIndex = number - 1
+        default:
+            throw ScriptMistake("\"\(name)\" has no row \(row)")
+        }
     }
 
     private func check(_ name: String) throws(ScriptMistake) {
@@ -150,6 +256,26 @@ final class Screen {
     private func canBeOn(_ name: String) -> Bool {
         type(of: name) == .checkbox || type(of: name) == .button || toolbarItem(name) != nil
             || document.script.sidebar?.panes.contains { $0.name == name } == true
+    }
+}
+
+private extension LuaValue {
+    /// Its values in order, for a list, or `nil` for anything else. An empty table is an empty list.
+    var list: [LuaValue]? {
+        guard case let .table(entries) = self else {
+            return nil
+        }
+        let values = (0..<entries.count).compactMap { entries[.integer($0 + 1)] }
+        return values.count == entries.count ? values : nil
+    }
+
+    /// Text, or a number as text, which Lua takes for it too.
+    var text: String? {
+        switch self {
+        case let .string(text): text
+        case .integer, .number: description
+        default: nil
+        }
     }
 }
 

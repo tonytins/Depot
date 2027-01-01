@@ -12,9 +12,15 @@ import Testing
 /// Makes views without pictures, which need a window, and remembers which were asked for.
 private final class FakeArtist: Artist {
     var asked: [String] = []
+    var looks: [Look] = []
 
     func view(of document: InterfaceDocument, over look: InterfaceTheme) -> (view: UIView, theme: InterfaceTheme) {
         (UIView(script: document.script, theme: look), look)
+    }
+
+    func theme(of document: InterfaceDocument, in look: Look) -> InterfaceTheme {
+        looks.append(look)
+        return look.base
     }
 
     func picture(at url: URL) -> Texture2D? {
@@ -46,7 +52,9 @@ private final class TestGame {
                 <Button name="next" text="Next" x="0" y="40" width="60" height="20"/>
                 <Checkbox name="hat" text="Hat" x="0" y="60" width="60" height="20"/>
                 <Slider name="speed" x="0" y="80" width="100" height="20" minValue="0" maxValue="10"/>
-                <List name="list" x="0" y="100" width="100" height="50"/>
+                <List name="list" x="0" y="100" width="100" height="50" selectable="true"/>
+                <List name="log" x="0" y="160" width="100" height="50"/>
+                <Popup name="kind" x="0" y="220" width="100" height="20"/>
                 </UIScript>
                 """,
             "start.lua": script,
@@ -145,6 +153,11 @@ private extension Session {
     #"ui.set_image("shirt", "../shirt.png")"#, #"ui.set_shown("firstItem", false)"#, #"ui.set_enabled("label", false)"#,
     #"ui.set_value("speed", "fast")"#, #"ui.set_value("speed", 0/0)"#, #"ui.set_value("hat", 1)"#, #"ui.set_value("label", 1)"#,
     #"ui.value("label")"#, #"game.open("none.uix")"#, #"game.open("broken.uix")"#, #"game.open("panel.uix")"#, "game.close()",
+    #"ui.set_rows("label", {})"#, #"ui.set_rows("list", "Fir")"#, #"ui.set_rows("list", { a = 1 })"#, #"ui.set_rows("list", { {} })"#,
+    #"ui.set_rows("list", { "a", nil, "b" })"#, #"ui.set_rows("kind", { "a", "a" })"#, #"ui.set_rows("kind", { { title = "A" } })"#,
+    #"ui.set_rows("kind", { { name = "a", titel = "A" } })"#, #"ui.set_value("list", 1)"#, #"ui.set_value("log", 1)"#,
+    #"ui.set_value("kind", "a")"#, #"ui.set_window_area("nobody")"#, #"game.set_look("blue")"#, #"game.set_look("dark", "none.xml")"#,
+    #"game.set_look("dark", "broken.uix")"#,
 ])
 func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
     let game = try TestGame("function on_press(it)\n  if it.name == \"next\" then \(call) end\n  print(\"on\")\nend")
@@ -204,6 +217,147 @@ func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
     #expect(session.shell != nil)
     #expect(game.reported.count == 1)
     #expect(game.reported.first?.hasPrefix("start.lua:") == true, "\(game.reported)")
+}
+
+@Test func aScriptFillsAListAndPicksFromIt() throws {
+    let game = try TestGame("""
+        function on_press(it)
+          if it.name == "next" then
+            ui.set_rows("list", { "Fir", 2, "Bark" })
+            ui.set_value("list", 3)
+            ui.set_rows("list", { "Bark", "Fir" })
+            print(ui.value("list"))
+            ui.set_rows("list", { "Fir" })
+            print(ui.value("list"))
+            ui.set_rows("list", {})
+          else
+            ui.set_rows("list", { "Same", "Same" })
+            ui.set_value("list", 2)
+            ui.set_rows("list", { "Same", "Same", "New" })
+            print(ui.value("list"))
+            ui.set_value("list", nil)
+            print(ui.value("list"))
+          end
+        end
+        """)
+    let session = try game.play()
+    try session.press("next")
+    #expect(try session.view.list(named: "list")?.items == [])
+    try session.press("other")
+    #expect(try session.view.list(named: "list")?.items == ["Same", "Same", "New"])
+    #expect(game.reported.isEmpty)
+    #expect(game.printed == ["1", "nil", "2", "nil"])
+}
+
+@Test func aScriptFillsAPopup() throws {
+    let game = try TestGame("""
+        function on_press()
+          ui.set_rows("kind", { "All", { name = "web", title = "Browsers", detail = "For the web", figure = 3, disabled = true } })
+          ui.set_value("kind", "web")
+          print(ui.value("kind"))
+          ui.set_rows("kind", { "All" })
+          print(ui.value("kind"))
+          ui.set_value("kind", "All")
+          ui.set_value("kind", nil)
+          print(ui.value("kind"))
+          ui.set_rows("kind", { "All", { name = "web", title = "Browsers", detail = "For the web", figure = 3, disabled = true } })
+        end
+        """)
+    let session = try game.play()
+    try session.press("next")
+    #expect(game.reported.isEmpty)
+    #expect(game.printed == ["web", "nil", "nil"])
+    #expect(try session.view.rows(named: "kind") == [
+        PopupRow(name: "All", title: "All"),
+        PopupRow(name: "web", title: "Browsers", detail: "For the web", figure: "3", isDisabled: true),
+    ])
+}
+
+// MARK: The screen
+
+@Test func aScriptChangesTheLookOfEverything() throws {
+    let game = try TestGame("""
+        function on_open() game.open("window.uix") end
+        function on_press(it) if it.name == "next" then game.set_look("light", "accent.xml") else game.set_look("dark") game.open("shell.uix") end end
+        """, others: ["accent.xml": #"<Appearance version="1"/>"#])
+    let session = try game.play()
+    let window = try #require(session.windows.frontWindow)
+    #expect(window.theme.isDark)
+    try session.press("next")
+    #expect(!window.theme.isDark)
+    #expect(try !session.view.theme.isDark)
+    #expect(game.artist.looks.last?.appearance?.lastPathComponent == "accent.xml")
+    // The same again does nothing, since it may be asked for on every tick.
+    let count = game.artist.looks.count
+    try session.press("next")
+    #expect(game.artist.looks.count == count)
+    // What's opened after has it too.
+    try session.press("other")
+    #expect(try session.view.theme.isDark)
+    #expect(game.reported.isEmpty)
+}
+
+@Test func windowsStayInsideWhatAShellSays() throws {
+    let game = try TestGame("""
+        function on_press(it)
+          if it.name == "next" then ui.set_window_area("list") elseif it.name == "swap" then game.open("shell.uix") else ui.set_window_area(nil) end
+        end
+        """, others: ["shell.lua": "function on_press() game.open('start.uix') end"])
+    let session = try game.play()
+    #expect(session.windows.workArea == nil)
+    try session.press("next")
+    let bar = try #require(session.shell).frame.place(ofViewSized: Vector2(x: 400, y: 300)).y
+    #expect(bar > 0)
+    #expect(session.windows.workArea == Rectangle(x: 0, y: 100 + bar, width: 100, height: 50))
+    // It's the shell's own.
+    try session.press("swap")
+    #expect(session.windows.workArea == nil)
+    try session.press("back")
+    #expect(session.windows.workArea != nil)
+    try session.press("other")
+    #expect(session.windows.workArea == nil)
+    #expect(game.reported.isEmpty)
+}
+
+@Test func whatsOpenOverAShellIsPutAwayWithIt() throws {
+    let game = try TestGame("""
+        function on_press(it)
+          if it.name == "next" then game.open("window.uix") game.open("other.uix") game.open("drawer.uix") else game.open("shell.uix") end
+        end
+        """, others: [
+            "other.uix": #"<UIScript version="1"><Window width="50" height="50"/></UIScript>"#,
+            "window.lua": "function on_open() print('open') end function on_tick() print('tick') end",
+            "shell.lua": "function on_press(it) game.open(it.name) end",
+        ])
+    let session = try game.play()
+    let windows = session.windows
+    try session.press("next")
+    let order = windows.windows.map(ObjectIdentifier.init)
+    #expect(order.count == 2)
+    let drawer = try #require(windows.drawer)
+
+    try session.press("swap")
+    #expect(windows.windows.allSatisfy(windows.isMinimized))
+    #expect(windows.drawer == nil)
+    session.tick(0.1)
+    #expect(game.printed == ["open"])
+
+    try session.press("start.uix")
+    #expect(windows.windows.map(ObjectIdentifier.init) == order)
+    #expect(windows.minimizedWindows.isEmpty)
+    #expect(windows.drawer === drawer)
+    session.tick(0.1)
+    // It was never closed, so it isn't told it's open.
+    #expect(game.printed == ["open", "tick"])
+
+    // One that's asked for over the other shell is opened there, and stays there.
+    try session.press("swap")
+    try session.press("window.uix")
+    #expect(game.printed == ["open", "tick", "open"])
+    try session.press("start.uix")
+    #expect(windows.minimizedWindows.count == 1)
+    #expect(windows.frontWindow?.view?.windowSize.x == 50)
+    #expect(game.reported.isEmpty)
 }
 
 // MARK: Several documents

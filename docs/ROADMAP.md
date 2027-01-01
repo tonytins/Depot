@@ -22,8 +22,8 @@ it to another system. Test Drive swaps the screen for the second, in an emulator
 before users do.
 
 - [x] Phase 1: Shared scripts and data. A script can use another, and read a data file.
-- [ ] Phase 2: Filling the screen. Scripts fill lists and popups, change the look while playing, and keep windows clear of
-  the bar and the launcher. Windows are put away while another system has the screen.
+- [x] Phase 2: Filling the screen. Scripts fill lists and popups, change the look while playing, and keep windows clear of
+  the bar. Windows are put away while another system has the screen.
 - [ ] Phase 3: The rules. Packages, issues, releases, and the ways to release, in Lua, with tests and no windows.
 - [ ] Phase 4: The desktop. Studio, Hubbub, Terminal, System Settings, and the news, playable from naming a distro to
   releasing it.

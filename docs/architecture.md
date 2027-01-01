@@ -83,7 +83,7 @@ Depot to finish setting up.
 
 | Where | Holds |
 | --- | --- |
-| `depot-core` | `InterfaceDocument`, a document read with its appearance; `Assets`, its pictures and fonts, and the view made with them; `Game`, a [`game.xml`](game-file.md); and how much room a frame needs around its view |
+| `depot-core` | `InterfaceDocument`, a document read with its appearance; `Assets`, its pictures and fonts, and the view made with them; `Look`, light or dark and an appearance over the game's; `Game`, a [`game.xml`](game-file.md); and how much room a frame needs around its view |
 | `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it; `GameScript`, the scripts' Lua, and the ones they share; `GameData`, the data files they read; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
 
 ### `depot-render`

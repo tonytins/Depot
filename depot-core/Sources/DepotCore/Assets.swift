@@ -45,6 +45,17 @@ public final class Assets {
         return (view, theme)
     }
 
+    /// The theme a document is shown in with another look than it was made with, for its frame's `theme`.
+    ///
+    /// Only themes and fonts change. The document keeps the styles it was read with.
+    public func theme(of document: InterfaceDocument, in look: Look) -> InterfaceTheme {
+        let theme = document.theme(over: look.base) { font($0, in: document.appearanceDirectory) }
+        guard let more = look.themes else {
+            return theme
+        }
+        return theme.withAppearance(more, mode: look.mode) { font($0, in: look.appearance?.deletingLastPathComponent()) }
+    }
+
     // A path is the host's to interpret. Depot reads it as a file, relative to a folder.
     private static func file(_ path: String, in directory: URL?) -> URL? {
         let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : directory?.appendingPathComponent(path)
