@@ -143,12 +143,16 @@ Depot fails, even if it works, if:
 | 2027-01-01 | The canvas draws three example rows where a scene repeats, and a scene that's open and unsaved as it was last saved. | Only a game has rows, and without some there's nothing to select. What's saved is what the game would show. |
 | 2027-01-01 | `ui.set_rows` gives a scene its rows too, with their properties under `set`. | It's one idea, a row for each thing. `set` keeps a property called `name` apart from the row's own name. |
 | 2027-01-01 | A scene has no script. The document that places it hears what's pressed in it. | Hudini already says what was pressed and where. Scripts of their own are for later, if a game needs them. |
+| 2027-01-01 | The inspector reads the scene of what's placed, to offer its properties. `UIScript` still doesn't. | A field has to know whether a property takes words, a picture, or a number. Reading a document doesn't, and Hudini still decides what's right. |
+| 2027-01-01 | A scene's properties are made by naming a part of what they change, in the inspector. | `caption.text` is for a file to say. Someone designing already has the caption selected. |
+| 2027-01-01 | A placed scene has no size of its own until it's given one, except in a row. | It follows the scene's size when that changes. A row shares its room among what has no width, which would stretch it. |
 
 ## What's not there yet
 
 What's wrong or limited in what is there is in [the known issues](known-issues.md).
 
 - String references show their table and index. Depot doesn't read string tables yet.
-- Scenes are made, placed, and given their properties in the text. The canvas selects, moves, and resizes them.
+- A placed scene's words from a string table, and whether it repeats from a list a game gives, are set in the text. A new
+  scene can't be made from what's selected.
 - Menus, which Hudini reads, aren't designed yet, so a document with them opens as text only.
 - Depot has no icon of its own. Its packages have a placeholder.

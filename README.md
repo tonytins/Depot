@@ -91,7 +91,13 @@ script marks it in the files, and the status bar has a button that goes to its l
 - Click a tile under Add, or drag it to its place on the canvas. The Insert menu has those and the rest, such as a form,
   a toolbar item, or a title field. What's added without dragging goes in what's selected if that can hold it, and beside it otherwise. A box added with a
   stack selected goes around the stack, and a new grid starts with three placeholder buttons.
-- A placed scene is selected, moved, and resized as one thing. One that repeats is drawn with three example rows.
+- File ▸ New Scene starts a [scene](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#scene), a part
+  that other documents place. Insert ▸ Scene places one, and so does dragging it from the game's files onto the canvas.
+- A placed scene is selected, moved, and resized as one thing, and the inspector has its properties. Double-click it, or
+  press Ctrl+Shift+O, to open the scene. It's drawn as it was last saved, and one that repeats is drawn with three example
+  rows.
+- In a scene, the inspector has the parts of what's selected that can be changed where the scene is placed. Name one to
+  make it a property.
 - A scrolling page scrolls with the wheel, with Page Up and Page Down when it or something on it is selected, and to what's
   selected in the outline.
 - The inspector edits the selection's attributes; an empty field removes one. Attributes Hudini doesn't read are

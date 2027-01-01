@@ -29,7 +29,7 @@ namespace Depot;
 /// designs it, over the document's text or the log, and at the right the inspector over the tray of things to add.
 /// Every change, typed or designed, is a change to the text, so Undo takes any of them back.
 /// </summary>
-/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, MainWindow.Game.cs the game they're in, MainWindow.Script.cs their scripts, and
+/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, MainWindow.Game.cs the game they're in, MainWindow.Script.cs their scripts, MainWindow.Scenes.cs the scenes they place, and
 /// MainWindow.Menus.cs the menus.</remarks>
 public sealed partial class MainWindow : Window
 {
@@ -150,6 +150,7 @@ public sealed partial class MainWindow : Window
         AttachGame();
         AttachPlayer();
         AttachScript();
+        AttachScenes();
 
         this.Get<WindowTitleBar>("TitleBar").Attach(this, TitleBars.Merges());
 
@@ -164,6 +165,7 @@ public sealed partial class MainWindow : Window
                      (Key.N, KeyModifiers.Control, () => New(BlankDocument.Window)),
                      (Key.N, KeyModifiers.Control | KeyModifiers.Shift, () => New(BlankDocument.Panel)),
                      (Key.O, KeyModifiers.Control, () => _ = ChooseAndOpenAsync()),
+                     (Key.O, KeyModifiers.Control | KeyModifiers.Shift, () => OpenScene()),
                      (Key.S, KeyModifiers.Control, SaveOrAsk),
                      (Key.S, KeyModifiers.Control | KeyModifiers.Shift, () => _ = ChooseAndSaveAsAsync()),
                      (Key.S, KeyModifiers.Control | KeyModifiers.Alt, () => SaveAll()),
@@ -591,8 +593,9 @@ public sealed partial class MainWindow : Window
 
         if (!editor.CanUndo)
             return;
+        var selected = SelectedElement;
         editor.Undo();
-        ShowUndone();
+        ShowUndone(selected);
     }
 
     /// <summary>Redoes what <see cref="Undo"/> undid, and redraws.</summary>
@@ -606,12 +609,24 @@ public sealed partial class MainWindow : Window
 
         if (!editor.CanRedo)
             return;
+        var selected = SelectedElement;
         editor.Redo();
-        ShowUndone();
+        ShowUndone(selected);
     }
 
-    private void ShowUndone()
+    private FlatXmlElement? SelectedElement =>
+        Selection is { } element && Design?.Xml is { } xml && element < xml.Children.Count ? xml.Children[element] : null;
+
+    private void ShowUndone(FlatXmlElement? selected)
     {
+        // What came or went before it moved it along, and it's still what's selected.
+        if (selected?["name"] is { } name && Design?.Xml is { } xml)
+        {
+            var now = xml.Children.ToList().FindIndex(each => each.Name == selected.Name && each["name"] == name);
+            if (now >= 0)
+                tab.Selection = now;
+        }
+
         RedrawNow();
         // The editor goes to its caret, which designing never moves, so go back to what's selected unless someone's typing.
         if (!editor.TextArea.IsKeyboardFocusWithin)
@@ -672,7 +687,7 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            var edited = DesignEdits.SetAttribute(current, element, attribute, value, Map);
+            var edited = DesignEdits.SetAttribute(current, element, attribute, value, Map, KindOf);
             // Its page was scrolled to it by its old name.
             if (attribute == "name" && FrameEdit.IsFramed(current.Xml!.Children[element].Name)
                 && current.Xml.Children[element]["name"] is { } from && edited.Xml?.Children[element]["name"] is { } to)
@@ -912,6 +927,7 @@ public sealed partial class MainWindow : Window
             : "";
         inspectorHint.IsVisible = inspectorHint.Text.Length > 0;
         inspector.Show(xml, editable ? Selection : null, appearance);
+        ShowProperties();
         ShowScriptHint();
         ShowScriptPlaces();
         ShowCrumbs(xml);

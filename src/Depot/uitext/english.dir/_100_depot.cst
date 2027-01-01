@@ -44,7 +44,9 @@ item new window ^New Window^
 item new panel ^New Panel^
 item new drawer ^New Drawer^
 item new shell ^New Shell^
+item new scene ^New Scene^
 item new script ^New Shared Script...^
+item open scene ^Open Placed Scene^
 item save ^Save^
 item save as ^Save As…^
 item save all ^Save All^
@@ -55,6 +57,8 @@ item undo ^Undo^
 item redo ^Redo^
 item duplicate ^Duplicate^
 item delete ^Delete^
+item scene ^Scene^
+item choose scene ^Choose a Scene…^
 item bring forward ^Bring Forward^
 item send backward ^Send Backward^
 item move in ^Move In^
@@ -162,6 +166,10 @@ inspector width in column ^As wide as the stack^
 inspector width in row ^Shares the room^
 inspector height of words ^Fits its words^
 inspector select first ^Select an element of a document Hudini reads first.^
+inspector properties ^Properties^
+inspector offered note ^A part with a name here can be changed wherever the scene is placed.^
+inspector open scene ^Open Scene^
+inspector needs number ^"%s" isn't a number.^
 inspector script ^Script^
 inspector on press ^When it's pressed^
 inspector on change ^When it changes^
@@ -187,6 +195,10 @@ status pictures failed ^Couldn't add the pictures: %s^
 status folder unreadable ^Couldn't list the game's files: %s^
 status save as open ^%s is open in another tab, so it wasn't replaced.^
 status refused ^Hudini wouldn't read that: %s^
+status scene unsaved ^Scenes are found by their path from the document, so it has to be saved before it can place one.^
+status scene outside ^%s isn't in %s, where the document's scenes have to be.^
+status scene not ^%s isn't a scene Depot can read.^
+status scene inside ^%s would be inside itself.^
 status appearance refused ^Depot can't use the appearance %s: %s Keeping %s.^
 status appearance refused none ^Depot can't use the appearance %s: %s Reading documents without one.^
 status unsaved failed ^Couldn't ask about unsaved changes: %s^
@@ -233,6 +245,7 @@ choose document ^Open a Document^
 choose appearance ^Choose a Hudini Appearance^
 choose save as ^Save the Document As^
 choose pictures ^Add Pictures^
+choose scene ^Place a Scene^
 choose new script ^New Shared Script^
 files interface ^Interface documents^
 files uix ^UIScript^

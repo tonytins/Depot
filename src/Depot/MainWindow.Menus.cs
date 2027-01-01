@@ -37,6 +37,7 @@ public sealed partial class MainWindow
         new MenuCommand(Words.Get(TextKeys.ItemNewPanel), () => New(BlankDocument.Panel), new KeyGesture(Key.N, KeyModifiers.Control | KeyModifiers.Shift)),
         new MenuCommand(Words.Get(TextKeys.ItemNewDrawer), () => New(BlankDocument.Drawer)),
         new MenuCommand(Words.Get(TextKeys.ItemNewShell), () => New(BlankDocument.Shell)),
+        new MenuCommand(Words.Get(TextKeys.ItemNewScene), () => New(BlankDocument.Scene)),
     ];
 
     // It has to be in a game for another script to use it.
@@ -75,6 +76,7 @@ public sealed partial class MainWindow
                 .. NewEntries(),
                 NewScriptEntry(),
                 new MenuCommand(Words.Get(TextKeys.ItemOpen), () => _ = ChooseAndOpenAsync(), Ctrl(Key.O)),
+                new MenuCommand(Words.Get(TextKeys.ItemOpenScene), () => OpenScene(), Ctrl(Key.O, KeyModifiers.Shift), () => PlacedScene is not null),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
                 new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),
@@ -99,6 +101,8 @@ public sealed partial class MainWindow
                 .. DesignEdits.Layout.Select(item => new MenuCommand(item.Element, () => Add(item.Element), IsEnabled: Editable)),
                 new MenuSeparator(),
                 .. DesignEdits.Parts.Select(part => new MenuCommand(part.Title, () => Add(part.Element), IsEnabled: Editable)),
+                new MenuSeparator(),
+                new AppMenuGroup(Words.Get(TextKeys.ItemScene), SceneEntries),
             ]),
             new(Words.Get(TextKeys.MenuArrange),
             [

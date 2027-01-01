@@ -30,7 +30,7 @@ public sealed partial class MainWindow
     private static readonly IBrush LightBackdrop = new ImmutableSolidColorBrush(Color.FromRgb(0xE9, 0xEB, 0xEF));
 
     private Drag? drag;
-    private (string Element, DropPlace? Place)? carried;
+    private (LibraryControl Part, DropPlace? Place)? carried;
     private double? chosenZoom;
     private bool isBackdropLight;
 
@@ -255,7 +255,7 @@ public sealed partial class MainWindow
     /// <returns>Whether there was one.</returns>
     public bool CancelDrag()
     {
-        if (tray.Cancel())
+        if (tray.Cancel() || PutFileBack())
             return true;
         if (drag is not { } stopped)
             return false;
@@ -267,12 +267,12 @@ public sealed partial class MainWindow
     }
 
     /// <summary>Carries something new over the canvas, to a point in its picture's pixels, or off it for <see langword="null"/>.</summary>
-    public void CarryOver(string element, Point? point)
+    public void CarryOver(LibraryControl part, Point? point)
     {
         var place = point is { } at && Map is { } map && Design is { IsEditable: true } current
-            ? DropPlace.ForNew(current, map, (float)at.X, (float)at.Y, element)
+            ? DropPlace.ForNew(current, map, (float)at.X, (float)at.Y, part)
             : null;
-        carried = (element, place);
+        carried = (part, place);
         if (place is null)
             ShowSelection();
         else
@@ -286,7 +286,7 @@ public sealed partial class MainWindow
         var dropped = carried;
         carried = null;
         var isAdded = dropped is { Place: { } place } && Map is { } map
-            && Edit(current => DesignEdits.AddAt(current, dropped.Value.Element, place, map, Selection));
+            && Edit(current => DesignEdits.AddAt(current, dropped.Value.Part, place, map, Selection));
         ShowSelection();
         return isAdded;
     }
@@ -312,13 +312,22 @@ public sealed partial class MainWindow
 
     private void OnTrayDragged(string element, PointerEventArgs e)
     {
+        ShowInHand(element, element, e);
+        CarryOver(DesignEdits.Part(element), PointOnCanvas(e));
+    }
+
+    // Shows what's carried beside the pointer.
+    private void ShowInHand(string kind, string name, PointerEventArgs e)
+    {
         var at = e.GetPosition(this);
-        (handPicture.Kind, handName.Text, hand.IsVisible) = (element, element, true);
+        (handPicture.Kind, handName.Text, hand.IsVisible) = (kind, name, true);
         Avalonia.Controls.Canvas.SetLeft(hand, at.X + 12);
         Avalonia.Controls.Canvas.SetTop(hand, at.Y + 10);
-        // Only where the canvas can be seen, not where it's scrolled out of the way under a pane.
-        CarryOver(element, !isPaneExpanded && new Rect(canvasScroll.Bounds.Size).Contains(e.GetPosition(canvasScroll)) ? OnPicture(e) : null);
     }
+
+    // Where the pointer is on the picture, only where the canvas can be seen, not where it's scrolled out of the way under a pane.
+    private Point? PointOnCanvas(PointerEventArgs e) =>
+        !isPaneExpanded && new Rect(canvasScroll.Bounds.Size).Contains(e.GetPosition(canvasScroll)) ? OnPicture(e) : null;
 
     private void OnTrayDropped(string element)
     {
@@ -340,6 +349,14 @@ public sealed partial class MainWindow
             return;
         canvasHost.Focus();
         PressCanvas(OnPicture(e));
+        if (e.ClickCount == 2 && PlacedScene is not null)
+        {
+            CancelDrag();
+            OpenScene();
+            e.Handled = true;
+            return;
+        }
+
         if (drag is not null)
             e.Pointer.Capture(canvasHost);
         e.Handled = true;

@@ -58,7 +58,10 @@ public sealed partial class MainWindow
             ReadGameAgain();
             // A placed scene has no tab of its own to notice it in.
             if (drag is null && Design?.Script?.Instances.Count > 0)
+            {
                 RequestPicture();
+                ShowPanels();
+            }
         };
     }
 
@@ -189,6 +192,8 @@ public sealed partial class MainWindow
         }
 
         ShowFiles();
+        // Insert lists the scenes among them.
+        RefreshMenus();
     }
 
     // Shows the files as they are now: which are unsaved, and which had a mistake in them.

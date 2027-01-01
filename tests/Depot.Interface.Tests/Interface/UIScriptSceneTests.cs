@@ -208,4 +208,43 @@ public sealed class UIScriptSceneTests
         Assert.Throws<UIScriptException>(() => document.Rename(Named(document, "Style", "mail"), "post"));
         Assert.Contains("name=\"yes\"", document.Rename(Named(document, "Image", "true"), "yes").Text);
     }
+
+    [Fact]
+    public void RenamingAnImageChangesOnlyTheValuesThatNameIt()
+    {
+        var document = UIDocument.Read("""
+            <UIScript version="1">
+              <Window width="300" height="200"/>
+              <Image name="mail" path="mail.png"/>
+              <Instance name="a" scene="icon.uix" x="0" y="0">
+                <Set property="title" value="mail"/>
+                <Set property="picture" value="mail"/>
+              </Instance>
+            </UIScript>
+            """);
+        var image = document.Xml!.Children.ToList().FindIndex(each => each.Name == "Image");
+
+        var renamed = document.Rename(image, "post", (placed, property) => (placed.Name, property) == ("a", "picture") ? UIPropertyKind.Image : UIPropertyKind.Words);
+
+        Assert.Equal(
+            document.Text.Replace("name=\"mail\"", "name=\"post\"", StringComparison.Ordinal)
+                .Replace("property=\"picture\" value=\"mail\"", "property=\"picture\" value=\"post\"", StringComparison.Ordinal),
+            renamed.Text);
+        // A scene that can't say is a reason not to guess.
+        Assert.Throws<UIScriptException>(() => document.Rename(image, "post", (_, property) => property == "picture" ? UIPropertyKind.Image : null));
+    }
+
+    [Theory]
+    [InlineData("""<Text name="a" x="0" y="0" width="9" height="9"/>""", "text style shown")]
+    [InlineData("""<Checkbox name="a" x="0" y="0" width="9" height="9"/>""", "text style selected enabled shown")]
+    [InlineData("""<Slider name="a" x="0" y="0" width="9" height="9"/>""", "style value enabled shown")]
+    [InlineData("""<Instance name="a" scene="b.uix" x="0" y="0"/>""", "shown enabled")]
+    [InlineData("""<VStack name="s" x="0" y="0" width="9"><Instance name="a" scene="b.uix" repeats="true"/></VStack>""", "rows shown enabled")]
+    public void EveryPartASceneCanOfferIsOneItsPropertiesCanSet(string element, string parts)
+    {
+        var script = UIDocument.Read($"""<UIScript version="1"><Scene width="99" height="99"/>{element}</UIScript>""").Script!;
+
+        Assert.Equal(parts.Split(' '), script.PartsOf("a"));
+        Assert.All(script.PartsOf("a"), part => Assert.Equal(("a", true), (script.OwnerOf($"a.{part}"), UIScript.KindOf(part) is not null)));
+    }
 }

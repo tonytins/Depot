@@ -128,12 +128,13 @@ it isn't reported. One of `depot-core`'s tests fails for it, in the Ubuntu conta
 
 **Kind:** limit · **Seen:** 2027-01-01, 0.5
 
-Renaming an image or style is refused when a `<Set>` has its name as a value. Renaming a scene's property leaves the documents that set it as they
-were, and they stop drawing until they're changed.
+Renaming a scene's property leaves the documents that set it as they were, and they stop drawing until they're changed.
+The inspector still shows what they set, under the old name.
 
-**Known so far:** Depot edits a document without reading the scenes it places, so it can't tell whether a value is an image's name or only words.
+**Known so far:** a change in Depot is a change to one document's text, which one Undo takes back. This would change several.
 
-**Meanwhile:** rename both in the text.
+**Meanwhile:** rename it in each document that places the scene. Renaming an image or style follows
+into placed scenes, and is refused when a scene can't be read to tell whether it's used.
 
 ## Closed
 

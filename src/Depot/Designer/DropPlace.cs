@@ -44,10 +44,12 @@ public sealed record DropPlace(DropKind Kind, int Parent, int Index, FrameRect? 
     /// Where something new would go at a point: in a stack or a grid there that can hold it, around a stack for a box,
     /// or else at the point itself; <see langword="null"/> off the document's content.
     /// </summary>
-    public static DropPlace? ForNew(UIDocument document, DesignMap map, float x, float y, string element)
+    public static DropPlace? ForNew(UIDocument document, DesignMap map, float x, float y, LibraryControl part)
     {
         ArgumentNullException.ThrowIfNull(document);
         ArgumentNullException.ThrowIfNull(map);
+        ArgumentNullException.ThrowIfNull(part);
+        var element = part.Element;
         var xml = document.Xml ?? throw new ArgumentException("The document isn't one Hudini reads.", nameof(document));
         if (!map.Content.Contains(x, y))
             return null;
@@ -58,8 +60,7 @@ public sealed record DropPlace(DropKind Kind, int Parent, int Index, FrameRect? 
 
         var page = Around(xml, map.ElementAt(x, y), "Scroll");
         var parent = page is { } on && UIScriptSchema.CanHold(xml, on, element) ? on : UIDocument.Root;
-        var (width, height) = DesignEdits.SizeOf(element);
-        return new DropPlace(DropKind.At, parent, 0, null, new FrameRect(MathF.Round(x), MathF.Round(y), width, height));
+        return new DropPlace(DropKind.At, parent, 0, null, new FrameRect(MathF.Round(x), MathF.Round(y), part.Width, part.Height));
     }
 
     // The nearest of these kinds that something is, or is in.

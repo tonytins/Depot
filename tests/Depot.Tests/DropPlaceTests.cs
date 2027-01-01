@@ -67,12 +67,12 @@ public sealed class DropPlaceTests : IDisposable
     {
         var map = Draw();
 
-        var place = DropPlace.ForNew(document, map, x, y, "Button")!;
+        var place = DropPlace.ForNew(document, map, x, y, DesignEdits.Part("Button"))!;
 
         Assert.Equal((DropKind.Among, IndexOf(document, parent), index), (place.Kind, place.Parent, place.Index));
         Assert.Equal(map.BoundsOf(place.Parent), place.Holder);
 
-        var (edited, added) = DesignEdits.AddAt(document, "Button", place, map, null);
+        var (edited, added) = DesignEdits.AddAt(document, DesignEdits.Part("Button"), place, map, null);
         Assert.Null(edited.Problem);
         Assert.Equal(index, Array.IndexOf(NamesIn(edited, parent), edited.Xml!.Children[added]["name"]));
     }
@@ -80,7 +80,7 @@ public sealed class DropPlaceTests : IDisposable
     [Fact]
     public void TheLineIsInTheMiddleOfTheGap()
     {
-        var line = DropPlace.ForNew(document, Draw(), 60, 60, "Button")!.Line;
+        var line = DropPlace.ForNew(document, Draw(), 60, 60, DesignEdits.Part("Button"))!.Line;
 
         Assert.Equal((20, 65, 100), (line.X, line.Y + (line.Height / 2), line.Width));
     }
@@ -89,15 +89,15 @@ public sealed class DropPlaceTests : IDisposable
     public void AnywhereElseItGoesWhereItsLetGoOf()
     {
         var map = Draw();
-        var place = DropPlace.ForNew(document, map, 200, 180, "Slider")!;
+        var place = DropPlace.ForNew(document, map, 200, 180, DesignEdits.Part("Slider"))!;
         Assert.Equal((DropKind.At, UIDocument.Root), (place.Kind, place.Parent));
 
-        var (edited, added) = DesignEdits.AddAt(document, "Slider", place, map, null);
+        var (edited, added) = DesignEdits.AddAt(document, DesignEdits.Part("Slider"), place, map, null);
 
         // Under the title bar, which isn't part of what x and y count from.
         Assert.Equal(("200", "150"), (edited.Xml!.Children[added]["x"], edited.Xml.Children[added]["y"]));
-        Assert.Null(DropPlace.ForNew(document, map, 200, 10, "Slider")); // the title bar
-        Assert.Null(DropPlace.ForNew(document, map, 400, 100, "Slider"));
+        Assert.Null(DropPlace.ForNew(document, map, 200, 10, DesignEdits.Part("Slider"))); // the title bar
+        Assert.Null(DropPlace.ForNew(document, map, 400, 100, DesignEdits.Part("Slider")));
     }
 
     [Fact]
@@ -105,10 +105,10 @@ public sealed class DropPlaceTests : IDisposable
     {
         // Showing low scrolls the page by 50, so what's at its top is 50 down.
         var map = Draw("low");
-        var place = DropPlace.ForNew(document, map, 240, 105, "Checkbox")!;
+        var place = DropPlace.ForNew(document, map, 240, 105, DesignEdits.Part("Checkbox"))!;
         Assert.Equal((DropKind.At, IndexOf(document, "page")), (place.Kind, place.Parent));
 
-        var (edited, added) = DesignEdits.AddAt(document, "Checkbox", place, map, null);
+        var (edited, added) = DesignEdits.AddAt(document, DesignEdits.Part("Checkbox"), place, map, null);
 
         Assert.Contains(edited.Xml!.Children[added]["name"], NamesIn(edited, "page"));
         Assert.Equal(("90", "55"), (edited.Xml.Children[added]["x"], edited.Xml.Children[added]["y"]));
@@ -118,12 +118,12 @@ public sealed class DropPlaceTests : IDisposable
     public void ABoxGoesAroundAStackAndAVisualBringsItsImage()
     {
         var map = Draw();
-        var around = DropPlace.ForNew(document, map, 60, 50, "Box")!;
+        var around = DropPlace.ForNew(document, map, 60, 50, DesignEdits.Part("Box"))!;
         Assert.Equal((DropKind.Around, IndexOf(document, "column")), (around.Kind, around.Parent));
-        var (boxed, box) = DesignEdits.AddAt(document, "Box", around, map, null);
+        var (boxed, box) = DesignEdits.AddAt(document, DesignEdits.Part("Box"), around, map, null);
         Assert.Equal("column", boxed.Xml!.Children[box]["around"]);
 
-        var (pictured, visual) = DesignEdits.AddAt(document, "Visual", DropPlace.ForNew(document, map, 200, 180, "Visual")!, map, null);
+        var (pictured, visual) = DesignEdits.AddAt(document, DesignEdits.Part("Visual"), DropPlace.ForNew(document, map, 200, 180, DesignEdits.Part("Visual"))!, map, null);
         Assert.Null(pictured.Problem);
         Assert.Equal("Visual", pictured.Xml!.Children[visual].Name);
         Assert.Contains(pictured.Xml.Children, each => each.Name == "Image");

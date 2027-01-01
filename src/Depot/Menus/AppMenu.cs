@@ -27,7 +27,18 @@ public sealed record MenuCommand(
     Func<bool>? IsChecked = null) : MenuEntry;
 
 /// <summary>A menu: a title and its entries, either on the menu bar or inside another menu.</summary>
-public sealed record AppMenuGroup(string Title, IReadOnlyList<MenuEntry> Entries) : MenuEntry;
+/// <param name="List">Gives the entries, read each time the menus are shown.</param>
+public sealed record AppMenuGroup(string Title, Func<IReadOnlyList<MenuEntry>> List) : MenuEntry
+{
+    /// <summary>A menu whose entries are always the same.</summary>
+    public AppMenuGroup(string title, IReadOnlyList<MenuEntry> entries)
+        : this(title, () => entries)
+    {
+    }
+
+    /// <summary>What's in the menu now.</summary>
+    public IReadOnlyList<MenuEntry> Entries => List();
+}
 
 /// <summary>
 /// Turns Depot's menus into the two forms they're shown in, after Passenger: a <see cref="NativeMenu"/>, which

@@ -10,6 +10,13 @@ using Depot.Parts;
 
 namespace Depot.Designer;
 
+/// <summary>A property in the inspector.</summary>
+/// <param name="Info">What its field is for, by the property's name or the part it changes.</param>
+/// <param name="Value">What's written, or <see langword="null"/>.</param>
+/// <param name="Placeholder">What it is while nothing's written, for a text field.</param>
+/// <param name="Names">What it can name, for a <see cref="UIAttributeKind.Reference"/>.</param>
+public sealed record PropertyRow(UIAttributeInfo Info, string? Value, string? Placeholder = null, IReadOnlyList<string>? Names = null);
+
 /// <summary>
 /// The inspector: every attribute Hudini reads on the selected element, grouped as <see cref="UIScriptSchema"/> groups
 /// them, and any it has that Hudini doesn't read, under Other, so nothing in the file is hidden. What a stack or a grid
@@ -30,10 +37,17 @@ public sealed class InspectorPanel : StackPanel
     private readonly TextBlock place = new() { Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap };
     private readonly StackPanel placeRows;
     private readonly StackPanel scriptRows = new() { Spacing = 4, IsVisible = false };
+    private readonly PropertyRows given;
+    private readonly PropertyRows offered;
     private readonly Dictionary<string, Button> scriptButtons = new(StringComparer.Ordinal);
 
     public InspectorPanel()
     {
+        OpenSceneButton = new Button { Classes = { "raised" }, Content = Words.Get(TextKeys.InspectorOpenScene), HorizontalAlignment = HorizontalAlignment.Stretch, HorizontalContentAlignment = HorizontalAlignment.Center };
+        OpenSceneButton.Click += (_, _) => OpenScene?.Invoke();
+        given = new PropertyRows((name, value) => updating ? null : CommitValue?.Invoke(name, value), [OpenSceneButton, PropertiesHeading()]);
+        offered = new PropertyRows((part, name) => updating ? null : CommitOffered?.Invoke(part, name),
+            [PropertiesHeading(), new TextBlock { Text = Words.Get(TextKeys.InspectorOfferedNote), Classes = { "secondary", "caption" }, TextWrapping = TextWrapping.Wrap }]);
         Spacing = 4;
         // Its name gives way when there isn't room for both, since the kind is what says which fields there are.
         DockPanel.SetDock(picture, Dock.Left);
@@ -51,6 +65,24 @@ public sealed class InspectorPanel : StackPanel
         buttons.Children.AddRange([EarlierButton, LaterButton]);
         placeRows = new StackPanel { Spacing = 6, Children = { place, buttons } };
     }
+
+    /// <summary>Opens the placed scene that's selected.</summary>
+    public Button OpenSceneButton { get; }
+
+    /// <summary>Opens the placed scene that's selected.</summary>
+    public Action? OpenScene { get; set; }
+
+    /// <summary>Gives a placed scene's property a value, or none for <see langword="null"/>, as <see cref="Commit"/> does an attribute.</summary>
+    public Func<string, string?, string?>? CommitValue { get; set; }
+
+    /// <summary>Names the property that changes a part of something in a scene, or takes it away for <see langword="null"/>.</summary>
+    public Func<string, string?, string?>? CommitOffered { get; set; }
+
+    /// <summary>The properties of the placed scene that's selected, by name.</summary>
+    public IReadOnlyDictionary<string, Field> Values => given.Fields;
+
+    /// <summary>The names of the properties that change each part of what's selected in a scene, by part.</summary>
+    public IReadOnlyDictionary<string, Field> Offered => offered.Fields;
 
     /// <summary>Moves the element a place earlier in the stack or grid it's in.</summary>
     public Button EarlierButton { get; } = MoveButton();
@@ -91,6 +123,24 @@ public sealed class InspectorPanel : StackPanel
             button.Content = line is { } number ? Words.Get(TextKeys.InspectorScriptLine, number) : Words.Get(TextKeys.InspectorAddToScript);
             AutomationProperties.SetName(button, $"{label}, {button.Content}");
         }
+    }
+
+    /// <summary>Shows what a placed scene is given, or hides the section when it isn't one.</summary>
+    /// <param name="canOpen">Whether its scene can be opened.</param>
+    public void ShowValues(IReadOnlyList<PropertyRow>? rows, bool canOpen = false)
+    {
+        OpenSceneButton.IsEnabled = canOpen;
+        Show(given, rows);
+    }
+
+    /// <summary>Shows what something in a scene lets be changed where the scene is placed, or hides the section when there's nothing that can be.</summary>
+    public void ShowOffered(IReadOnlyList<PropertyRow>? rows) => Show(offered, rows);
+
+    private void Show(PropertyRows section, IReadOnlyList<PropertyRow>? rows)
+    {
+        updating = true;
+        section.Show(rows);
+        updating = false;
     }
 
     private Grid ScriptRow(string function)
@@ -200,7 +250,7 @@ public sealed class InspectorPanel : StackPanel
     private TextBox? FieldBox(string name) => fields.TryGetValue(name, out var field) ? field.Editor as TextBox : null;
 
     // What a reference can name: what the document has of that kind, then what the appearance adds, then Hudini's own styles.
-    private static List<string> NamesFor(FlatXmlDocument document, string? kind, HudiniAppearance? appearance) =>
+    internal static List<string> NamesFor(FlatXmlDocument document, string? kind, HudiniAppearance? appearance) =>
     [
         .. document.Children
             .Where(child => kind == "Stack" ? FrameEdit.IsStack(child.Name) : child.Name == kind)
@@ -225,7 +275,7 @@ public sealed class InspectorPanel : StackPanel
             foreach (var info in members)
                 AddField(info);
             if (group == UIAttributeGroup.Identity)
-                Children.Add(scriptRows);
+                Children.AddRange([given, offered, scriptRows]);
             if (group == UIAttributeGroup.Identity && isPlaced)
             {
                 AddHeading(Words.Get(TextKeys.GroupPlace));
@@ -297,29 +347,72 @@ public sealed class InspectorPanel : StackPanel
 
     private void AddField(UIAttributeInfo info)
     {
-        Field field = new(info, this);
+        Field field = new(info, value => updating ? null : Commit?.Invoke(info.Name, value));
         fields[info.Name] = field;
         Children.Add(field.Row);
     }
 
-    private void Send(Field field, string? value)
+    private static TextBlock PropertiesHeading() => Heading(Words.Get(TextKeys.InspectorProperties));
+
+    /// <summary>A section of properties, shown in the same fields as attributes.</summary>
+    private sealed class PropertyRows : StackPanel
     {
-        if (updating || Commit is null)
-            return;
-        field.ShowProblem(Commit(field.Info.Name, value));
+        private readonly Func<string, string?, string?> commit;
+        private readonly Control[] top;
+        private UIAttributeInfo[] shown = [];
+
+        public PropertyRows(Func<string, string?, string?> commit, Control[] top)
+        {
+            (this.commit, this.top) = (commit, top);
+            Spacing = 4;
+            IsVisible = false;
+        }
+
+        public Dictionary<string, Field> Fields { get; } = new(StringComparer.Ordinal);
+
+        public void Show(IReadOnlyList<PropertyRow>? rows)
+        {
+            IsVisible = rows is not null;
+            rows ??= [];
+            // The fields stay the same ones while they can, so one being typed in keeps its place.
+            if (!shown.SequenceEqual(rows.Select(row => row.Info)))
+            {
+                shown = [.. rows.Select(row => row.Info)];
+                Fields.Clear();
+                Children.Clear();
+                Children.AddRange(top);
+                foreach (var info in shown)
+                {
+                    Field field = new(info, value => commit(info.Name, value));
+                    Fields[info.Name] = field;
+                    Children.Add(field.Row);
+                }
+            }
+
+            foreach (var row in rows)
+            {
+                var field = Fields[row.Info.Name];
+                // One it can't find is still what's written, and is shown rather than passed off as the scene's own.
+                if (row.Names is { } names)
+                    field.Offer(row.Value is { } written && !names.Contains(written) ? [.. names, written] : names);
+                if (field.Editor is TextBox box)
+                    box.PlaceholderText = row.Placeholder;
+                field.Show(row.Value);
+            }
+        }
     }
 
     /// <summary>One attribute's row: its label, its editor, and why its last change was refused.</summary>
     public sealed class Field
     {
-        private readonly InspectorPanel panel;
+        private readonly Func<string?, string?> commit;
         private readonly TextBlock problem = new() { Classes = { "problem", "caption" }, TextWrapping = TextWrapping.Wrap, IsVisible = false };
         private string? value;
 
-        internal Field(UIAttributeInfo info, InspectorPanel panel)
+        internal Field(UIAttributeInfo info, Func<string?, string?> commit)
         {
             Info = info;
-            this.panel = panel;
+            this.commit = commit;
             var label = new TextBlock
             {
                 Text = info.IsRequired ? $"{LabelFor(info.Name)} *" : LabelFor(info.Name),
@@ -386,7 +479,9 @@ public sealed class InspectorPanel : StackPanel
             }
         }
 
-        internal void ShowProblem(string? reason)
+        private void Send(string? changed) => ShowProblem(commit(changed));
+
+        private void ShowProblem(string? reason)
         {
             problem.Text = reason;
             problem.IsVisible = reason is not null;
@@ -419,14 +514,14 @@ public sealed class InspectorPanel : StackPanel
             var typed = box.Text ?? "";
             if (typed == (value ?? ""))
                 return;
-            panel.Send(this, typed.Length == 0 ? null : typed);
+            Send(typed.Length == 0 ? null : typed);
         }
 
         private CheckBox MakeCheckBox()
         {
             // Every flag defaults to false, so unchecking removes it rather than writing false.
             CheckBox check = new();
-            check.IsCheckedChanged += (_, _) => panel.Send(this, check.IsChecked == true ? "true" : null);
+            check.IsCheckedChanged += (_, _) => Send(check.IsChecked == true ? "true" : null);
             return check;
         }
 
@@ -442,7 +537,7 @@ public sealed class InspectorPanel : StackPanel
             {
                 var chosen = box.SelectedIndex <= 0 ? null : (string)box.SelectedItem!;
                 if (chosen != value && box.SelectedIndex >= 0)
-                    panel.Send(this, chosen);
+                    Send(chosen);
             };
             return box;
         }

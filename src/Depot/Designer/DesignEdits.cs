@@ -8,7 +8,8 @@ namespace Depot.Designer;
 /// <summary>A control the library adds: its element, and the size and text it starts with.</summary>
 /// <param name="Element">The element, such as <c>Button</c>.</param>
 /// <param name="Text">The text it starts with, or <see langword="null"/> for a control that shows none.</param>
-public sealed record LibraryControl(string Element, int Width, int Height, string? Text);
+/// <param name="Scene">The scene an <c>Instance</c> places, by its path from the document, or <see langword="null"/> for anything else.</param>
+public sealed record LibraryControl(string Element, int Width, int Height, string? Text, string? Scene = null);
 
 /// <summary>
 /// The designer's edits beyond a frame: adding from the library, duplicating, moving an element in front of or behind
@@ -107,21 +108,29 @@ public static class DesignEdits
                 return AddBoxAround(document, stack);
         }
 
-        var (parent, index) = PlaceFor(document, element, selected);
-        return AddIn(document, element, parent, index, null);
+        return Add(document, LibraryItem(element) ?? throw new ArgumentException($"The library has no <{element}>.", nameof(element)), selected);
+    }
+
+    /// <summary>Adds something from the library, or a scene, in or beside what's selected.</summary>
+    /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
+    public static (UIDocument Document, int Element) Add(UIDocument document, LibraryControl part, int? selected = null)
+    {
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(part);
+        var (parent, index) = PlaceFor(document, part.Element, selected);
+        return AddIn(document, part, parent, index, null);
     }
 
     /// <summary>
-    /// Adds one of the <see cref="Library"/> or the <see cref="Layout"/>, or a picture, where it was dropped: at a place
-    /// in a stack or a grid, around a stack for a box, or with its top left at a point.
+    /// Adds one of the <see cref="Library"/> or the <see cref="Layout"/>, a picture, or a scene, where it was dropped: at a
+    /// place in a stack or a grid, around a stack for a box, or with its top left at a point.
     /// </summary>
     /// <param name="selected">What's selected, whose tab, pane, or form something dropped at a point goes in.</param>
-    /// <exception cref="ArgumentException">The library has no such element.</exception>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result, such as a grid with no cell left.</exception>
-    public static (UIDocument Document, int Element) AddAt(UIDocument document, string element, DropPlace place, DesignMap map, int? selected)
+    public static (UIDocument Document, int Element) AddAt(UIDocument document, LibraryControl part, DropPlace place, DesignMap map, int? selected)
     {
         ArgumentNullException.ThrowIfNull(document);
-        ArgumentNullException.ThrowIfNull(element);
+        ArgumentNullException.ThrowIfNull(part);
         ArgumentNullException.ThrowIfNull(place);
         ArgumentNullException.ThrowIfNull(map);
         var xml = document.Xml ?? throw new InvalidOperationException("Only a document Hudini reads can be edited.");
@@ -137,23 +146,22 @@ public static class DesignEdits
         }
         else
         {
-            (parent, index) = place.Parent != UIDocument.Root ? (place.Parent, xml.End(place.Parent)) : FreePlaceFor(document, element, selected);
+            (parent, index) = place.Parent != UIDocument.Root ? (place.Parent, xml.End(place.Parent)) : FreePlaceFor(document, part.Element, selected);
             var (left, top) = parent != UIDocument.Root && NearestPage(document, parent) is { } page
                 ? PageOrigin(document, page, map) : (map.Content.X, map.Content.Y);
             at = ((int)MathF.Round(place.Line.X - left), (int)MathF.Round(place.Line.Y - top));
         }
 
-        if (element != "Visual")
-            return AddIn(document, element, parent, index, at);
+        if (part.Element != "Visual")
+            return AddIn(document, part, parent, index, at);
 
         // Its image goes in first, which moves everything after it along.
         var (withImage, name, after) = AddImage(document);
         return InsertPicture(withImage, name, parent >= after ? parent + 1 : parent, index >= after ? index + 1 : index, at);
     }
 
-    /// <summary>The size something from the library starts at, for showing where it would go.</summary>
-    public static (int Width, int Height) SizeOf(string element) =>
-        LibraryItem(element) is { } item ? (item.Width, item.Height) : (PictureSize, PictureSize);
+    /// <summary>Something the tray offers, at the size it starts at.</summary>
+    public static LibraryControl Part(string element) => LibraryItem(element) ?? new LibraryControl(element, PictureSize, PictureSize, null);
 
     /// <summary>
     /// Moves an element to a place in a stack or a grid, its own or another, and gives up what it said about its place
@@ -186,9 +194,24 @@ public static class DesignEdits
         return (placed, placed.Xml!.ChildrenOf(parent)[to]);
     }
 
-    private static (UIDocument, int) AddIn(UIDocument document, string element, int parent, int index, (int X, int Y)? at)
+    private static (UIDocument, int) AddIn(UIDocument document, LibraryControl control, int parent, int index, (int X, int Y)? at)
     {
-        var control = LibraryItem(element) ?? throw new ArgumentException($"The library has no <{element}>.", nameof(element));
+        var element = control.Element;
+        if (control.Scene is { } scene)
+        {
+            // A size it doesn't say is the scene's, so it follows the scene's when that changes. A row shares out its room
+            // among what says none, which isn't what was made.
+            var isInRow = parent != UIDocument.Root && document.Xml!.Children[parent].Name == "HStack";
+            return Insert(document, index, element,
+                [
+                    new("name", UniqueName(document, NameFor(scene))),
+                    new("scene", scene),
+                    .. NewFrame(document, parent, element, control.Width, control.Height, at)
+                        .Where(each => each.Key is "x" or "y" || (isInRow && each.Key == "width")),
+                ],
+                parent);
+        }
+
         if (element == "Button" && parent != UIDocument.Root && document.Xml!.Children[parent].Name == "Grid")
             return AddToGrid(document, parent, index);
 
@@ -208,6 +231,13 @@ public static class DesignEdits
         for (var button = 0; button < NewGridControls; button++)
             (edited, _) = AddToGrid(edited, grid, edited.Xml!.End(grid));
         return (edited, grid);
+    }
+
+    // What a scene's instance is called: its file's name, without what a name can't have or a property's sets would trip on.
+    private static string NameFor(string scene)
+    {
+        var name = string.Concat(Path.GetFileNameWithoutExtension(scene).Select(letter => char.IsLetterOrDigit(letter) || letter is '-' or '_' ? letter : '-')).Trim('-');
+        return name.Length == 0 ? "scene" : name;
     }
 
     private static LibraryControl? LibraryItem(string element) =>
@@ -403,13 +433,15 @@ public static class DesignEdits
     /// with it: what names an element follows its name, a smallest width comes and goes with a smallest height, and a box
     /// gives up its place to go around a stack, and takes the one it was drawn at when it no longer does.
     /// </summary>
+    /// <param name="kindOf">What a property of a placed scene takes, as <see cref="UIDocument.Rename"/> asks.</param>
     /// <exception cref="ArgumentException"><paramref name="attribute"/> isn't an attribute name.</exception>
     /// <exception cref="UIScriptException">Hudini wouldn't read the result.</exception>
-    public static UIDocument SetAttribute(UIDocument document, int element, string attribute, string? value, DesignMap? map)
+    public static UIDocument SetAttribute(
+        UIDocument document, int element, string attribute, string? value, DesignMap? map, Func<UIInstance, string, UIPropertyKind?>? kindOf = null)
     {
         var target = Child(document, element);
         if (attribute == "name" && value is not null)
-            return document.Rename(element, value);
+            return document.Rename(element, value, kindOf);
         if (attribute is "minWidth" or "minHeight" && UIScriptSchema.Roots.Contains(target.Name))
         {
             // Hudini wants both or neither, so the other starts at the size it's designed at, and goes when this does.

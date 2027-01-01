@@ -20,11 +20,60 @@ public sealed record UIPropertyValue(string Property, UIText Value, int Line);
 /// <param name="Sets">What it changes, such as <c>caption.text</c>.</param>
 public sealed record UIProperty(string Name, string Sets, int Line);
 
+/// <summary>What a scene's property takes.</summary>
+public enum UIPropertyKind
+{
+    /// <summary>Words, as written or from a string table.</summary>
+    Words,
+
+    /// <summary>The name of an image.</summary>
+    Image,
+
+    /// <summary>The name of a style.</summary>
+    Style,
+
+    /// <summary>A number.</summary>
+    Number,
+
+    /// <summary><c>true</c> or <c>false</c>.</summary>
+    Flag,
+
+    /// <summary>Rows, which only a game gives.</summary>
+    Rows,
+}
+
 /// <summary>Scenes: what one lets others change, and placing one.</summary>
 public sealed partial class UIScript
 {
     /// <summary>What every instance has without its scene saying so.</summary>
     public static readonly IReadOnlyList<string> InstanceProperties = ["shown", "enabled"];
+
+    // What something other than a placed scene can have that a property changes.
+    private static readonly string[] SettableParts = ["text", "image", "style", "value", "selected", "enabled", "shown"];
+
+    /// <summary>What a property takes that changes a part, such as <c>text</c>, or <see langword="null"/> for no such part.</summary>
+    public static UIPropertyKind? KindOf(string part) => part switch
+    {
+        "text" => UIPropertyKind.Words,
+        "image" => UIPropertyKind.Image,
+        "style" => UIPropertyKind.Style,
+        "value" => UIPropertyKind.Number,
+        "shown" or "enabled" or "selected" => UIPropertyKind.Flag,
+        "rows" => UIPropertyKind.Rows,
+        _ => null,
+    };
+
+    /// <summary>
+    /// The parts of something in the document that a property can change, such as <c>text</c>. A placed scene also has its
+    /// own properties, which only its document says.
+    /// </summary>
+    public IReadOnlyList<string> PartsOf(string name)
+    {
+        ArgumentNullException.ThrowIfNull(name);
+        if (Instance(name) is not { } placed)
+            return [.. SettableParts.Where(part => Has(part, name))];
+        return placed.Repeats ? ["rows", .. InstanceProperties] : InstanceProperties;
+    }
 
     /// <summary>The scenes placed in the document, in document order.</summary>
     public IReadOnlyList<UIInstance> Instances { get; private init; } = [];

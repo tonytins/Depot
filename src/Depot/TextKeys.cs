@@ -47,7 +47,9 @@ public static class TextKeys
     public const string ItemNewPanel = "item new panel";
     public const string ItemNewDrawer = "item new drawer";
     public const string ItemNewShell = "item new shell";
+    public const string ItemNewScene = "item new scene";
     public const string ItemNewScript = "item new script";
+    public const string ItemOpenScene = "item open scene";
     public const string ItemSave = "item save";
     public const string ItemSaveAs = "item save as";
     public const string ItemSaveAll = "item save all";
@@ -58,6 +60,8 @@ public static class TextKeys
     public const string ItemRedo = "item redo";
     public const string ItemDuplicate = "item duplicate";
     public const string ItemDelete = "item delete";
+    public const string ItemScene = "item scene";
+    public const string ItemChooseScene = "item choose scene";
     public const string ItemBringForward = "item bring forward";
     public const string ItemSendBackward = "item send backward";
     public const string ItemMoveIn = "item move in";
@@ -165,6 +169,10 @@ public static class TextKeys
     public const string InspectorWidthInRow = "inspector width in row";
     public const string InspectorHeightOfWords = "inspector height of words";
     public const string InspectorSelectFirst = "inspector select first";
+    public const string InspectorProperties = "inspector properties";
+    public const string InspectorOfferedNote = "inspector offered note";
+    public const string InspectorOpenScene = "inspector open scene";
+    public const string InspectorNeedsNumber = "inspector needs number";
     public const string InspectorScript = "inspector script";
     public const string InspectorOnPress = "inspector on press";
     public const string InspectorOnChange = "inspector on change";
@@ -190,6 +198,10 @@ public static class TextKeys
     public const string StatusFolderUnreadable = "status folder unreadable";
     public const string StatusSaveAsOpen = "status save as open";
     public const string StatusRefused = "status refused";
+    public const string StatusSceneUnsaved = "status scene unsaved";
+    public const string StatusSceneOutside = "status scene outside";
+    public const string StatusSceneNot = "status scene not";
+    public const string StatusSceneInside = "status scene inside";
     public const string StatusAppearanceRefused = "status appearance refused";
     public const string StatusAppearanceRefusedNone = "status appearance refused none";
     public const string StatusUnsavedFailed = "status unsaved failed";
@@ -236,6 +248,7 @@ public static class TextKeys
     public const string ChooseAppearance = "choose appearance";
     public const string ChooseSaveAs = "choose save as";
     public const string ChoosePictures = "choose pictures";
+    public const string ChooseScene = "choose scene";
     public const string ChooseNewScript = "choose new script";
     public const string FilesInterface = "files interface";
     public const string FilesUix = "files uix";

@@ -173,13 +173,13 @@ public sealed class CanvasTests : IDisposable
     {
         var (window, _) = Open();
 
-        window.CarryOver("Slider", new Point(60, 66));
-        window.CarryOver("Slider", null);
+        window.CarryOver(DesignEdits.Part("Slider"), new Point(60, 66));
+        window.CarryOver(DesignEdits.Part("Slider"), null);
         Assert.False(window.DropCarried());
         Assert.False(window.DropCarried());
         Assert.Equal(Stacked, window.Text);
 
-        window.CarryOver("Slider", new Point(60, 66));
+        window.CarryOver(DesignEdits.Part("Slider"), new Point(60, 66));
         Assert.NotNull(window.Overlay.Drop);
         Assert.True(window.DropCarried());
         Assert.Equal("Slider", window.Design!.Xml!.Children[3].Name);

@@ -1,6 +1,6 @@
 namespace Depot.Documents;
 
-/// <summary>The text a new document starts from: a window, as Roundhouse's New Interface makes, a panel, a drawer, or a shell.</summary>
+/// <summary>The text a new document starts from: a window, as Roundhouse's New Interface makes, a panel, a drawer, a shell, or a scene.</summary>
 /// <remarks>It's text Depot writes into documents, so it stays in code rather than the words table.</remarks>
 public static class BlankDocument
 {
@@ -36,6 +36,15 @@ public static class BlankDocument
         <?xml version="1.0" encoding="UTF-8"?>
         <UIScript version="1">
           <Shell width="1280" height="720"/>
+        </UIScript>
+
+        """;
+
+    /// <summary>A scene, which other documents place, at the size of a small card.</summary>
+    public const string Scene = """
+        <?xml version="1.0" encoding="UTF-8"?>
+        <UIScript version="1">
+          <Scene width="160" height="120"/>
         </UIScript>
 
         """;
