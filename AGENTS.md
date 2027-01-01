@@ -14,7 +14,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Why it's built this way | [docs/design.md](docs/design.md) |
 | What comes next | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | Building or checking a change | [Build and test](#build-and-test) and [Visual checks](#visual-checks) |
-| How Depot looks, behaves, or reads | [docs/hig.md](docs/hig.md), [User experience](#user-experience), and [Voice](#voice) |
+| How Depot looks, behaves, or reads | [Interface](#interface), [User experience](#user-experience), and [Voice](#voice) |
 | The canvas, or how Depot and `depot-render` talk | [docs/depot-render.md](docs/depot-render.md) and [Staying faithful to Hudini](#staying-faithful-to-hudini) |
 | The reader, the inspector, or a new element | [The spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md) and [The format](#the-format) |
 | Opening, saving, or undo | [Never lose work](#never-lose-work-outranks-feature-work) |
@@ -111,8 +111,17 @@ Hudini keeps [the UIScript spec](https://github.com/tonytins/Hudini/blob/main/do
 
 ## Interface
 
-[The guidelines](docs/hig.md) say how a window looks and behaves. These are the rules for building one.
+For what isn't said here, go by [Apple's guidelines](https://developer.apple.com/design/human-interface-guidelines).
 
+- **Let the canvas lead.** It has the most room and the plainest background, and nothing of Depot's on it is mistaken for
+  the game's. Tools go beside it and keep their places, whatever is selected.
+- **The accent is for state:** what's chosen or focused, and the button that answers. It never decorates. The selection's
+  blue is only for the selection.
+- **One thing is selected everywhere:** on the canvas, in the outline, in the inspector, and in the text. Selecting
+  something that's out of sight shows it.
+- **One action is one step of undo:** a whole drag, not each pixel. Escape stops a drag, and everything is as it was.
+- **Say a problem once, where it happened.** The status bar has what just happened, and the log keeps the rest. A dialog is
+  only for a question that has to be answered before going on.
 - **Draw with roles,** such as `secondaryText` or `accent`, from `App.axaml`. A hex colour in code is for something that
   must be exactly that colour, such as the canvas's selection blue, and says why.
 - **Depot's two looks,** `depot` and `depot-light`, are in `depot-render/Sources/DepotRender/DepotLooks.swift`, and
@@ -274,7 +283,6 @@ Describe only what works today. Plans belong in the roadmap.
 - [docs/ROADMAP.md](docs/ROADMAP.md): tick what landed. Leave scope to Tony Bark.
 - [docs/architecture.md](docs/architecture.md) when a part is added, moved, or depends on something new.
 - [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
-- [docs/hig.md](docs/hig.md) when a rule about how Depot looks or behaves changes.
 - [docs/game-file.md](docs/game-file.md) when `game.xml` or `depot-player` changes.
 - [docs/scripts.md](docs/scripts.md) when what a script hears, can do, or remembers changes.
 - [docs/depot-render.md](docs/depot-render.md) when the command line, the protocol, or the frame map changes.
