@@ -1,30 +1,61 @@
 # Depot
 
-Design interfaces for games, and make whole games out of them.
+A game designer, for games that are all interface.
 
 ![Depot with Dress Up Zack open: the game's files and an outline at the left, Zack's room on the canvas over its text, and the inspector and things to add at the right.](pictures/depot.png)
 
 ## Overview
 
-Depot is a designer for [UIScript](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md), the documents that
-games made with [Hudini](https://github.com/tonytins/Hudini) read their windows from. Hudini draws the canvas too, so what
-you design is what the game shows.
+Lay out a game's screens on a canvas, give it pictures, and write short scripts in Lua that say what happens. Press Play, and
+it's a game.
 
-- **Design by hand or by text.** Every change on the canvas is a change to the document's text, which is always there to
-  edit.
-- **Make a whole game.** A game that's all interface, such as a dress-up game or a tycoon game, needs only documents,
-  pictures, and scripts in Lua. Depot plays it with a button.
+Depot is for games you play by pressing, picking, and reading: dress-up games, tycoon games, adventures, and quizzes. Things
+that run around and bump into each other need a different kind of engine.
 
-Depot runs on macOS and Linux. It's written for Windows too, but
-[nobody has tried it there](https://github.com/tonytins/Depot/blob/main/docs/known-issues.md#dp-12-depot-is-untried-on-windows).
+- **What you design is what's played.** The canvas is drawn by [Hudini](https://github.com/tonytins/Hudini), the library that
+  draws the game.
+- **A game is a folder.** Its screens, scripts, and pictures are ordinary files, which other programs can work on too.
+- **The text is always there.** A screen is a [UIScript](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md)
+  document, and every change on the canvas is a change to its text. Edit whichever is easier.
+
+Games written in Swift with Hudini read the same documents, so Depot can design their windows too.
 
 ## Topics
 
-This guide is being written. Until a page is here, these have what's known:
+### Start Here
 
-- [The game file](https://github.com/tonytins/Depot/blob/main/docs/game-file.md): what a game is, and how it's played.
-- [Scripts](https://github.com/tonytins/Depot/blob/main/docs/scripts.md): what a script hears, can do, and remembers.
-- [depot-render](https://github.com/tonytins/Depot/blob/main/docs/depot-render.md): drawing a document from the command
-  line, or from a program of your own.
+- [Getting Depot](start/getting-depot.md)
+- [Finding Your Way Around](start/finding-your-way-around.md)
 
-To work on Depot itself, start with [the repository](https://github.com/tonytins/Depot).
+### Designing
+
+- [The Canvas](designing/canvas.md)
+- [Stacks and Grids](designing/stacks-and-grids.md)
+- [Scenes](designing/scenes.md)
+- [Appearances](designing/appearances.md)
+
+### Making Games
+
+- [Games and Their Files](games/files.md)
+- [Writing Scripts](games/scripts.md)
+- [Remembering Things](games/memory.md)
+- [Playing and Fixing Mistakes](games/playing.md)
+
+### Scripts
+
+- [Script Events](reference/events.md)
+- [ui](reference/ui.md)
+- [game](reference/game.md)
+
+### Files and Programs
+
+- [game.xml](reference/game-xml.md)
+- [depot-player](reference/depot-player.md)
+- [depot-render](reference/depot-render.md)
+- [Keyboard Shortcuts](reference/shortcuts.md)
+
+### Working on Depot
+
+- [The repository](https://github.com/tonytins/Depot)
+- [Known issues](https://github.com/tonytins/Depot/blob/main/docs/known-issues.md)
+- [Roadmap](https://github.com/tonytins/Depot/blob/main/docs/ROADMAP.md)

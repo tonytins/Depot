@@ -28,9 +28,9 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - **Games:** Do the canvas and the player still open a document through `depot-core`? Do older games still play, and is what's
   new in `game.xml` ignored or refused by older players on purpose?
 - **Scripts:** Does a script that fails, never ends, or names something that isn't there get reported, with the game going
-  on? Is what a game remembers never lost or written over by a mistake? Is it all in [docs/scripts.md](docs/scripts.md)?
+  on? Is what a game remembers never lost or written over by a mistake? Is it all in [the guide](book/src/games/scripts.md)?
 - **Protocol:** Do older requests and frame maps still work? Is every new field in
-  [docs/depot-render.md](docs/depot-render.md)? Are requests checked before anything is read or drawn?
+  [its reference](book/src/reference/depot-render.md)? Are requests checked before anything is read or drawn?
 - **Dead ends:** Can someone get stuck? Can the text still be edited, and Undo still used, from every state the change
   adds? Does what can't be used stay in place, turned off, with the reason said once?
 - **Friction:** Does the common job take fewer steps than before, or at least no more? Do the selection and the scroll

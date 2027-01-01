@@ -1,0 +1,54 @@
+# Games and Their Files
+
+Start a game, and add what it's made of.
+
+## Overview
+
+A game is a folder:
+
+```
+lemonade-stand/
+  game.xml          What the game is, and where it starts
+  appearance.xml    The look its documents share
+  main.uix          A document
+  main.lua          Its script
+  art/              Pictures
+```
+
+Everything in the game is in its folder, so it can be moved, copied, or kept in Git.
+
+## Starting one
+
+Choose **File ▸ New Game…**, and give it a name, a place, and a size. Depot makes its folder, with a lemonade stand in it that
+already plays. Change it into your own game, or take it apart to see how it works.
+
+## Opening one
+
+Choose its `game.xml` with **File ▸ Open…**. It takes the place of the game or documents that were open.
+
+A document opened by itself is drawn without its game's appearance, and may not find its scenes. When it's part of a game, Depot
+offers to open that.
+
+## The list of files
+
+Each document has its script under it. Click either one to open it. Double-click a picture or a font to open it in another
+program.
+
+**+** starts a document, adds one scripts share, or copies pictures into the game's `art` folder. It never replaces a picture
+that's there.
+
+Pictures can be PNG, BMP, GIF, or QOI files.
+[JPEGs don't work](https://github.com/tonytins/Depot/blob/main/docs/known-issues.md#dp-6-jpeg-pictures-arent-listed).
+
+## Game settings
+
+**Game ▸ Game Settings…** has the game's name, the document it starts with, its appearance, and whether it's light or dark.
+They're kept in [`game.xml`](../reference/game-xml.md).
+
+The document it starts with has to be a shell.
+
+## See Also
+
+- [Writing Scripts](scripts.md)
+- [Appearances](../designing/appearances.md)
+- [game.xml](../reference/game-xml.md)

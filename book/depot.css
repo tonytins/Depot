@@ -8,3 +8,19 @@
 .content main > h1 + p {
     font-size: 1.15em;
 }
+
+/* On a phone, a long function name would leave its description a few letters wide. */
+@media (max-width: 620px) {
+    .content td {
+        padding: 4px 8px;
+    }
+
+    .content td:first-child:nth-last-child(2) {
+        width: 38%;
+    }
+
+    .content td code {
+        overflow-wrap: anywhere;
+        white-space: normal;
+    }
+}

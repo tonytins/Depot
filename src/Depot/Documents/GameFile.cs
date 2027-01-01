@@ -4,7 +4,7 @@ namespace Depot.Documents;
 
 /// <summary>
 /// A game's <c>game.xml</c>, which makes the folder it's in a game. Read by the same rules as depot-core's <c>Game</c>,
-/// so Depot opens what depot-player plays; docs/game-file.md has them.
+/// so Depot opens what depot-player plays; book/src/reference/game-xml.md has them.
 /// </summary>
 public sealed class GameFile
 {

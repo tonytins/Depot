@@ -3,7 +3,7 @@ using Depot.Interface.Xml;
 namespace Depot.Designer;
 
 /// <summary>
-/// Finds where a script answers a control, and adds a place for it to. docs/scripts.md says which function hears what.
+/// Finds where a script answers a control, and adds a place for it to. book/src/reference/events.md says which function hears what.
 /// </summary>
 public static class ScriptEdits
 {

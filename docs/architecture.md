@@ -16,7 +16,7 @@ How Depot works now, and where things are. [The design](design.md) says why.
 
 Depot is the app, and `depot-render` draws for it. Depot keeps `depot-render` running with `--serve`, sends it the text on
 each pause in typing, and gets back a picture and a frame map, which says where Hudini placed each control.
-[Its reference](depot-render.md) has the protocol.
+[Its reference](../book/src/reference/depot-render.md) has the protocol.
 
 The frame map matters as much as the picture. It's matched to the document's elements by name, so the selection lines up
 with what's drawn.
@@ -84,7 +84,7 @@ Depot to finish setting up.
 
 | Where | Holds |
 | --- | --- |
-| `depot-core` | `InterfaceDocument`, a document read with its appearance and the scenes it places; `SceneFolder`, which finds those, and only in the game's folder; `WrittenElement`, what's in what in a document, for what Hudini doesn't say of scenes; `Assets`, its pictures and fonts, and the view made with them; `Look`, light or dark and an appearance over the game's; `Game`, a [`game.xml`](game-file.md); and how much room a frame needs around its view |
+| `depot-core` | `InterfaceDocument`, a document read with its appearance and the scenes it places; `SceneFolder`, which finds those, and only in the game's folder; `WrittenElement`, what's in what in a document, for what Hudini doesn't say of scenes; `Assets`, its pictures and fonts, and the view made with them; `Look`, light or dark and an appearance over the game's; `Game`, a [`game.xml`](../book/src/reference/game-xml.md); and how much room a frame needs around its view |
 | `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it, with `Screen+Properties` for the scenes in it; `GameScript`, the scripts' Lua, and the ones they share; `GameData`, the data files they read; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
 
 ### `depot-render`

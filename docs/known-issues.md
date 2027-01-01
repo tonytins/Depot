@@ -113,7 +113,7 @@ macOS refuses to open Depot until someone allows it in System Settings, and Wind
 
 **Known so far:** signing takes a paid developer account for each.
 
-**Meanwhile:** [the README](../README.md#packages) says how to allow it.
+**Meanwhile:** [the packaging page](../deploy/README.md#opening-one) says how to allow it.
 
 ### DP-16: An unfinished `game.xml` is accepted on Linux
 

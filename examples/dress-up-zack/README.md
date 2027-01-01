@@ -4,7 +4,7 @@
 again in Depot with a new look. His wardrobe has 13 tops, 9 bottoms, and 6 outfits, and every tile shows him with that one
 on and the rest of what he's wearing. Press it and he is. An outfit goes on in place of separates, which are kept for when
 he's back in them. Pressing the fan stops it. There's no Save button, since what Zack has on is kept by itself. The sounds
-of the last version aren't here, because [scripts can't play any yet](../../docs/scripts.md#whats-not-there-yet).
+of the last version aren't here, because [scripts can't play any yet](../../book/src/reference/game.md#whats-not-there-yet).
 
 ![Zack on his mat in a yellow room, in a purple jumper and jeans, beside a blue machine with a tile for each top](closet.png)
 
@@ -26,7 +26,7 @@ cd depot-player && swift run depot-player ../examples/dress-up-zack
 | `parts/tile.uix` | A tile: Zack at half the size, in one piece. `closet.uix` places it once, and the script gives it a row for each piece |
 | `parts/kind.uix` | Tops, Bottoms, or Outfits, on the side of the machine |
 | `credits.uix` | The credits window: stacks of text on a scrolling page, and a form with a Close button |
-| `closet.lua`, `credits.lua` | [What happens](../../docs/scripts.md) in each: the lists of clothes, what's on the tiles, and what moves |
+| `closet.lua`, `credits.lua` | [What happens](../../book/src/games/scripts.md) in each: the lists of clothes, what's on the tiles, and what moves |
 | `art/` | The pictures, with a folder for each list of clothes and for each thing that moves |
 | `appearance.xml` | The look they all share, by day and in the evening |
 

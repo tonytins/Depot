@@ -2,8 +2,9 @@
 
 ## Project structure
 
-Depot is a designer for the UIScript documents [Hudini](https://github.com/tonytins/Hudini)'s games read, by Tony Bark.
-The app is written in C# with Avalonia, and its canvas is drawn by Hudini itself, through a Swift program called
+Depot is a game designer by Tony Bark, for games that are all interface. A game is a folder of UIScript documents, scripts
+in Lua, and pictures, played with [Hudini](https://github.com/tonytins/Hudini). Depot also designs the windows of games
+written in Swift with Hudini. The app is written in C# with Avalonia, and its canvas is drawn by Hudini itself, through a Swift program called
 `depot-render`. It was spun off from Roundhouse, VentureOS's IDE. Where the two disagree, Depot's own decisions win.
 
 This file holds the rules every change follows. Read the guide for the work at hand rather than all of the docs.
@@ -16,12 +17,12 @@ This file holds the rules every change follows. Read the guide for the work at h
 | What's already known to be wrong | [docs/known-issues.md](docs/known-issues.md) |
 | Building or checking a change | [Build and test](#build-and-test) and [Visual checks](#visual-checks) |
 | How Depot looks, behaves, or reads | [Interface](#interface), [User experience](#user-experience), and [Voice](#voice) |
-| The canvas, or how Depot and `depot-render` talk | [docs/depot-render.md](docs/depot-render.md) and [Staying faithful to Hudini](#staying-faithful-to-hudini) |
+| The canvas, or how Depot and `depot-render` talk | [depot-render](book/src/reference/depot-render.md) and [Staying faithful to Hudini](#staying-faithful-to-hudini) |
 | The reader, the inspector, or a new element | [The spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md) and [The format](#the-format) |
 | Opening, saving, or undo | [Never lose work](#never-lose-work-outranks-feature-work) |
-| What a game is, or `depot-player` | [docs/game-file.md](docs/game-file.md) |
-| Scripts, or what a game remembers | [docs/scripts.md](docs/scripts.md) |
-| Packages | [README.md](README.md#packages) |
+| What a game is, or `depot-player` | [game.xml](book/src/reference/game-xml.md) and [depot-player](book/src/reference/depot-player.md) |
+| Scripts, or what a game remembers | [Writing Scripts](book/src/games/scripts.md), and what it links to |
+| Packages | [deploy/README.md](deploy/README.md) |
 | Reviewing a change | [REVIEW.md](REVIEW.md) |
 
 - `src/Depot` is the app. It holds the window, and the designer, rendering, documents, logging, and menus in folders of
@@ -284,7 +285,8 @@ available, stop and say so.
 
 Describe only what works today. Plans belong in the roadmap.
 
-- [README.md](README.md) when using or building Depot changes.
+- [README.md](README.md) when what Depot is, or how it's built, changes. It's for someone deciding whether to try it, so how
+  to use Depot goes in the guide. Never keep text in a comment there.
 - [The guide](book/src/SUMMARY.md) when what someone using Depot sees or does changes. A page that isn't written yet has
   no link in `SUMMARY.md`. Link to files outside `book/src` by their address on GitHub.
 - [docs/ROADMAP.md](docs/ROADMAP.md): tick what landed. Leave scope to Tony Bark.
@@ -292,9 +294,13 @@ Describe only what works today. Plans belong in the roadmap.
 - [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
 - [docs/known-issues.md](docs/known-issues.md): a problem that outlasts the work that found it, and one that's settled.
   It says how to write one.
-- [docs/game-file.md](docs/game-file.md) when `game.xml` or `depot-player` changes.
-- [docs/scripts.md](docs/scripts.md) when what a script hears, can do, or remembers changes.
-- [docs/depot-render.md](docs/depot-render.md) when the command line, the protocol, or the frame map changes.
+- The guide's reference pages are the only account of what they cover:
+  - [game.xml](book/src/reference/game-xml.md) and [depot-player](book/src/reference/depot-player.md);
+  - what scripts [hear](book/src/reference/events.md), what [`ui`](book/src/reference/ui.md) and
+    [`game`](book/src/reference/game.md) do, and what they [remember](book/src/games/memory.md);
+  - [depot-render](book/src/reference/depot-render.md)'s command line, protocol, and frame map;
+  - [shortcuts](book/src/reference/shortcuts.md).
+- [deploy/README.md](deploy/README.md) when how packages are made or opened changes.
 - This file, and [REVIEW.md](REVIEW.md) with it, when the rules change.
 
 State breaking changes, new dependencies, and anything you couldn't check in the commit message. If you notice a risk

@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
   <!--
-    Depot, a designer for the UIScript documents Hudini's games read. Its shell comes from Roundhouse, VentureOS's
+    Depot, a game designer for games that are all interface. Its shell comes from Roundhouse, VentureOS's
     IDE; its canvas will be drawn by depot-render, with Hudini itself, so what's designed is what the game draws.
   -->
   <PropertyGroup>

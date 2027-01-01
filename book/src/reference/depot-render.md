@@ -1,5 +1,9 @@
 # depot-render
 
+Draws a document with Hudini, and says where everything went.
+
+## Overview
+
 `depot-render` draws a UIScript (`.uix`) or Maxis `.uis` document with [Hudini](https://github.com/tonytins/Hudini),
 writes the picture as a PNG, and reports where Hudini placed each visual and control as JSON. Depot draws its canvas
 with it, and anything else can too: a script that keeps screenshots of a game's interfaces, a test that checks
@@ -21,7 +25,7 @@ depot-render <document> --output <file.png> [--theme depot|depot-light|standard|
 | `--theme` | The look: `depot` (the default), `depot-light`, or Hudini's own `InterfaceTheme.standard` and `standardLight`, as `standard` and `standard-light`. `depot` and `depot-light` are Depot's own looks, an appearance's dark and light themes over `standard` (`DepotLooks.swift`). |
 | `--title` | The title a window's bar shows. Defaults to the document's file name. |
 | `--format` | How the document is written. Defaults to `uis` for a `.uis` file, and `uix` for anything else. |
-| `--appearance` | A Hudini [appearance](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#appearances) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. Its `<Theme>`s apply over the look, as they would in the game: the one without a mode, then the one for the look's mode, `light` for `depot-light` and `standard-light`, and `dark` for `depot` and `standard`. A `.uis` file is read without it. |
+| `--appearance` | A Hudini [appearance](https://tonytins.github.io/Hudini/documentation/hudini/themes-and-appearances/) the document is read with, as a game reads its windows: its images, styles, and fonts, which the document may name without declaring, and its scroll bar art. Its `<Theme>`s apply over the look, as they would in the game: the one without a mode, then the one for the look's mode, `light` for `depot-light` and `standard-light`, and `dark` for `depot` and `standard`. A `.uis` file is read without it. |
 | `--game` | The folder of the game the document is in. The [scenes](#scenes) it places can be anywhere in there. Defaults to the document's own folder. |
 | `--tab` | The tab to show, by name: its toolbar item shows held down, and only its controls and visuals, and those in no tab, are drawn. Defaults to the document's first. |
 | `--pane` | The pane to show, by name, as `--tab` is. Defaults to the document's first. |
@@ -167,9 +171,14 @@ from before refuses a document with a scene in it.
 
 - A document is read only up to 4 MiB, and a picture is from 1 to 8192 pixels on each side.
 - Text is drawn in raylib's default font, unless the appearance names
-  [fonts](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#fonts), whose paths are read as files relative
+  [fonts](https://tonytins.github.io/Hudini/documentation/hudini/using-fonts/), whose paths are read as files relative
   to the appearance's folder. A font that isn't found draws in the theme's font.
 - String references show their table and index, as Hudini shows a string its host can't find.
 - Image paths are read as files relative to `directory`, then to the appearance's folder, where an appearance's own
   images are. Images that aren't found are outlined in red.
 - Rounded corners are drawn without antialiasing, which a game can turn on.
+
+## See Also
+
+- [Appearances](../designing/appearances.md)
+- [The UIScript format](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md)
