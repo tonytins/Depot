@@ -185,7 +185,7 @@ folder outside a checkout shared with another system. The icon in `deploy` is a 
 
 ## Example
 
-[Dress Up Zack](examples/dress-up-zack/README.md) is the interface of an old dress-up game, made again in Depot.
+[Dress Up Zack](examples/dress-up-zack/README.md) is an old dress-up game, made again in Depot without any Swift.
 
 ## Documentation
 

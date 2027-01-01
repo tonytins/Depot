@@ -1,8 +1,9 @@
 # Dress Up Zack
 
-The interface of [Dress Up Zack](https://github.com/tonytins/dressupzack), a dress-up game Tony Bark first made in Flash
-in 2007, designed again in Depot with a new look. The tabs, Credits, and Exit work so far. The arrows and Save
-don't do anything yet.
+[Dress Up Zack](https://github.com/tonytins/dressupzack), a dress-up game Tony Bark first made in Flash in 2007, made
+again in Depot with a new look. The arrows go through 13 tops, 9 bottoms, and 6 outfits, and pressing the fan stops it.
+There's no Save button, since what Zack has on is kept by itself. The sounds of the last version aren't here, because
+[scripts can't play any yet](../../docs/scripts.md#whats-not-there-yet).
 
 ![Zack on his stand in a yellow room, in a purple jumper and jeans, with arrows either side to change them](closet.png)
 
@@ -10,7 +11,7 @@ don't do anything yet.
 dotnet run --project src/Depot -- --appearance examples/dress-up-zack/appearance.xml examples/dress-up-zack/closet.uix
 ```
 
-To play what there is of it:
+To play it, press Play in Depot, or:
 
 ```sh
 cd depot-player && swift run depot-player ../examples/dress-up-zack
@@ -21,19 +22,24 @@ cd depot-player && swift run depot-player ../examples/dress-up-zack
 | `game.xml` | What the game is, and which document it starts with |
 | `closet.uix` | The game's screen: a shell with a tab for separates and one for whole outfits |
 | `credits.uix` | The credits window: stacks of text on a scrolling page, and a form with a Close button |
-| `closet.lua`, `credits.lua` | [What happens](../../docs/scripts.md) in each. Zack is left in separates or an outfit, whichever he was in last |
+| `closet.lua`, `credits.lua` | [What happens](../../docs/scripts.md) in each: the lists of clothes, what the arrows do, and what moves |
+| `art/` | The pictures, with a folder for each list of clothes and for each thing that moves |
 | `appearance.xml` | The look both share, by day and in the evening |
 
 Select something in the `outfits` tab, or its toolbar item, to show that tab. The appearance has a light theme and a dark
 one: choose Depot Light from the appearance button to see it by day.
+
+To add a top, put its picture in `art/tops`, 96×125 like the rest, and a line for it in `closet.lua`. The other clothes
+work the same way, in sizes of their own.
 
 `closet.uix` is pinned to its edges and its middle, so it fits a larger screen than the 800×450 it was designed at.
 
 ## How it was made
 
 Both documents were built with Depot's own window: dragging from the tray, the Insert menu, the outline, and the
-inspector. The text was edited by hand once, to add the two tabs, which the designer can't add yet. The appearance was
-written by hand, since Depot reads appearances but doesn't design them.
+inspector. The text was edited by hand twice: to add the two tabs, which the designer can't add yet, and to give the fan its
+style. The appearance was written by hand, since Depot reads appearances but doesn't design them, and so were the scripts.
+There's no Swift.
 
 ## Licences
 

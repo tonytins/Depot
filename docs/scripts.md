@@ -21,7 +21,7 @@ end
 ```
 
 A script is read once, the first time its document is opened. After that, `depot-player` calls its functions when
-something happens. [Dress Up Zack](../examples/dress-up-zack/closet.lua) has two short ones.
+something happens. [Dress Up Zack](../examples/dress-up-zack/closet.lua) has two.
 
 ## What a script hears
 
@@ -59,7 +59,7 @@ A script changes its own document, by the names in it.
 | `ui.value(name)` | Gives it, or the name of what's picked in a popup |
 | `ui.set_shown(name, shown)` | Shows or hides something. What's in the title bar can't be hidden |
 | `ui.set_enabled(name, enabled)` | Turns a button, checkbox, popup, slider, toolbar item, or the title field on or off |
-| `ui.set_image(name, file)` | Shows a picture in a visual or button. `nil` puts back the document's own |
+| `ui.set_image(name, file)` | Shows a picture in a visual or button, scaled to fit. `nil` puts back the document's own. A button shows it over its style's background and border, so give it a style with both clear, `#00000000`, for the picture alone |
 | `game.open(file, title)` | Opens another document. A shell takes the place of the last. The title is optional, and is for a window's title bar |
 | `game.close()` | Closes this window or drawer. `on_close` isn't called, since the script knows |
 | `game.quit()` | Ends the game |

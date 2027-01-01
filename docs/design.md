@@ -122,6 +122,8 @@ Depot fails, even if it works, if:
 
 - An appearance chosen for a document by itself isn't read again when another program changes it. A game's is.
 - Renaming a control doesn't rename it in the script.
+- Typing a new width or height for something held by its middle leaves its position as it was in the text. It's drawn in
+  the right place, since Hudini goes by the offset, but a reader from before offsets would have it a little to one side.
 - Two games with the same `id`, such as two made with the same name in different places, share what they remember.
 - JPEG pictures aren't listed in a game, since raylib isn't built to read them.
 - Text is drawn in raylib's default font, since a game loads its own and Depot doesn't know which.

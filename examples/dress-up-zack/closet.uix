@@ -5,20 +5,19 @@
   <Image name="boxers" path="art/boxers.png"/>
   <Image name="logo" path="art/logo.png"/>
   <Image name="stand" path="art/stand.png"/>
-  <Image name="tail" path="art/tail.png"/>
+  <Image name="tail" path="art/tail/tail-1.png"/>
   <Image name="zack" path="art/zack.png"/>
-  <Image name="eyes" path="art/eyes.png"/>
-  <Image name="mouth" path="art/mouth.png"/>
+  <Image name="eyes" path="art/eyes/eyes-1.png"/>
+  <Image name="mouth" path="art/mouth/mouth-1.png"/>
   <Image name="shelf" path="art/shelf.png"/>
-  <Image name="fanImage" path="art/fan.png"/>
+  <Image name="fanImage" path="art/fan/fan-1.png"/>
   <Image name="back" path="art/back.png"/>
   <Image name="forward" path="art/forward.png"/>
-  <Image name="bottom" path="art/bottom.png"/>
-  <Image name="top" path="art/top.png"/>
-  <Image name="outfit" path="art/outfit.png"/>
+  <Image name="bottom" path="art/bottoms/beat-up-jeans.png"/>
+  <Image name="top" path="art/tops/purple-jumper.png"/>
+  <Image name="outfit" path="art/outfits/trench-coat.png"/>
   <ToolbarItem name="separatesItem" title="Separates" tab="separates"/>
   <ToolbarItem name="outfitsItem" title="Outfits" tab="outfits"/>
-  <ToolbarItem name="save" title="Save"/>
   <ToolbarItem name="credits" title="Credits"/>
   <ToolbarItem name="exit" title="Exit"/>
   <Box name="floor" x="-16" y="370" width="832" height="96" style="floor" edgeOffsetLeft="-16" edgeOffsetRight="-16" edgeOffsetBottom="-16"/>
@@ -28,13 +27,13 @@
   <Visual name="stand" image="stand" x="320" y="366" width="160" height="95" centerOffsetX="0" edgeOffsetBottom="-11"/>
   <Visual name="tail" image="tail" x="307" y="190" width="94" height="149" centerOffsetX="-46" edgeOffsetBottom="111"/>
   <Visual name="zack" image="zack" x="318" y="83" width="164" height="327" centerOffsetX="0" edgeOffsetBottom="40"/>
-  <Visual name="eyes" image="eyes" x="386" y="140" width="61" height="19" centerOffsetX="16.5" edgeOffsetBottom="291"/>
-  <Visual name="mouth" image="mouth" x="391" y="127" width="91" height="47" centerOffsetX="36.5" edgeOffsetBottom="276"/>
+  <Visual name="eyes" image="eyes" x="383" y="140" width="67" height="19" centerOffsetX="16.5" edgeOffsetBottom="291"/>
+  <Visual name="mouth" image="mouth" x="388" y="127" width="97" height="47" centerOffsetX="36.5" edgeOffsetBottom="276"/>
   <Visual name="shelf" image="shelf" x="638" y="346" width="119" height="10" edgeOffsetRight="43" edgeOffsetBottom="94"/>
-  <Button name="fan" x="645" y="214" width="104" height="132" image="fanImage" edgeOffsetRight="51" edgeOffsetBottom="104"/>
+  <Button name="fan" x="645" y="214" width="104" height="132" image="fanImage" style="clear" edgeOffsetRight="51" edgeOffsetBottom="104"/>
   <Tab name="separates">
     <Visual name="bottom" image="bottom" x="338" y="280" width="121" height="112" centerOffsetX="-1.5" edgeOffsetBottom="58"/>
-    <Visual name="top" image="top" x="357" y="176" width="86" height="125" centerOffsetX="0" edgeOffsetBottom="149"/>
+    <Visual name="top" image="top" x="352" y="176" width="96" height="125" centerOffsetX="0" edgeOffsetBottom="149"/>
     <Button name="topBack" x="236" y="196" width="43" height="63" image="back" centerOffsetX="-142.5" edgeOffsetBottom="191"/>
     <Button name="topForward" x="521" y="196" width="43" height="63" image="forward" centerOffsetX="142.5" edgeOffsetBottom="191"/>
     <Button name="bottomBack" x="236" y="296" width="43" height="63" image="back" centerOffsetX="-142.5" edgeOffsetBottom="91"/>
