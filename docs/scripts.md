@@ -63,13 +63,67 @@ A script changes its own document, by the names in it.
 | `game.open(file, title)` | Opens another document. A shell takes the place of the last. The title is optional, and is for a window's title bar |
 | `game.close()` | Closes this window or drawer. `on_close` isn't called, since the script knows |
 | `game.quit()` | Ends the game |
+| `game.data(file)` | Gives what's in a [data file](#data-files), as tables |
+| `require(script)` | Gives what [another script](#sharing-code) returns |
 | `print(…)` | Writes a line on standard output |
 
 - Files are named from the game's folder, as they are in [`game.xml`](game-file.md).
 - `game.open`, `game.close`, and `game.quit` happen when the function that called them is done, and can only be used in
   one of the functions above, or something it calls.
 - A document that's closed and opened again is as the player left it.
-- Lua's `table`, `string`, `math`, and `utf8` are there. Nothing reaches files or the network.
+- Lua's `table`, `string`, `math`, and `utf8` are there. Nothing reaches the network, or files outside the game's folder.
+
+## Sharing code
+
+What more than one document needs goes in a script of its own, which has no document, and returns what it has to give:
+
+```lua
+-- rules.lua
+local rules = {}
+
+function rules.price(hats)
+  return hats * 5
+end
+
+return rules
+```
+
+```lua
+-- shop.lua
+local rules = require("rules")
+
+function on_open()
+  ui.set_text("price", "$" .. rules.price(memory.hats))
+end
+```
+
+- It's named from the game's folder, without `.lua`, such as `require("rules")` or `require("shop/rules")`.
+- It's read once, the first time a script asks for it. All of them get the same table, so what one changes there, the
+  others see. It's gone when the game ends, so what has to last goes in [`memory`](#memory).
+- What it makes outside that table is its own.
+- It has `memory`, `require`, `game.data`, and `print`. It has no document, so it has no `ui`, and nothing else from
+  `game`. Give its functions what they need.
+- Two that need each other as they're read are refused.
+
+Depot lists one under Documents, and opens it in the computer's own program for it.
+
+## Data files
+
+A list of things, such as what a shop sells, can be a JSON file, which other programs can write too:
+
+```json
+{ "hats": [{ "name": "Bowler", "price": 12 }, { "name": "Beret", "price": 8 }] }
+```
+
+```lua
+local shop = game.data("shop.json")
+print(#shop.hats, shop.hats[1].name)
+```
+
+- Each call reads the file again, and gives tables of its own, so read it once, outside a function.
+- Lists count from 1, as all of Lua's do. A name that's `null` isn't there, and a `null` in a list is refused, since Lua
+  would end the list at it.
+- It's only read. What a game changes goes in `memory`.
 
 ## Memory
 
@@ -106,4 +160,4 @@ These limits are for mistakes. They don't make it safe to play a game from someo
 ## What's not there yet
 
 - Sounds, menus, and filling a list or popup from a script.
-- One script using another, or changing a document other than its own.
+- A script changing a document other than its own.

@@ -94,6 +94,23 @@ public sealed class PlayTests : IDisposable
     });
 
     [Fact]
+    public void AMistakeInASharedScriptOpensThatScript() => TestApp.Run(() =>
+    {
+        Assert.SkipWhen(OperatingSystem.IsWindows(), "The stand-in is a shell script.");
+        folder.File("rules.lua", "one\n");
+        var window = OpenWith("echo 'depot-player: rules.lua:1: no' >&2");
+        Assert.True(window.Play());
+        TestApp.RunUntil(() => !window.IsPlaying, Limit);
+        Assert.NotNull(window.FileRows.Single(row => row.Name == "rules.lua").Mistake);
+        var tabs = window.Tabs.Count;
+        window.Get<Button>("ShowLineButton").RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+        // Whether the computer has a program for it isn't up to Depot.
+        string[] said = [Words.Get(TextKeys.StatusOpenedOutside, "rules.lua"), Words.Get(TextKeys.StatusOpenOutsideFailed, "rules.lua")];
+        TestApp.RunUntil(() => said.Contains(Status(window)), Limit);
+        Assert.Equal(tabs, window.Tabs.Count);
+    });
+
+    [Fact]
     public void AGameThatCantBePlayedSaysWhy() => TestApp.Run(() =>
     {
         Assert.SkipWhen(OperatingSystem.IsWindows(), "The stand-in is a shell script.");

@@ -79,10 +79,10 @@ public sealed class GameFileTests : IDisposable
     {
         folder.File(GameFile.FileName, "<Game version=\"1\" name=\"G\" start=\"start.uix\" appearance=\"look.xml\"/>");
         Directory.CreateDirectory(Path.Combine(folder.Path, "art"));
-        foreach (var name in new[] { "start.lua", "art/b.PNG", "art/a.png", "font.ttf", "README.md", "other.xml", ".start.uix.saving", ".hidden.uix" })
+        foreach (var name in new[] { "start.lua", "art/b.PNG", "art/a.png", "font.ttf", "words.json", "README.md", "other.xml", ".start.uix.saving", ".hidden.uix" })
             folder.File(name, "");
         Assert.Equal(
-            ["font.ttf Font", "look.xml Appearance", "start.lua Script", "start.uix Document", "a.png Picture art", "b.PNG Picture art"],
+            ["font.ttf Font", "look.xml Appearance", "start.lua Script", "start.uix Document", "words.json Data", "a.png Picture art", "b.PNG Picture art"],
             GameFiles.List(GameFile.Open(folder.Path)).Select(each => $"{each.Name} {each.Kind} {each.Folder}".TrimEnd()));
     }
 

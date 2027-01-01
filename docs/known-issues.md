@@ -18,6 +18,7 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-11](#dp-11-corners-are-jagged-on-the-canvas) | Corners are jagged on the canvas | Limit | Open |
 | [DP-12](#dp-12-depot-is-untried-on-windows) | Depot is untried on Windows | Risk | Open |
 | [DP-13](#dp-13-the-packages-arent-signed) | The packages aren't signed | Limit | Open |
+| [DP-14](#dp-14-depot-doesnt-edit-scripts-without-a-document) | Depot doesn't edit scripts without a document | Limit | Open |
 
 ## Open
 
@@ -129,6 +130,14 @@ macOS refuses to open Depot until someone allows it in System Settings, and Wind
 **Known so far:** signing takes a paid developer account for each.
 
 **Meanwhile:** [the README](../README.md#packages) says how to allow it.
+
+### DP-14: Depot doesn't edit scripts without a document
+
+**Kind:** limit · **Seen:** 2026-12-31, 0.4
+
+A script that others use opens in another program, and not at the line a mistake is on. Depot shows a script only in its document's tab.
+
+**Meanwhile:** Play uses what was saved there, and the status bar says which line a mistake is on.
 
 ## Closed
 

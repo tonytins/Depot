@@ -120,6 +120,9 @@ Depot fails, even if it works, if:
 | 2026-12-31 | `docs/hig.md` is gone for good. The few rules nothing else said are in [AGENTS.md](../AGENTS.md#interface), which goes by Apple's guidelines for the rest. Supersedes the earlier 2026-12-31 row on it. | It was carried over from VentureOS. Most of it described what Depot already does, which the README and the program itself say, and it was one more place to keep in step. |
 | 2026-12-31 | Packages are made with Velopack, by one script: an app on macOS, an AppImage on Linux, and an installer and a zip on Windows. Nothing looks for updates. Supersedes the 2026-12-10 row on PupNet Deploy. | PupNet makes nothing for macOS. Roundhouse uses Velopack too, so what's learned with one helps the other. |
 | 2026-12-31 | The package is called `TonyBark.Depot`, not `Depot`. | On Windows it's installed in a folder of that name beside the one Depot keeps games' memories in, which is `Depot`, and uninstalling deletes it. |
+| 2026-12-31 | Scripts share code with `require`, as Lua does elsewhere. It names a file in the game's folder, which is read once and has no `ui`. | Distro Tycoon's rules are used by every window it has, and are easier to test when they can't touch one. |
+| 2026-12-31 | Data files are JSON. | A table in a shared script would do for Lua, but other programs can write JSON, and the original's packages already are. |
+| 2026-12-31 | The remade Distro Tycoon is under the GPL 3.0, and its new art under CC0, where the other examples' code is under the Unlicense. | Its packages come from Linux Tycoon by Bryan Lunduke, which is under the GPL, version 2 or later. |
 
 ## What's not there yet
 

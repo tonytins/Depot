@@ -33,6 +33,9 @@ public sealed class PartPicture : Control
     /// <summary>An appearance.</summary>
     public const string Appearance = "Appearance";
 
+    /// <summary>A data file.</summary>
+    public const string Data = "Data";
+
     public static readonly StyledProperty<string?> KindProperty = AvaloniaProperty.Register<PartPicture, string?>(nameof(Kind));
 
     public static readonly StyledProperty<IBrush?> OutlineProperty = AvaloniaProperty.Register<PartPicture, IBrush?>(nameof(Outline));
@@ -104,6 +107,7 @@ public sealed class PartPicture : Control
         [Space] = [new Shape(Rounded(1.5, 4, 13, 8, 1), null, 1.3, null, IsDashed: true)],
         [Game] = [Box(1, 4, 14, 9, Red, 4), Line("M4.2,8.5 H7.2 M5.7,7 V10"), new Shape(new EllipseGeometry(new Rect(9.6, 7.1, 2.8, 2.8)), Paper, 1, null)],
         [Script] = [Box(2, 1, 12, 14, Paper), Line("M5,4.5 H9 M6.5,7.5 H11 M6.5,10.5 H9"), Box(9.5, 10, 5.5, 5, Violet)],
+        [Data] = [Box(2, 1, 12, 14, Paper), Box(4, 3.5, 3, 3, Teal), Line("M8.5,5 H12 M8.5,11 H12"), Box(4, 9.5, 3, 3, Green)],
         [Font] = [Box(1, 1, 14, 14, Paper, 2), Line("M4,12 L7,4 L10,12 M5,9.5 H9", 1.7, Teal)],
         [Appearance] = [Box(1, 1, 14, 14, Paper, 2), Box(3.5, 3.5, 4, 4, Teal), Box(8.5, 3.5, 4, 4, Pink), Box(3.5, 8.5, 4, 4, Violet), Box(8.5, 8.5, 4, 4, Green)],
         ["Window"] = [Box(1, 2, 14, 12, Paper), Box(1, 2, 14, 4, Red)],

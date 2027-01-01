@@ -100,6 +100,7 @@ public static class TextKeys
     public const string FilesPictures = "files pictures";
     public const string FilesFonts = "files fonts";
     public const string FilesAppearanceGroup = "files appearance group";
+    public const string FilesData = "files data";
     public const string FilesStart = "files start";
     public const string FilesMistake = "files mistake";
     public const string PaneInspector = "pane inspector";

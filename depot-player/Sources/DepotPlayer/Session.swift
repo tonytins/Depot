@@ -60,7 +60,11 @@ final class Session {
         }
         self.memory = memory
         self.remembered = remembered
-        script = try GameScript(memory: remembered, onPrint: print)
+        let game = opening.game
+        script = try GameScript(memory: remembered, onPrint: print) { name throws(ScriptMistake) in
+            try Self.sharedScript(name, of: game)
+        }
+        try script.registerForAll("game.data") { (path: String) in try Self.data(path, of: game) }
         let start = screen(for: opening.document, at: opening.game.start.standardizedFileURL)
         perform([.open(start)])
     }
@@ -184,7 +188,7 @@ final class Session {
         if let screen = screens[url] {
             return screen
         }
-        let file = String(url.path.dropFirst(game.folder.standardizedFileURL.path.count)).trimmingCharacters(in: ["/"])
+        let file = Self.path(of: url, in: game)
         let title = DocumentKind(of: document.script) == .shell ? game.name : url.deletingPathExtension().lastPathComponent
         let screen = Screen(file: file, document: document, title: title, look: game.look, artist: artist)
         screens[url] = screen
@@ -247,6 +251,8 @@ final class Session {
             title.map { opened.frame.title = $0 }
             return .nil
         }
+        // A document's script has a `game` of its own, which hides the one every script has.
+        try add("game.data") { (session, _, path: String) in try Self.data(path, of: session.game) }
         try add("game.close") { (session, screen) in
             guard screen.kind != .shell else {
                 throw ScriptMistake("a shell can't be closed. Open another in its place, or quit")
@@ -289,11 +295,46 @@ final class Session {
     }
 
     private func file(_ path: String) throws(ScriptMistake) -> URL {
+        try Self.file(path, of: game)
+    }
+
+    private static func file(_ path: String, of game: Game) throws(ScriptMistake) -> URL {
         do {
             return try game.file(path).standardizedFileURL
         } catch {
             throw ScriptMistake(error.localizedDescription)
         }
+    }
+
+    // What's named is a script, so it's found with or without ".lua".
+    private static func sharedScript(_ name: String, of game: Game) throws(ScriptMistake) -> GameScript.Shared {
+        let url = try file(name.hasSuffix(".lua") ? name : name + ".lua", of: game)
+        guard let source = String(data: try read(url), encoding: .utf8) else {
+            throw ScriptMistake("\"\(name)\" isn't UTF-8 text")
+        }
+        return GameScript.Shared(file: path(of: url, in: game), source: source)
+    }
+
+    private static func data(_ path: String, of game: Game) throws(ScriptMistake) -> LuaValue {
+        do {
+            return try GameData.value(of: read(file(path, of: game)))
+        } catch let problem as GameData.Problem {
+            throw ScriptMistake("\"\(path)\" can't be used. \(problem.reason)")
+        } catch {
+            throw error as? ScriptMistake ?? ScriptMistake(error.localizedDescription)
+        }
+    }
+
+    private static func read(_ url: URL) throws(ScriptMistake) -> Data {
+        do {
+            return try InterfaceDocument.data(at: url)
+        } catch {
+            throw ScriptMistake(error.localizedDescription)
+        }
+    }
+
+    private static func path(of url: URL, in game: Game) -> String {
+        String(url.path.dropFirst(game.folder.standardizedFileURL.path.count)).trimmingCharacters(in: ["/"])
     }
 
     /// Shows a document, and says whether it wasn't showing.

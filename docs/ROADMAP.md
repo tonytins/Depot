@@ -9,13 +9,27 @@ Releases ship when they work, not on a date.
 | 0.1 | Designing windows and panels on a canvas Hudini draws, with grids, appearances, new documents, and packages | Built, not released |
 | 0.2 | Everything Hudini reads now, in a window designed again | Built, not released |
 | 0.3 | Playing what's designed: a game is a folder, with scripts, and Zack is the first | Built, not released |
-| 0.4 | Distro Tycoon, remade in Depot | Planned |
+| 0.4 | Distro Tycoon, remade in Depot | Being built |
 
-## Planned: 0.4
+## Being built: 0.4
 
 [Distro Tycoon](https://github.com/tonytins/DistroTycoon2), remade in Depot beside the Swift one, which stays as it is
-until the new one is better. It needs several windows, menus, tables of words, data files, and something in place
-of the dock and the news that slides in, which it draws in Swift. Packing a game up to share would fit here too.
+until the new one is better. It looks like a Linux desktop, with a bar along the top and a launcher down the side. The
+distro is made in Studio, a window with a tab for each step: Start, Software, Configuration, and Build.
+
+The player's own computer and the distro they're making are two systems. System Settings changes the first, and can move
+it to another system. Test Drive swaps the screen for the second, in an emulator, to see what changed and find issues
+before users do.
+
+- [x] Phase 1: Shared scripts and data. A script can use another, and read a data file.
+- [ ] Phase 2: Filling the screen. Scripts fill lists and popups, change the look while playing, and keep windows clear of
+  the bar and the launcher. Windows are put away while another system has the screen.
+- [ ] Phase 3: The rules. Packages, issues, releases, and the ways to release, in Lua, with tests and no windows.
+- [ ] Phase 4: The desktop. Studio, Hubbub, Terminal, System Settings, and the news, playable from naming a distro to
+  releasing it.
+- [ ] Phase 5: Bases, Test Drive, and balance. What a distro starts from, the emulator, and numbers that have been played.
+
+Contributors, money, rivals, and packing a game up to share are for later.
 
 ## Built: 0.3
 

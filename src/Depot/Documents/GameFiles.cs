@@ -17,6 +17,9 @@ public enum GameFileKind
 
     /// <summary>The appearance the game's documents share.</summary>
     Appearance,
+
+    /// <summary>A data file scripts read, <c>.json</c>.</summary>
+    Data,
 }
 
 /// <summary>A file in a game's folder.</summary>
@@ -72,6 +75,7 @@ public static class GameFiles
     {
         ".uix" or ".uis" => GameFileKind.Document,
         ".lua" => GameFileKind.Script,
+        ".json" => GameFileKind.Data,
         ".ttf" or ".otf" => GameFileKind.Font,
         var extension when PictureExtensions.Contains(extension) => GameFileKind.Picture,
         _ when string.Equals(path, game.Appearance, FilePaths.Comparison) => GameFileKind.Appearance,

@@ -314,6 +314,79 @@ func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
     #expect(game.reported.count == 1)
 }
 
+// MARK: Sharing code, and data
+
+@Test func scriptsShareWhatAnotherReturns() throws {
+    let game = try TestGame("""
+        local rules = require("rules")
+        function on_press() rules.add() print(rules.total, require("./rules.lua") == rules, add) game.open("window.uix") end
+        """, others: [
+            "rules.lua": """
+                print("read")
+                memory = { from = "rules" }
+                local text = require("words/text")
+                local rules = { total = 0 }
+                function add() end
+                function rules.add() rules.total = rules.total + text.step end
+                return rules
+                """,
+            "words/text.lua": "return { step = 2 }",
+            "window.lua": #"function on_open() require("rules").add() print(require("rules").total, memory.from) end"#,
+        ])
+    let session = try game.play()
+    try session.press("next")
+    #expect(game.reported.isEmpty)
+    // Read once, and what it doesn't return is its own.
+    #expect(game.printed == ["read", "2\ttrue\tnil", "4\trules"])
+}
+
+@Test(arguments: [
+    ("none", "start.lua:1: "), ("../rules", "start.lua:1: "), ("bad", "bad.lua:1: "), ("fails", "fails.lua:2: "),
+    ("circle", "other.lua:1: "), ("loops", "loops.lua:1: "),
+])
+func aSharedScriptsMistakeSaysWhereItIs(name: String, place: String) throws {
+    let game = try TestGame("function on_press() local it = require(\"\(name)\") print('on') end", others: [
+        "bad.lua": "return (", "fails.lua": "\nerror('no')", "circle.lua": "return { require('other') }",
+        "other.lua": "return { require('circle') }", "loops.lua": "while true do end",
+    ])
+    let session = try game.play()
+    try session.press("next")
+    // The same again: one that failed isn't taken as read.
+    try session.press("next")
+    #expect(game.reported.count == 2)
+    #expect(game.reported.allSatisfy { $0.hasPrefix(place) }, "\(game.reported)")
+    #expect(Set(game.reported).count == 1, "\(game.reported)")
+    #expect(game.printed.isEmpty)
+}
+
+@Test func dataIsReadAsTables() throws {
+    let game = try TestGame("""
+        local data = game.data("data/packages.json")
+        print(#data.packages, data.packages[2].name, data.packages[1].stars, data.packages[1].weight, data.packages[1].free, data.none)
+        data.packages = nil
+        print(#game.data("data/packages.json").packages, require("shared"))
+        """, others: [
+            "data/packages.json": """
+                {"packages": [{"name": "Fir", "stars": 410, "weight": 1.5, "free": true}, {"name": "Café"}], "none": null}
+                """,
+            "shared.lua": "return game.data('data/packages.json').packages[1].name",
+        ])
+    _ = try game.play()
+    #expect(game.reported.isEmpty)
+    #expect(game.printed == ["2\tCafé\t410\t1.5\ttrue\tnil", "2\tFir"])
+}
+
+@Test(arguments: [
+    "{\n  \"a\": \n}", "[1, null]", String(repeating: "[", count: 60) + String(repeating: "]", count: 60), "", nil,
+])
+func dataThatCantBeReadIsAnErrorOnTheLineThatAsked(text: String?) throws {
+    let game = try TestGame("\nlocal data = game.data('data.json')", others: text.map { ["data.json": $0] } ?? [:])
+    _ = try game.play()
+    #expect(game.reported.count == 1)
+    #expect(game.reported.first?.hasPrefix("start.lua:2: ") == true, "\(game.reported)")
+    #expect(game.reported.first?.contains("data.json") == true, "\(game.reported)")
+}
+
 // MARK: Memory
 
 private let counting = """

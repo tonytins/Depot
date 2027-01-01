@@ -97,6 +97,7 @@ files documents ^Documents^
 files pictures ^Pictures^
 files fonts ^Fonts^
 files appearance group ^Appearance^
+files data ^Data^
 files start ^Start^
 files mistake ^A mistake on line %s: %s^
 pane inspector ^Inspector^

@@ -84,7 +84,7 @@ Depot to finish setting up.
 | Where | Holds |
 | --- | --- |
 | `depot-core` | `InterfaceDocument`, a document read with its appearance; `Assets`, its pictures and fonts, and the view made with them; `Game`, a [`game.xml`](game-file.md); and how much room a frame needs around its view |
-| `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it; `GameScript`, the scripts' Lua; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
+| `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it; `GameScript`, the scripts' Lua, and the ones they share; `GameData`, the data files they read; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
 
 ### `depot-render`
 
@@ -104,6 +104,6 @@ the same Hudini and raylib-swift.
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
 | `depot-core/Tests` | Game files, and that the packages pin the same Hudini |
 | `depot-render/Tests` | Requests, looks, and frame maps |
-| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, memory, the game new ones start as, and Dress Up Zack |
+| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, the code and data they share, memory, the game new ones start as, and Dress Up Zack |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |
 | `examples` | Depot's own example, which `Depot.Interface.Tests` and the tests of `depot-render` and `depot-player` check is whole |

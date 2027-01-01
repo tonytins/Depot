@@ -226,13 +226,14 @@ public sealed partial class MainWindow
         foreach (var (kind, title) in ((GameFileKind, string)[])
                  [
                      (GameFileKind.Document, TextKeys.FilesDocuments),
+                     (GameFileKind.Data, TextKeys.FilesData),
                      (GameFileKind.Picture, TextKeys.FilesPictures),
                      (GameFileKind.Font, TextKeys.FilesFonts),
                      (GameFileKind.Appearance, TextKeys.FilesAppearanceGroup),
                  ])
         {
             var listed = byKind[kind].ToList();
-            // A script whose document is gone is still someone's work, so it's listed by itself.
+            // One without a document is there for other scripts to use, or its document is gone.
             GameEntry[] alone = kind == GameFileKind.Document ? [.. scripts.Values.Where(script => !listed.Exists(each => IsScriptOf(script, each)))] : [];
             if (listed.Count + alone.Length == 0)
                 continue;
@@ -264,6 +265,7 @@ public sealed partial class MainWindow
             GameFileKind.Script => PartPicture.Script,
             GameFileKind.Font => PartPicture.Font,
             GameFileKind.Appearance => PartPicture.Appearance,
+            GameFileKind.Data => PartPicture.Data,
             _ => "Image",
         };
         return new FileRow(picture, entry.Name, note, depth)
@@ -323,7 +325,7 @@ public sealed partial class MainWindow
             case null:
                 break;
             case { Kind: null }:
-                var group = new[] { TextKeys.FilesDocuments, TextKeys.FilesPictures, TextKeys.FilesFonts, TextKeys.FilesAppearanceGroup }.First(key => Words.Get(key) == row.Name);
+                var group = new[] { TextKeys.FilesDocuments, TextKeys.FilesData, TextKeys.FilesPictures, TextKeys.FilesFonts, TextKeys.FilesAppearanceGroup }.First(key => Words.Get(key) == row.Name);
                 if (!foldedGroups.Remove(group))
                     foldedGroups.Add(group);
                 ShowFiles();
