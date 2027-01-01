@@ -45,7 +45,8 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - **Dependencies:** Are new packages or version bumps approved, called out, and in a change of their own?
 - **Tests:** Do focused tests cover the change and a failure, and would a new test fail without it?
 - **Docs:** Are the documents under [Keeping docs current](AGENTS.md#keeping-docs-current) right after the change, and
-  do they describe only what works?
+  do they describe only what works? Is a problem it leaves behind, or settles, in
+  [the known issues](docs/known-issues.md)?
 
 ## Writing review comments
 

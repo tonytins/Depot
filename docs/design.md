@@ -121,21 +121,9 @@ Depot fails, even if it works, if:
 
 ## What's not there yet
 
-- An appearance chosen for a document by itself isn't read again when another program changes it. A game's is.
-- Renaming a control doesn't rename it in the script.
-- Typing a new width or height for something held by its middle leaves its position as it was in the text. It's drawn in
-  the right place, since Hudini goes by the offset, but a reader from before offsets would have it a little to one side.
-- Two games with the same `id`, such as two made with the same name in different places, share what they remember.
-- JPEG pictures aren't listed in a game, since raylib isn't built to read them.
-- Text is drawn in raylib's default font, since a game loads its own and Depot doesn't know which.
-- String references show their table and index; Depot doesn't read string tables yet.
-- Toolbar items and the title field are selected from the outline. Hudini now reports where it draws them, and `depot-render`
-  doesn't pass it on yet.
-- A scrolling page on the canvas is scrolled by selecting something on it, not with the wheel. Hudini has no public way for
-  a host to say how far a page is scrolled.
-- Something dragged out of a stack onto the bare window stays in the stack. Move Out takes it out.
-- Keyboard shortcuts use Ctrl, including on macOS.
-- Corners on the canvas are drawn without antialiasing.
-- Menus, which Hudini now reads, aren't designed yet, so a document with them opens as text only.
+What's wrong or limited in what is there is in [the known issues](known-issues.md).
+
+- String references show their table and index. Depot doesn't read string tables yet.
+- Menus, which Hudini reads, aren't designed yet, so a document with them opens as text only.
 - Windows packages are set up but haven't been built, since `depot-render` hasn't been built on Windows. There's no
   macOS package, which PupNet doesn't make, and the packages' icon is a placeholder.

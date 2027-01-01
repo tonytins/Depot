@@ -13,6 +13,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Finding where something lives | [docs/architecture.md](docs/architecture.md) |
 | Why it's built this way | [docs/design.md](docs/design.md) |
 | What comes next | [docs/ROADMAP.md](docs/ROADMAP.md) |
+| What's already known to be wrong | [docs/known-issues.md](docs/known-issues.md) |
 | Building or checking a change | [Build and test](#build-and-test) and [Visual checks](#visual-checks) |
 | How Depot looks, behaves, or reads | [Interface](#interface), [User experience](#user-experience), and [Voice](#voice) |
 | The canvas, or how Depot and `depot-render` talk | [docs/depot-render.md](docs/depot-render.md) and [Staying faithful to Hudini](#staying-faithful-to-hudini) |
@@ -283,13 +284,15 @@ Describe only what works today. Plans belong in the roadmap.
 - [docs/ROADMAP.md](docs/ROADMAP.md): tick what landed. Leave scope to Tony Bark.
 - [docs/architecture.md](docs/architecture.md) when a part is added, moved, or depends on something new.
 - [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
+- [docs/known-issues.md](docs/known-issues.md): a problem that outlasts the work that found it, and one that's settled.
+  It says how to write one.
 - [docs/game-file.md](docs/game-file.md) when `game.xml` or `depot-player` changes.
 - [docs/scripts.md](docs/scripts.md) when what a script hears, can do, or remembers changes.
 - [docs/depot-render.md](docs/depot-render.md) when the command line, the protocol, or the frame map changes.
 - This file, and [REVIEW.md](REVIEW.md) with it, when the rules change.
 
 State breaking changes, new dependencies, and anything you couldn't check in the commit message. If you notice a risk
-outside your task, report it rather than fixing it quietly.
+outside your task, report it rather than fixing it quietly, and suggest it for the known issues.
 
 Never commit build output, such as `bin/`, `obj/`, `.build/`, `TestResults/`, or `artifacts/`.
 

@@ -192,6 +192,7 @@ folder outside a checkout shared with another system. The icon in `deploy` is a 
 - [docs/ROADMAP.md](docs/ROADMAP.md): what's done, and what's next.
 - [docs/architecture.md](docs/architecture.md): the parts of Depot, and how they work together.
 - [docs/design.md](docs/design.md): why Depot is built this way, and what it leaves out.
+- [docs/known-issues.md](docs/known-issues.md): what's wrong, and what to do meanwhile.
 - [docs/game-file.md](docs/game-file.md): what a game is, and how it's played.
 - [docs/depot-render.md](docs/depot-render.md): `depot-render`'s command line, protocol, and frame map.
 - [AGENTS.md](AGENTS.md) and [REVIEW.md](REVIEW.md): how to work on Depot, and how changes are reviewed.

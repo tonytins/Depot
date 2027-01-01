@@ -50,4 +50,4 @@ now.
   edge or the middle in one step.
 - Status items, which open as text only.
 - A macOS package, which PupNet Deploy doesn't make, and a check of the Windows ones, which haven't been built.
-- The rest of [what's not there yet](design.md#whats-not-there-yet).
+- The rest of [what's not there yet](design.md#whats-not-there-yet), and [the known issues](known-issues.md).
