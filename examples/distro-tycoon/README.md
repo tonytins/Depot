@@ -95,6 +95,22 @@ To add an accent, add its name to `rules.accents`, and to `colours` and `accents
 pictures to `art/looks`, its sticker to `art/start`, and its button's and wallpaper's styles to `appearance.xml`, named like the
 others'. Widen the row of them in `studio.uix` and `settings.uix`.
 
+## Why it's made this way
+
+- **The player's computer and the distro are two systems.** Trying out colours on your own computer shouldn't change what users
+  get, and switching back should find it as it was.
+- **The desktop has all its layouts in one document, and shows one.** Opening another shell puts away the windows over the last, so
+  switching systems would have closed System Settings under the player's hand. The emulator is a shell of its own for that very
+  reason.
+- **Each layout is a scene, sized to its bar.** One can be opened and changed by itself. What they share, such as QDE's bar and its
+  buttons, is in `parts`.
+- **The wallpaper is one box, whose style is a property.** The theme's `page` also fills lists, boxes, and plain buttons, so a
+  wallpaper there coloured them too.
+- **A test drive finds all it will as it starts, and puts it on Hubbub.** Having to open every package to find the bugs would be a
+  chore with nothing to decide.
+- **The numbers no longer match the Swift game's.** Played for two simulated years, releasing every week beat waiting, rolling beat a
+  schedule by more than double, and a distro of packages with no bugs beat them all by four times.
+
 The documents were written by hand, and so were the scripts. The bird on the distro's wallpaper is a placeholder.
 
 ## Licence

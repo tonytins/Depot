@@ -44,6 +44,9 @@ The room and the credits were first built with Depot's own window: dragging from
 the inspector. The wardrobe was drawn as a mockup first, and it and its three parts were written as text from that. So were
 the appearance, which Depot reads but doesn't design, and the scripts. There's no Swift.
 
+The tiles show Zack himself in each piece, as The Sims 2's Body Shop did. A picture of a shirt by itself doesn't say how it'll
+look with the jeans.
+
 Hudini gives every box a thin edge and the same corners. The thick edges here are a box of ink with another inside it, and
 the machine's rounder outline is a picture, over a box that gives it its colour by day and in the evening.
 

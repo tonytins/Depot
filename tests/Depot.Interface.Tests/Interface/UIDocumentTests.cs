@@ -5,7 +5,7 @@ namespace Depot.Interface.Tests.Interface;
 
 /// <summary>
 /// <see cref="UIDocument"/>, the document an editor holds: the exact text, where everything sits in it, and what
-/// VentureOS reads from it.
+/// <see cref="UIScript"/> reads from it.
 /// </summary>
 public sealed class UIDocumentTests : IDisposable
 {

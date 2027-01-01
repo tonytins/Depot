@@ -4,7 +4,7 @@ namespace Depot.Interface.Tests.Interface;
 
 /// <summary>
 /// Adding, removing, and moving elements in a <see cref="UIDocument"/>: laid out as their neighbours are, with
-/// comments left where they were and nothing VentureOS would refuse let through.
+/// comments left where they were and nothing Hudini would refuse let through.
 /// </summary>
 public sealed class UIDocumentElementTests
 {
@@ -168,7 +168,7 @@ public sealed class UIDocumentElementTests
     }
 
     [Fact]
-    public void AnEditVentureOSWouldRefuseIsTurnedDown()
+    public void AnEditHudiniWouldRefuseIsTurnedDown()
     {
         Assert.Contains("more than one <Window>", Assert.Throws<UIScriptException>(() => Document.InsertElement(1, "Window", [new("width", "1"), new("height", "1")])).Message, StringComparison.Ordinal);
         Assert.Throws<UIScriptException>(() => Document.RemoveElement(0));

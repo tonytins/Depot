@@ -5,7 +5,7 @@ namespace Depot.Interface.Tests.Interface;
 
 /// <summary>
 /// Setting and removing attributes on a <see cref="UIDocument"/>: only the attribute changes, laid out as the
-/// element's others are, and nothing VentureOS would refuse gets through.
+/// element's others are, and nothing Hudini would refuse gets through.
 /// </summary>
 public sealed class UIDocumentAttributeTests
 {
@@ -111,7 +111,7 @@ public sealed class UIDocumentAttributeTests
     [InlineData("text", """<Text note="first" name="t" x="0" y="0" width="9" height="9" hint='mid'/>""")]
     public void RemovingAnAttributeTakesTheSpaceBeforeIt(string attribute, string expected)
     {
-        // Attributes VentureOS doesn't know are kept and skipped, so they can be removed from anywhere.
+        // Attributes Hudini doesn't know are kept and skipped, so they can be removed from anywhere.
         const string text = """<UIScript><Window width="10" height="10"/><Text note="first" name="t" x="0" y="0" width="9" height="9" hint='mid' text="end"/></UIScript>""";
 
         var edited = UIDocument.Read(text).RemoveAttribute(1, attribute);
@@ -134,7 +134,7 @@ public sealed class UIDocumentAttributeTests
     }
 
     [Fact]
-    public void AnEditVentureOSWouldRefuseIsTurnedDownWithTheReason()
+    public void AnEditHudiniWouldRefuseIsTurnedDownWithTheReason()
     {
         var exception = Assert.Throws<UIScriptException>(() => Document.SetAttribute(0, "width", "wide"));
 

@@ -57,5 +57,6 @@ Games written in Swift with Hudini read the same documents, so Depot can design 
 ### Working on Depot
 
 - [The repository](https://github.com/tonytins/Depot)
+- [Depot's docs](https://github.com/tonytins/Depot/blob/main/docs/README.md)
 - [Known issues](https://github.com/tonytins/Depot/blob/main/docs/known-issues.md)
 - [Roadmap](https://github.com/tonytins/Depot/blob/main/docs/ROADMAP.md)

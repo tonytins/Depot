@@ -33,32 +33,85 @@ up. The text changes once, when the drag ends. While typing, only the newest tex
 4. The new text goes in the editor, as one step of undo.
 5. The outline and inspector are read from the text, and the canvas is drawn again.
 
-## `src/Depot`
+## Depot, the app
 
-The app, in C# with Avalonia, for Linux, macOS, and Windows.
+`src/Depot` is in C# with Avalonia, for Linux, macOS, and Windows.
+
+### The windows
+
+`MainWindow` is the outline, the canvas over the text or the log, the inspector over the elements to add, and what joins them.
+It's split by what each part looks after:
+
+| File | Looks after |
+| --- | --- |
+| `MainWindow.Canvas` | The zoom, the backdrop, dragging, and the designer's commands |
+| `MainWindow.Tabs` | The documents that are open |
+| `MainWindow.Game` | The game they're in, and its files |
+| `MainWindow.Script` | Their scripts |
+| `MainWindow.Scenes` | The scenes they place |
+| `MainWindow.Play` | Playing the game |
+| `MainWindow.Outside` | What other programs change |
+| `MainWindow.Menus` | The menus |
+
+The rest of the app's own folder:
 
 | Where | Holds |
 | --- | --- |
-| `MainWindow` | The outline, the canvas over the text or the log, and the inspector over the elements to add, and what joins them. `MainWindow.Canvas` has the zoom, the backdrop, dragging, and the designer's commands, `MainWindow.Tabs` the documents open, `MainWindow.Game` the game they're in and its files, `MainWindow.Script` their scripts, `MainWindow.Scenes` the scenes they place, `MainWindow.Play` playing it, `MainWindow.Outside` what other programs change, and `MainWindow.Menus` the menus |
+| `Program`, `StartupArguments` | Starting, and the command line |
 | `WelcomeWindow` | What Depot starts with when it isn't given a document. It says what was chosen, and `App` opens the main window with it |
-| `Designer/` | `DesignMap`, where each element was drawn; `FrameDrag` and `FrameEdit`, moving and resizing; `DropPlace`, where something dragged would go; `CanvasOverlay`, what's drawn over the canvas; `DesignEdits`, adding, arranging, duplicating, deleting, and moving in and out of stacks, forms, and pages; `ScriptEdits`, where a script answers a control, over `LuaTokens`; `SceneEdits`, a placed scene's properties, and what a scene offers as one; `ShownParts`, which tab and pane is showing; `PageScroll`, how far each page is scrolled; `LineMark`, which marks the selection's line in the text; and `InspectorPanel` |
-| `Parts/` | `PartPicture`, the picture of each kind of element; `AddTray`, the tiles that add them, and `Grain`, their texture; `OutlineRow`; and `FileRow`, a row of a game's files |
-| `Rendering/` | The conversation with `depot-render`: `RendererLocation` finds it, as `ProgramLocation` finds either Swift program; `Renderer` keeps it running, `RenderSession` asks and answers, `RenderProtocol` has the messages, and `PreviewQueue` drops pictures nobody needs |
-| `Playing/` | Playing a game with `depot-player`: `PlayerLocation` finds it, `GamePlayer` runs it and passes on what it says, and `ScriptMistake` reads which line went wrong |
-| `Documents/` | `DocumentFile`, which opens and saves; `OpenDocument`, a document in a tab, or a script by itself, with its undo, its selection, its picture, and its script; `GameFile`, a `game.xml`, read by the same rules as `depot-core`'s `Game`; `GameFiles`, what's in a game's folder; `SceneFiles`, the scenes documents place, and what each lets be changed; `NewGame`, which makes one from the copy in `Starter/`; `BlankDocument`, what a new window, panel, drawer, shell, or scene starts from, and `RecentDocuments`, the list of those opened lately |
-| `Logging/` | The log, through NLog, and `DrawNotes`, what Hudini left out of a picture |
-| `Menus/` | One list of menus, shown in the desktop's global menu bar, or behind ☰ where there isn't one |
-| `WindowTitleBar`, `TitleBarPanel`, `TitleBars`, `MacTitleBar` | The title bar, which is also the toolbar. `TitleBars` decides when it can be the window's own, and `MacTitleBar` centres macOS's buttons in it |
+| `NewGameDialog`, `GameDialog` | What a new game is called and where it goes, and a game's settings |
+| `OpenDialog`, `UnsavedDialog`, `ChangedDialog` | Choosing a document, and asking about changes made here or by another program |
+| `WindowTitleBar`, `TitleBarPanel` | The title bar, which is also the toolbar |
+| `TitleBars`, `MacTitleBar` | When it can be the window's own title bar, and centring macOS's buttons in it |
 | `App.axaml` | The look: colours and sizes, by role, for light and dark |
-| `Words`, `TextKeys`, `uitext/` | The words people read. `uitext/english.dir/_100_depot.cst` has them, and `TextKeys` names them. Built, they're in `uitext/english/` beside Depot |
-| `GameDialog`, `NewGameDialog` | A game's settings, and what a new one is called and where it goes |
-| `Starter/` | The game a new one starts as, which is a game itself, and is built into Depot |
-| `ChangedDialog`, `UnsavedDialog`, `OpenDialog`, `StartupArguments`, `Program` | Asking about changes made here and by another program, unsaved changes, and which document to open, the command line, and starting |
+| `Words`, `TextKeys`, `uitext/` | The words people read, in `uitext/english.dir/_100_depot.cst`, and a name for each. Built, they're in `uitext/english/` beside Depot |
+| `Starter/` | The game a new one starts as, which is built into Depot |
 
-## `src/Depot.Interface`
+### `Designer/`
 
-Reads and edits UIScript. It began as a copy of VentureOS's `Venture.OS.Interface`, and refers to nothing but .NET and
-CSTNet.
+Changes made on the canvas and in the inspector.
+
+| Type | What it does |
+| --- | --- |
+| `DesignMap` | Knows where each element was drawn |
+| `DesignEdits` | Adds, arranges, duplicates, and deletes, and moves things in and out of stacks, forms, and pages |
+| `FrameDrag`, `FrameEdit` | Work out a drag, and write the move or the new size |
+| `DropPlace` | Says where something dragged would go |
+| `CanvasOverlay` | Draws what's over the canvas, such as the selection |
+| `InspectorPanel` | Shows and changes the selection's attributes |
+| `SceneEdits` | Changes a placed scene's properties, and what a scene offers as one |
+| `ScriptEdits`, `LuaTokens` | Find where a script answers a control, and add a place for it to |
+| `ShownParts`, `PageScroll` | Keep which tab and pane is showing, and how far each page is scrolled |
+| `LineMark` | Marks the selection's line in the text |
+
+### `Documents/`
+
+What's opened, saved, and kept.
+
+| Type | What it does |
+| --- | --- |
+| `DocumentFile` | Opens and saves |
+| `OpenDocument` | Is what a tab holds: a document with its script, undo, selection, and picture, or a script by itself |
+| `GameFile` | Reads a `game.xml`, by the same rules as `depot-core`'s `Game` |
+| `GameFiles` | Lists what's in a game's folder |
+| `SceneFiles` | Finds the scenes documents place, and what each lets be changed |
+| `NewGame` | Makes a game from the copy in `Starter/` |
+| `BlankDocument` | Has what a new window, panel, drawer, shell, or scene starts from |
+| `RecentDocuments` | Keeps the list of those opened lately |
+
+### The other folders
+
+| Where | Holds |
+| --- | --- |
+| `Rendering/` | The conversation with `depot-render`. `RendererLocation` finds it, `Renderer` keeps it running, `RenderSession` asks and answers, `RenderProtocol` has the messages, and `PreviewQueue` drops pictures nobody needs |
+| `Playing/` | Playing a game with `depot-player`. `PlayerLocation` finds it, `GamePlayer` runs it and passes on what it says, and `ScriptMistake` reads which line went wrong |
+| `Parts/` | The picture of each kind of element, the tiles that add them, and the rows of the outline and the files |
+| `Logging/` | The log, through NLog, and what Hudini left out of a picture |
+| `Menus/` | One list of menus, shown in the desktop's global menu bar, or behind ☰ where there isn't one |
+
+## Depot.Interface, the reader
+
+`src/Depot.Interface` reads and edits UIScript. It refers to nothing but .NET and CSTNet.
 
 | Where | Holds |
 | --- | --- |
@@ -71,31 +124,64 @@ CSTNet.
 | `Xml/` | Reading and editing the XML underneath |
 | `Strings/` | References to string tables |
 
-## Packages
-
-`deploy/package.sh` publishes Depot with .NET inside, builds `depot-render` and `depot-player` beside it, adds everyone's licences, and
-has Velopack make one package of it. `VelopackApp` runs before anything else in `Program`, since the Windows installer starts
-Depot to finish setting up.
-
 ## The Swift packages
 
 `depot-core` is over Hudini and raylib-swift. `depot-render` and `depot-player` are over it, and add swift-argument-parser.
 `depot-player` also has Nightwing, for Lua. They know nothing of each other.
 
-| Where | Holds |
+All three follow Hudini's `main` branch, each pinned in its own `Package.resolved`. A test in `depot-core` holds them to
+the same Hudini and raylib-swift.
+
+### `depot-core`
+
+| Type | What it does |
 | --- | --- |
-| `depot-core` | `InterfaceDocument`, a document read with its appearance and the scenes it places; `SceneFolder`, which finds those, and only in the game's folder; `WrittenElement`, what's in what in a document, for what Hudini doesn't say of scenes; `Assets`, its pictures and fonts, and the view made with them; `Look`, light or dark and an appearance over the game's; `Game`, a [`game.xml`](../book/src/reference/game-xml.md); and how much room a frame needs around its view |
-| `depot-player` | `Opening`, a game's first document and the window it needs; `Player`, the window and its loop; `Session`, the game being played, which needs no window; `Screen`, one document and what a script can do to it, with `Screen+Properties` for the scenes in it; `GameScript`, the scripts' Lua, and the ones they share; `GameData`, the data files they read; `ScriptEvent`, what they're told; `GameMemory`, what's kept between plays; and the command line |
+| `Game` | Reads a [`game.xml`](../book/src/reference/game-xml.md) |
+| `InterfaceDocument` | Reads a document with its appearance and the scenes it places |
+| `SceneFolder` | Finds those scenes, and only in the game's folder |
+| `WrittenElement` | Says what's in what in a document, for what Hudini doesn't say of scenes |
+| `Assets` | Has its pictures and fonts, and the view made with them |
+| `Look` | Is light or dark, and an appearance over the game's |
+
+It also says how much room a frame needs around its view.
 
 ### `depot-render`
 
-| Where | Holds |
+| Type | What it does |
 | --- | --- |
-| `Sources/DepotRender` | `RenderRequest`, what to draw; `Stage`, which sets a document up as a game shows it; `Renderer`, which draws that in a hidden window; `FrameMap`, where everything went; `ExampleRows`, the rows a scene that repeats is drawn with; and `DepotLooks`, Depot's two looks |
-| `Sources/depot-render` | The command line, and `--serve` |
+| `RenderRequest` | Says what to draw |
+| `Stage` | Sets a document up as a game shows it |
+| `Renderer` | Draws that in a hidden window |
+| `FrameMap` | Says where everything went |
+| `ExampleRows` | Has the rows a scene that repeats is drawn with |
+| `DepotLooks` | Has Depot's two looks |
 
-All three follow Hudini's `main` branch, each pinned in its own `Package.resolved`. A test in `depot-core` holds them to
-the same Hudini and raylib-swift.
+The command line and `--serve` are in `Sources/depot-render`.
+
+### `depot-player`
+
+| Type | What it does |
+| --- | --- |
+| `Opening` | Finds a game's first document, and the window it needs |
+| `Player` | Runs the window and its loop |
+| `Session` | Is the game being played, and needs no window |
+| `Screen` | Is one document, and what a script can do to it. `Screen+Properties` has the scenes in it |
+| `GameScript` | Runs the scripts' Lua, and the ones they share |
+| `ScriptEvent` | Is what scripts are told |
+| `GameData`, `GameMemory` | Read data files, and keep what's remembered between plays |
+
+The command line is in `Sources/depot-player`.
+
+## Packages
+
+`deploy/package.sh` publishes Depot with .NET inside, builds `depot-render` and `depot-player` beside it, adds everyone's
+licences, and has Velopack make one package of it. `VelopackApp` runs before anything else in `Program`, since the Windows
+installer starts Depot to finish setting up. [Its page](../deploy/README.md) says how to make one.
+
+## The book
+
+`book/` is [the guide](../book/src/index.md) for people using Depot, made with mdBook. `book/check-links.py` checks the links in
+the built one. On GitHub, a workflow does both for every change, and publishes what's on `main`.
 
 ## Tests
 

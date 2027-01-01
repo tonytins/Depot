@@ -4,8 +4,8 @@
 
 Depot is a game designer by Tony Bark, for games that are all interface. A game is a folder of UIScript documents, scripts
 in Lua, and pictures, played with [Hudini](https://github.com/tonytins/Hudini). Depot also designs the windows of games
-written in Swift with Hudini. The app is written in C# with Avalonia, and its canvas is drawn by Hudini itself, through a Swift program called
-`depot-render`. It was spun off from Roundhouse, VentureOS's IDE. Where the two disagree, Depot's own decisions win.
+written in Swift with Hudini. The app is written in C# with Avalonia, and its canvas is drawn by Hudini itself, through a
+Swift program called `depot-render`.
 
 This file holds the rules every change follows. Read the guide for the work at hand rather than all of the docs.
 
@@ -291,7 +291,8 @@ Describe only what works today. Plans belong in the roadmap.
   no link in `SUMMARY.md`. Link to files outside `book/src` by their address on GitHub.
 - [docs/ROADMAP.md](docs/ROADMAP.md): tick what landed. Leave scope to Tony Bark.
 - [docs/architecture.md](docs/architecture.md) when a part is added, moved, or depends on something new.
-- [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
+- [docs/design.md](docs/design.md) when a decision is made or reversed. Add a row under its subject, or change the one it
+  replaces. The archive isn't added to, and what's decided about an example goes in its README.
 - [docs/known-issues.md](docs/known-issues.md): a problem that outlasts the work that found it, and one that's settled.
   It says how to write one.
 - The guide's reference pages are the only account of what they cover:

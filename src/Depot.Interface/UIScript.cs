@@ -123,7 +123,7 @@ public enum UITextAlignment
 }
 
 /// <summary>
-/// The kind of typeface a style asks for. The host picks the font itself; VentureOS uses Open Sans and Fira Code.
+/// The kind of typeface a style asks for. The host picks the font itself.
 /// </summary>
 public enum UIFont
 {

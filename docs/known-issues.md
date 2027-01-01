@@ -22,6 +22,7 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-15](#dp-15-a-window-can-be-dragged-over-a-shells-launcher) | A window can be dragged over a shell's launcher | Hudini | Fixed |
 | [DP-16](#dp-16-an-unfinished-gamexml-is-accepted-on-linux) | An unfinished `game.xml` is accepted on Linux | Bug | Open |
 | [DP-17](#dp-17-renaming-stops-at-a-scenes-edge) | Renaming stops at a scene's edge | Limit | Open |
+| [DP-18](#dp-18-depots-tests-time-out-now-and-then) | Depot's tests time out now and then | Bug | Open |
 
 ## Open
 
@@ -135,6 +136,24 @@ The inspector still shows what they set, under the old name.
 
 **Meanwhile:** rename it in each document that places the scene. Renaming an image or style follows
 into placed scenes, and is refused when a scene can't be read to tell whether it's used.
+
+### DP-18: Depot's tests time out now and then
+
+**Kind:** bug · **Seen:** 2027-01-01, 0.5
+
+A test in `tests/Depot.Tests` that waits on work in the background gives up after its 5 or 10 seconds, and passes when it's run
+again. Nobody has seen it outside the tests. These have done it:
+
+| Run | What timed out |
+| --- | --- |
+| All of them at once | `AGameThatWontStopIsEnded` and `AMistakeInASharedScriptOpensThatScript`, in `PlayTests` |
+| A quarter of the classes, beside the other three | `ADocumentThatsGoneIsSaidAndCanBeTakenOffTheList`, in `WelcomeTests` |
+
+**Known so far:** the first two wait for a game to end, and the third for Depot to see that a file is gone, so it isn't one feature.
+Both classes pass by themselves. Timeouts like these came from too few threads in 0.3, which `TestApp` makes room for now. The
+third run had only nine classes in it, so that may not be the cause this time.
+
+**Meanwhile:** run the test's class by itself, with `--filter-class`, to tell this from a real failure.
 
 ## Closed
 

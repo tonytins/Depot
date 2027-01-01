@@ -1,10 +1,10 @@
 namespace Depot.Documents;
 
-/// <summary>The text a new document starts from: a window, as Roundhouse's New Interface makes, a panel, a drawer, a shell, or a scene.</summary>
+/// <summary>The text a new document starts from: a window, a panel, a drawer, a shell, or a scene.</summary>
 /// <remarks>It's text Depot writes into documents, so it stays in code rather than the words table.</remarks>
 public static class BlankDocument
 {
-    /// <summary>A window, Roundhouse's blank interface.</summary>
+    /// <summary>A window, at a common size for a small one.</summary>
     public const string Window = """
         <?xml version="1.0" encoding="UTF-8"?>
         <UIScript version="1">
