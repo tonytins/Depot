@@ -19,6 +19,12 @@ public sealed partial class MainWindow
     // The room kept around the picture, which is CanvasHost's margin in the XAML.
     private const double Surround = 24;
 
+    // About three lines of text for each notch of the wheel, which is as far as it goes in a game.
+    private const double WheelStep = 54;
+
+    // Page Up and Page Down leave a little of what was showing, to find your place by.
+    private const float PageShare = 0.9f;
+
     // What stands in for a game behind a shell: plain, and far enough from the canvas's own colour to have an edge.
     private static readonly IBrush DarkBackdrop = new ImmutableSolidColorBrush(Color.FromRgb(0x20, 0x24, 0x2C));
     private static readonly IBrush LightBackdrop = new ImmutableSolidColorBrush(Color.FromRgb(0xE9, 0xEB, 0xEF));
@@ -156,7 +162,7 @@ public sealed partial class MainWindow
             && (handle = FrameDrag.HandleAt(bounds, x, y, HandlesOf(selected), (float)Zoom)) != Handle.None
                 ? selected
                 : Map.ElementAt(x, y);
-        Select(element);
+        Select(element, isInView: true);
 
         // A handle resizes what has one. Dragging anywhere else moves what has a place of its own, or takes what a
         // stack or a grid places to another place in one.
@@ -339,6 +345,42 @@ public sealed partial class MainWindow
         e.Handled = true;
     }
 
+    // A page that can't go further that way leaves the wheel to the canvas, which may be larger than its room.
+    private void OnCanvasWheel(object? sender, PointerWheelEventArgs e)
+    {
+        if (e.KeyModifiers == KeyModifiers.None && ScrollPageAt(OnPicture(e), (float)(-e.Delta.Y * WheelStep)))
+            e.Handled = true;
+    }
+
+    /// <summary>
+    /// Scrolls the page at a point in the picture down by some of its pixels, or up when they're negative, and says
+    /// whether it moved; for the wheel and for tests.
+    /// </summary>
+    public bool ScrollPageAt(Point point, float distance) => ScrollPage(Map?.PageAt((float)point.X, (float)point.Y), distance);
+
+    /// <summary>Scrolls the page that's selected, or that the selection is on, by nearly all it shows, as Page Up and Page Down do.</summary>
+    public bool ScrollSelectedPage(int direction)
+    {
+        if (Selection is not { } element || Design is not { Xml: { } xml } design)
+            return false;
+        var name = xml.Children[element].Name == "Scroll" ? xml.Children[element]["name"] : PageScroll.PageOf(design, element);
+        var page = name is null ? null : Map?.PageNamed(name);
+        return ScrollPage(page, direction * PageShare * (page?.Frame.Height ?? 0));
+    }
+
+    // A drag goes by where things were when it began, so nothing moves under it.
+    private bool ScrollPage(FrameElement? page, float distance)
+    {
+        if (page is null || drag is not null || carried is not null || Design is not { IsEditable: true } design
+            || !tab.Scroll.By(design, page, distance))
+        {
+            return false;
+        }
+
+        RequestPicture();
+        return true;
+    }
+
     private void OnCanvasMoved(object? sender, PointerEventArgs e)
     {
         if (drag is not null)
@@ -399,6 +441,8 @@ public sealed partial class MainWindow
             (Key.OemCloseBrackets, true, true) => () => MoveIn(),
             (Key.OemOpenBrackets, true, true) => () => MoveOut(),
             (Key.Escape, false, _) => SelectAround,
+            (Key.PageUp, false, _) when sender == canvasHost => () => ScrollSelectedPage(-1),
+            (Key.PageDown, false, _) when sender == canvasHost => () => ScrollSelectedPage(1),
             (Key.Left, false, _) when sender == canvasHost => () => Nudge(-step, 0),
             (Key.Right, false, _) when sender == canvasHost => () => Nudge(step, 0),
             (Key.Up, false, _) when sender == canvasHost => () => Nudge(0, -step),

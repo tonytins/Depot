@@ -91,7 +91,8 @@ script marks it in the files, and the status bar has a button that goes to its l
 - Click a tile under Add, or drag it to its place on the canvas. The Insert menu has those and the rest, such as a form,
   a toolbar item, or a title field. What's added without dragging goes in what's selected if that can hold it, and beside it otherwise. A box added with a
   stack selected goes around the stack, and a new grid starts with three placeholder buttons.
-- A scrolling page scrolls to what's selected on it.
+- A scrolling page scrolls with the wheel, with Page Up and Page Down when it or something on it is selected, and to what's
+  selected in the outline.
 - The inspector edits the selection's attributes; an empty field removes one. Attributes Hudini doesn't read are
   kept under Other.
 - Undo (Ctrl+Z) and Redo (Ctrl+Shift+Z) take back any change, typed or designed; a whole drag is one change.

@@ -58,9 +58,17 @@ public sealed class FakeRenderer
             return false;
         }
 
-        // Places are found once with every page at its top, then again for each thing revealed.
+        // Places are found once with every page at its top, then again as far down as the request says and for each thing
+        // revealed.
         Dictionary<string, float> scrolled = [];
         var places = Places(xml, script, top, scrolled);
+        var scrollable = places.Keys.Where(index => xml.Children[index].Name == "Scroll").ToDictionary(
+            page => xml.Children[page]["name"]!,
+            page => places.Where(each => PageOf(xml, each.Key) == page)
+                .Select(each => each.Value.Y + each.Value.Height - places[page].Y - places[page].Height).Append(0).Max());
+        foreach (var (page, offset) in request.Scroll ?? new Dictionary<string, float>())
+            scrolled[page] = Math.Clamp(offset, 0, scrollable[page]);
+        places = Places(xml, script, top, scrolled);
         foreach (var name in request.Reveal ?? [])
         {
             var element = xml.Children.ToList().FindIndex(child => child["name"] == name && FrameEdit.IsFramed(child.Name));
@@ -87,7 +95,9 @@ public sealed class FakeRenderer
                 clip = isScrolledAway || to - from == frame.Height ? null : frame with { Y = from, Height = to - from };
             }
 
-            elements.Add(new FrameElement(child["name"]!, child.Name, frame, Hidden: IsAway(index) || isScrolledAway, clip));
+            elements.Add(new FrameElement(child["name"]!, child.Name, frame, Hidden: IsAway(index) || isScrolledAway, clip,
+                child.Name == "Scroll" ? scrolled.GetValueOrDefault(child["name"]!) : null,
+                child.Name == "Scroll" ? scrollable[child["name"]!] : null));
         }
 
         using (WriteableBitmap picture = new(new PixelSize((int)width, (int)(height + top)), new Vector(96, 96), PixelFormat.Bgra8888, AlphaFormat.Premul))

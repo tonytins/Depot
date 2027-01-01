@@ -263,6 +263,109 @@ public sealed class LayoutEditsTests : IDisposable
     }
 
     [Fact]
+    public void TheWheelScrollsAPageToItsEndsAndNoFurther() => TestApp.Run(() =>
+    {
+        FakeRenderer renderer = new();
+        MainWindow window = new(renderer.RenderAsync);
+        window.Open(folder.File("settings.uix", Settings));
+        // The page's room is from 130 to 190 on the canvas, and what's on it is 106 tall, or 46 more than that.
+        Point onPage = new(40, 150);
+        var second = IndexOf(window.Design!, "second");
+
+        Assert.False(window.ScrollPageAt(new Point(250, 60), 20));
+        Assert.False(window.ScrollPageAt(onPage, -20));
+        Assert.True(window.ScrollPageAt(onPage, 20));
+        Assert.Equal(20, renderer.Requests[^1].Scroll!["page"]);
+        Assert.Equal(160, window.Map!.BoundsOf(second)!.Y);
+
+        Assert.True(window.ScrollPageAt(onPage, 500));
+        Assert.Equal(46, renderer.Requests[^1].Scroll!["page"]);
+        Assert.False(window.ScrollPageAt(onPage, 20));
+
+        // It stays there through an edit, and when the page is given another name.
+        window.Select(second);
+        Assert.True(window.Nudge(0, 1));
+        Assert.Equal(46, renderer.Requests[^1].Scroll!["page"]);
+        window.Select(IndexOf(window.Design!, "page"));
+        Assert.Null(window.Inspector.Commit!("name", "rows2"));
+        Assert.Equal(46, renderer.Requests[^1].Scroll!["rows2"]);
+
+        // Choosing what's scrolled away goes to it from there, and the wheel goes on from where that left it.
+        window.Select(IndexOf(window.Design!, "first"));
+        Assert.Equal(["first"], renderer.Requests[^1].Reveal!);
+        Assert.True(window.ScrollPageAt(onPage, 5));
+        Assert.Null(renderer.Requests[^1].Reveal);
+        Assert.Equal(15, renderer.Requests[^1].Scroll!["rows2"]);
+    });
+
+    [Fact]
+    public void PressingWhatAPageCutsOffLeavesThePageWhereItIs() => TestApp.Run(() =>
+    {
+        FakeRenderer renderer = new();
+        MainWindow window = new(renderer.RenderAsync);
+        window.Open(folder.File("settings.uix", Settings));
+        var drawn = renderer.Requests.Count;
+
+        window.PressCanvas(new Point(40, 185));
+        window.ReleaseCanvas();
+
+        Assert.Equal(IndexOf(window.Design!, "second"), window.Selection);
+        Assert.Equal(drawn, renderer.Requests.Count);
+    });
+
+    [Fact]
+    public void PageKeysScrollThePageTheSelectionIsOn() => TestApp.Run(() =>
+    {
+        FakeRenderer renderer = new();
+        MainWindow window = new(renderer.RenderAsync);
+        window.Open(folder.File("settings.uix", Settings));
+
+        window.Select(IndexOf(window.Design!, "title"));
+        Assert.False(window.ScrollSelectedPage(1));
+        window.Select(IndexOf(window.Design!, "first"));
+        Assert.True(window.ScrollSelectedPage(1));
+        Assert.Equal(46, renderer.Requests[^1].Scroll!["page"]);
+        window.Select(IndexOf(window.Design!, "page"));
+        Assert.True(window.ScrollSelectedPage(-1));
+        Assert.Equal(0, renderer.Requests[^1].Scroll!["page"]);
+    });
+
+    [Fact]
+    public void APageStaysWhereItIsWhileSomethingIsDraggedOrTheTextHasAMistake() => TestApp.Run(() =>
+    {
+        FakeRenderer renderer = new();
+        MainWindow window = new(renderer.RenderAsync);
+        window.Open(folder.File("settings.uix", Settings));
+        Point onPage = new(40, 150);
+
+        window.PressCanvas(new Point(40, 145));
+        Assert.False(window.ScrollPageAt(onPage, 20));
+        window.ReleaseCanvas();
+        Assert.True(window.ScrollPageAt(onPage, 20));
+
+        // Once the page is taken out, depot-render would refuse to scroll it.
+        window.Select(IndexOf(window.Design!, "page"));
+        Assert.True(window.DeleteSelection());
+        Assert.Null(renderer.Requests[^1].Scroll);
+        Assert.False(window.ScrollPageAt(onPage, 20));
+    });
+
+    [Fact]
+    public void SeveralTurnsOfTheWheelAddUpBeforeAPictureIsDrawn()
+    {
+        var document = UIDocument.Read(Settings);
+        PageScroll scroll = new();
+        var page = Draw(document).PageNamed("page")!;
+
+        Assert.True(scroll.By(document, page, 10));
+        Assert.True(scroll.By(document, page, 10));
+
+        Assert.Equal(20, scroll.OffsetsIn(document)!["page"]);
+        // A depot-render from before pages said how far they go.
+        Assert.False(scroll.By(document, page with { Scrolled = null, Scrollable = null }, 10));
+    }
+
+    [Fact]
     public void WhatAPageCutsOffIsClickedOnlyWhereItShows()
     {
         var document = UIDocument.Read(Settings);

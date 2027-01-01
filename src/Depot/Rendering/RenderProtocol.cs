@@ -76,6 +76,9 @@ public sealed record RenderRequest
     /// <summary>The pane to show, by name; the document's first without one.</summary>
     public string? Pane { get; init; }
 
+    /// <summary>How far down each scrolling page is, in pixels, by its name; at its top without one.</summary>
+    public IReadOnlyDictionary<string, float>? Scroll { get; init; }
+
     /// <summary>What to bring into view on its scrolling page, by name, one after another.</summary>
     public IReadOnlyList<string>? Reveal { get; init; }
 
@@ -100,7 +103,16 @@ public sealed record FrameRect(float X, float Y, float Width, float Height);
 /// with no cell for it, or its page is scrolled away from it.
 /// </param>
 /// <param name="Clip">The part of <paramref name="Frame"/> its scrolling page shows, or <see langword="null"/> when none of it is cut off.</param>
-public sealed record FrameElement(string Name, string Element, FrameRect Frame, bool Hidden, FrameRect? Clip = null);
+/// <param name="Scrolled">How far down a scrolling page is, or <see langword="null"/> for anything else.</param>
+/// <param name="Scrollable">How far down a scrolling page goes, which is 0 when all of it fits.</param>
+public sealed record FrameElement(
+    string Name,
+    string Element,
+    FrameRect Frame,
+    bool Hidden,
+    FrameRect? Clip = null,
+    float? Scrolled = null,
+    float? Scrollable = null);
 
 /// <summary>Where Hudini placed everything a document draws, as depot-render reports it.</summary>
 /// <param name="Kind"><c>window</c>, <c>panel</c>, <c>drawer</c>, or <c>shell</c>.</param>

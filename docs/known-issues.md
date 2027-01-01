@@ -6,20 +6,21 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | Id | Issue | Kind | Status |
 | --- | --- | --- | --- |
 | [DP-1](#dp-1-typing-a-size-leaves-the-position-behind) | Typing a size leaves the position behind | Bug | Open |
-| [DP-2](#dp-2-a-buttons-background-shows-behind-a-scripts-picture) | A button's background shows behind a script's picture | Hudini | Open |
+| [DP-2](#dp-2-a-buttons-background-shows-behind-a-scripts-picture) | A button's background shows behind a script's picture | Hudini | Fixed |
 | [DP-3](#dp-3-renaming-a-control-doesnt-rename-it-in-the-script) | Renaming a control doesn't rename it in the script | Limit | Open |
 | [DP-4](#dp-4-games-with-the-same-id-share-what-they-remember) | Games with the same `id` share what they remember | Limit | Open |
 | [DP-5](#dp-5-an-appearance-changed-elsewhere-isnt-read-again) | An appearance changed elsewhere isn't read again | Limit | Open |
 | [DP-6](#dp-6-jpeg-pictures-arent-listed) | JPEG pictures aren't listed | Limit | Open |
 | [DP-7](#dp-7-toolbar-items-cant-be-selected-on-the-canvas) | Toolbar items can't be selected on the canvas | Limit | Open |
-| [DP-8](#dp-8-the-wheel-doesnt-scroll-a-page-on-the-canvas) | The wheel doesn't scroll a page on the canvas | Hudini | Open |
+| [DP-8](#dp-8-the-wheel-doesnt-scroll-a-page-on-the-canvas) | The wheel doesn't scroll a page on the canvas | Hudini | Fixed |
 | [DP-9](#dp-9-dragging-out-of-a-stack-onto-the-window-does-nothing) | Dragging out of a stack onto the window does nothing | Limit | Open |
 | [DP-10](#dp-10-shortcuts-use-ctrl-on-macos) | Shortcuts use Ctrl on macOS | Bug | Open |
 | [DP-11](#dp-11-corners-are-jagged-on-the-canvas) | Corners are jagged on the canvas | Limit | Open |
 | [DP-12](#dp-12-depot-is-untried-on-windows) | Depot is untried on Windows | Risk | Open |
 | [DP-13](#dp-13-the-packages-arent-signed) | The packages aren't signed | Limit | Open |
 | [DP-14](#dp-14-depot-doesnt-edit-scripts-without-a-document) | Depot doesn't edit scripts without a document | Limit | Fixed |
-| [DP-15](#dp-15-a-window-can-be-dragged-over-a-shells-launcher) | A window can be dragged over a shell's launcher | Hudini | Open |
+| [DP-15](#dp-15-a-window-can-be-dragged-over-a-shells-launcher) | A window can be dragged over a shell's launcher | Hudini | Fixed |
+| [DP-16](#dp-16-an-unfinished-gamexml-is-accepted-on-linux) | An unfinished `game.xml` is accepted on Linux | Bug | Open |
 
 ## Open
 
@@ -33,17 +34,6 @@ drawn in the right place, since Hudini goes by the offset. A reader from before 
 **Known so far:** dragging an edge keeps the two in step, in `FrameEdit`. The inspector changes only the attribute that was typed.
 
 **Meanwhile:** type the position too, or drag the edge.
-
-### DP-2: A button's background shows behind a script's picture
-
-**Kind:** Hudini · **Seen:** 2026-12-31, 0.3
-
-A button with an `image` shows only that. Once a script gives it another with `ui.set_image`, Hudini draws the new one over the button's background and
-border, so a box appears behind it. Dress Up Zack's fan had one.
-
-**Known so far:** Hudini means to, and its `setImage` says so. A button whose document already gives it an image could skip the background.
-
-**Meanwhile:** give the button a style with both clear, as [the guide to scripts](scripts.md#what-a-script-can-do) says.
 
 ### DP-3: Renaming a control doesn't rename it in the script
 
@@ -87,14 +77,6 @@ Clicking a toolbar item or the title field on the canvas doesn't select it. The 
 
 **Known so far:** Hudini reports where it draws them now, and `depot-render` doesn't pass that on yet.
 
-### DP-8: The wheel doesn't scroll a page on the canvas
-
-**Kind:** Hudini · **Seen:** 2026-12-31, 0.2
-
-A scrolling page moves only to show what's selected on it.
-
-**Known so far:** Hudini has no public way for a program to say how far a page is scrolled.
-
 ### DP-9: Dragging out of a stack onto the window does nothing
 
 **Kind:** limit · **Seen:** 2026-12-31, 0.2
@@ -132,18 +114,30 @@ macOS refuses to open Depot until someone allows it in System Settings, and Wind
 
 **Meanwhile:** [the README](../README.md#packages) says how to allow it.
 
-### DP-15: A window can be dragged over a shell's launcher
+### DP-16: An unfinished `game.xml` is accepted on Linux
 
-**Kind:** Hudini · **Seen:** 2026-12-31, 0.4
+**Kind:** bug · **Seen:** 2027-01-01, 0.4
 
-`ui.set_window_area` keeps a window's title bar below a bar along the top. Dragged sideways, a window can still cover something down the left or
-right of a shell, and its own close button can go off the screen.
+A `game.xml` that's cut off, such as `<Game version="1" name="Z" start="a.uix">` with no end, opens on Linux, and is refused on macOS. What's missing from
+it isn't reported. One of `depot-core`'s tests fails for it, in the Ubuntu container with Swift 6.3.3.
 
-**Known so far:** Hudini keeps only enough of a title bar inside the area to drag it back by.
-
-**Meanwhile:** drag it back.
+**Known so far:** Foundation's `XMLParser` says it read the file without trouble there. The reader could check that every element was closed.
 
 ## Closed
+
+### DP-2: A button's background shows behind a script's picture
+
+**Kind:** Hudini · **Seen:** 2026-12-31, 0.3 · **Fixed:** 2027-01-01, in Hudini's `53254cd`
+
+A button with an `image` shows only that, but once a script gave it another with `ui.set_image`, a box appeared behind it. Hudini drew every picture
+from a game over the button's background and border. It draws one alone now when the document gives the button an image.
+
+### DP-8: The wheel doesn't scroll a page on the canvas
+
+**Kind:** Hudini · **Seen:** 2026-12-31, 0.2 · **Fixed:** 2027-01-01, in Hudini's `53254cd` and 0.5's first phase
+
+A scrolling page moved only to show what was selected on it, since Hudini had no public way for a program to say how far a page is scrolled. It has one
+now, and the wheel, Page Up, and Page Down use it.
 
 ### DP-14: Depot doesn't edit scripts without a document
 
@@ -151,6 +145,13 @@ right of a shell, and its own close button can go off the screen.
 
 A script that others use opened in another program, and not at the line a mistake was on. A tab had to have a document. One can now be a script by
 itself.
+
+### DP-15: A window can be dragged over a shell's launcher
+
+**Kind:** Hudini · **Seen:** 2026-12-31, 0.4 · **Fixed:** 2027-01-01, in Hudini's `53254cd` and 0.5's first phase
+
+`ui.set_window_area` kept a window's title bar below a bar along the top, but dragged sideways, the window could cover a launcher or go off the screen.
+Hudini kept only enough of a title bar inside the area to drag it back by. It can keep all of a window there now, and the player has it do so.
 
 ## Keeping it
 

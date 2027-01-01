@@ -75,6 +75,14 @@ public sealed class DesignMap
         return new FrameRect(0, 0, frames.Width, frames.Height).Contains(x, y) ? Window : null;
     }
 
+    /// <summary>The scrolling page shown at a point on the canvas, or <see langword="null"/> where there's none.</summary>
+    public FrameElement? PageAt(float x, float y) =>
+        frames.Elements.LastOrDefault(element => element is { Element: "Scroll", Hidden: false } && element.Frame.Contains(x, y));
+
+    /// <summary>A scrolling page that's shown, by its name.</summary>
+    public FrameElement? PageNamed(string name) =>
+        frames.Elements.FirstOrDefault(element => element is { Element: "Scroll", Hidden: false } && element.Name == name);
+
     /// <summary>Whether all of an element shows, rather than being hidden or cut off by its scrolling page.</summary>
     public bool IsWhole(int element) => BoundsOf(element) is not null && !cutOff.Contains(element);
 

@@ -226,6 +226,7 @@ public sealed partial class MainWindow : Window
         canvasHost.PointerMoved += OnCanvasMoved;
         canvasHost.PointerReleased += OnCanvasReleased;
         canvasHost.PointerCaptureLost += (_, _) => CancelDrag();
+        canvasHost.PointerWheelChanged += OnCanvasWheel;
         canvasHost.KeyDown += OnCanvasKeyDown;
         canvasScroll.SizeChanged += (_, _) => ShowZoom();
         tray.Chosen += AddFromTray;
@@ -619,7 +620,10 @@ public sealed partial class MainWindow : Window
 
     /// <summary>Selects an element, by its index among the document's elements, or nothing.</summary>
     /// <exception cref="ArgumentOutOfRangeException">The document has no such element.</exception>
-    public void Select(int? element)
+    public void Select(int? element) => Select(element, isInView: false);
+
+    // What was pressed on the canvas is in view already, so its page stays where it was scrolled to.
+    private void Select(int? element, bool isInView)
     {
         if (element is { } index && (Design?.Xml is not { } xml || index < 0 || index >= xml.Children.Count))
             throw new ArgumentOutOfRangeException(nameof(element), element, "The document has no such element.");
@@ -632,7 +636,7 @@ public sealed partial class MainWindow : Window
             var shown = Shown.Selecting(current, element);
             var isElsewhere = shown != Shown;
             tab.Shown = shown;
-            if ((element is { } onPage && tab.Scroll.Reveal(current, onPage, Map)) || isElsewhere)
+            if ((!isInView && element is { } onPage && tab.Scroll.Reveal(current, onPage, Map)) || isElsewhere)
                 RequestPicture();
         }
 
@@ -668,10 +672,15 @@ public sealed partial class MainWindow : Window
 
         try
         {
-            Apply(DesignEdits.SetAttribute(current, element, attribute, value, Map));
+            var edited = DesignEdits.SetAttribute(current, element, attribute, value, Map);
             // Its page was scrolled to it by its old name.
-            if (attribute == "name" && tab.Scroll.Reveal(Design!, element, null))
-                RequestPicture();
+            if (attribute == "name" && FrameEdit.IsFramed(current.Xml!.Children[element].Name)
+                && current.Xml.Children[element]["name"] is { } from && edited.Xml?.Children[element]["name"] is { } to)
+            {
+                tab.Scroll.Rename(from, to);
+            }
+
+            Apply(edited);
             ShowPanels();
             return null;
         }
@@ -761,6 +770,7 @@ public sealed partial class MainWindow : Window
             Appearance = open.IsUis ? null : AppearancePath,
             Tab = shown.Tab,
             Pane = shown.Pane,
+            Scroll = !open.IsUis && Design is { } paged ? tab.Scroll.OffsetsIn(paged) : null,
             Reveal = !open.IsUis && Design is { } scrolled ? tab.Scroll.In(scrolled) : null,
             Output = Path.Combine(pictureFolder, "canvas.png"),
             DocumentId = tab.Id,

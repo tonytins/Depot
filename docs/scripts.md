@@ -60,8 +60,8 @@ A script changes its own document, by the names in it.
 | `ui.set_shown(name, shown)` | Shows or hides something. What's in the title bar can't be hidden |
 | `ui.set_enabled(name, enabled)` | Turns a button, checkbox, popup, slider, toolbar item, or the title field on or off |
 | `ui.set_rows(name, rows)` | Fills a [list or popup](#lists-and-popups) |
-| `ui.set_window_area(name)` | Keeps windows inside something on a shell, such as a `<Region>` between its bars, as they open and are dragged. It follows it as the game's window changes size, and a window that was in view and no longer is goes to the middle. `nil` gives them the whole screen |
-| `ui.set_image(name, file)` | Shows a picture in a visual or button, scaled to fit. `nil` puts back the document's own. A button shows it over its style's background and border, so give it a style with both clear, `#00000000`, for the picture alone |
+| `ui.set_window_area(name)` | Keeps all of every window inside something on a shell, such as a `<Region>` between its bars, as they open and are dragged, and as the game's window changes size. One that's too large for it starts at its top left. `nil` gives them the whole screen, where they can hang past the edges |
+| `ui.set_image(name, file)` | Shows a picture in a visual or button, scaled to fit. `nil` puts back the document's own. A button with an `image` in the document shows the picture alone, and any other shows it over its style's background and border |
 | `game.open(file, title)` | Opens another document. A shell takes the place of the last. The title is optional, and is for a window's title bar |
 | `game.set_look(mode, file)` | Shows the whole game `"light"` or `"dark"`, and with [another appearance](#changing-the-look) over its own. The file is optional |
 | `game.close()` | Closes this window or drawer. `on_close` isn't called, since the script knows |

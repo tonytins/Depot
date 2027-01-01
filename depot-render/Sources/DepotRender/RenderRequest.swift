@@ -27,8 +27,11 @@ public struct RenderRequest: Codable, Sendable, Equatable {
     public var tab: String?
     /// The pane to show, by name, the document's first unless given, as the tab is.
     public var pane: String?
+    /// How far down each scrolling page is, in pixels, by the page's name. One that's left out is at its top, and a page
+    /// goes no further than its end.
+    public var scroll: [String: Float]?
     /// What to bring into view on its scrolling page, by name, one after another as someone scrolling to each would.
-    /// Pages are at their tops unless given.
+    /// Each page starts from where `scroll` puts it.
     public var reveal: [String]?
     /// Where to write the PNG.
     public var output: String
@@ -43,6 +46,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         appearance: String? = nil,
         tab: String? = nil,
         pane: String? = nil,
+        scroll: [String: Float]? = nil,
         reveal: [String]? = nil,
         output: String
     ) {
@@ -55,6 +59,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         self.appearance = appearance
         self.tab = tab
         self.pane = pane
+        self.scroll = scroll
         self.reveal = reveal
         self.output = output
     }
@@ -69,6 +74,8 @@ public struct RenderRequest: Codable, Sendable, Equatable {
         public let tabItem: String?
         /// The pane to show, or `nil` for the document's first.
         public let pane: String?
+        /// How far down each scrolling page is, by its name.
+        public let scroll: [String: Float]
         /// What to bring into view on its scrolling page, in order.
         public let reveal: [String]
         public let output: URL
@@ -82,6 +89,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
             if let pane {
                 view.setSelected(true, named: pane)
             }
+            scroll.forEach { view.setScrollOffset($0.value, named: $0.key) }
             reveal.forEach(view.scrollIntoView)
         }
     }
@@ -131,12 +139,18 @@ public struct RenderRequest: Codable, Sendable, Equatable {
             throw RenderError.invalidRequest("it reveals \"\(name)\", which the document doesn't have")
         }
 
+        // In an order of their own, so the same request always names the same one.
+        if let name = scroll?.keys.sorted().first(where: { script.scroll(named: $0) == nil }) {
+            throw RenderError.invalidRequest("it scrolls \"\(name)\", which isn't a page in the document")
+        }
+
         return Resolved(
             document: read,
             look: (theme ?? .depot).theme,
             title: title ?? pathURL?.deletingPathExtension().lastPathComponent ?? "",
             tabItem: tabItem,
             pane: pane,
+            scroll: scroll ?? [:],
             reveal: reveal ?? [],
             output: URL(fileURLWithPath: output)
         )

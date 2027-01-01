@@ -319,16 +319,33 @@ func aMistakeIsAnErrorOnItsLineAndTheGameGoesOn(call: String) throws {
     #expect(game.reported.isEmpty)
 }
 
-@Test func aWindowIsLostWhenTheRoomItWasInShrinks() {
-    func room(_ width: Float, _ height: Float) -> Rectangle { Rectangle(x: 76, y: 32, width: width, height: height) }
-    let window = Rectangle(x: 250, y: 80, width: 800, height: 500)
-    #expect(Session.isLost(window, from: room(1200, 680), to: room(900, 680)))
-    #expect(Session.isLost(window, from: room(1200, 680), to: room(1200, 400)))
-    #expect(Session.isLost(window, from: nil, to: room(900, 680)))
-    #expect(!Session.isLost(window, from: room(1200, 680), to: room(1000, 600)))
-    #expect(!Session.isLost(window, from: room(1200, 680), to: nil))
-    // It already hung past the edge, which may be how someone left it.
-    #expect(!Session.isLost(window, from: room(900, 680), to: room(800, 680)))
+@Test func noPartOfAWindowCoversWhatsBesideItsRoom() throws {
+    let game = try TestGame("""
+        function on_open() ui.set_window_area("room") game.open("window.uix") end
+        function on_press() ui.set_window_area(nil) end
+        """, others: ["start.uix": """
+        <UIScript version="1"><Shell width="400" height="300"/>
+        <Region name="room" x="60" y="0" width="300" height="250"/>
+        <Button name="next" text="Next" x="0" y="40" width="50" height="20"/></UIScript>
+        """])
+    let session = try game.play()
+    let window = try #require(session.windows.windows.first)
+    let room = try #require(session.windows.workArea)
+    // Takes the window by the middle of its bar.
+    func drag(to x: Float, _ y: Float) throws -> Rectangle {
+        let bounds = try #require(session.windows.bounds(of: window))
+        #expect(window.beginDragging(at: Vector2(x: bounds.x + bounds.width / 2, y: bounds.y + 10), within: bounds))
+        for isHeld in [true, false] {
+            window.drag(to: Vector2(x: x, y: y), isHeld: isHeld, windowSize: Vector2(x: bounds.width, y: bounds.height))
+        }
+        return try #require(session.windows.bounds(of: window))
+    }
+
+    #expect(try drag(to: -500, 20).x == room.x)
+    // A script that gives windows the whole screen lets them hang off it again.
+    try session.press("next")
+    #expect(try drag(to: -10, 50).x < 0)
+    #expect(game.reported.isEmpty)
 }
 
 @Test func whatsOpenOverAShellIsPutAwayWithIt() throws {

@@ -57,7 +57,8 @@ A request is an object with these fields:
 | `appearance` | A Hudini appearance file the document is read with, as `--appearance` is. |
 | `tab` | The tab to show, as `--tab` is. A tab the document doesn't have is an error. |
 | `pane` | The pane to show, as `--pane` is. A pane the document doesn't have is an error. |
-| `reveal` | A list of names to bring into view on their scrolling pages, one after another, as someone scrolling to each would. A page moves only as far as it must, so naming what was shown last before what's wanted next keeps it from jumping. A name the document doesn't have is an error. |
+| `scroll` | How far down each scrolling page is, in pixels, by the page's name, such as `{"page": 120}`. One that's left out is at its top, and a page goes no further than its end. A name that isn't a page's is an error. |
+| `reveal` | A list of names to bring into view on their scrolling pages, one after another, as someone scrolling to each would. A page moves only as far as it must, so naming what was shown last before what's wanted next keeps it from jumping. Pages start from where `scroll` puts them. A name the document doesn't have is an error. |
 | `output` | Where to write the PNG. Required. |
 
 ```json
@@ -115,6 +116,7 @@ Each element has these fields:
 | `frame` | Where Hudini places it. For a control in a grid, that's its cell. On a scrolling page, it can be past the page's edges. |
 | `clip` | The part of `frame` its scrolling page shows; absent when the page doesn't cut it off. |
 | `hidden` | Whether the picture doesn't show it: it's in a tab or pane that isn't shown, its grid has no cell for it, its page is scrolled away from it, it's a box around an empty stack, or it starts hidden, which only a `.uis` file has. What's in something that isn't shown is hidden too. |
+| `scrolled`, `scrollable` | For a scrolling page, how far down it is, and how far down it goes, in pixels, which is 0 when all of it fits; absent for anything else. |
 
 A stack draws nothing of its own, so it comes before what it holds. A form has no place of its own, so it isn't listed,
 and what it holds is.
@@ -131,6 +133,9 @@ Toolbar items and the title field aren't in `elements` yet.
 
 Since 2026-12-31, `kind` can be `drawer` or `shell`, and `elements` has boxes, stacks, and scrolling pages. A reader from
 before finds `element` names it doesn't know, which it can skip.
+
+Since 2027-01-01, a request can have `scroll`, and a page has `scrolled` and `scrollable`. A `depot-render` from before ignores
+the one and leaves out the others, so a caller that finds no `scrollable` knows it can't scroll.
 
 ## Limits
 

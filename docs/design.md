@@ -134,6 +134,9 @@ Depot fails, even if it works, if:
 | 2026-12-31 | Distro Tycoon's START is QDE again under a pale coat of paint, and UCDE has a panel and workspaces of its own. | START is a parody of Lindows, which was KDE under friendlier names. The joke is how thin the paint is, so it shares QDE's places, and the real names show through. |
 | 2026-12-31 | A test drive finds all it will as it starts, and puts it on Hubbub. Opening a package there shows what's wrong with it, and isn't needed. | Having to open every package to find the bugs would be a chore with nothing to decide. |
 | 2026-12-31 | Distro Tycoon's numbers, and some of what they multiply, no longer match the Swift game's. | Played for two simulated years, releasing every week beat waiting, rolling beat a schedule by more than double, and a distro of packages with no bugs beat them all by four times. |
+| 2027-01-01 | A request can say how far down each page is, and then what to `reveal` from there. Supersedes the 2026-12-31 row on `reveal`. | Hudini lets its host scroll a page now, which the wheel needs. Revealing stays, since Depot doesn't know how far down something is until it's drawn. |
+| 2027-01-01 | Pressing something on the canvas never scrolls its page. | What's pressed is in view. A page that moved to show the rest of it took it out from under the pointer. |
+| 2027-01-01 | All of a window stays in the room a shell gives windows. Supersedes the 2026-12-31 row on one that was wholly in view. | Hudini can keep it there now, so a window can't cover a launcher, and the player has nothing to rescue when the game's window shrinks. A shell that names no room leaves windows free to hang off the screen. |
 
 ## What's not there yet
 

@@ -51,13 +51,22 @@ public struct FrameMap: Codable, Sendable, Equatable {
         /// grid that has no cell for it, its page is scrolled away from it, or it's a box around an empty stack. What's
         /// in something that isn't shown isn't either.
         public var hidden: Bool
+        /// How far down a scrolling page is, in pixels, and how far down it goes, which is 0 when all of it fits. Nothing
+        /// else has either.
+        public var scrolled: Float?
+        public var scrollable: Float?
 
-        public init(name: String, element: String, frame: Rect, clip: Rect? = nil, hidden: Bool) {
+        public init(
+            name: String, element: String, frame: Rect, clip: Rect? = nil, hidden: Bool, scrolled: Float? = nil,
+            scrollable: Float? = nil
+        ) {
             self.name = name
             self.element = element
             self.frame = frame
             self.clip = clip
             self.hidden = hidden
+            self.scrolled = scrolled
+            self.scrollable = scrollable
         }
     }
 
@@ -141,7 +150,9 @@ public struct FrameMap: Codable, Sendable, Equatable {
                 element: tag,
                 frame: frame,
                 clip: shown == frame ? nil : shown,
-                hidden: away.contains(name) || isScrolledAway
+                hidden: away.contains(name) || isScrolledAway,
+                scrolled: view.scrollOffset(named: name),
+                scrollable: furthest(down: name, in: view)
             )
         }
         func elements(onPage page: String?) -> [Element] {
@@ -156,6 +167,17 @@ public struct FrameMap: Codable, Sendable, Equatable {
         return elements(onPage: nil) + script.scrolls.flatMap { scroll in
             [element(scroll.name, "Scroll")].compactMap(\.self) + elements(onPage: scroll.name)
         }
+    }
+
+    /// How far down a page goes, or `nil` for anything else. Hudini stops at the end, so this goes there and back.
+    @MainActor
+    private static func furthest(down page: String, in view: UIView) -> Float? {
+        guard let now = view.scrollOffset(named: page) else {
+            return nil
+        }
+        defer { view.setScrollOffset(now, named: page) }
+        view.setScrollOffset(.greatestFiniteMagnitude, named: page)
+        return view.scrollOffset(named: page)
     }
 
     /// What each container that isn't a tab or pane holds directly, by the container's name.

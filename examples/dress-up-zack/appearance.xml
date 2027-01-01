@@ -16,8 +16,6 @@
   <!-- The room. -->
   <Style name="wall" backgroundColor="#EBD98C" darkBackgroundColor="#46587A"/>
   <Style name="floor" backgroundColor="#B08D3C" borderColor="#B08D3C" darkBackgroundColor="#2E3A54" darkBorderColor="#2E3A54"/>
-  <!-- The fan, whose pictures come from the script, and are drawn over its style. -->
-  <Style name="clear" backgroundColor="#00000000" borderColor="#00000000"/>
   <!-- What Zack has on, on a card pinned to the wall. -->
   <Style name="card" backgroundColor="panel" borderColor="border"/>
 </Appearance>

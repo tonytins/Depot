@@ -37,8 +37,7 @@ work the same way, in sizes of their own.
 ## How it was made
 
 Both documents were built with Depot's own window: dragging from the tray, the Insert menu, the outline, and the
-inspector. The text was edited by hand twice: to add the two tabs, which the designer can't add yet, and to give the fan its
-style. The appearance was written by hand, since Depot reads appearances but doesn't design them, and so were the scripts.
+inspector. The text was edited by hand once, to add the two tabs, which the designer can't add yet. The appearance was written by hand, since Depot reads appearances but doesn't design them, and so were the scripts.
 There's no Swift.
 
 ## Licences

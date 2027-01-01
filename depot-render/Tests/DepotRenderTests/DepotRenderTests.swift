@@ -491,6 +491,30 @@ private let longPage = #"""
     }
 }
 
+@Test func aPageGoesWhereItsAskedAndSaysWhereThatIs() throws {
+    func page(_ scroll: [String: Float]?, revealing reveal: [String]? = nil) throws -> FrameMap.Element? {
+        let map = try frames(RenderRequest(document: longPage, scroll: scroll, reveal: reveal, output: "unused.png"))
+        let top = map.elements.first { $0.name == "top" }
+        #expect(top?.scrolled == nil)
+        // Finding how far it goes leaves it where it was.
+        let page = map.elements.first { $0.name == "page" }
+        #expect(top.map { titleHeight - $0.frame.y } == page?.scrolled)
+        return page
+    }
+    // The page is 320 tall, in 100 of room.
+    let atTop = try page(nil)
+    #expect(atTop?.scrolled == 0 && atTop?.scrollable == 220)
+    let along = try page(["page": 45])
+    #expect(along?.scrolled == 45 && along?.scrollable == 220)
+    #expect(try page(["page": 9000])?.scrolled == 220)
+    #expect(try page(["page": -5])?.scrolled == 0)
+    // What's revealed is scrolled to from there: "cut" runs from 90 to 110, which 45 already shows.
+    #expect(try page(["page": 45], revealing: ["cut"])?.scrolled == 45)
+    #expect(throws: RenderError.invalidRequest("it scrolls \"top\", which isn't a page in the document")) {
+        try RenderRequest(document: longPage, scroll: ["top": 5], output: "unused.png").resolve()
+    }
+}
+
 // MARK: Looks
 
 // A theme's values, to compare two themes as Hudini's own tests do, since InterfaceTheme isn't Equatable.

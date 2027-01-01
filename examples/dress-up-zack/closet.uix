@@ -30,7 +30,7 @@
   <Visual name="eyes" image="eyes" x="383" y="140" width="67" height="19" centerOffsetX="16.5" edgeOffsetBottom="291"/>
   <Visual name="mouth" image="mouth" x="388" y="127" width="97" height="47" centerOffsetX="36.5" edgeOffsetBottom="276"/>
   <Visual name="shelf" image="shelf" x="638" y="346" width="119" height="10" edgeOffsetRight="43" edgeOffsetBottom="94"/>
-  <Button name="fan" x="645" y="214" width="104" height="132" image="fanImage" style="clear" edgeOffsetRight="51" edgeOffsetBottom="104"/>
+  <Button name="fan" x="645" y="214" width="104" height="132" image="fanImage" edgeOffsetRight="51" edgeOffsetBottom="104"/>
   <Tab name="separates">
     <Visual name="bottom" image="bottom" x="338" y="280" width="121" height="112" centerOffsetX="-1.5" edgeOffsetBottom="58"/>
     <Visual name="top" image="top" x="352" y="176" width="96" height="125" centerOffsetX="0" edgeOffsetBottom="149"/>
