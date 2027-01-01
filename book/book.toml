@@ -1,0 +1,18 @@
+[book]
+title = "Depot"
+description = "A designer for the interfaces of Hudini's games, and for games that are all interface."
+authors = ["Tony Bark"]
+language = "en-CA"
+
+[build]
+build-dir = "../artifacts/book"
+create-missing = false
+
+[output.html]
+site-url = "/Depot/"
+git-repository-url = "https://github.com/tonytins/Depot"
+edit-url-template = "https://github.com/tonytins/Depot/edit/main/book/{path}"
+no-section-label = true
+default-theme = "light"
+preferred-dark-theme = "navy"
+additional-css = ["depot.css"]

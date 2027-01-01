@@ -1,0 +1,10 @@
+/* Pictures of windows are often the same colour as the page, so each has an edge. */
+.content main img {
+    border: 1px solid var(--table-border-color);
+    border-radius: 6px;
+}
+
+/* The sentence under a page's title, which says what the page is for. */
+.content main > h1 + p {
+    font-size: 1.15em;
+}

@@ -35,6 +35,8 @@ This file holds the rules every change follows. Read the guide for the work at h
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
 - `src/Depot/Starter` is the game a new one starts as. `depot-player`'s tests play it.
+- `book/` is the guide for people using Depot, made with mdBook and published to GitHub Pages. `docs/` is for people
+  working on it.
 - `deploy/` makes Depot's packages, with Velopack. It has the licences that go in them, so a new dependency is added there too.
 - `.agents/skills/` holds the guides to .NET, Swift, raylib-swift, and Hudini.
 
@@ -45,6 +47,7 @@ dotnet build Depot.slnx                              # no warnings; they're erro
 dotnet test --project tests/Depot.Interface.Tests
 dotnet test --project tests/Depot.Tests
 for p in depot-core depot-render depot-player; do (cd $p && swift build && swift test); done    # after a change to any
+mdbook build book && book/check-links.py             # the guide, in artifacts/book
 dotnet run --project src/Depot -- document.uix       # the app, drawing with the depot-render build beside it
 ```
 
@@ -78,6 +81,7 @@ Approved:
 - Apple's packages, such as swift-argument-parser.
 - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate, and NLog.
 - GitInfo for the version, and Velopack for packages, with its tool, `vpk`, at the same version.
+- mdBook for the guide. Its version and checksum are in `.github/workflows/book.yml`.
 - For tests, xunit.v3, Avalonia.Headless, and Avalonia.Skia.
 
 Anything else needs Tony Bark's approval. A new dependency or a version bump is a change of its own, called out in the
@@ -281,6 +285,8 @@ available, stop and say so.
 Describe only what works today. Plans belong in the roadmap.
 
 - [README.md](README.md) when using or building Depot changes.
+- [The guide](book/src/SUMMARY.md) when what someone using Depot sees or does changes. A page that isn't written yet has
+  no link in `SUMMARY.md`. Link to files outside `book/src` by their address on GitHub.
 - [docs/ROADMAP.md](docs/ROADMAP.md): tick what landed. Leave scope to Tony Bark.
 - [docs/architecture.md](docs/architecture.md) when a part is added, moved, or depends on something new.
 - [docs/design.md](docs/design.md) when a decision is made or reversed, with a row in its table.
