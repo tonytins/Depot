@@ -97,10 +97,15 @@ public final class Assets {
         if let texture = textures[url] {
             return texture
         }
-        let texture = LoadTexture(url.path)
+        var texture = LoadTexture(url.path)
         guard IsTextureValid(texture) else {
             return nil
         }
+        // A smaller copy for each halving, so a picture that's drawn small isn't rough. One at its own size or larger is as
+        // it was. Repeating, which is raylib's default, can show one edge along the other when it's drawn between pixels.
+        GenTextureMipmaps(&texture)
+        SetTextureFilter(texture, .point)
+        SetTextureWrap(texture, .clamp)
         textures[url] = texture
         return texture
     }

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- A kind of clothes to look through, on the side of the machine, with what Zack has of it. -->
+<UIScript version="1">
+  <Scene width="72" height="76"/>
+  <Property name="title" sets="title.text"/>
+  <Property name="picture" sets="picture.image"/>
+  <Property name="face" sets="face.style"/>
+  <Property name="lettering" sets="title.style"/>
+  <Image name="picture" path="../art/tops/purple-jumper.png"/>
+  <Box name="edge" x="0" y="0" width="72" height="76" style="ink"/>
+  <Box name="face" x="4" y="4" width="64" height="68" style="kind"/>
+  <Visual name="picture" image="picture" x="20.5" y="9" width="31" height="40"/>
+  <Text name="title" x="4" y="51" width="64" height="16" alignment="center" text="Kind" style="kindTitle"/>
+  <Button name="open" x="0" y="0" width="72" height="76" style="clear"/>
+</UIScript>

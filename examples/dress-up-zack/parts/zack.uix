@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Zack, full size. Separates and an outfit are both here, and the script shows one or the other. -->
+<UIScript version="1">
+  <Scene width="164" height="327"/>
+  <Property name="top" sets="top.image"/>
+  <Property name="bottom" sets="bottom.image"/>
+  <Property name="outfit" sets="outfit.image"/>
+  <Property name="topShown" sets="top.shown"/>
+  <Property name="bottomShown" sets="bottom.shown"/>
+  <Property name="outfitShown" sets="outfit.shown"/>
+  <Property name="tail" sets="tail.image"/>
+  <Property name="eyes" sets="eyes.image"/>
+  <Property name="mouth" sets="mouth.image"/>
+  <Image name="tail" path="../art/tail/tail-1.png"/>
+  <Image name="zack" path="../art/zack.png"/>
+  <Image name="eyes" path="../art/eyes/eyes-1.png"/>
+  <Image name="mouth" path="../art/mouth/mouth-1.png"/>
+  <Image name="bottom" path="../art/bottoms/beat-up-jeans.png"/>
+  <Image name="top" path="../art/tops/purple-jumper.png"/>
+  <Image name="outfit" path="../art/outfits/trench-coat.png"/>
+  <Visual name="tail" image="tail" x="-11" y="107" width="94" height="149"/>
+  <Visual name="zack" image="zack" x="0" y="0" width="164" height="327"/>
+  <Visual name="eyes" image="eyes" x="65" y="57" width="67" height="19"/>
+  <Visual name="mouth" image="mouth" x="70" y="44" width="97" height="47"/>
+  <Visual name="bottom" image="bottom" x="20" y="197" width="121" height="112"/>
+  <Visual name="top" image="top" x="34" y="93" width="96" height="125"/>
+  <Visual name="outfit" image="outfit" x="-16" y="92" width="167" height="230"/>
+</UIScript>

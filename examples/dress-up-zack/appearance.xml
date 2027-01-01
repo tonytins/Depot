@@ -16,6 +16,15 @@
   <!-- The room. -->
   <Style name="wall" backgroundColor="#EBD98C" darkBackgroundColor="#46587A"/>
   <Style name="floor" backgroundColor="#B08D3C" borderColor="#B08D3C" darkBackgroundColor="#2E3A54" darkBorderColor="#2E3A54"/>
-  <!-- What Zack has on, on a card pinned to the wall. -->
-  <Style name="card" backgroundColor="panel" borderColor="border"/>
+  <!-- The wardrobe. Its edges are boxes of ink with another inside, since a box's own border is one pixel. -->
+  <Style name="ink" backgroundColor="#101010" borderColor="#101010"/>
+  <Style name="machine" backgroundColor="#1747D8" borderColor="#1747D8" darkBackgroundColor="#16327F" darkBorderColor="#16327F"/>
+  <Style name="screen" backgroundColor="panel" borderColor="panel"/>
+  <Style name="kind" backgroundColor="#DCE6FF" borderColor="#DCE6FF" darkBackgroundColor="#33425F" darkBorderColor="#33425F"/>
+  <Style name="kindTitle" textColor="text" fontSize="14"/>
+  <Style name="kindChosen" textColor="text" fontSize="14" font="title"/>
+  <Style name="tile" backgroundColor="#CDE9F7" borderColor="#CDE9F7" darkBackgroundColor="#8DA9CC" darkBorderColor="#8DA9CC"/>
+  <Style name="tileChosen" backgroundColor="#8FD36B" borderColor="#8FD36B" darkBackgroundColor="#FFA526" darkBorderColor="#FFA526"/>
+  <!-- A button over something else that's drawn. -->
+  <Style name="clear" backgroundColor="#00000000" borderColor="#00000000"/>
 </Appearance>

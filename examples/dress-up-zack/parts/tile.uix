@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Something to wear, on a Zack half the size. The ring and the tick are for what he has on. -->
+<UIScript version="1">
+  <Scene width="96" height="182"/>
+  <Property name="top" sets="top.image"/>
+  <Property name="bottom" sets="bottom.image"/>
+  <Property name="outfit" sets="outfit.image"/>
+  <Property name="topShown" sets="top.shown"/>
+  <Property name="bottomShown" sets="bottom.shown"/>
+  <Property name="outfitShown" sets="outfit.shown"/>
+  <Property name="face" sets="face.style"/>
+  <Property name="ring" sets="ring.shown"/>
+  <Property name="tick" sets="tick.shown"/>
+  <Image name="tail" path="../art/tail/tail-1.png"/>
+  <Image name="zack" path="../art/zack.png"/>
+  <Image name="eyes" path="../art/eyes/eyes-1.png"/>
+  <Image name="mouth" path="../art/mouth/mouth-1.png"/>
+  <Image name="bottom" path="../art/bottoms/beat-up-jeans.png"/>
+  <Image name="top" path="../art/tops/purple-jumper.png"/>
+  <Image name="outfit" path="../art/outfits/trench-coat.png"/>
+  <Image name="tick" path="../art/tick.png"/>
+  <Box name="ring" x="-3" y="-3" width="102" height="188" style="ink"/>
+  <Box name="edge" x="0" y="0" width="96" height="182" style="ink"/>
+  <Box name="face" x="2" y="2" width="92" height="178" style="tile"/>
+  <Visual name="tail" image="tail" x="3.5" y="60.5" width="47" height="74.5"/>
+  <Visual name="zack" image="zack" x="9" y="7" width="82" height="163.5"/>
+  <Visual name="eyes" image="eyes" x="41.5" y="35.5" width="33.5" height="9.5"/>
+  <Visual name="mouth" image="mouth" x="44" y="29" width="48.5" height="23.5"/>
+  <Visual name="bottom" image="bottom" x="19" y="105.5" width="60.5" height="56"/>
+  <Visual name="top" image="top" x="26" y="53.5" width="48" height="62.5"/>
+  <Visual name="outfit" image="outfit" x="1" y="53" width="83.5" height="115"/>
+  <Visual name="tick" image="tick" x="73" y="3" width="20" height="20"/>
+  <Button name="wear" x="0" y="0" width="96" height="182" style="clear"/>
+</UIScript>

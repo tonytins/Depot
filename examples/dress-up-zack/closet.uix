@@ -1,65 +1,60 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <UIScript version="1">
-  <Shell width="800" height="450" minWidth="800" minHeight="450" style="wall"/>
+  <Shell width="960" height="510" minWidth="960" minHeight="510" modal="true" style="wall"/>
   <Image name="icrazy" path="art/icrazy.png"/>
   <Image name="boxers" path="art/boxers.png"/>
   <Image name="logo" path="art/logo.png"/>
-  <Image name="stand" path="art/stand.png"/>
-  <Image name="tail" path="art/tail/tail-1.png"/>
-  <Image name="zack" path="art/zack.png"/>
-  <Image name="eyes" path="art/eyes/eyes-1.png"/>
-  <Image name="mouth" path="art/mouth/mouth-1.png"/>
   <Image name="shelf" path="art/shelf.png"/>
   <Image name="fanImage" path="art/fan/fan-1.png"/>
+  <Image name="light" path="art/light.png"/>
+  <Image name="mat" path="art/mat.png"/>
+  <Image name="machine" path="art/machine.png"/>
   <Image name="back" path="art/back.png"/>
   <Image name="forward" path="art/forward.png"/>
-  <Image name="bottom" path="art/bottoms/beat-up-jeans.png"/>
-  <Image name="top" path="art/tops/purple-jumper.png"/>
-  <Image name="outfit" path="art/outfits/trench-coat.png"/>
-  <ToolbarItem name="separatesItem" title="Separates" tab="separates"/>
-  <ToolbarItem name="outfitsItem" title="Outfits" tab="outfits"/>
+  <Image name="jeans" path="art/bottoms/beat-up-jeans.png"/>
+  <Image name="coat" path="art/outfits/trench-coat.png"/>
   <ToolbarItem name="credits" title="Credits"/>
   <ToolbarItem name="exit" title="Exit"/>
-  <Box name="floor" x="-16" y="370" width="832" height="96" style="floor" edgeOffsetLeft="-16" edgeOffsetRight="-16" edgeOffsetBottom="-16"/>
-  <Visual name="icrazy" image="icrazy" x="32" y="28" width="104" height="114"/>
-  <Visual name="boxers" image="boxers" x="118" y="156" width="102" height="112"/>
-  <Visual name="logo" image="logo" x="16" y="262" width="100" height="100" edgeOffsetBottom="88"/>
-  <Visual name="stand" image="stand" x="320" y="366" width="160" height="95" centerOffsetX="0" edgeOffsetBottom="-11"/>
-  <Visual name="tail" image="tail" x="307" y="190" width="94" height="149" centerOffsetX="-46" edgeOffsetBottom="111"/>
-  <Visual name="zack" image="zack" x="318" y="83" width="164" height="327" centerOffsetX="0" edgeOffsetBottom="40"/>
-  <Visual name="eyes" image="eyes" x="383" y="140" width="67" height="19" centerOffsetX="16.5" edgeOffsetBottom="291"/>
-  <Visual name="mouth" image="mouth" x="388" y="127" width="97" height="47" centerOffsetX="36.5" edgeOffsetBottom="276"/>
-  <Visual name="shelf" image="shelf" x="638" y="346" width="119" height="10" edgeOffsetRight="43" edgeOffsetBottom="94"/>
-  <Button name="fan" x="645" y="214" width="104" height="132" image="fanImage" edgeOffsetRight="51" edgeOffsetBottom="104"/>
-  <Tab name="separates">
-    <Visual name="bottom" image="bottom" x="338" y="280" width="121" height="112" centerOffsetX="-1.5" edgeOffsetBottom="58"/>
-    <Visual name="top" image="top" x="352" y="176" width="96" height="125" centerOffsetX="0" edgeOffsetBottom="149"/>
-    <Button name="topBack" x="236" y="196" width="43" height="63" image="back" centerOffsetX="-142.5" edgeOffsetBottom="191"/>
-    <Button name="topForward" x="521" y="196" width="43" height="63" image="forward" centerOffsetX="142.5" edgeOffsetBottom="191"/>
-    <Button name="bottomBack" x="236" y="296" width="43" height="63" image="back" centerOffsetX="-142.5" edgeOffsetBottom="91"/>
-    <Button name="bottomForward" x="521" y="296" width="43" height="63" image="forward" centerOffsetX="142.5" edgeOffsetBottom="91"/>
-    <Box name="wearingCard" around="wearing" padding="16" style="card"/>
-    <VStack name="wearing" x="632" y="36" width="136" spacing="10" edgeOffsetRight="32">
-      <VStack name="topRow" spacing="0">
-        <Text name="topLabel" text="Top" style="dim"/>
-        <Text name="topName" text="Purple jumper" style="value"/>
-      </VStack>
-      <VStack name="bottomRow" spacing="0">
-        <Text name="bottomLabel" text="Bottom" style="dim"/>
-        <Text name="bottomName" text="Beat-up jeans" style="value"/>
-      </VStack>
-    </VStack>
-  </Tab>
-  <Tab name="outfits">
-    <Visual name="outfit" image="outfit" x="302" y="175" width="167" height="230" centerOffsetX="-14.5" edgeOffsetBottom="45"/>
-    <Button name="outfitBack" x="236" y="236" width="43" height="63" image="back" centerOffsetX="-142.5" edgeOffsetBottom="151"/>
-    <Button name="outfitForward" x="521" y="236" width="43" height="63" image="forward" centerOffsetX="142.5" edgeOffsetBottom="151"/>
-    <Box name="wearingOutfitCard" around="wearingOutfit" padding="16" style="card"/>
-    <VStack name="wearingOutfit" x="632" y="36" width="136" spacing="10" edgeOffsetRight="32">
-      <VStack name="outfitRow" spacing="0">
-        <Text name="outfitLabel" text="Outfit" style="dim"/>
-        <Text name="outfitName" text="Trench coat" style="value"/>
-      </VStack>
-    </VStack>
-  </Tab>
+  <Box name="floor" x="-16" y="420" width="992" height="106" style="floor" edgeOffsetLeft="-16" edgeOffsetRight="-16" edgeOffsetBottom="-16"/>
+  <Box name="machineFill" x="361" y="19" width="582" height="474" centerOffsetX="172" edgeOffsetBottom="17" style="machine"/>
+  <Box name="screenEdge" x="398" y="30" width="536" height="452" centerOffsetX="186" edgeOffsetBottom="28" style="ink"/>
+  <Box name="screen" x="402" y="34" width="528" height="444" centerOffsetX="186" edgeOffsetBottom="32" style="screen"/>
+  <Visual name="icrazy" image="icrazy" x="196" y="32" width="104" height="114" centerOffsetX="-232" edgeOffsetBottom="364"/>
+  <Visual name="boxers" image="boxers" x="222" y="166" width="102" height="112" centerOffsetX="-207" edgeOffsetBottom="232"/>
+  <Visual name="shelf" image="shelf" x="8" y="166" width="119" height="10" centerOffsetX="-412.5" edgeOffsetBottom="334"/>
+  <Visual name="logo" image="logo" x="2" y="428" width="76" height="76" centerOffsetX="-440" edgeOffsetBottom="6"/>
+  <Visual name="light" image="light" x="63" y="0" width="220" height="486" centerOffsetX="-307" edgeOffsetTop="0" edgeOffsetBottom="24"/>
+  <Visual name="mat" image="mat" x="82" y="438" width="164" height="65" centerOffsetX="-316" edgeOffsetBottom="7"/>
+  <Visual name="machine" image="machine" x="356" y="14" width="592" height="484" centerOffsetX="172" edgeOffsetBottom="12"/>
+  <Button name="fan" image="fanImage" x="15" y="34" width="104" height="132" centerOffsetX="-413" edgeOffsetBottom="344"/>
+  <Instance name="zack" scene="parts/zack.uix" x="91" y="160" width="164" height="327" centerOffsetX="-307" edgeOffsetBottom="23">
+    <Set property="outfitShown" value="false"/>
+  </Instance>
+  <VStack name="kinds" x="322" y="124" width="72" spacing="28" centerOffsetX="-122" edgeOffsetBottom="102">
+    <Instance name="tops" scene="parts/kind.uix">
+      <Set property="title" value="Tops"/>
+      <Set property="face" value="screen"/>
+      <Set property="lettering" value="kindChosen"/>
+    </Instance>
+    <Instance name="bottoms" scene="parts/kind.uix">
+      <Set property="title" value="Bottoms"/>
+      <Set property="picture" value="jeans"/>
+    </Instance>
+    <Instance name="outfits" scene="parts/kind.uix">
+      <Set property="title" value="Outfits"/>
+      <Set property="picture" value="coat"/>
+    </Instance>
+  </VStack>
+  <Text name="kindTitle" x="412" y="40" width="110" height="24" centerOffsetX="-13" edgeOffsetBottom="446" text="Tops" style="heading"/>
+  <Text name="wearing" x="520" y="43" width="400" height="20" centerOffsetX="240" edgeOffsetBottom="447" alignment="right" text="Purple jumper, beat-up jeans" style="dim"/>
+  <Grid name="tiles" x="410" y="68" width="512" height="372" centerOffsetX="186" edgeOffsetBottom="70" cellWidth="96" cellHeight="182" spacing="8">
+    <Instance name="pieces" scene="parts/tile.uix" repeats="true">
+      <Set property="outfitShown" value="false"/>
+      <Set property="ring" value="false"/>
+      <Set property="tick" value="false"/>
+    </Instance>
+  </Grid>
+  <Button name="pageBack" image="back" x="600" y="447" width="18" height="26" centerOffsetX="129" edgeOffsetBottom="37"/>
+  <Text name="page" x="630" y="450" width="72" height="20" centerOffsetX="186" edgeOffsetBottom="40" alignment="center" text="1 of 2"/>
+  <Button name="pageForward" image="forward" x="714" y="447" width="18" height="26" centerOffsetX="243" edgeOffsetBottom="37"/>
 </UIScript>

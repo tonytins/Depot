@@ -1,14 +1,15 @@
 # Dress Up Zack
 
 [Dress Up Zack](https://github.com/tonytins/dressupzack), a dress-up game Tony Bark first made in Flash in 2007, made
-again in Depot with a new look. The arrows go through 13 tops, 9 bottoms, and 6 outfits, and pressing the fan stops it.
-There's no Save button, since what Zack has on is kept by itself. The sounds of the last version aren't here, because
-[scripts can't play any yet](../../docs/scripts.md#whats-not-there-yet).
+again in Depot with a new look. His wardrobe has 13 tops, 9 bottoms, and 6 outfits, and every tile shows him with that one
+on and the rest of what he's wearing. Press it and he is. An outfit goes on in place of separates, which are kept for when
+he's back in them. Pressing the fan stops it. There's no Save button, since what Zack has on is kept by itself. The sounds
+of the last version aren't here, because [scripts can't play any yet](../../docs/scripts.md#whats-not-there-yet).
 
-![Zack on his stand in a yellow room, in a purple jumper and jeans, with arrows either side to change them](closet.png)
+![Zack on his mat in a yellow room, in a purple jumper and jeans, beside a blue machine with a tile for each top](closet.png)
 
 ```sh
-dotnet run --project src/Depot -- --appearance examples/dress-up-zack/appearance.xml examples/dress-up-zack/closet.uix
+dotnet run --project src/Depot -- examples/dress-up-zack
 ```
 
 To play it, press Play in Depot, or:
@@ -20,30 +21,37 @@ cd depot-player && swift run depot-player ../examples/dress-up-zack
 | File | What it is |
 | --- | --- |
 | `game.xml` | What the game is, and which document it starts with |
-| `closet.uix` | The game's screen: a shell with a tab for separates and one for whole outfits |
+| `closet.uix` | The game's screen: the room, Zack, and the wardrobe |
+| `parts/zack.uix` | Zack, full size, with a property for each thing he wears and each part of him that moves |
+| `parts/tile.uix` | A tile: Zack at half the size, in one piece. `closet.uix` places it once, and the script gives it a row for each piece |
+| `parts/kind.uix` | Tops, Bottoms, or Outfits, on the side of the machine |
 | `credits.uix` | The credits window: stacks of text on a scrolling page, and a form with a Close button |
-| `closet.lua`, `credits.lua` | [What happens](../../docs/scripts.md) in each: the lists of clothes, what the arrows do, and what moves |
+| `closet.lua`, `credits.lua` | [What happens](../../docs/scripts.md) in each: the lists of clothes, what's on the tiles, and what moves |
 | `art/` | The pictures, with a folder for each list of clothes and for each thing that moves |
-| `appearance.xml` | The look both share, by day and in the evening |
+| `appearance.xml` | The look they all share, by day and in the evening |
 
-Select something in the `outfits` tab, or its toolbar item, to show that tab. The appearance has a light theme and a dark
-one: choose Depot Light from the appearance button to see it by day.
+The canvas shows three example tiles, since only the script knows what goes on them. The appearance has a light theme and a
+dark one: choose Dark in Game Settings to see the evening.
 
 To add a top, put its picture in `art/tops`, 96×125 like the rest, and a line for it in `closet.lua`. The other clothes
-work the same way, in sizes of their own.
+work the same way, in sizes of their own. Ten fit on a page, and more make another.
 
-`closet.uix` is pinned to its edges and its middle, so it fits a larger screen than the 800×450 it was designed at.
+`closet.uix` is pinned to its edges and its middle, so it fits a larger screen than the 960×510 it was designed at.
 
 ## How it was made
 
-Both documents were built with Depot's own window: dragging from the tray, the Insert menu, the outline, and the
-inspector. The text was edited by hand once, to add the two tabs, which the designer can't add yet. The appearance was written by hand, since Depot reads appearances but doesn't design them, and so were the scripts.
-There's no Swift.
+The room and the credits were first built with Depot's own window: dragging from the tray, the Insert menu, the outline, and
+the inspector. The wardrobe was drawn as a mockup first, and it and its three parts were written as text from that. So were
+the appearance, which Depot reads but doesn't design, and the scripts. There's no Swift.
+
+Hudini gives every box a thin edge and the same corners. The thick edges here are a box of ink with another inside it, and
+the machine's rounder outline is a picture, over a box that gives it its colour by day and in the evening.
 
 ## Licences
 
 Take anything here for a game of your own.
 
 - The code, which is the `.uix`, `.lua`, and `.xml` files, is in the public domain under the [Unlicense](LICENSE).
-- `art` is from Dress Up Zack, and in the public domain under [CC0 1.0](art/LICENSE), as is `closet.png`, a picture of it.
+- `art` is from Dress Up Zack, and in the public domain under [CC0 1.0](art/LICENSE), as is `closet.png`, a picture of it. The mat is from its Second Edition. The light, the tick, and the machine's outline
+  were made for this one.
 - `fonts` holds Comic Neue, under the [SIL Open Font License 1.1](fonts/OFL.txt).

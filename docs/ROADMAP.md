@@ -10,13 +10,13 @@ Releases ship when they work, not on a date.
 | 0.2 | Everything Hudini reads now, in a window designed again | Built, not released |
 | 0.3 | Playing what's designed: a game is a folder, with scripts, and Zack is the first | Built, not released |
 | 0.4 | Distro Tycoon, remade in Depot | Built, not released |
-| 0.5 | Scenes: a part made once, and placed in other documents | In progress |
+| 0.5 | Scenes: a part made once, and placed in other documents | Built, not released |
 
-## In progress: 0.5
+## Built: 0.5
 
 [Hudini](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md#scene) reads scenes now: a part of an interface in a
 document of its own, which other documents place, and can repeat for each row a game gives it. Depot draws, plays, and
-designs them, and Distro Tycoon is made from them. Dress Up Zack is next.
+designs them, and both of its games are made from them.
 
 - [x] Phase 1: Catching up with Hudini. Its newest version, and the known issues it settles: pages scroll with the wheel, and
   windows stay off a shell's launcher.
@@ -24,7 +24,8 @@ designs them, and Distro Tycoon is made from them. Dress Up Zack is next.
   scripts set its properties and give it rows.
 - [x] Phase 3: Designing scenes. Making one, placing it, its properties in the inspector, and opening it from where it's placed.
 - [x] Phase 4: Distro Tycoon, from scenes. It looks the same, in far fewer parts.
-- [ ] Phase 5: Dress Up Zack's wardrobe. Zack wears each piece in a grid of tiles, in place of stepping through them with arrows.
+- [x] Phase 5: Dress Up Zack's wardrobe. Zack wears each piece in a grid of tiles, in place of stepping through them with arrows.
+  Depot offers to open the game a document is from.
 
 A new scene made from what's selected, and a script of a scene's own, are for later.
 

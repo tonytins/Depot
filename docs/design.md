@@ -149,6 +149,8 @@ Depot fails, even if it works, if:
 | 2027-01-01 | Distro Tycoon's wallpaper is one box, whose style is a property. This replaces the box for each accent. | A scene's property can change a box's style, which nothing could before. |
 | 2027-01-01 | Each of Distro Tycoon's desktops is a scene of its own, sized to its bar, rather than one scene with parts that hide. | One can be opened and changed by itself. What they share, such as QDE's bar and its buttons, is in `parts`. |
 | 2027-01-01 | A document opened without its game is opened as asked, with an offer of the game over the canvas. Going to it comes back to the same document. Not Now lasts until Depot is closed. | Someone may only want the one document, so it isn't a question to answer first. Drawn alone, one made from scenes often can't be read at all. |
+| 2027-01-01 | Dress Up Zack's tiles are Zack himself wearing each piece, and the script gives one scene a row for each. He always has something on. | It's what the original was after, as a homage to The Sims 2's Body Shop. A picture of a shirt by itself doesn't say how it'll look with the jeans. |
+| 2027-01-01 | Pictures have a smaller copy for each halving, and don't repeat past their edges. Nothing changes at a picture's own size or larger. | Zack at half his size was rough, with a line of his tail on the far side of the tile. Smoothing every size would blur art that's meant to be crisp. |
 
 ## What's not there yet
 

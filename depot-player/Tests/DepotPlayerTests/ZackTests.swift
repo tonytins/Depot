@@ -58,45 +58,127 @@ private final class Closet {
     var shell: Screen { get throws { try #require(session.shell) } }
     func press(_ name: String) throws { session.handle(.view(.pressed(control: name)), on: try shell) }
     func text(_ name: String) throws -> String { try #require(shell.view.text(named: name)) }
+    func isOn(_ property: String, of instance: String) throws -> Bool { try shell.view.property(property, of: instance) == .flag(true) }
+    func isOff(_ name: String) throws -> Bool { try shell.view.isDisabled(named: name) }
+
+    /// The pieces on the tiles, out of all there are pictures of.
+    func tiles() throws -> [String] {
+        let view = try shell.view
+        return try ["tops", "bottoms", "outfits"].flatMap { kind in
+            try FileManager.default.contentsOfDirectory(atPath: example.appendingPathComponent("art/\(kind)").path)
+                .map { String($0.dropLast(".png".count)) }
+        }.filter { view.property("ring", of: "pieces/\($0)") != nil }
+    }
+
+    /// The tiles marked as what he has on.
+    func worn() throws -> [String] {
+        try tiles().filter { piece in
+            let marks = try ["ring", "tick"].map { try isOn($0, of: "pieces/\(piece)") }
+            #expect(marks[0] == marks[1])
+            return marks[0]
+        }
+    }
 }
 
-@Test(arguments: [
-    ("top", "tops", "Purple jumper", 13), ("bottom", "bottoms", "Beat-up jeans", 9), ("outfit", "outfits", "Trench coat", 6),
-])
-func theArrowsGoAroundEverythingZackHas(row: String, folder: String, first: String, count: Int) throws {
+@Test(arguments: [("tops", 13, [10, 3]), ("bottoms", 9, [9]), ("outfits", 6, [6])])
+func everythingZackHasIsOnATile(kind: String, count: Int, pages: [Int]) throws {
     let closet = try Closet()
-    #expect(try closet.text("\(row)Name") == first)
-    for (arrow, back) in [("Forward", "Back"), ("Back", "Forward")] {
-        var names: Set<String> = []
-        for _ in 0..<count {
-            try closet.press(row + arrow)
-            names.insert(try closet.text("\(row)Name"))
-        }
-        #expect(names.count == count)
-        #expect(try closet.text("\(row)Name") == first)
-        try closet.press(row + arrow)
-        try closet.press(row + back)
-        #expect(try closet.text("\(row)Name") == first)
+    try closet.press("\(kind)/open")
+    var pieces: [String] = []
+    for (page, size) in pages.enumerated() {
+        #expect(try closet.text("page") == "\(page + 1) of \(pages.count)")
+        #expect(try closet.isOff("pageBack") == (page == 0))
+        #expect(try closet.isOff("pageForward") == (page == pages.count - 1))
+        let tiles = try closet.tiles()
+        #expect(tiles.count == size)
+        pieces += tiles
+        if page < pages.count - 1 { try closet.press("pageForward") }
     }
+    #expect(Set(pieces).count == count)
     // Nothing in the folder is left out, and every picture was there.
-    let files = try FileManager.default.contentsOfDirectory(atPath: example.appendingPathComponent("art/\(folder)").path)
-    #expect(Set(closet.wardrobe.asked[folder] ?? []) == Set(files))
+    let files = try FileManager.default.contentsOfDirectory(atPath: example.appendingPathComponent("art/\(kind)").path)
+    #expect(Set(pieces.map { "\($0).png" }) == Set(files))
+    #expect(Set(closet.wardrobe.asked[kind] ?? []) == Set(files))
+
+    // Each goes on him when it's pressed, and is the only one marked.
+    if pages.count > 1 { try closet.press("pageBack") }
+    for page in pages.indices {
+        for piece in try closet.tiles() {
+            try closet.press("pieces/\(piece)/wear")
+            #expect(try closet.worn() == [piece])
+            #expect(try closet.isOn("outfitShown", of: "zack") == (kind == "outfits"))
+        }
+        if page < pages.count - 1 { try closet.press("pageForward") }
+    }
+    #expect(closet.reported.isEmpty)
+}
+
+@Test func separatesAndOutfitsGoOnInPlaceOfEachOther() throws {
+    let closet = try Closet()
+    let separates = ["topShown", "bottomShown"]
+    #expect(try closet.worn() == ["purple-jumper"])
+    #expect(try closet.text("wearing") == "Purple jumper, beat-up jeans")
+    #expect(try separates.allSatisfy { try closet.isOn($0, of: "zack") })
+
+    // Looking isn't wearing. The tiles have him in the outfits, and he's still in his separates.
+    try closet.press("outfits/open")
+    #expect(try closet.text("kindTitle") == "Outfits")
+    #expect(try closet.worn().isEmpty)
+    #expect(try closet.isOn("outfitShown", of: "pieces/snowsuit"))
+    #expect(try !closet.isOn("topShown", of: "pieces/snowsuit"))
+    #expect(try !closet.isOn("outfitShown", of: "zack"))
+
+    try closet.press("pieces/snowsuit/wear")
+    #expect(try closet.text("wearing") == "Snowsuit")
+    #expect(try closet.isOn("outfitShown", of: "zack"))
+    #expect(try !separates.contains { try closet.isOn($0, of: "zack") })
+
+    // Nothing in separates is on him now, and the one pressed goes on with the other he had.
+    try closet.press("bottoms/open")
+    #expect(try closet.worn().isEmpty)
+    #expect(try closet.isOn("topShown", of: "pieces/twt"))
+    try closet.press("pieces/twt/wear")
+    #expect(try closet.worn() == ["twt"])
+    #expect(try closet.text("wearing") == "Purple jumper, TwT")
+    #expect(try !closet.isOn("outfitShown", of: "zack"))
     #expect(closet.reported.isEmpty)
 }
 
 @Test func zackHasOnWhatHeDidNextTime() throws {
     let closet = try Closet()
-    try closet.press("topForward")
-    try closet.press("bottomBack")
-    try closet.press("outfitForward")
-    try closet.press("outfitsItem")
+    try closet.press("pageForward")
+    try closet.press("pieces/red-shirt/wear")
+    try closet.press("bottoms/open")
+    try closet.press("pieces/jeans/wear")
     closet.session.save()
 
+    // It opens at the page with what he has on.
     try closet.play()
-    #expect(try closet.text("topName") == "Old sweatshirt")
-    #expect(try closet.text("bottomName") == "Jeans")
-    #expect(try closet.text("outfitName") == "Red coat")
-    #expect(try closet.shell.value("outfitsItem") == .boolean(true))
+    #expect(try closet.text("wearing") == "Red shirt, jeans")
+    #expect(try closet.text("page") == "2 of 2")
+    #expect(try closet.worn() == ["red-shirt"])
+
+    try closet.press("outfits/open")
+    try closet.press("pieces/red-coat/wear")
+    closet.session.save()
+    try closet.play()
+    #expect(try closet.text("kindTitle") == "Outfits")
+    #expect(try closet.worn() == ["red-coat"])
+    try closet.press("tops/open")
+    #expect(try closet.text("page") == "2 of 2")
+    #expect(closet.reported.isEmpty)
+}
+
+// What the version with arrows kept is still what he has on.
+@Test func anEarlierGameIsCarriedOn() throws {
+    let closet = try Closet(memory: """
+        {"version":1,"memory":{"table":[{"name":"outfits","value":{"string":"red-dress"}},{"name":"tops","value":{"string":"raw-shirt"}},
+        {"name":"bottoms","value":{"string":"owo"}},{"name":"in_outfit","value":{"boolean":true}},{"name":"fan","value":{"boolean":false}}]}}
+        """)
+    #expect(try closet.worn() == ["red-dress"])
+    try closet.press("tops/open")
+    try closet.press("pieces/raw-shirt/wear")
+    #expect(try closet.text("wearing") == "Raw shirt, owo;")
     #expect(closet.reported.isEmpty)
 }
 
@@ -105,10 +187,10 @@ func theArrowsGoAroundEverythingZackHas(row: String, folder: String, first: Stri
     let closet = try Closet(memory: """
         {"version":1,"memory":{"table":[{"name":"outfits","value":{"boolean":true}},{"name":"tops","value":{"string":"cape"}}]}}
         """)
-    #expect(try closet.text("outfitName") == "Trench coat")
-    #expect(try closet.text("topName") == "Purple jumper")
-    try closet.press("outfitForward")
-    #expect(try closet.text("outfitName") == "Red coat")
+    #expect(try closet.worn() == ["purple-jumper"])
+    try closet.press("outfits/open")
+    try closet.press("pieces/trench-coat/wear")
+    #expect(try closet.worn() == ["trench-coat"])
     #expect(closet.reported.isEmpty)
 }
 
