@@ -44,7 +44,7 @@ Bug reports and changes are welcome on [GitHub](https://github.com/tonytins/Depo
 first, so nobody builds something Depot isn't meant to do.
 
 - [Architecture](docs/architecture.md) says what the parts are and where to find them.
-- [The design](docs/design.md) says why it's built this way.
+- [The designs](docs/design/README.md) say why it's built this way.
 - [AGENTS.md](AGENTS.md) has the rules every change follows, and the commands that build and test it.
 - [REVIEW.md](REVIEW.md) is what a change is checked against.
 

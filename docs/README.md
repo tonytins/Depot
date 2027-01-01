@@ -6,7 +6,7 @@ For people working on Depot. How to use it is in [the guide](../book/src/index.m
 | Page | What's in it |
 | --- | --- |
 | [Architecture](architecture.md) | The parts of Depot, where they are, and how a change goes through them |
-| [Design](design.md) | Why it's built this way, and what it leaves out |
+| [Designs](design/README.md) | Why it's built this way, and what it leaves out, with a page for each release |
 | [Roadmap](ROADMAP.md) | What's done, and what's next |
 | [Known issues](known-issues.md) | What's wrong, and what to do meanwhile |
 | [Archive](archive/decisions-0.5.md) | Every decision up to 0.5, with the ones that were reversed |

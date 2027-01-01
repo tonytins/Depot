@@ -1,7 +1,7 @@
 # Decisions, 0.1 to 0.5
 
 Every decision about Depot from 25 November 2026 to 1 January 2027, in the order they were made, with the ones that were later
-reversed. It's kept as it was written, and isn't added to. [The design](../design.md) has the ones that still hold.
+reversed. It's kept as it was written, and isn't added to. [The designs](../design/README.md) have the ones that still hold.
 
 | Date | Decision | Why |
 | --- | --- | --- |

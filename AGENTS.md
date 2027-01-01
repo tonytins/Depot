@@ -12,7 +12,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 | Working on | Read |
 | --- | --- |
 | Finding where something lives | [docs/architecture.md](docs/architecture.md) |
-| Why it's built this way | [docs/design.md](docs/design.md) |
+| Why it's built this way | [docs/design](docs/design/README.md) |
 | What comes next | [docs/ROADMAP.md](docs/ROADMAP.md) |
 | What's already known to be wrong | [docs/known-issues.md](docs/known-issues.md) |
 | Building or checking a change | [Build and test](#build-and-test) and [Visual checks](#visual-checks) |
@@ -291,8 +291,8 @@ Describe only what works today. Plans belong in the roadmap.
   no link in `SUMMARY.md`. Link to files outside `book/src` by their address on GitHub.
 - [docs/ROADMAP.md](docs/ROADMAP.md): tick what landed. Leave scope to Tony Bark.
 - [docs/architecture.md](docs/architecture.md) when a part is added, moved, or depends on something new.
-- [docs/design.md](docs/design.md) when a decision is made or reversed. Add a row under its subject, or change the one it
-  replaces. The archive isn't added to, and what's decided about an example goes in its README.
+- [docs/design](docs/design/README.md) before a larger change, with a design of its own, and when a smaller decision is made or
+  reversed, in the design it belongs to. Its README says how to write one. The archive isn't added to.
 - [docs/known-issues.md](docs/known-issues.md): a problem that outlasts the work that found it, and one that's settled.
   It says how to write one.
 - The guide's reference pages are the only account of what they cover:

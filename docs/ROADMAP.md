@@ -1,6 +1,6 @@
 # Depot roadmap
 
-What's done, what's next, and what's open. The reasons are in [the design](design.md).
+What's done, what's next, and what's open. The reasons are in [the designs](design/README.md).
 
 Releases ship when they work, not on a date.
 
@@ -84,4 +84,4 @@ now.
 - Status items, which open as text only.
 - Making the Windows packages, and trying Depot there.
 - Sounds in games. They're easy to add, but they're large, and finding good ones is work of its own.
-- The rest of [what's not there yet](design.md#whats-not-there-yet), and [the known issues](known-issues.md).
+- The rest of [what's not there yet](design/2026-11-25-depot-design.md#whats-not-there-yet), and [the known issues](known-issues.md).

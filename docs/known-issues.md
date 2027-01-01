@@ -1,7 +1,7 @@
 # Known issues
 
 What's wrong with Depot, slow, or not to be relied on yet, and what's known about each. Plans are in
-[the roadmap](ROADMAP.md), and what Depot doesn't do yet is in [the design](design.md#whats-not-there-yet).
+[the roadmap](ROADMAP.md), and what Depot doesn't do yet is in [the design](design/2026-11-25-depot-design.md#whats-not-there-yet).
 
 | Id | Issue | Kind | Status |
 | --- | --- | --- | --- |

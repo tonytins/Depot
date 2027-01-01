@@ -1,6 +1,6 @@
 # Architecture
 
-How Depot works now, and where things are. [The design](design.md) says why.
+How Depot works now, and where things are. [The designs](design/README.md) say why.
 
 ## Depot and `depot-render`
 
