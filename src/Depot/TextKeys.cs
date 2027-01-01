@@ -287,6 +287,7 @@ public static class TextKeys
     public const string GameSettingsCancel = "game settings cancel";
     public const string GameNeedsName = "game needs name";
     public const string NewGameTitle = "new game title";
+    public const string NewGameName = "new game name";
     public const string NewGameIn = "new game in";
     public const string NewGameSize = "new game size";
     public const string NewGameChoose = "new game choose";

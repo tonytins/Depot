@@ -3,38 +3,11 @@ using Depot.Interface.Xml;
 
 namespace Depot.Documents;
 
-/// <summary>Makes a game to start from: a folder with a screen, its script, and an appearance, which plays as it is.</summary>
-/// <remarks>What it writes into the files stays in code, as <see cref="BlankDocument"/>'s text does.</remarks>
+/// <summary>Makes a game to start from: a copy of the one in <c>Starter/</c>, a lemonade stand, under a name of its own.</summary>
 public static class NewGame
 {
+    private const string Starter = "Starter/";
     private const string Document = "main.uix";
-    private const string Appearance = "appearance.xml";
-
-    private const string GameText = $"""
-        <?xml version="1.0" encoding="UTF-8"?>
-        <Game version="1" name="" id="" start="{Document}" appearance="{Appearance}"/>
-
-        """;
-
-    private const string AppearanceText = """
-        <?xml version="1.0" encoding="UTF-8"?>
-        <!-- The colours, fonts, and styles every document in the game shares. -->
-        <Appearance version="1">
-          <Style name="background" backgroundColor="panel"/>
-        </Appearance>
-
-        """;
-
-    private const string ScriptText = """
-        -- What happens in main.uix.
-
-        function on_press(it)
-          if it.name == "hello" then
-            ui.set_text("title", "Hello!")
-          end
-        end
-
-        """;
 
     /// <summary>The sizes a game's first screen can be, the usual one first.</summary>
     public static IReadOnlyList<(int Width, int Height)> Sizes { get; } = [(1280, 720), (1920, 1080), (1024, 768), (800, 600)];
@@ -66,10 +39,18 @@ public static class NewGame
         try
         {
             Directory.CreateDirectory(making);
-            File.WriteAllText(Path.Combine(making, GameFile.FileName), With(With(GameText, FlatXmlEditor.Root, "name", name), FlatXmlEditor.Root, "id", id));
-            File.WriteAllText(Path.Combine(making, Document), DocumentText(name, width, height));
-            File.WriteAllText(Path.Combine(making, Path.ChangeExtension(Document, ".lua")), ScriptText);
-            File.WriteAllText(Path.Combine(making, Appearance), AppearanceText);
+            foreach (var resource in typeof(NewGame).Assembly.GetManifestResourceNames().Where(each => each.StartsWith(Starter, StringComparison.Ordinal)))
+            {
+                // A build on Windows names what's in a folder with a backslash.
+                var file = Path.Combine(making, resource[Starter.Length..].Replace('\\', '/'));
+                Directory.CreateDirectory(Path.GetDirectoryName(file)!);
+                using var from = typeof(NewGame).Assembly.GetManifestResourceStream(resource)!;
+                using var to = File.Create(file);
+                from.CopyTo(to);
+            }
+
+            Change(Path.Combine(making, GameFile.FileName), text => With(With(text, FlatXmlEditor.Root, "name", name), FlatXmlEditor.Root, "id", id));
+            Change(Path.Combine(making, Document), text => Sized(text, width, height));
             GameFile.Open(making);
             Directory.Move(making, folder);
         }
@@ -91,21 +72,36 @@ public static class NewGame
         return GameFile.Open(folder);
     }
 
-    // Held to the middle, so it stays there whatever size the window is.
-    private static string DocumentText(string name, int width, int height)
-    {
-        var text = string.Create(CultureInfo.InvariantCulture, $"""
-            <?xml version="1.0" encoding="UTF-8"?>
-            <UIScript version="1">
-              <Shell width="{width}" height="{height}" style="background"/>
-              <Style name="big" font="title" fontSize="36"/>
-              <Text name="title" x="{(width - 640) / 2}" y="{height / 2 - 64}" width="640" height="48" text="" alignment="center" style="big" centerOffsetX="0" centerOffsetY="-40"/>
-              <Button name="hello" x="{(width - 160) / 2}" y="{height / 2 + 12}" width="160" height="40" text="Say Hello" style="primary" centerOffsetX="0" centerOffsetY="32"/>
-            </UIScript>
+    private static void Change(string file, Func<string, string> change) => File.WriteAllText(file, change(File.ReadAllText(file)));
 
-            """);
-        return With(text, 2, "text", name);
+    // What's held to an edge is written where that puts it, since that's what the text says and what the canvas starts from.
+    private static string Sized(string text, int width, int height)
+    {
+        var all = FlatXml.Parse(text).Children;
+        for (var each = 0; each < all.Count; each++)
+        {
+            var element = all[each];
+            if (element.Name == "Shell")
+            {
+                text = With(With(text, each, "width", Written(width)), each, "height", Written(height));
+                continue;
+            }
+
+            text = Held(text, each, element, width, "x", "width", "edgeOffsetLeft", "edgeOffsetRight");
+            text = Held(text, each, element, height, "y", "height", "edgeOffsetTop", "edgeOffsetBottom");
+        }
+
+        return text;
     }
+
+    private static string Held(string text, int at, FlatXmlElement element, int whole, string start, string size, string near, string far) =>
+        element[far] is null ? text
+        : element[near] is null ? With(text, at, start, Written(whole - Number(element, size) - Number(element, far)))
+        : With(text, at, size, Written(whole - Number(element, near) - Number(element, far)));
+
+    private static int Number(FlatXmlElement element, string attribute) => int.Parse(element[attribute]!, CultureInfo.InvariantCulture);
+
+    private static string Written(int number) => number.ToString(CultureInfo.InvariantCulture);
 
     // Through the editor, which writes a name with a quote or an ampersand in it as XML does.
     private static string With(string text, int element, string attribute, string value) =>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="260" height="192"/>
+  <Text name="money" x="16" y="14" width="228" height="28" text="$5.00" style="till"/>
+  <Text name="cups" x="16" y="46" width="228" height="16" text="Cups left: 8" style="dim"/>
+  <Text name="priceLabel" x="16" y="82" width="44" height="16" text="Price" style="dim"/>
+  <Slider name="price" x="64" y="82" width="116" height="16" minValue="25" maxValue="300" step="25"/>
+  <Text name="priceValue" x="188" y="82" width="56" height="16" text="$1.00" alignment="right" style="value"/>
+  <Button name="squeeze" x="16" y="120" width="120" height="28" text="Squeeze More"/>
+  <Button name="book" x="164" y="120" width="80" height="28" text="Book"/>
+  <Text name="cost" x="16" y="160" width="228" height="16" text="10 more cups for $2.00" style="dim"/>
+</UIScript>

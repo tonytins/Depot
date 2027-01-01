@@ -47,6 +47,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The game a new one starts as, which New Game copies. -->
+    <EmbeddedResource Include="Starter\**" Exclude="Starter\**\LICENSE;Starter\**\.*" LogicalName="Starter/%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="../Depot.Interface/Depot.Interface.csproj" />
   </ItemGroup>
 

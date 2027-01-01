@@ -33,6 +33,7 @@ This file holds the rules every change follows. Read the guide for the work at h
 - `tests/` covers both .NET projects, and each Swift package has its own `Tests`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
+- `src/Depot/Starter` is the game a new one starts as. `depot-player`'s tests play it.
 - `deploy/` holds the settings and scripts that package Depot with `depot-render`.
 - `.agents/skills/` holds the guides to .NET, Swift, raylib-swift, and Hudini.
 

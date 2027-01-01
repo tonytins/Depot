@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Shell width="1280" height="720" style="sky"/>
+  <Image name="stand" path="art/stand.png"/>
+  <Image name="awning" path="art/awning.png"/>
+  <Image name="cup" path="art/cup.png"/>
+  <Box name="lawn" x="-16" y="306" width="1312" height="430" style="lawn" edgeOffsetLeft="-16" edgeOffsetRight="-16" edgeOffsetTop="306" edgeOffsetBottom="-16"/>
+  <Visual name="stand" image="stand" x="826" y="311" width="337" height="268" edgeOffsetRight="117"/>
+  <Visual name="awning" image="awning" x="794" y="240" width="398" height="90" edgeOffsetRight="88"/>
+  <Visual name="cup1" image="cup" x="835" y="403" width="31" height="44" edgeOffsetRight="414"/>
+  <Visual name="cup2" image="cup" x="871" y="403" width="31" height="44" edgeOffsetRight="378"/>
+  <Visual name="cup3" image="cup" x="907" y="403" width="31" height="44" edgeOffsetRight="342"/>
+  <Visual name="cup4" image="cup" x="943" y="403" width="31" height="44" edgeOffsetRight="306"/>
+  <Visual name="cup5" image="cup" x="979" y="403" width="31" height="44" edgeOffsetRight="270"/>
+  <Visual name="cup6" image="cup" x="1015" y="403" width="31" height="44" edgeOffsetRight="234"/>
+  <Visual name="cup7" image="cup" x="1051" y="403" width="31" height="44" edgeOffsetRight="198"/>
+  <Visual name="cup8" image="cup" x="1087" y="403" width="31" height="44" edgeOffsetRight="162"/>
+  <Visual name="cup9" image="cup" x="1123" y="403" width="31" height="44" edgeOffsetRight="126"/>
+</UIScript>

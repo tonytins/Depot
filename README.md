@@ -48,8 +48,8 @@ back the old. If it was changed in Depot too, Depot asks which to go on with, an
 ### Games
 
 File ▸ New Game… makes a game: a folder named after it, with a screen, its script, an appearance, and the `game.xml` that
-says what it is. It plays as it is, so there's something to change from the start. The welcome window's first tile does
-the same.
+says what it is. It starts as the lemonade stand from [Hudini's tutorial](https://tonytins.github.io/Hudini/tutorials/hudini/),
+which plays as it is, so there's something to change from the start. The welcome window's first tile does the same.
 
 Depot opens a [game](docs/game-file.md) from its `game.xml` with File ▸ Open, or from its folder on the command line. A
 game takes the place of what's open, and its files are listed over the outline: its documents, each with its
@@ -204,6 +204,8 @@ Depot is licensed under the [Mozilla Public License 2.0](LICENSE), apart from wh
 - `depot-core`, `depot-render`, and `depot-player` are under the [BSD 3-Clause License](depot-core/LICENSE).
 - The [example](examples/dress-up-zack/README.md#licences) is in the public domain, its code under the Unlicense and its
   art under CC0 1.0. Its font is under the SIL Open Font License.
+- The lemonade stand new games start as is in the public domain, so a game made from it is yours: its code under the
+  [Unlicense](src/Depot/Starter/LICENSE) and its art under [CC0 1.0](src/Depot/Starter/art/LICENSE).
 - `tests/Fixtures`, Hudini's examples, are under [Hudini's BSD 3-Clause License](tests/Fixtures/LICENSE).
 
 Copies from before 31 December 2026 were under the GNU General Public License, version 3, and still are.

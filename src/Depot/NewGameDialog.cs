@@ -23,7 +23,9 @@ public sealed class NewGameDialog : Window
         CanResize = false;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
 
-        NameBox = new TextBox { Classes = { "field" }, VerticalContentAlignment = VerticalAlignment.Center };
+        // The starter's own name does for a first game, and typing replaces it.
+        var name = Words.Get(TextKeys.NewGameName);
+        NameBox = new TextBox { Text = Path.Exists(Path.Combine(parent, GameFile.IdFrom(name))) ? "" : name, Classes = { "field" }, VerticalContentAlignment = VerticalAlignment.Center };
         FolderBox = new TextBox { Classes = { "field" }, Text = parent, VerticalContentAlignment = VerticalAlignment.Center };
         SizeBox = new ComboBox
         {
@@ -64,7 +66,11 @@ public sealed class NewGameDialog : Window
             },
         };
         ShowWhatItMakes();
-        Opened += (_, _) => NameBox.Focus();
+        Opened += (_, _) =>
+        {
+            NameBox.Focus();
+            NameBox.SelectAll();
+        };
     }
 
     /// <summary>The game's name.</summary>

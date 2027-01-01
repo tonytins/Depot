@@ -45,13 +45,14 @@ The app, in C# with Avalonia, for Linux, macOS, and Windows.
 | `Parts/` | `PartPicture`, the picture of each kind of element; `AddTray`, the tiles that add them, and `Grain`, their texture; `OutlineRow`; and `FileRow`, a row of a game's files |
 | `Rendering/` | The conversation with `depot-render`: `RendererLocation` finds it, as `ProgramLocation` finds either Swift program; `Renderer` keeps it running, `RenderSession` asks and answers, `RenderProtocol` has the messages, and `PreviewQueue` drops pictures nobody needs |
 | `Playing/` | Playing a game with `depot-player`: `PlayerLocation` finds it, `GamePlayer` runs it and passes on what it says, and `ScriptMistake` reads which line went wrong |
-| `Documents/` | `DocumentFile`, which opens and saves; `OpenDocument`, a document in a tab, with its undo, its selection, its picture, and its script; `GameFile`, a `game.xml`, read by the same rules as `depot-core`'s `Game`; `GameFiles`, what's in a game's folder; `NewGame`, which makes one to start from; `BlankDocument`, what a new window, panel, drawer, or shell starts from, and `RecentDocuments`, the list of those opened lately |
+| `Documents/` | `DocumentFile`, which opens and saves; `OpenDocument`, a document in a tab, with its undo, its selection, its picture, and its script; `GameFile`, a `game.xml`, read by the same rules as `depot-core`'s `Game`; `GameFiles`, what's in a game's folder; `NewGame`, which makes one from the copy in `Starter/`; `BlankDocument`, what a new window, panel, drawer, or shell starts from, and `RecentDocuments`, the list of those opened lately |
 | `Logging/` | The log, through NLog, and `DrawNotes`, what Hudini left out of a picture |
 | `Menus/` | One list of menus, shown in the desktop's global menu bar, or behind ☰ where there isn't one |
 | `WindowTitleBar`, `TitleBarPanel`, `TitleBars`, `MacTitleBar` | The title bar, which is also the toolbar. `TitleBars` decides when it can be the window's own, and `MacTitleBar` centres macOS's buttons in it |
 | `App.axaml` | The look: colours and sizes, by role, for light and dark |
 | `Words`, `TextKeys`, `uitext/` | The words people read. `uitext/english.dir/_100_depot.cst` has them, and `TextKeys` names them |
 | `GameDialog`, `NewGameDialog` | A game's settings, and what a new one is called and where it goes |
+| `Starter/` | The game a new one starts as, which is a game itself, and is built into Depot |
 | `ChangedDialog`, `UnsavedDialog`, `OpenDialog`, `StartupArguments`, `Program` | Asking about changes made here and by another program, unsaved changes, and which document to open, the command line, and starting |
 
 ## `src/Depot.Interface`
@@ -97,6 +98,6 @@ the same Hudini and raylib-swift.
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
 | `depot-core/Tests` | Game files, and that the packages pin the same Hudini |
 | `depot-render/Tests` | Requests, looks, and frame maps |
-| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, and memory |
+| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, memory, and the game new ones start as |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |
 | `examples` | Depot's own example, which `Depot.Interface.Tests` and the tests of `depot-render` and `depot-player` check is whole |

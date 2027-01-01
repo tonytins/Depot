@@ -283,13 +283,14 @@ game settings save ^Save^
 game settings cancel ^Cancel^
 game needs name ^A game needs a name.^
 new game title ^New Game^
+new game name ^Lemonade Stand^
 new game in ^In^
 new game size ^Size^
 new game choose ^Choose…^
 new game choose folder ^Choose a Folder^
 new game create ^Create^
-new game makes ^Makes the folder %s, with a screen, its script, and an appearance.^
-new game makes one ^Makes a folder with a screen, its script, and an appearance.^
+new game makes ^Makes the folder %s, with a small lemonade stand game to start from.^
+new game makes one ^Makes a folder with a small lemonade stand game to start from.^
 new game needs letter ^The name needs a letter from A to Z or a digit, since the game's folder is named after it.^
 new game no folder ^There's no folder at "%s".^
 new game taken ^There's already a "%s" in that folder.^

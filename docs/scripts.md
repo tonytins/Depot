@@ -44,6 +44,9 @@ it's dragged.
 `on_tick` says at most 1 second, however long it's been, such as after the computer was asleep. Add `seconds` up rather
 than count the calls, which come as fast as the screen is drawn.
 
+The lemonade stand that New Game starts with has one of these for nearly everything. Its
+[stand.lua](../src/Depot/Starter/stand.lua) is the one to read first.
+
 ## What a script can do
 
 A script changes its own document, by the names in it.

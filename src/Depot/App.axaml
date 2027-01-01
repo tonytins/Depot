@@ -212,6 +212,11 @@
     </Style>
 
     <!-- The button that answers. Amber with dark words on it, on light and dark. -->
+    <!-- Selected words are read against the same amber as a list's, not the accent, which is too bright for them. -->
+    <Style Selector="TextBox">
+      <Setter Property="SelectionBrush" Value="{DynamicResource selection}"/>
+      <Setter Property="SelectionForegroundBrush" Value="{DynamicResource text}"/>
+    </Style>
     <Style Selector="Button.accent">
       <Setter Property="Padding" Value="14,4"/>
       <Setter Property="CornerRadius" Value="5"/>

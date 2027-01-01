@@ -28,27 +28,33 @@ public sealed class NewGameTests : IDisposable
 
         Assert.Equal((At(id), name.Trim(), id), (made.Folder, made.Name, made.Id));
         Assert.Equal([At(id)], Directory.GetFileSystemEntries(folder.Path));
-        Assert.Equal(["appearance.xml", "game.xml", "main.lua", "main.uix"], Directory.GetFiles(made.Folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+        Assert.Equal(
+            ["appearance.xml", "art/awning.png", "art/cup.png", "art/stand.png", "book.lua", "book.uix", "game.xml", "main.lua", "main.uix", "question.lua", "question.uix", "stand.lua", "stand.uix"],
+            Directory.GetFiles(made.Folder, "*", SearchOption.AllDirectories).Select(each => Path.GetRelativePath(made.Folder, each).Replace('\\', '/')).Order(StringComparer.Ordinal));
+        Assert.Equal([0x89, (byte)'P', (byte)'N', (byte)'G'], File.ReadAllBytes(Path.Combine(made.Folder, "art", "cup.png"))[..4]);
         // Read as Hudini reads them.
         var appearance = HudiniAppearance.Load(made.Appearance!);
-        var document = UIDocument.Read(DocumentFile.Open(made.Start).Text, appearance);
-        Assert.Null(document.Problem);
-        // An appearance's colours aren't checked as it's read, so its style is read as a document's own.
-        var style = File.ReadLines(made.Appearance!).Single(line => line.Contains("<Style", StringComparison.Ordinal));
-        Assert.Null(UIDocument.Read($"<UIScript version=\"1\"><Window width=\"9\" height=\"9\"/>{style}</UIScript>").Problem);
-        Assert.Contains("width=\"800\" height=\"600\"", document.Text);
+        Assert.All(Directory.GetFiles(made.Folder, "*.uix"), each => Assert.Null(UIDocument.Read(DocumentFile.Open(each).Text, appearance).Problem));
+        // An appearance's colours aren't checked as it's read, so its styles are read as a document's own.
+        var styles = string.Concat(File.ReadLines(made.Appearance!).Where(line => line.Contains("<Style", StringComparison.Ordinal)));
+        Assert.Null(UIDocument.Read($"<UIScript version=\"1\"><Window width=\"9\" height=\"9\"/>{styles}</UIScript>").Problem);
+        Assert.Contains("width=\"800\" height=\"600\"", DocumentFile.Open(made.Start).Text);
     }
 
     [Theory]
     [MemberData(nameof(Sizes))]
-    public void WhatsOnTheScreenIsInItsMiddleAtEverySize(int width, int height)
+    public void WhatsHeldToAnEdgeIsWrittenThereAtEverySize(int width, int height)
     {
         var made = NewGame.Make("Game", folder.Path, width, height);
-        var xml = Interface.Xml.FlatXml.Parse(DocumentFile.Open(made.Start).Text);
-        foreach (var each in xml.Children.Where(child => child["centerOffsetX"] is not null))
+        var held = Interface.Xml.FlatXml.Parse(DocumentFile.Open(made.Start).Text).Children.Where(each => each["edgeOffsetRight"] is not null).ToList();
+        Assert.NotEmpty(held);
+        foreach (var each in held)
         {
             int Number(string attribute) => int.Parse(each[attribute]!, System.Globalization.CultureInfo.InvariantCulture);
-            Assert.Equal((width / 2, height / 2), (Number("x") + Number("width") / 2 - Number("centerOffsetX"), Number("y") + Number("height") / 2 - Number("centerOffsetY")));
+            Assert.Equal(width, Number("x") + Number("width") + Number("edgeOffsetRight"));
+            Assert.InRange(Number("x"), -16, width);
+            if (each["edgeOffsetBottom"] is not null)
+                Assert.Equal(height, Number("y") + Number("height") + Number("edgeOffsetBottom"));
         }
     }
 
@@ -109,6 +115,18 @@ public sealed class NewGameTests : IDisposable
         Assert.Null(dialog.Problem);
         dialog.Create();
         Assert.Equal(At("lemonade-stand"), dialog.Made?.Folder);
+    });
+
+    [Fact]
+    public void TheStartersNameIsOfferedUntilItsTaken() => TestApp.Run(() =>
+    {
+        NewGameDialog first = new(folder.Path);
+        first.Show();
+        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+        Assert.Equal(first.NameBox.Text, first.NameBox.SelectedText);
+        first.Create();
+        Assert.NotNull(first.Made);
+        Assert.Equal("", new NewGameDialog(folder.Path).NameBox.Text);
     });
 
     [Fact]

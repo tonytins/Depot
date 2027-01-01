@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<UIScript version="1">
+  <Window width="236" height="112"/>
+  <Text name="words" x="16" y="14" width="204" height="20" text="Close the stand?" style="heading"/>
+  <Text name="made" x="16" y="38" width="204" height="16" style="dim"/>
+  <Form name="question" default="keep" cancel="keep">
+    <Button name="close" x="16" y="70" width="72" height="28" text="Close"/>
+    <Button name="keep" x="96" y="70" width="124" height="28" text="Stay Open"/>
+  </Form>
+</UIScript>
