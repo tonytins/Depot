@@ -10,7 +10,7 @@ and [the guide](../../book/src/index.md) say how it works, and win where they di
 | [The 0.3 games](2026-12-31-games-design.md) | Making and playing whole games, with scripts | Built |
 | [The 0.4 Distro Tycoon](2026-12-31-distro-tycoon-design.md) | What a larger game needs: shared rules, data, and a screen that fills | Built |
 | [The 0.5 scenes](2027-01-01-scenes-design.md) | A part made once, and placed in other documents | Built |
-| [The docs](2027-01-01-docs-design.md) | A guide on the web, and what stays in the repository | Agreed; the last phase is being built |
+| [The docs](2027-01-01-docs-design.md) | A guide on the web, and what stays in the repository | Built |
 
 All but the last were written on 1 January 2027, from the commits and
 [the log of decisions](../archive/decisions-0.5.md), and are dated by when the decisions were made.

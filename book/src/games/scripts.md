@@ -112,4 +112,4 @@ print(#shop.hats, shop.hats[1].name)
 
 - [Script Events](../reference/events.md), [ui](../reference/ui.md), and [game](../reference/game.md)
 - [Playing and Fixing Mistakes](playing.md)
-- [stand.lua](https://github.com/tonytins/Depot/blob/main/src/Depot/Starter/stand.lua), from the lemonade stand a new game starts as, which is a good one to read first
+- [Lemonade Stand](../samples/lemonade-stand.md), whose `stand.lua` is a good script to read first

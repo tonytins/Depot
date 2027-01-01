@@ -1,6 +1,6 @@
 # The docs
 
-**Status:** agreed. Three of its four phases are built. **For:** the docs, between 0.5 and the next release. **Date:** 2027-01-01.
+**Status:** built. **For:** the docs, between 0.5 and the next release. **Date:** 2027-01-01.
 
 Depot's docs came with it from VentureOS, and were written for whoever was working on it. This gives the people using Depot a guide of their
 own on the web, and sorts out the rest.
@@ -44,4 +44,5 @@ own on the web, and sorts out the rest.
 ## Risks
 
 - **Pictures go stale.** They're of Depot's own window, so a change to it means taking them again.
-- **Code in the guide isn't checked by a test.** The example in Writing Scripts was played by hand.
+  The samples' pictures are copies of the ones in `examples/`, since mdBook only publishes what's in `book/src`.
+- **Code in the guide isn't checked by a test.** The examples in Your First Game and Writing Scripts were played by hand.

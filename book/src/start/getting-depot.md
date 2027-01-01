@@ -50,5 +50,6 @@ each in this order:
 
 ## See Also
 
+- [Your First Game](your-first-game.md)
 - [Finding Your Way Around](finding-your-way-around.md)
 - [Games and Their Files](../games/files.md)

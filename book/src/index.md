@@ -25,6 +25,7 @@ Games written in Swift with Hudini read the same documents, so Depot can design 
 ### Start Here
 
 - [Getting Depot](start/getting-depot.md)
+- [Your First Game](start/your-first-game.md)
 - [Finding Your Way Around](start/finding-your-way-around.md)
 
 ### Designing
@@ -40,6 +41,12 @@ Games written in Swift with Hudini read the same documents, so Depot can design 
 - [Writing Scripts](games/scripts.md)
 - [Remembering Things](games/memory.md)
 - [Playing and Fixing Mistakes](games/playing.md)
+
+### Sample Games
+
+- [Lemonade Stand](samples/lemonade-stand.md)
+- [Dress Up Zack](samples/dress-up-zack.md)
+- [Distro Tycoon](samples/distro-tycoon.md)
 
 ### Scripts
 

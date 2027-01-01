@@ -33,6 +33,7 @@ Then press Play. Without a game named, Depot starts with its welcome window, whe
 
 ## Where to go next
 
+- [Your First Game](book/src/start/your-first-game.md) makes a small one, from an empty screen to Play.
 - [The guide](book/src/index.md) says how to design, script, and play a game, and has the reference for scripts and files.
 - [The roadmap](docs/ROADMAP.md) has what's done, and what's next.
 - [The known issues](docs/known-issues.md) have what's wrong, and what to do meanwhile.
