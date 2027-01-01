@@ -124,7 +124,7 @@ the newer of `depot-render/.build/release` and `depot-render/.build/debug` in th
 - `tests`: the tests for both .NET projects, and `tests/Fixtures`, Hudini's example documents, which every suite
   reads; `depot-render`'s tests are in its package.
 - `examples`: documents made in Depot, to open and look around in.
-- `deploy`: the packages' settings and scripts, for PupNet Deploy.
+- `deploy`: the script that makes its packages, with its icon and the licences that go in them.
 -->
 ## depot-render
 
@@ -163,25 +163,22 @@ for p in depot-core depot-render depot-player; do (cd $p && swift build && swift
 
 ## Packages
 
-[PupNet Deploy](https://github.com/kuiperzone/PupNet-Deploy) packages Depot with `depot-render` and `depot-player` beside it, built
-with Swift's runtime inside, so nothing else needs installing. Its version comes from GitInfo: `GitInfo.txt` plus
-the commits since it changed.
+`deploy/package.sh` makes Depot's package for the computer it's run on, in `artifacts/packages`, with .NET, `depot-render`, and
+`depot-player` inside, so nothing else needs installing. [Velopack](https://velopack.io) puts it together.
 
 ```sh
-deploy/package.sh appimage    # on Linux: an AppImage, in artifacts/packages
-deploy/package.sh setup       # on Windows, under Git Bash: an installer; or zip
+deploy/package.sh            # a zipped app on a Mac, an AppImage on Linux, or an installer and a zip on Windows
+deploy/package.sh osx-x64    # on a Mac, for the other kind of Mac
 ```
 
-Each package is for the machine's own architecture, such as `linux-x64` or `linux-arm64`, since Swift doesn't
-build `depot-render` for another one. Packaging needs what building does, plus:
+Each has to be made on its own system, since Swift builds `depot-render` and `depot-player` only for the one it's on. It needs what
+building does, plus `mksquashfs` on Linux, from `squashfs-tools`, and Git Bash on Windows. It builds in `artifacts/build`, or
+the folder `DEPOT_BUILD` names, and the version is `GitInfo.txt`'s plus the commits since it changed.
 
-- For an AppImage, `appimagetool-<arch>.AppImage` on the `PATH`, and the internet, to fetch the AppImage runtime.
-  Without FUSE, as in a container, set `APPIMAGE_EXTRACT_AND_RUN=1`.
-- For Windows, [Inno Setup](https://jrsoftware.org/isinfo.php)'s `iscc` on the `PATH` for an installer, and
-  PowerShell. Windows packages haven't been built yet: `depot-render` hasn't been built on Windows.
-
-PupNet has no macOS package. `DEPOT_SWIFT_SCRATCH` sets where the Swift programs are built for a package, such as a
-folder outside a checkout shared with another system. The icon in `deploy` is a placeholder.
+The packages [aren't signed](docs/known-issues.md#dp-13-the-packages-arent-signed), so macOS and Windows warn before opening one. On
+a Mac, try to open Depot once, then choose Open Anyway in System Settings ▸ Privacy & Security. It needs macOS 15 or later. Nobody has
+made [the Windows ones](docs/known-issues.md#dp-12-depot-is-untried-on-windows) yet. Depot never looks for updates, and its icon is a
+placeholder.
 
 ## Example
 

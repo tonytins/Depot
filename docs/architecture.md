@@ -50,7 +50,7 @@ The app, in C# with Avalonia, for Linux, macOS, and Windows.
 | `Menus/` | One list of menus, shown in the desktop's global menu bar, or behind ☰ where there isn't one |
 | `WindowTitleBar`, `TitleBarPanel`, `TitleBars`, `MacTitleBar` | The title bar, which is also the toolbar. `TitleBars` decides when it can be the window's own, and `MacTitleBar` centres macOS's buttons in it |
 | `App.axaml` | The look: colours and sizes, by role, for light and dark |
-| `Words`, `TextKeys`, `uitext/` | The words people read. `uitext/english.dir/_100_depot.cst` has them, and `TextKeys` names them |
+| `Words`, `TextKeys`, `uitext/` | The words people read. `uitext/english.dir/_100_depot.cst` has them, and `TextKeys` names them. Built, they're in `uitext/english/` beside Depot |
 | `GameDialog`, `NewGameDialog` | A game's settings, and what a new one is called and where it goes |
 | `Starter/` | The game a new one starts as, which is a game itself, and is built into Depot |
 | `ChangedDialog`, `UnsavedDialog`, `OpenDialog`, `StartupArguments`, `Program` | Asking about changes made here and by another program, unsaved changes, and which document to open, the command line, and starting |
@@ -69,6 +69,12 @@ CSTNet.
 | `HudiniAppearance` | The names of an appearance's images and styles, which a document can use. Hudini checks the rest |
 | `Xml/` | Reading and editing the XML underneath |
 | `Strings/` | References to string tables |
+
+## Packages
+
+`deploy/package.sh` publishes Depot with .NET inside, builds `depot-render` and `depot-player` beside it, adds everyone's licences, and
+has Velopack make one package of it. `VelopackApp` runs before anything else in `Program`, since the Windows installer starts
+Depot to finish setting up.
 
 ## The Swift packages
 

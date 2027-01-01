@@ -17,6 +17,7 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-10](#dp-10-shortcuts-use-ctrl-on-macos) | Shortcuts use Ctrl on macOS | Bug | Open |
 | [DP-11](#dp-11-corners-are-jagged-on-the-canvas) | Corners are jagged on the canvas | Limit | Open |
 | [DP-12](#dp-12-depot-is-untried-on-windows) | Depot is untried on Windows | Risk | Open |
+| [DP-13](#dp-13-the-packages-arent-signed) | The packages aren't signed | Limit | Open |
 
 ## Open
 
@@ -117,7 +118,17 @@ Rounded corners are drawn without antialiasing. A game can turn it on, so one th
 **Kind:** risk · **Seen:** 2026-12-10, 0.1
 
 Depot is written for Windows too, and nobody has run it there. `depot-render` and `depot-player` haven't been built there either, and without them Depot
-can't draw or play.
+can't draw or play. Its packages need them, so nobody has made those.
+
+### DP-13: The packages aren't signed
+
+**Kind:** limit · **Seen:** 2026-12-31, 0.3
+
+macOS refuses to open Depot until someone allows it in System Settings, and Windows may warn about it.
+
+**Known so far:** signing takes a paid developer account for each.
+
+**Meanwhile:** [the README](../README.md#packages) says how to allow it.
 
 ## Closed
 

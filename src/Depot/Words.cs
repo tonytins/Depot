@@ -3,8 +3,7 @@ using CSTNet;
 namespace Depot;
 
 /// <summary>
-/// Depot's words, read from <c>uitext/english.dir/_100_depot.cst</c> beside the app, as the Venture Design Language
-/// asks, so a label changes in the table rather than in code. English is the only language for now.
+/// Depot's words, read from <c>uitext/english/_100_depot.cst</c> beside the app, so a label changes in the table rather than in code. English is the only language for now.
 /// </summary>
 public static class Words
 {
@@ -12,7 +11,7 @@ public static class Words
     public const int TableId = 100;
 
     /// <summary>Where the table is, beside the app.</summary>
-    public static string TablePath { get; } = Path.Combine(AppContext.BaseDirectory, "uitext", "english.dir", "_100_depot.cst");
+    public static string TablePath { get; } = Path.Combine(AppContext.BaseDirectory, "uitext", "english", "_100_depot.cst");
 
     // Read once, the first time a word is asked for. A table that can't be read leaves every word showing its key,
     // so the gap is plain to see rather than blank, and Depot still runs.

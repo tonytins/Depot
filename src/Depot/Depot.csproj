@@ -34,6 +34,8 @@
     <PackageReference Include="CSTNet" Version="2.1.200" />
     <!-- The Log tab, as Roundhouse's, at its version. -->
     <PackageReference Include="NLog" Version="6.2.2" />
+    <!-- Its packages. Keep vpk, in dotnet-tools.json, at the same version. -->
+    <PackageReference Include="Velopack" Version="1.2.161" />
     <!-- Depot's version, from GitInfo.txt and the commits since; build-time only. -->
     <PackageReference Include="GitInfo" Version="3.6.1">
       <PrivateAssets>all</PrivateAssets>
@@ -42,8 +44,11 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Depot's words, read beside the app so a label changes without a rebuild. -->
-    <None Include="uitext\**\*.cst" CopyToOutputDirectory="PreserveNewest" />
+    <!--
+      Depot's words, read beside the app so a label changes without a rebuild. They lose the .dir from their folder's name
+      there, since a Mac app can't be signed with a folder that looks like a bundle in it.
+    -->
+    <None Include="uitext\english.dir\*.cst" Link="uitext\english\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>

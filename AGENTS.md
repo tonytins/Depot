@@ -35,7 +35,7 @@ This file holds the rules every change follows. Read the guide for the work at h
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
 - `src/Depot/Starter` is the game a new one starts as. `depot-player`'s tests play it.
-- `deploy/` holds the settings and scripts that package Depot with `depot-render`.
+- `deploy/` makes Depot's packages, with Velopack. It has the licences that go in them, so a new dependency is added there too.
 - `.agents/skills/` holds the guides to .NET, Swift, raylib-swift, and Hudini.
 
 ## Build and test
@@ -77,7 +77,7 @@ Approved:
 - Tony Bark's own packages, such as CSTNet, Hudini, raylib-swift, and Nightwing.
 - Apple's packages, such as swift-argument-parser.
 - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate, and NLog.
-- GitInfo for the version, and PupNet Deploy (`pupnet`, a local tool) for packages.
+- GitInfo for the version, and Velopack for packages, with its tool, `vpk`, at the same version.
 - For tests, xunit.v3, Avalonia.Headless, and Avalonia.Skia.
 
 Anything else needs Tony Bark's approval. A new dependency or a version bump is a change of its own, called out in the

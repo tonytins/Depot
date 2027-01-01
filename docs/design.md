@@ -118,6 +118,8 @@ Depot fails, even if it works, if:
 | 2026-12-31 | A file another program has changed is taken in as an edit when there are no unsaved changes to it, and asked about when there are. Saving compares the file with what was opened, and refuses to replace anything else. | Games are worked on in several programs at once. Comparing text, not times, means a file that was only touched isn't asked about. As an edit, either choice can be undone. |
 | 2026-12-31 | A script hears time go by through `on_tick`, in seconds since the last time, while its document is showing. One that fails isn't told again until its document is opened again. | A game where nothing happens until something's pressed is a form. Seconds play the same at any frame rate, and a mistake would otherwise be reported sixty times a second. |
 | 2026-12-31 | `docs/hig.md` is gone for good. The few rules nothing else said are in [AGENTS.md](../AGENTS.md#interface), which goes by Apple's guidelines for the rest. Supersedes the earlier 2026-12-31 row on it. | It was carried over from VentureOS. Most of it described what Depot already does, which the README and the program itself say, and it was one more place to keep in step. |
+| 2026-12-31 | Packages are made with Velopack, by one script: an app on macOS, an AppImage on Linux, and an installer and a zip on Windows. Nothing looks for updates. Supersedes the 2026-12-10 row on PupNet Deploy. | PupNet makes nothing for macOS. Roundhouse uses Velopack too, so what's learned with one helps the other. |
+| 2026-12-31 | The package is called `TonyBark.Depot`, not `Depot`. | On Windows it's installed in a folder of that name beside the one Depot keeps games' memories in, which is `Depot`, and uninstalling deletes it. |
 
 ## What's not there yet
 
@@ -125,5 +127,4 @@ What's wrong or limited in what is there is in [the known issues](known-issues.m
 
 - String references show their table and index. Depot doesn't read string tables yet.
 - Menus, which Hudini reads, aren't designed yet, so a document with them opens as text only.
-- Windows packages are set up but haven't been built, since `depot-render` hasn't been built on Windows. There's no
-  macOS package, which PupNet doesn't make, and the packages' icon is a placeholder.
+- Depot has no icon of its own. Its packages have a placeholder.

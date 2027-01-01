@@ -49,5 +49,6 @@ now.
 - What Dress Up Zack was slow to make without: adding a tab, a style, or an image by itself, and pinning something to an
   edge or the middle in one step.
 - Status items, which open as text only.
-- A macOS package, which PupNet Deploy doesn't make, and a check of the Windows ones, which haven't been built.
+- Making the Windows packages, and trying Depot there.
+- Sounds in games. They're easy to add, but they're large, and finding good ones is work of its own.
 - The rest of [what's not there yet](design.md#whats-not-there-yet), and [the known issues](known-issues.md).

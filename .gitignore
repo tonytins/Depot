@@ -18,10 +18,6 @@ artifacts/
 *.user
 *.swp
 
-# The Windows packaging hook is part of the source. A global ignore for *.bat
-# would otherwise leave it out.
-!deploy/post-publish.bat
-
 # Personal files: notes, preferences, and machine-specific guidance
 *.local
 *.local.*
