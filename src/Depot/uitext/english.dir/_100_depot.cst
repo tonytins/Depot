@@ -1,7 +1,5 @@
-// Depot's words, in English. Change a label here, not in the code; Depot reads this table when it starts. %s is
-// filled in by Depot, in order. TextKeys.cs names every key, and a test checks the two agree. The voice
-// to write in: say what happened, plainly and calmly, and give a remedy only when the reader couldn't work it
-// out.
+// Depot's words, in English. Change a label here, not in the code; Depot reads this table when it starts,
+// and fills in %s in order. TextKeys.cs names every key, and a test checks the two agree.
 
 // The window's title
 app name ^Depot^
@@ -17,7 +15,7 @@ bar redo ^Redo^
 bar redo tip ^Redo what was undone (Ctrl+Shift+Z)^
 bar no appearance ^No Appearance ▾^
 bar appearance ^Appearance: %s ▾^
-bar appearance tip ^What the canvas is drawn with: a look, and the Hudini appearance a game reads its windows with^
+bar appearance tip ^The look the canvas is drawn with^
 bar game appearance tip ^What the game is played with. Game Settings changes it.^
 bar play ^Play^
 bar stop ^Stop^
@@ -89,10 +87,8 @@ part toolbar item ^Toolbar Item^
 part title field ^Title Field^
 
 // The looks the canvas draws in
-look depot ^Depot^
-look depot light ^Depot Light^
-look standard ^Hudini Standard^
-look standard light ^Hudini Standard Light^
+look light ^Light^
+look dark ^Dark^
 
 // The panes
 pane outline ^Outline^
@@ -126,9 +122,9 @@ canvas bar expand ^Expand the Lower Pane^
 script none yet ^%s has no script. Typing here starts one.^
 script unsaved document ^A document can have a script once it's saved in the game's folder.^
 script scene ^A scene has no script: what places it has one.^
-script uis ^Depot writes no scripts for .uis files.^
+script uis ^Unable to write scripts for .uis files.^
 canvas bar log ^Log^
-canvas bar log tip ^Show or hide what Hudini said about the document^
+canvas bar log tip ^Show or hide hints^
 zoom fit ^Fit^
 zoom fit percent ^Fit (%s%)^
 zoom percent ^%s%^
@@ -140,13 +136,13 @@ offer game ^%s is part of %s, which isn't open.^
 offer game open ^Open Game^
 offer game not now ^Not Now^
 canvas no document ^No document open^
-canvas no renderer ^Unable to locate depot-render. Try building and placing it beside Depot, or name it with %s.^
-hint no document ^Open a document to see its elements.^
+canvas no renderer ^Unable to locate depot-render, which Depot looks for beside itself or at the path %s names.^
+hint no document ^A document's elements show here.^
 hint script ^This script has no document, so there's nothing to design.^
 hint uis ^Can't edit .uis files.^
 hint unreadable ^Depot can't design the text as it is, so only the text can be edited: %s^
 hint game file ^Nothing to outline in game.xml.^
-hint select ^Select an element to see its attributes.^
+hint select ^Nothing selected.^
 
 // The inspector
 group identity ^Identity^
@@ -157,7 +153,7 @@ group appearance ^Look^
 group behaviour ^Behaviour^
 group offsets ^Offsets^
 group other ^Other^
-inspector other note ^Hudini doesn't read these; they're kept as written.^
+inspector other note ^Depot was unable to read these.^
 inspector required ^%s: required^
 inspector default ^(default)^
 inspector place ^%s of %s in %s, which decides where it goes^
@@ -170,7 +166,7 @@ inspector move later ^Move Later^
 inspector width in column ^As wide as the stack^
 inspector width in row ^Shares the room^
 inspector height of words ^Fits its words^
-inspector select first ^Select an element of a document Hudini reads first.^
+inspector select first ^Changes apply to the selected element that Depot reads.^
 inspector properties ^Properties^
 inspector offered note ^A part with a name here can be changed wherever the scene is placed.^
 inspector open scene ^Open Scene^
@@ -200,7 +196,7 @@ status pictures added many ^Added %s pictures.^
 status pictures failed ^Couldn't add the pictures: %s^
 status folder unreadable ^Couldn't list the game's files: %s^
 status save as open ^%s is open in another tab, so it wasn't replaced.^
-status refused ^Hudini wouldn't read that: %s^
+status refused ^Depot can't read that: %s^
 status scene unsaved ^Scenes are found by their path from the document, so it has to be saved before it can place one.^
 status scene outside ^%s isn't in %s, where the document's scenes have to be.^
 status scene not ^%s isn't a scene Depot can read.^
@@ -210,12 +206,12 @@ status appearance refused none ^Depot can't use the appearance %s: %s Reading do
 status unsaved failed ^Couldn't ask about unsaved changes: %s^
 status picture unreadable ^Couldn't read depot-render's picture: %s^
 status guide failed ^Depot couldn't open %s in a browser.^
-status ignored ^Hudini ignores %s.^
+status ignored ^Unable to read %s.^
 status missing images ^Images not found, outlined in red: %s.^
 status missing string ^1 string shows its table and index, since Depot doesn't read string tables yet.^
 status missing strings ^%s strings show their table and index, since Depot doesn't read string tables yet.^
-status uis part ^1 part of the .uis file Hudini can't represent.^
-status uis parts ^%s parts of the .uis file Hudini can't represent.^
+status uis part ^1 part of the .uis file can't be rendered.^
+status uis parts ^%s parts of the .uis file can't be rendered.^
 status untitled ^Images and strings are looked for beside the document once it's saved.^
 status size ^%s × %s^
 status tab ^Showing the %s tab.^
@@ -226,7 +222,7 @@ status show line tip ^Show the text where the mistake is^
 status show script line ^Show %s, Line %s^
 status playing ^Playing %s.^
 status played ^%s has ended.^
-status player missing ^Unable to locate depot-player. Try building and placing it beside Depot, or name it with %s.^
+status player missing ^Unable to locate depot-player, which Depot looks for beside itself or at the path %s names.^
 status player failed ^Couldn't play %s: %s^
 status player quit ^it stopped without saying why (%s)^
 
@@ -248,7 +244,7 @@ welcome missing ^Not found^
 
 // Choosing files
 choose document ^Open a Document^
-choose appearance ^Choose a Hudini Appearance^
+choose appearance ^Choose an Appearance^
 choose save as ^Save the Document As^
 choose pictures ^Add Pictures^
 choose scene ^Place a Scene^
@@ -256,7 +252,7 @@ choose new script ^New Shared Script^
 files interface ^Interface documents^
 files uix ^UIScript^
 files uis ^Maxis interface scripts^
-files appearance ^Hudini appearances^
+files appearance ^Appearances^
 files pictures type ^Pictures^
 files depot ^Games and interface documents^
 
@@ -283,7 +279,7 @@ document not utf8 ^%s isn't UTF-8 text, so Depot can't open it.^
 document unsaved ^Couldn't save %s: %s^
 document changed outside ^%s was changed by another program, so it wasn't saved.^
 document untitled ^Untitled.uix^
-document not uis ^Depot doesn't write .uis files, so %s can't be saved; save it as a .uix file.^
+document not uis ^Depot doesn't write .uis files. Save As keeps %s as a .uix file.^
 // Games
 game unreadable ^game.xml, line %s: %s^
 game not a game ^%s has no game.xml, so it isn't a game.^
@@ -337,7 +333,7 @@ renderer cant start ^Couldn't start depot-render at %s: %s^
 renderer unreadable answer ^depot-render answered with something Depot can't read: %s^
 renderer empty answer ^depot-render answered with neither a picture nor an error: %s^
 
-// The Log tab, under Hudini's name: the document's file name, then what Hudini said of it
+// The Log tab, under Canvas: the document's file name, then what Hudini said of it
 log ignored ^%s: %s is ignored.^
 log missing image ^%s: the image %s wasn't found, so it's outlined in red.^
 log missing string ^%s: the string %s shows its table and index, since Depot doesn't read string tables yet.^

@@ -22,8 +22,8 @@ struct DepotRenderCommand: ParsableCommand {
     @Option(name: .shortAndLong, help: "Where to write the PNG.")
     var output: String?
 
-    @Option(help: "The look: standard, standard-light, depot, or depot-light.")
-    var theme: ThemeName = .depot
+    @Option(help: "The look: standard, which is dark, or standard-light.")
+    var theme: ThemeName = .standard
 
     @Option(help: "The title a window's bar shows. Defaults to the document's file name.")
     var title: String?

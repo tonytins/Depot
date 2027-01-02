@@ -3,20 +3,14 @@ using System.Text.Json.Serialization;
 
 namespace Depot.Rendering;
 
-/// <summary>A look depot-render can draw a document in. Hudini's themes of the same names.</summary>
+/// <summary>A look depot-render can draw a document in, before an appearance's themes go over it.</summary>
 public enum CanvasLook
 {
-    /// <summary>The look Depot gives new documents: Hudini's slate and amber, softened after Adwaita.</summary>
-    Depot,
+    /// <summary>Hudini's light standard look, what a light game gets.</summary>
+    Light,
 
-    /// <summary>The light twin of <see cref="Depot"/>.</summary>
-    DepotLight,
-
-    /// <summary>Hudini's standard look, what a game gets when it doesn't choose one.</summary>
-    Standard,
-
-    /// <summary>The light twin of <see cref="Standard"/>, what a light game gets.</summary>
-    StandardLight,
+    /// <summary>Hudini's standard look, which is dark, what a game gets when it doesn't choose one.</summary>
+    Dark,
 }
 
 /// <summary>Names and titles for <see cref="CanvasLook"/>.</summary>
@@ -25,20 +19,16 @@ public static class CanvasLooks
     /// <summary>The name depot-render takes for the look.</summary>
     public static string Name(this CanvasLook look) => look switch
     {
-        CanvasLook.Depot => "depot",
-        CanvasLook.DepotLight => "depot-light",
-        CanvasLook.Standard => "standard",
-        CanvasLook.StandardLight => "standard-light",
+        CanvasLook.Light => "standard-light",
+        CanvasLook.Dark => "standard",
         _ => throw new ArgumentOutOfRangeException(nameof(look), look, "There's no such look."),
     };
 
     /// <summary>The look's name as Depot shows it.</summary>
     public static string Title(this CanvasLook look) => look switch
     {
-        CanvasLook.Depot => Words.Get(TextKeys.LookDepot),
-        CanvasLook.DepotLight => Words.Get(TextKeys.LookDepotLight),
-        CanvasLook.Standard => Words.Get(TextKeys.LookStandard),
-        CanvasLook.StandardLight => Words.Get(TextKeys.LookStandardLight),
+        CanvasLook.Light => Words.Get(TextKeys.LookLight),
+        CanvasLook.Dark => Words.Get(TextKeys.LookDark),
         _ => throw new ArgumentOutOfRangeException(nameof(look), look, "There's no such look."),
     };
 }

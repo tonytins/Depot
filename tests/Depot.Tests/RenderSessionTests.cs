@@ -9,7 +9,7 @@ public sealed class RenderSessionTests
 {
     private const string FramesLine = """{"frames":{"content":{"height":100,"width":200,"x":0,"y":30},"elements":[{"element":"Button","frame":{"height":24,"width":80,"x":10,"y":40},"hidden":false,"name":"ok"}],"height":130,"ignoredAttributes":[],"kind":"window","missingImages":["art"],"missingStrings":[],"notes":[],"width":200}}""";
 
-    private static RenderRequest Request => new() { Document = "<UIScript/>", Theme = "depot", Output = "/tmp/out.png", DocumentId = 7 };
+    private static RenderRequest Request => new() { Document = "<UIScript/>", Theme = "standard", Output = "/tmp/out.png", DocumentId = 7 };
 
     [Fact]
     public async Task WritesARequestAsOneLineOfTheFieldsItHas()

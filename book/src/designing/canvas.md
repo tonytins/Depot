@@ -32,10 +32,10 @@ What's in a [stack or a grid](stacks-and-grids.md) is placed by that, so it's mo
 
 It has the attributes of the selection. Enter finishes a field, and an empty field removes the attribute.
 
-Renaming something renames it wherever the document refers to it. A change Hudini wouldn't read isn't made, and the status bar
+Renaming something renames it wherever the document refers to it. A change Depot can't read isn't made, and the status bar
 says why.
 
-Attributes Hudini doesn't know are kept as they were written, under **Other**.
+Attributes Depot doesn't recognize are kept as they were written, under **Other**.
 
 ## Tabs, panes, and pages
 

@@ -50,13 +50,7 @@ dark, and at the smallest size the window allows.
 
 ## Words
 
-What people read is in a table, `src/Depot/uitext/english.dir/_100_depot.cst`, with a key in `TextKeys`. Tests go by the key, so words
-can change without breaking one.
-
-- Say what happened, and name the file, the element, or the line. Leave out advice, jokes, and apologies.
-- Say what to do about it only when someone would be stuck otherwise.
-- Buttons, menu items, tabs, and window titles are in title case. The rest is in sentence case.
-- Docs and words are in Canadian English. Names in code follow .NET and Swift.
+You can change Depot's text in `src/Depot/uitext/english.dir/_100_depot.cst`, with a key in `TextKeys`. Tests go by the key, so words can change without breaking one.
 
 ## Docs
 

@@ -120,11 +120,11 @@ public sealed class MenuTests : IDisposable
     {
         MainWindow window = new(rendererPath: null);
 
-        Command(window, TextKeys.MenuView, TextKeys.LookDepotLight).Run();
+        Command(window, TextKeys.MenuView, TextKeys.LookLight).Run();
 
-        Assert.Equal(CanvasLook.DepotLight, window.Look);
-        Assert.True(Command(window, TextKeys.MenuView, TextKeys.LookDepotLight).IsChecked!());
-        Assert.False(Command(window, TextKeys.MenuView, TextKeys.LookDepot).IsChecked!());
+        Assert.Equal(CanvasLook.Light, window.Look);
+        Assert.True(Command(window, TextKeys.MenuView, TextKeys.LookLight).IsChecked!());
+        Assert.False(Command(window, TextKeys.MenuView, TextKeys.LookDark).IsChecked!());
     });
 
     [Fact]

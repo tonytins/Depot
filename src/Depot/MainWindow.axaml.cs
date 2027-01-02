@@ -85,7 +85,7 @@ public sealed partial class MainWindow : Window
     private bool syncingOutline;
     private bool closingConfirmed;
     private int[] outlineRows = [];
-    private CanvasLook look = CanvasLook.Depot;
+    private CanvasLook look = CanvasLook.Dark;
     private GridLength paneHeight;
     private bool isPaneExpanded;
     // The selection is following the text, or the text the selection, so neither sets the other off again.
@@ -840,7 +840,7 @@ public sealed partial class MainWindow : Window
         canvasMessage.IsVisible = false;
         tab.Frames = reply.Frames;
         foreach (var (level, message) in DrawNotes.New(tab.NotedFrames, reply.Frames!, Document!.Name))
-            log.Hudini.Log(level, message);
+            log.Canvas.Log(level, message);
         tab.NotedFrames = reply.Frames;
         tab.Map = Design is { IsEditable: true } current ? new DesignMap(current, reply.Frames!) : null;
         ShowZoom();

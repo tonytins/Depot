@@ -25,7 +25,7 @@ public sealed class DepotLog : IDisposable
         configuration.AddRule(LogLevel.Info, LogLevel.Fatal, Buffer);
         factory.Configuration = configuration;
         Renderer = factory.GetLogger("depot-render");
-        Hudini = factory.GetLogger("Hudini");
+        Canvas = factory.GetLogger("Canvas");
         Depot = factory.GetLogger("Depot");
         Player = factory.GetLogger("depot-player");
     }
@@ -37,7 +37,7 @@ public sealed class DepotLog : IDisposable
     public Logger Renderer { get; }
 
     /// <summary>What Hudini left out of a picture, or couldn't find for it.</summary>
-    public Logger Hudini { get; }
+    public Logger Canvas { get; }
 
     /// <summary>What Depot couldn't do that gets in no one's way.</summary>
     public Logger Depot { get; }

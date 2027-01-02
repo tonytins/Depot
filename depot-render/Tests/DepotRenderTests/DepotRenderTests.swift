@@ -206,11 +206,10 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
 }
 
 @Test func themesAreNamedAsOnTheCommandLine() throws {
-    #expect(ThemeName(rawValue: "depot-light") == .depotLight)
-    #expect(ThemeName.depotLight.theme.panel == InterfaceTheme.depotLight.panel)
+    #expect(ThemeName(rawValue: "standard")?.theme.isDark == true)
     #expect(ThemeName(rawValue: "standard-light")?.theme.isDark == false)
     let read = try RenderRequest(document: #"<UIScript version="1"><Window width="10" height="10"/></UIScript>"#, output: "o.png").resolve()
-    #expect(read.look.panel == DepotLooks.theme(.dark).panel)
+    #expect(read.look.panel == InterfaceTheme.standard.panel)
 }
 
 @Test func badRequestLinesAreExplainedInWords() throws {
@@ -227,7 +226,7 @@ private let button = #"<Button name="ok" x="10" y="20" width="80" height="24"/>"
     #expect(explain("not json") == "The request isn't a JSON object on one line.")
     #expect(explain(#"{"path":"a.uix"}"#) == "The request has no output.")
     #expect(explain(#"{"path":"a.uix","output":"o.png","theme":"pink"}"#)
-        == "The request's theme isn't one depot-render knows; it takes standard, standard-light, depot, depot-light.")
+        == "The request's theme isn't one depot-render knows; it takes standard, standard-light.")
 }
 
 // MARK: Appearances
@@ -539,14 +538,6 @@ private extension RenderRequest.Resolved {
     }
 }
 
-@Test func depotsLooksAreTheOnesHudiniCarried() {
-    // Hudini carried these looks as .depot and .depotLight, and can drop them now Depot draws its own. Until then
-    // they must agree; this test goes with them.
-    #expect(values(ThemeName.depot.theme) == values(.depot))
-    #expect(values(ThemeName.depotLight.theme) == values(.depotLight))
-    #expect(values(ThemeName.standard.theme) == values(.standard))
-}
-
 @Test func anAppearancesThemesApplyOverTheLookForItsMode() throws {
     let folder = try temporaryFolder()
     defer { try? FileManager.default.removeItem(at: folder) }
@@ -565,12 +556,11 @@ private extension RenderRequest.Resolved {
     }
 
     // The theme for any look applies to each; each look takes the appearance's theme for its own mode.
-    let dark = try drawn(.depot), light = try drawn(.depotLight), standard = try drawn(.standard)
-    #expect([dark.accent, light.accent, standard.accent].allSatisfy { $0 == Color(r: 0x35, g: 0x84, b: 0xE4, a: 255) })
+    let dark = try drawn(.standard), light = try drawn(.standardLight)
+    #expect([dark.accent, light.accent].allSatisfy { $0 == Color(r: 0x35, g: 0x84, b: 0xE4, a: 255) })
     #expect(dark.panel == Color(r: 0x20, g: 0, b: 0, a: 255))
-    #expect(standard.panel == Color(r: 0x20, g: 0, b: 0, a: 255))
     #expect(light.panel == Color(r: 0xF0, g: 0xFF, b: 0xF0, a: 255))
     // Without an appearance, the look is drawn as it is.
-    let plain = try RenderRequest(document: document, theme: .depotLight, output: "out.png").resolve()
-    #expect(values(plain.shownTheme) == values(ThemeName.depotLight.theme))
+    let plain = try RenderRequest(document: document, theme: .standardLight, output: "out.png").resolve()
+    #expect(values(plain.shownTheme) == values(InterfaceTheme.standardLight))
 }

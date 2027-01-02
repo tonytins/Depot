@@ -156,7 +156,6 @@ It also says how much room a frame needs around its view.
 | `Renderer` | Draws that in a hidden window |
 | `FrameMap` | Says where everything went |
 | `ExampleRows` | Has the rows a scene that repeats is drawn with |
-| `DepotLooks` | Has Depot's two looks |
 
 The command line and `--serve` are in `DepotRender.swift`.
 

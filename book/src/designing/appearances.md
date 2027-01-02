@@ -17,7 +17,7 @@ An appearance is one XML file with what a game's documents share:
 ```
 
 The theme without a mode is for both, and the other two are for light and dark. A document can use the `till` style without
-having one of its own. What an appearance leaves out is Hudini's standard look.
+having one of its own. What an appearance leaves out comes from the standard look.
 
 Depot reads appearances and draws with them, but doesn't design them. Edit one in a text editor, and the canvas follows.
 
@@ -30,8 +30,8 @@ A script can change the look while the game is played, with [`game.set_look`](..
 
 ## Without a game
 
-A document opened by itself is drawn in Depot's own look, until another is chosen from the appearance's button in the title
-bar. The same menu chooses an appearance. A document that uses an appearance's styles or images can't be read without it.
+A document opened by itself is drawn in the standard look. The appearance's button in the title bar chooses **Light** or **Dark**, or an
+appearance. A document that uses an appearance's styles or images can't be read without it.
 
 From the command line:
 

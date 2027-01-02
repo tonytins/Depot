@@ -43,7 +43,7 @@ refuses, or if it becomes the only way to write one.
 | What an edit changes | The text, with everything else read from it again | A model that's written back out, which loses comments and spacing |
 | The UIScript reader | Depot's own copy of VentureOS's | A shared package. The spec keeps the two in step, and each can change |
 | Work Hudini refuses | It can be saved, with a warning | Holding it back until it's right, which could lose it |
-| Where Depot's look is kept | In an appearance of its own, from 2026-12-10 | In Hudini, where it was first. Hudini needn't carry another program's look |
+| What a document without a game is drawn in | Hudini's standard look, light or dark, from 2027-01-01 | A look of Depot's own, which was in Hudini first, and in an appearance of Depot's from 2026-12-10. Hudini and games bring their own now |
 
 ## How it's put together
 

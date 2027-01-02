@@ -92,10 +92,8 @@ public static class TextKeys
     public const string PartTitleField = "part title field";
 
     // The looks the canvas draws in
-    public const string LookDepot = "look depot";
-    public const string LookDepotLight = "look depot light";
-    public const string LookStandard = "look standard";
-    public const string LookStandardLight = "look standard light";
+    public const string LookLight = "look light";
+    public const string LookDark = "look dark";
 
     // The panes
     public const string PaneOutline = "pane outline";

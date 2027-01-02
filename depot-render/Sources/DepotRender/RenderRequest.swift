@@ -127,7 +127,7 @@ struct RenderRequest: Codable, Sendable, Equatable {
 
         return Resolved(
             document: read,
-            look: (theme ?? .depot).theme,
+            look: (theme ?? .standard).theme,
             title: title ?? pathURL?.deletingPathExtension().lastPathComponent ?? "",
             tabItem: tabItem,
             pane: pane,
@@ -144,18 +144,12 @@ enum ThemeName: String, Codable, Sendable, CaseIterable {
     case standard
     /// Its light twin, what a light game gets.
     case standardLight = "standard-light"
-    /// The look Depot gives new documents.
-    case depot
-    /// The light twin of `depot`.
-    case depotLight = "depot-light"
 
-    /// The look: one of Hudini's standard ones, or one of Depot's own (`DepotLooks`).
+    /// The look, as Hudini has it.
     var theme: InterfaceTheme {
         switch self {
         case .standard: .standard
         case .standardLight: .standardLight
-        case .depot: DepotLooks.theme(.dark)
-        case .depotLight: DepotLooks.theme(.light)
         }
     }
 }

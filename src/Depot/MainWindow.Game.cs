@@ -168,7 +168,7 @@ public sealed partial class MainWindow
     // stood in for by the last game's.
     private string? ReadAsGame()
     {
-        Look = Game!.IsLight ? CanvasLook.StandardLight : CanvasLook.Standard;
+        Look = Game!.IsLight ? CanvasLook.Light : CanvasLook.Dark;
         appearanceChanged = ChangedAt(Game.Appearance);
         if (UseAppearance(Game.Appearance))
             return null;

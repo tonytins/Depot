@@ -94,7 +94,7 @@ public sealed class GameSettingsTests : IDisposable
         Assert.True(window.GameForm.HasIcon);
         Assert.True(window.Save());
         Assert.Equal(Words.Get(TextKeys.StatusSaved, "game.xml"), Status(window));
-        Assert.Equal(("Zack Again", At("icon.png"), CanvasLook.Standard), (window.Game.Name, window.Game.Icon, window.Look));
+        Assert.Equal(("Zack Again", At("icon.png"), CanvasLook.Dark), (window.Game.Name, window.Game.Icon, window.Look));
         Assert.Equal(("Zack Again", At("icon.png"), false), (window.FileRows[0].Name, window.FileRows[0].Icon, window.FileRows[0].IsUnsaved));
         Assert.Equal(window.Text, File.ReadAllText(At("game.xml")));
     });

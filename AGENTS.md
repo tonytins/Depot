@@ -135,8 +135,8 @@ For what isn't said here, go by [Apple's guidelines](https://developer.apple.com
   only for a question that has to be answered before going on.
 - **Draw with roles,** such as `secondaryText` or `accent`, from `App.axaml`. A hex colour in code is for something that
   must be exactly that colour, such as the canvas's selection blue, and says why.
-- **Depot's two looks,** `depot` and `depot-light`, are in `depot-render/Sources/DepotRender/DepotLooks.swift`, and
-  `App.axaml` paints Depot to match. Change them together. `LookTests` holds the roles to their contrast.
+- **Depot's colours are its window's alone,** in `App.axaml`, and `LookTests` holds the roles to their contrast. The canvas
+  draws in Hudini's standard look, light or dark, under the game's appearance.
 - **Every command is in the menus** (`MainWindow.BuildMenus`). The title bar keeps only what's used constantly, or shows
   what's in use.
 - **Words go in the table,** `src/Depot/uitext/english.dir/_100_depot.cst`, with a key in `TextKeys`: labels, menus,
@@ -246,7 +246,13 @@ and everything a person reads. Names in code follow .NET and Swift, such as `Col
 How an agent writes what a person using Depot reads. Tony Bark and other developers write it however they like.
 
 - Say what happened, and add only the context someone can't see. Leave out advice, tips, jokes, blame, and apologies.
-- Give a remedy only when it isn't obvious and someone would be stuck without it.
+- Label things, and leave the teaching to the guide. Depot never explains how to use what's plainly on the screen, as in
+  `To choose a colour, click a colour`, and has no tours or steps.
+- When someone would be stuck otherwise, state the fact that gets them out, such as where Depot looks for a missing
+  program, rather than tell them what to do.
+- Keep hints short, such as `Nothing selected.`
+- Don't name Hudini, or expect anyone to know how Depot works inside. Say `Depot can't read that`, not `Hudini wouldn't
+  read that`. Name a part such as `depot-render` only when someone needs the name to fix what's wrong.
 - Name the thing: the file, the element, the line.
 - Buttons, menu items, tabs, and window titles are in title case. Labels, descriptions, and questions are in sentence
   case.

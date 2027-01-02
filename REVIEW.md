@@ -39,8 +39,6 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - **Keyboard:** Can everything the change adds be done without the mouse? Is it plain which part has the keyboard?
 - **Look:** Does it draw with the roles in `App.axaml`, in light and dark? Is anything said by colour alone? Does it fit
   at the smallest size the window allows?
-- **Words:** Are they in the table, and in [Depot's voice](docs/contributing.md#words)? Is every command in the menus? Does a test
-  copy the table's words, or re-test CSTNet, rather than check Depot by its keys?
 - **Concerns:** Does each decision have one owner? Has logic that doesn't need a window gone into `MainWindow`?
 - **Threads:** Does code that touches Avalonia run on its thread, tests included?
 - **Dependencies:** Are new packages or version bumps approved, called out, and in a change of their own?

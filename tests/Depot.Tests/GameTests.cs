@@ -54,7 +54,7 @@ public sealed class GameTests : IDisposable
     {
         var (window, renderer) = OpenGame();
         Assert.Equal(At("closet.uix"), window.Document!.Path);
-        Assert.Equal((At("look.xml"), CanvasLook.StandardLight), (window.AppearancePath, window.Look));
+        Assert.Equal((At("look.xml"), CanvasLook.Light), (window.AppearancePath, window.Look));
         Assert.Equal(("standard-light", At("look.xml")), (renderer.Requests[^1].Theme, renderer.Requests[^1].Appearance));
         Assert.Equal(Words.Get(TextKeys.TitleInGame, "closet.uix", "Zack"), window.Title);
         Assert.True(window.Get<DockPanel>("FilesPane").IsVisible);

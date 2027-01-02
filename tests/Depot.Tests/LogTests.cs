@@ -65,10 +65,10 @@ public sealed class LogTests : IDisposable
         using DepotLog log = new();
 
         for (var line = 0; line < LogBuffer.Capacity + 5; line++)
-            log.Hudini.Info(line.ToString(System.Globalization.CultureInfo.InvariantCulture));
+            log.Canvas.Info(line.ToString(System.Globalization.CultureInfo.InvariantCulture));
 
         Assert.Equal(LogBuffer.Capacity, log.Buffer.Lines.Count);
-        Assert.EndsWith("Hudini: 5", log.Buffer.Lines[0]);
+        Assert.EndsWith("Canvas: 5", log.Buffer.Lines[0]);
     }
 
     [Fact]

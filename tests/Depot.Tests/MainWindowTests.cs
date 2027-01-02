@@ -191,11 +191,11 @@ public sealed class MainWindowTests : IDisposable
     });
 
     [Fact]
-    public void TheCanvasStartsInTheDepotLook() => TestApp.Run(() =>
+    public void TheCanvasStartsInTheDarkLook() => TestApp.Run(() =>
     {
         MainWindow window = new(rendererPath: null);
 
-        Assert.Equal(CanvasLook.Depot, window.Look);
+        Assert.Equal(CanvasLook.Dark, window.Look);
     });
 
     // On Avalonia's thread like the rest: touching MainWindow runs Window's static setup, which must happen there.
