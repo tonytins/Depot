@@ -8,13 +8,17 @@ let package = Package(
     name: "depot-export",
     // macOS 15 is raylib-swift's floor, and so Hudini's: a Mutex guards SetTraceLogCallback's handler.
     platforms: [.macOS(.v15)],
+    products: [
+        // The program's name, which a module can't have.
+        .executable(name: "depot-export", targets: ["DepotExport"]),
+    ],
     dependencies: [
         .package(path: "../depot-core"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
     ],
     targets: [
         .executableTarget(
-            name: "depot-export",
+            name: "DepotExport",
             dependencies: [
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
@@ -23,7 +27,7 @@ let package = Package(
         .testTarget(
             name: "DepotExportTests",
             dependencies: [
-                "depot-export",
+                "DepotExport",
                 .product(name: "DepotCore", package: "depot-core"),
             ]
         ),

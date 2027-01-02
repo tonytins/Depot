@@ -9,6 +9,10 @@ let package = Package(
     name: "depot-player",
     // macOS 15 is raylib-swift's floor, and so Hudini's: a Mutex guards SetTraceLogCallback's handler.
     platforms: [.macOS(.v15)],
+    products: [
+        // The program's name, which a module can't have.
+        .executable(name: "depot-player", targets: ["DepotPlayer"]),
+    ],
     dependencies: [
         .package(path: "../depot-core"),
         .package(url: "https://github.com/tonytins/Hudini", branch: "main"),
@@ -18,7 +22,7 @@ let package = Package(
     ],
     targets: [
         .executableTarget(
-            name: "depot-player",
+            name: "DepotPlayer",
             dependencies: [
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
@@ -30,7 +34,7 @@ let package = Package(
         .testTarget(
             name: "DepotPlayerTests",
             dependencies: [
-                "depot-player",
+                "DepotPlayer",
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "Nightwing", package: "Nightwing"),

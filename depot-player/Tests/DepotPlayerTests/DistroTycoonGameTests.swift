@@ -1,5 +1,5 @@
 import DepotCore
-@testable import depot_player
+@testable import DepotPlayer
 import Foundation
 import Hudini
 import Raylib

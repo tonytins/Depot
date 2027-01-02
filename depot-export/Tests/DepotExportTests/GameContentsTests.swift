@@ -1,5 +1,5 @@
 import DepotCore
-@testable import depot_export
+@testable import DepotExport
 import Foundation
 import Testing
 

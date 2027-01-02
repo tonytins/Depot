@@ -1,4 +1,4 @@
-@testable import depot_player
+@testable import DepotPlayer
 import Hudini
 import Nightwing
 import Testing
