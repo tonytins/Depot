@@ -49,13 +49,29 @@ struct DepotExportCommand: ParsableCommand {
                 if program.needsSwift {
                     Self.note("this depot-player needs Swift's libraries, so the game will only run where Swift is installed")
                 }
-                let export = Export(of: original, files: files, with: program)
+                let export = Export(of: original, files: files, with: program, icon: try Self.icon(of: original, for: program))
                 Self.say(try export.write(in: URL(fileURLWithPath: output, isDirectory: true)).path)
             } catch {
                 Self.note(error.localizedDescription)
                 throw ExitCode.failure
             }
         }
+    }
+
+    // Only a Mac app has one of its own: a program on Linux can't, and gives its window the picture as it starts.
+    private static func icon(of game: Game, for program: PlayerProgram) throws -> Data? {
+        #if os(macOS)
+        guard program.system == .macOS, let icon = game.icon else {
+            return nil
+        }
+        let made = MacIcon.data(from: try game.files.data(at: icon))
+        if made == nil {
+            note("\(icon.lastPathComponent) isn't a picture that can be read, so the app has no icon")
+        }
+        return made
+        #else
+        return nil
+        #endif
     }
 
     private static func say(_ line: String) {

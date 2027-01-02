@@ -45,6 +45,24 @@ private let shell = #"<UIScript version="1"><Shell width="800" height="450"/></U
     #expect(game.look.isDark)
 }
 
+@Test func aGamePlaysWithoutAnIconThatCantBeUsed() throws {
+    let folder = try folder(["a.uix": shell, "icon.png": "", "icon.svg": ""])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    func game(_ icon: String) throws -> Game {
+        try Game(data: Data(#"<Game version="1" name="Z" start="a.uix" icon="\#(icon)"/>"#.utf8), folder: folder)
+    }
+
+    #expect(try game("icon.png").icon?.lastPathComponent == "icon.png")
+    #expect(try game("icon.png").ignored.isEmpty)
+    for (icon, reason) in [
+        ("gone.png", "isn't in the game's folder"), ("../icon.png", "has to be a file in the game's folder"), ("icon.svg", "has to be a PNG picture"),
+    ] {
+        let game = try game(icon)
+        #expect(game.icon == nil)
+        #expect(game.ignored == ["Game.icon (line 1), since \"\(icon)\" \(reason)"])
+    }
+}
+
 @Test func whatANewerDepotAddedIsSkippedAndSaid() throws {
     let folder = try folder(["a.uix": shell])
     defer { try? FileManager.default.removeItem(at: folder) }

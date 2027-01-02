@@ -28,7 +28,7 @@ public sealed partial class MainWindow
         if (Game is null)
             ShowFlyout([.. AppearanceEntries(), new MenuSeparator(), .. LookEntries()], appearanceButton, PlacementMode.BottomEdgeAlignedRight);
         else
-            _ = ChangeGameAsync();
+            OpenGameSettings();
     }
 
     private MenuCommand[] NewEntries() =>
@@ -60,7 +60,6 @@ public sealed partial class MainWindow
 
     private List<AppMenuGroup> BuildMenus()
     {
-        bool Writable() => Document is { IsReadOnly: false };
         bool Editable() => Design is { IsEditable: true };
         // Menus are filled as the text changes, before a selection the text no longer has is let go of.
         bool Selected() => Editable() && Selection < Design!.Xml!.Children.Count;
@@ -80,7 +79,7 @@ public sealed partial class MainWindow
                 new MenuCommand(Words.Get(TextKeys.ItemOpenItsGame), () => _ = OpenItsGameAsync(), IsEnabled: () => ItsGame is not null),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemSave), SaveOrAsk, Ctrl(Key.S), () => HasUnsavedChanges),
-                new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), Writable),
+                new MenuCommand(Words.Get(TextKeys.ItemSaveAs), () => _ = ChooseAndSaveAsAsync(), Ctrl(Key.S, KeyModifiers.Shift), () => CanSaveAs),
                 new MenuCommand(Words.Get(TextKeys.ItemSaveAll), () => SaveAll(), Ctrl(Key.S, KeyModifiers.Alt), () => tabs.Exists(each => each is { HasUnsavedChanges: true, IsUntitled: false })),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemCloseTab), () => _ = CloseShownAsync(), Ctrl(Key.W), () => tabs.Count > 0),
@@ -122,7 +121,7 @@ public sealed partial class MainWindow
                 new AppMenuGroup(Words.Get(TextKeys.ItemBackdrop), BackdropEntries()),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemShowText), () => Toggle(BottomPane.Text), IsEnabled: () => !tab.IsScriptAlone, IsChecked: () => ShownPane == BottomPane.Text),
-                new MenuCommand(Words.Get(TextKeys.ItemShowScript), () => Toggle(BottomPane.Script), IsEnabled: () => Game is not null, IsChecked: () => ShownPane == BottomPane.Script),
+                new MenuCommand(Words.Get(TextKeys.ItemShowScript), () => Toggle(BottomPane.Script), IsEnabled: () => Game is not null && !tab.IsGameFile, IsChecked: () => ShownPane == BottomPane.Script),
                 new MenuCommand(Words.Get(TextKeys.ItemShowLog), () => Toggle(BottomPane.Log), IsChecked: () => ShownPane == BottomPane.Log),
                 new MenuCommand(Words.Get(TextKeys.ItemExpandPane), () => IsPaneExpanded = !IsPaneExpanded, Ctrl(Key.E, KeyModifiers.Shift), () => !tab.IsScriptAlone, IsChecked: () => IsPaneExpanded),
                 new MenuSeparator(),
@@ -135,7 +134,7 @@ public sealed partial class MainWindow
                 new MenuCommand(Words.Get(TextKeys.ItemStop), StopPlaying, new KeyGesture(Key.F5, KeyModifiers.Shift), () => IsPlaying),
                 new MenuSeparator(),
                 new MenuCommand(Words.Get(TextKeys.ItemAddPictures), () => _ = ChooseAndAddPicturesAsync(), IsEnabled: () => Game is not null),
-                new MenuCommand(Words.Get(TextKeys.ItemGameSettings), () => _ = ChangeGameAsync(), IsEnabled: () => Game is not null),
+                new MenuCommand(Words.Get(TextKeys.ItemGameSettings), () => OpenGameSettings(), IsEnabled: () => Game is not null),
                 new MenuCommand(Words.Get(TextKeys.ItemOpenFolder), () => _ = OpenFolderAsync(), IsEnabled: () => Game is not null),
             ]),
             new(Words.Get(TextKeys.MenuHelp),

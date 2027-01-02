@@ -10,10 +10,13 @@ struct Export {
     private let game: Game
     private let files: [String: Data]
     private let player: PlayerProgram
+    private let icon: Data?
 
-    /// - Parameter files: The game's, by their paths from its folder.
-    init(of game: Game, files: [String: Data], with player: PlayerProgram) {
-        (self.game, self.files, self.player) = (game, files, player)
+    /// - Parameters:
+    ///   - files: The game's, by their paths from its folder.
+    ///   - icon: What a Mac app has for an icon, from ``MacIcon``.
+    init(of game: Game, files: [String: Data], with player: PlayerProgram, icon: Data? = nil) {
+        (self.game, self.files, self.player, self.icon) = (game, files, player, icon)
         name = Self.fileName(for: game)
     }
 
@@ -93,7 +96,7 @@ struct Export {
         try writeLicences(in: resources)
         try PackedFiles.write(files, to: resources.appendingPathComponent("game.zip"))
         try writeProgram(player.data, to: programs.appendingPathComponent(name))
-        let about: [String: Any] = [
+        var about: [String: Any] = [
             "CFBundleName": game.name,
             "CFBundleDisplayName": game.name,
             // A bundle's identifier has no underscores.
@@ -110,6 +113,10 @@ struct Export {
             "NSHighResolutionCapable": true,
             "NSPrincipalClass": "NSApplication",
         ]
+        if let icon {
+            try icon.write(to: resources.appendingPathComponent("icon.icns"))
+            about["CFBundleIconFile"] = "icon"
+        }
         try PropertyListSerialization.data(fromPropertyList: about, format: .xml, options: 0)
             .write(to: contents.appendingPathComponent("Info.plist"))
         try Self.sign(url)

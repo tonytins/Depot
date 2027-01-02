@@ -55,6 +55,7 @@ public sealed partial class MainWindow
         ArgumentNullException.ThrowIfNull(next);
         if (next == tab)
             return;
+        FinishSettings();
         CancelDrag();
         // What was typed last is read when its tab is shown again.
         redraw.Stop();
@@ -115,6 +116,7 @@ public sealed partial class MainWindow
         ArgumentNullException.ThrowIfNull(closing);
         if (!tabs.Contains(closing))
             return false;
+        FinishSettings();
         if (closing.HasUnsavedChanges)
         {
             // So it's plain which one is asked about.
@@ -156,8 +158,10 @@ public sealed partial class MainWindow
     /// <returns>Whether everything with a file was saved.</returns>
     public bool SaveAll()
     {
+        FinishSettings();
         TakeChanges();
         string? problem = null;
+        var savesGame = tabs.Exists(each => each is { IsGameFile: true, HasUnsavedChanges: true });
         foreach (var each in tabs.Where(each => each is { HasUnsavedChanges: true, IsUntitled: false }))
         {
             // Saved whatever happened to the ones before it.
@@ -165,6 +169,7 @@ public sealed partial class MainWindow
             problem ??= refused;
         }
 
+        var unplayable = savesGame ? ReadGameAgain() : null;
         FindFiles();
         ShowEdited();
         if (problem is not null)
@@ -172,6 +177,8 @@ public sealed partial class MainWindow
             ShowStatus(problem, isProblem: true);
             _ = NoticeChangesAsync();
         }
+        else if (unplayable is not null)
+            ShowStatus(Words.Get(TextKeys.StatusSavedGameUnplayable, GameFile.FileName, unplayable), isProblem: true);
         else
             ShowStatus(Words.Get(TextKeys.StatusSavedAll), isProblem: false);
         return problem is null;
@@ -235,6 +242,8 @@ public sealed partial class MainWindow
     {
         if (shown.IsScriptAlone)
             return PartPicture.Script;
+        if (shown.IsGameFile)
+            return PartPicture.Game;
         if (shown.File is not { IsUis: false })
             return "";
         var read = shown.Design ??= Interface.UIDocument.Read(shown.Text.Text, appearance);

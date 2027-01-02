@@ -58,7 +58,7 @@ public sealed partial class MainWindow
     private void GiveScript(OpenDocument document)
     {
         document.ScriptProblem = null;
-        if (document.File is not { IsUis: false, Path: { } path } || Game?.Holds(path) != true)
+        if (document.IsGameFile || document.File is not { IsUis: false, Path: { } path } || Game?.Holds(path) != true)
         {
             document.SetScript(null);
             return;
@@ -156,15 +156,22 @@ public sealed partial class MainWindow
         GoToScript(tab.ScriptText.GetLineByOffset(caret).LineNumber, caret);
     }
 
-    // A script by itself has the whole middle, since there's nothing to draw. What was there is back with the next document.
+    // A script by itself has the whole middle, since there's nothing to draw, and a game.xml has settings over its text, and no script.
+    // What was there is back with the next document.
     private void LayOutFor(OpenDocument next)
     {
+        var before = paneBefore ?? (ShownPane, isPaneExpanded);
         if (next.IsScriptAlone)
         {
-            paneBefore ??= (ShownPane, isPaneExpanded);
+            paneBefore = before;
             LayOutPane(BottomPane.Script, isExpanded: true);
         }
-        else if (paneBefore is { } before)
+        else if (next.IsGameFile)
+        {
+            paneBefore = before;
+            LayOutPane(before.Pane == BottomPane.Script ? BottomPane.Text : before.Pane, isExpanded: false);
+        }
+        else if (paneBefore is not null)
         {
             paneBefore = null;
             LayOutPane(before.Pane, before.IsExpanded);

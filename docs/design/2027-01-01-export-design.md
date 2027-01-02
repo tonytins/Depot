@@ -71,14 +71,27 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 - **A Mac app is called `depot.game.` and its `id`,** since a game has no identifier of its own. `game.xml` has no version either, so it's 1.0.
 - **`--player` names another system's player,** for exporting to it from a command line. A Mac app still has to be made on a Mac, which signs it.
 - **What a game remembers stays under its `id`,** so an exported game and Play share it on one computer.
-- **`game.xml` can name an `icon`.** It's optional, and an older player says it was ignored and goes on.
+- **`game.xml` can name an `icon`.** It's optional, and an older player says it was ignored and goes on. One that can't be used is ignored
+  the same way, since a game plays as well without it.
+- **An icon is a PNG,** which a game already has the art tools for. An export turns it into what the system wants: on a Mac, an `.icns` with
+  every size up to the picture's, made by ImageIO, which comes with macOS. Linux programs have no icon in the file, so the player gives it to
+  the window.
+
+## In Depot
+
+- **A game's settings are a tab, not a dialog.** They're `game.xml` with a form where the canvas goes and the text under it, as documents are.
+  Each change is a change to the text, so undo, the unsaved mark, and saving work as they do everywhere else, and a mistake in the file can
+  be fixed where it's shown. The dialog saved straight to the file, and couldn't open one with a mistake in it.
+- **Exporting is a dialog,** since it's a question with an answer: where to, and is this right?
+- **Changing a game's `id` is allowed,** and the form says it starts players over. Renaming a game writes down the `id` it had.
 
 ## Phases
 
 1. **Scaffolding:** the `depot-export` package, and one place that reads a game's files. Nothing changes for anyone using Depot.
 2. **Playing a packed game,** from memory.
 3. **Exporting** to a Mac app or a Linux program, from a command line.
-4. **In Depot:** Export Game in the menus, the icon, Depot's own package, and the guide.
+4. **Settings and the icon:** a game's settings in a tab, its icon, and the icon in what's exported.
+5. **Exporting from Depot:** Export Game in the menus, `depot-export` in Depot's own package, and the guide.
 
 ## Risks
 
@@ -102,5 +115,4 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 
 ## Still open
 
-- How a game that can't start says so without a terminal.
-- What the export dialog looks like, which starts as a mockup.
+- How a game that can't start says so without a terminal. A plain window with the reason is the plan.

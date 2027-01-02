@@ -59,7 +59,7 @@ The rest of the app's own folder:
 | --- | --- |
 | `Program`, `StartupArguments` | Starting, and the command line |
 | `WelcomeWindow` | What Depot starts with when it isn't given a document. It says what was chosen, and `App` opens the main window with it |
-| `NewGameDialog`, `GameDialog` | What a new game is called, where it goes, and what it starts from, and a game's settings |
+| `NewGameDialog` | What a new game is called, where it goes, and what it starts from |
 | `OpenDialog`, `UnsavedDialog`, `ChangedDialog` | Choosing a document, and asking about changes made here or by another program |
 | `WindowTitleBar`, `TitleBarPanel` | The title bar, which is also the toolbar |
 | `TitleBars`, `MacTitleBar` | When it can be the window's own title bar, and centring macOS's buttons in it |
@@ -92,7 +92,8 @@ What's opened, saved, and kept.
 | --- | --- |
 | `DocumentFile` | Opens and saves |
 | `OpenDocument` | Is what a tab holds: a document with its script, undo, selection, and picture, or a script by itself |
-| `GameFile` | Reads a `game.xml`, by the same rules as `depot-core`'s `Game` |
+| `GameFile` | A game that can be played, read from its `game.xml` |
+| `GameText` | What a `game.xml`'s text says, right or wrong, and changing it in place. It has the same rules as `depot-core`'s `Game` |
 | `GameFiles` | Lists what's in a game's folder |
 | `SceneFiles` | Finds the scenes documents place, and what each lets be changed |
 | `NewGame` | Makes a game, from the copy in `Starter/` or with an empty screen |
@@ -186,6 +187,7 @@ It makes a game into a program of its own: a copy of `depot-player`, with the ga
 | `PlayerProgram` | Is the player that goes in, and says which system it's for |
 | `PackedFiles` | Writes the zip |
 | `Export` | Makes the app or folder, and puts it in place |
+| `MacIcon` | Makes a Mac app's icon from a game's PNG, with macOS's ImageIO |
 
 `Licences.txt` is built into the program.
 

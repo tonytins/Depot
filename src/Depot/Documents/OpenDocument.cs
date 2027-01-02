@@ -32,6 +32,9 @@ public sealed class OpenDocument
     /// <summary>Whether it's a script that has no document.</summary>
     public bool IsScriptAlone => File is null && Script is not null;
 
+    /// <summary>Whether it's a game's <c>game.xml</c>, which has settings rather than a canvas.</summary>
+    public bool IsGameFile => File?.Path is { } path && System.IO.Path.GetFileName(path) == GameFile.FileName;
+
     /// <summary>What the tab is about: the document, or a script by itself, or nothing when there's nothing open.</summary>
     public DocumentFile? Main => File ?? Script;
 
@@ -88,6 +91,9 @@ public sealed class OpenDocument
 
     /// <summary>The text as it was last read.</summary>
     public UIDocument? Design { get; set; }
+
+    /// <summary>The same, for a <c>game.xml</c>.</summary>
+    public GameText? Game { get; set; }
 
     /// <summary>The selected element, by its index among the document's elements.</summary>
     public int? Selection { get; set; }

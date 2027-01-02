@@ -408,6 +408,13 @@
       <Setter Property="Background" Value="{DynamicResource border}"/>
     </Style>
 
+    <!-- Where a game with no icon has the first letter of its name. -->
+    <Style Selector="Border.letter">
+      <Setter Property="Background" Value="{DynamicResource tile}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource border}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+    </Style>
+
     <!-- Text in the roles. A TextBlock takes one color class and, if it isn't body, one size class. -->
     <Style Selector="TextBlock.secondary">
       <Setter Property="Foreground" Value="{DynamicResource secondaryText}"/>

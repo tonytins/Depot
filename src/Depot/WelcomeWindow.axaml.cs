@@ -143,11 +143,24 @@ public sealed partial class WelcomeWindow : Window
     {
         try
         {
-            Chosen?.Invoke(GameFile.IsGame(path) ? new WelcomeChoice(null, null, GameFile.Open(path)) : new WelcomeChoice(DocumentFile.Open(path), appearance));
+            Chosen?.Invoke(GameFile.IsGame(path) ? GameAt(path) : new WelcomeChoice(DocumentFile.Open(path), appearance));
         }
         catch (DocumentException exception)
         {
             status.Text = exception.Message;
+        }
+    }
+
+    // A game, or the text of one that can't be read, which can be put right once it's open.
+    private static WelcomeChoice GameAt(string path)
+    {
+        try
+        {
+            return new WelcomeChoice(null, null, GameFile.Open(path));
+        }
+        catch (DocumentException) when (File.Exists(Path.Combine(path, GameFile.FileName)) || File.Exists(path))
+        {
+            return new WelcomeChoice(DocumentFile.Open(Directory.Exists(path) ? Path.Combine(path, GameFile.FileName) : path), null);
         }
     }
 

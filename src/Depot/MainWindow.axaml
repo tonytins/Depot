@@ -57,6 +57,8 @@
       <GridSplitter x:Name="FilesSplitter" Grid.Row="1" ResizeDirection="Rows" Height="7" Margin="0,-3" IsVisible="False"/>
       <DockPanel Grid.Row="2">
         <TextBlock DockPanel.Dock="Top" Text="{local:Words 'pane outline'}" Classes="heading caption" Margin="12,9,12,5"/>
+        <TextBlock x:Name="OutlineHint" DockPanel.Dock="Top" Classes="secondary caption" TextWrapping="Wrap" Margin="12,0"
+                   IsVisible="False" Text="{local:Words 'hint game file'}"/>
         <ListBox x:Name="Outline" Margin="6,0,6,6" Background="Transparent" ScrollViewer.HorizontalScrollBarVisibility="Disabled"/>
       </DockPanel>
       </Grid>
@@ -91,6 +93,8 @@
               <designer:CanvasOverlay x:Name="OverCanvas"/>
             </Panel>
           </ScrollViewer>
+          <!-- What a game is, in place of a canvas, for its game.xml. -->
+          <designer:GameForm x:Name="GameSettings" IsVisible="False"/>
           <TextBlock x:Name="CanvasMessage" Classes="secondary" Margin="32" TextWrapping="Wrap" TextAlignment="Center"
                      HorizontalAlignment="Center" VerticalAlignment="Center"
                      Text="{local:Words 'canvas no document'}"/>
@@ -105,8 +109,10 @@
                 <TextBlock Classes="secondary caption" Text="{local:Words 'canvas bar backdrop'}" VerticalAlignment="Center"/>
                 <Button x:Name="BackdropButton" Classes="raised small" ToolTip.Tip="{local:Words 'canvas bar backdrop tip'}"/>
               </StackPanel>
-              <TextBlock Classes="secondary caption" Text="{local:Words 'canvas bar zoom'}" VerticalAlignment="Center" Margin="6,0,0,0"/>
-              <Button x:Name="ZoomButton" Classes="raised small" ToolTip.Tip="{local:Words 'canvas bar zoom tip'}"/>
+              <StackPanel x:Name="ZoomGroup" Orientation="Horizontal" Spacing="6">
+                <TextBlock Classes="secondary caption" Text="{local:Words 'canvas bar zoom'}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                <Button x:Name="ZoomButton" Classes="raised small" ToolTip.Tip="{local:Words 'canvas bar zoom tip'}"/>
+              </StackPanel>
               <ToggleButton x:Name="TextToggle" Classes="raised small" Content="{local:Words 'canvas bar text'}" IsChecked="True" Margin="6,0,0,0"
                             ToolTip.Tip="{local:Words 'canvas bar text tip'}"/>
               <ToggleButton x:Name="ScriptToggle" Classes="raised small" Content="{local:Words 'canvas bar script'}" IsVisible="False"

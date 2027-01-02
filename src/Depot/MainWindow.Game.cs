@@ -98,7 +98,10 @@ public sealed partial class MainWindow
         }
         catch (DocumentException exception)
         {
-            ShowStatus(exception.Message, isProblem: true);
+            // Its text can be put right here, and then the game is offered.
+            var file = Directory.Exists(path) ? Path.Combine(path, GameFile.FileName) : path;
+            if (!File.Exists(file) || !Open(file))
+                ShowStatus(exception.Message, isProblem: true);
             return false;
         }
 
@@ -190,10 +193,18 @@ public sealed partial class MainWindow
     }
 
     // Reads the game again if something else may have changed it: its game.xml, its appearance, and what's in its folder.
-    private void ReadGameAgain()
+    // Gives the reason it can't be played as it is now, or null.
+    private string? ReadGameAgain()
     {
+        // One that wasn't open may be a game now, and is offered.
+        lookedFor = default;
         if (Game is null)
-            return;
+        {
+            ShowTitle();
+            return null;
+        }
+
+        string? problem = null;
         try
         {
             var read = GameFile.Open(Game.Path);
@@ -205,11 +216,13 @@ public sealed partial class MainWindow
         catch (DocumentException exception)
         {
             // The game as it was is still good to work on.
-            ShowStatus(exception.Message, isProblem: true);
+            problem = exception.Message;
+            ShowStatus(problem, isProblem: true);
         }
 
         FindFiles();
         ShowTitle();
+        return problem;
     }
 
     // Looks in the game's folder again, and shows what's there.
@@ -240,11 +253,11 @@ public sealed partial class MainWindow
         FileRow[] rows = [.. Rows(Game)];
         if (files.ItemsSource is FileRow[] shown && shown.SequenceEqual(rows))
             return;
-        var selected = (files.SelectedItem as FileRow)?.File?.Path ?? tab.Main?.Path;
+        var selected = (files.SelectedItem is FileRow chosen ? PathOf(chosen) : null) ?? tab.Main?.Path;
         var hadKeyboard = files.IsKeyboardFocusWithin;
         syncingFiles = true;
         files.ItemsSource = rows;
-        files.SelectedIndex = Array.FindIndex(rows, row => row.File is not null && string.Equals(row.File.Path, selected, FilePaths.Comparison));
+        files.SelectedIndex = Array.FindIndex(rows, row => string.Equals(PathOf(row), selected, FilePaths.Comparison));
         syncingFiles = false;
         if (hadKeyboard)
             Avalonia.Threading.Dispatcher.UIThread.Post(() => (files.ContainerFromIndex(files.SelectedIndex) ?? files).Focus(), Avalonia.Threading.DispatcherPriority.Loaded);
@@ -255,12 +268,15 @@ public sealed partial class MainWindow
     {
         if (Game is null || syncingFiles)
             return;
-        files.SelectedIndex = FileRows.ToList().FindIndex(row => row.File is not null && string.Equals(row.File.Path, tab.Main?.Path, FilePaths.Comparison));
+        files.SelectedIndex = tab.Main is { } main ? FileRows.ToList().FindIndex(row => string.Equals(PathOf(row), main.Path, FilePaths.Comparison)) : -1;
     }
+
+    // The file a row is for: the game's own is its game.xml.
+    private string? PathOf(FileRow row) => row.Kind == PartPicture.Game ? Game?.Path : row.File?.Path;
 
     private IEnumerable<FileRow> Rows(GameFile game)
     {
-        yield return new FileRow(PartPicture.Game, game.Name, null, 0);
+        yield return new FileRow(PartPicture.Game, game.Name, null, 0) { Icon = game.Icon, Changed = ChangedAt(game.Icon), IsUnsaved = TabOf(game.Path)?.HasUnsavedText == true };
         // The same name in two folders says which it's in.
         var repeated = gameEntries.GroupBy(each => each.Name, FilePaths.Comparer).Where(same => same.Count() > 1).Select(same => same.Key).ToHashSet(FilePaths.Comparer);
         string? FolderOf(GameEntry entry) => repeated.Contains(entry.Name) && entry.Folder.Length > 0 ? entry.Folder : null;
@@ -375,7 +391,7 @@ public sealed partial class MainWindow
                 files.SelectedIndex = FileRows.ToList().FindIndex(each => each.Kind is null && each.Name == row.Name);
                 break;
             case { File: null }:
-                _ = ChangeGameAsync();
+                OpenGameSettings();
                 break;
             case { File: { Kind: GameFileKind.Document or GameFileKind.Script } own }:
                 Open(own.Path);
@@ -432,16 +448,5 @@ public sealed partial class MainWindow
 
         // A picture the document names may be there now.
         RequestPicture();
-    }
-
-    private async Task ChangeGameAsync()
-    {
-        if (Game is null)
-            return;
-        ReadGameAgain();
-        if (await new GameDialog(Game, gameEntries).ShowDialog<GameFile?>(this) is null)
-            return;
-        ReadGameAgain();
-        ShowStatus(Words.Get(TextKeys.StatusSaved, GameFile.FileName), isProblem: false);
     }
 }

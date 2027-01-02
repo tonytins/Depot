@@ -75,17 +75,50 @@ public sealed class GameFileTests : IDisposable
     public void ChangingAGameKeepsTheRestOfItsFileAndTheIdItHad()
     {
         const string Written = "<?xml version=\"1.0\"?>\n<!-- Mine. -->\n<Game version=\"1\" name=\"Old Name\" start=\"start.uix\" newer=\"yes\"/>\n";
-        var path = folder.File(GameFile.FileName, Written);
-        folder.File("other.uix", "");
+        folder.File("icon.png", "");
+        var changed = GameText.Read(Written, folder.Path).Set("name", "New & Better").Set("icon", "icon.png").Set("mode", "light");
+        Assert.Equal(
+            "<?xml version=\"1.0\"?>\n<!-- Mine. -->\n<Game version=\"1\" name=\"New &amp; Better\" start=\"start.uix\" newer=\"yes\" id=\"old-name\" icon=\"icon.png\" mode=\"light\"/>\n",
+            changed.Text);
+        Assert.Equal(("New & Better", "old-name", Path.Combine(folder.Path, "icon.png")), (changed.Name, changed.Id, changed.FileOf("icon")));
+        Assert.DoesNotContain("icon", changed.Set("icon", null).Text, StringComparison.Ordinal);
+    }
 
-        var changed = GameFile.Open(folder.Path).Change("New & Better", "other.uix", "look.xml", isLight: true);
-        Assert.Equal(("New & Better", "old-name", true), (changed.Name, changed.Id, changed.IsLight));
-        Assert.Equal(changed.Start, GameFile.Open(folder.Path).Start);
-        var text = File.ReadAllText(path);
-        Assert.StartsWith("<?xml version=\"1.0\"?>\n<!-- Mine. -->\n<Game version=\"1\" name=\"New &amp; Better\" start=\"other.uix\" newer=\"yes\"", text, StringComparison.Ordinal);
+    [Theory]
+    [InlineData("name", " ", TextKeys.GameNeedsName)]
+    [InlineData("id", "../g", TextKeys.GameId)]
+    [InlineData("start", "gone.uix", TextKeys.GameMissing)]
+    [InlineData("icon", "start.uix", TextKeys.GameIconNotPng)]
+    public void AChangeThatCantBeRightIsRefused(string attribute, string value, string reason)
+    {
+        var game = GameText.Read("<Game version=\"1\" name=\"G\" start=\"start.uix\"/>", folder.Path);
+        Assert.Matches(Said.Pattern(reason), Assert.Throws<DocumentException>(() => game.Set(attribute, value)).Message);
+    }
 
-        Assert.Throws<DocumentException>(() => changed.Change("X", "gone.uix", null, isLight: true));
-        Assert.Equal(text, File.ReadAllText(path));
+    [Fact]
+    public void WhatsWrongCanBePutRightOneAtATime()
+    {
+        var game = GameText.Read("<Game version=\"1\" name=\"G\" start=\"gone.uix\" appearance=\"gone.xml\" mode=\"dim\"/>", folder.Path);
+        Assert.Equal(["mode", "start", "appearance"], game.Problems.Select(each => each.Attribute));
+        Assert.True(game.CanChange);
+        game = game.Set("name", "H").Set("appearance", null).Set("mode", "dark");
+        Assert.Equal("start", game.Stopping?.Attribute);
+        Assert.Null(game.Set("start", "start.uix").Stopping);
+
+        Assert.All(["<Game", "<Window/>", "<Game version=\"2\"/>"], text => Assert.False(GameText.Read(text, folder.Path).CanChange));
+    }
+
+    [Theory]
+    [InlineData("gone.png", TextKeys.GameMissing)]
+    [InlineData("../icon.png", TextKeys.GameOutside)]
+    [InlineData("start.uix", TextKeys.GameIconNotPng)]
+    public void AGamePlaysWithoutAnIconThatCantBeUsed(string icon, string reason)
+    {
+        var written = $"<Game version=\"1\" name=\"G\" start=\"start.uix\" icon=\"{icon}\"/>";
+        Assert.Null(GameFile.Parse(written, folder.Path).Icon);
+        var problem = Assert.Single(GameText.Read(written, folder.Path).Problems);
+        Assert.False(problem.StopsTheGame);
+        Assert.Matches(Said.Pattern(reason), problem.Message);
     }
 
     [Fact]

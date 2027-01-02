@@ -34,6 +34,12 @@ final class Player {
             throw PlayerError.noDisplay
         }
         SetWindowMinSize(Int(opening.minimumSize.x), Int(opening.minimumSize.y))
+        #if !os(macOS)
+        // A Mac's windows have none: the app does.
+        if let icon = opening.game.icon, !Self.setWindowIcon(icon, from: opening.game.files) {
+            report("\(icon.lastPathComponent) isn't a picture that can be read, so the window has no icon")
+        }
+        #endif
         SetTargetFPS(60)
         // Escape is the game's, such as to close a drawer.
         SetExitKey(.null)
@@ -47,6 +53,31 @@ final class Player {
             throw error
         }
     }
+
+    #if !os(macOS)
+    // As large as desktops show one. X11 takes it whole, so a larger one is only slower.
+    private static let iconSize = 256
+
+    private static func setWindowIcon(_ url: URL, from files: GameFiles) -> Bool {
+        guard let data = try? files.data(at: url) else {
+            return false
+        }
+        var image = LoadImageFromMemory(".png", [UInt8](data), data.count)
+        guard IsImageValid(image) else {
+            return false
+        }
+        defer { UnloadImage(image) }
+        // The only kind GLFW takes.
+        ImageFormat(&image, .uncompressedR8g8b8a8)
+        let (width, height) = (Int(image.width), Int(image.height))
+        let largest = max(width, height)
+        if largest > iconSize {
+            ImageResize(&image, max(1, width * iconSize / largest), max(1, height * iconSize / largest))
+        }
+        SetWindowIcon(image)
+        return true
+    }
+    #endif
 
     /// Plays until the window is closed, or the game quits.
     ///

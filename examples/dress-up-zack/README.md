@@ -28,6 +28,7 @@ cd depot-player && swift run depot-player ../examples/dress-up-zack
 | `credits.uix` | The credits window: stacks of text on a scrolling page, and a form with a Close button |
 | `closet.lua`, `credits.lua` | [What happens](../../book/src/games/scripts.md) in each: the lists of clothes, what's on the tiles, and what moves |
 | `art/` | The pictures, with a folder for each list of clothes and for each thing that moves |
+| `icon.png` | The game's icon: a jacket, jeans, and briefs from the wardrobe |
 | `appearance.xml` | The look they all share, by day and in the evening |
 
 The canvas shows three example tiles, since only the script knows what goes on them. The appearance has a light theme and a
@@ -55,6 +56,6 @@ the machine's rounder outline is a picture, over a box that gives it its colour 
 Take anything here for a game of your own.
 
 - The code, which is the `.uix`, `.lua`, and `.xml` files, is in the public domain under the [Unlicense](LICENSE).
-- `art` is from Dress Up Zack, and in the public domain under [CC0 1.0](art/LICENSE), as is `closet.png`, a picture of it. The mat is from its Second Edition. The light, the tick, and the machine's outline
+- `art` is from Dress Up Zack, and in the public domain under [CC0 1.0](art/LICENSE), as are `closet.png`, a picture of it, and `icon.png`. The mat is from its Second Edition. The light, the tick, and the machine's outline
   were made for this one.
 - `fonts` holds Comic Neue, under the [SIL Open Font License 1.1](fonts/OFL.txt).

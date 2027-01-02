@@ -36,7 +36,7 @@ The canvas shows three example tiles, since only the script knows what goes on t
 
 ## Things to try
 
-- Choose **Dark** for the **Mode** in **Game Settings…**, to see the room in the evening.
+- Choose **Dark** for the **Mode** in **Game Settings**, to see the room in the evening.
 - Add a top: put its picture in `art/tops`, 96×125 like the rest, and a line for it in `closet.lua`.
 - Change something in `parts/tile.uix`, and every tile has it.
 

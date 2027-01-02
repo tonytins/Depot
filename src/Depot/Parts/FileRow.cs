@@ -25,6 +25,9 @@ public sealed record FileRow(string? Kind, string Name, string? Note, int Depth)
     /// <summary>The file, or <see langword="null"/> for the game or a group.</summary>
     public GameEntry? File { get; init; }
 
+    /// <summary>The game's own icon, or <see langword="null"/>.</summary>
+    public string? Icon { get; init; }
+
     /// <summary>When a picture was last changed, so its row is made again when it is.</summary>
     public DateTime Changed { get; init; }
 
@@ -83,7 +86,7 @@ public sealed record FileRow(string? Kind, string Name, string? Note, int Depth)
     private Control Picture()
     {
         PartPicture drawn = new() { Kind = Kind };
-        if (File is not { Kind: GameFileKind.Picture, Path: var path })
+        if ((Icon ?? (File is { Kind: GameFileKind.Picture } shown ? shown.Path : null)) is not { } path)
             return drawn;
         ContentControl holder = new() { Width = PartPicture.DrawnSize, Height = PartPicture.DrawnSize, Content = drawn };
         var key = (path, Changed);

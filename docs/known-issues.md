@@ -152,6 +152,7 @@ again. Nobody has seen it outside the tests. These have done it:
 | Run | What timed out |
 | --- | --- |
 | All of them at once | `AGameThatWontStopIsEnded` and `AMistakeInASharedScriptOpensThatScript`, in `PlayTests` |
+| All of them at once, in 0.6 | Those two, and now and then `AMistakeMarksItsScriptAndGoesToTheLine` or `PlayingSavesFirstAndLogsWhatsPrinted`, in `PlayTests` |
 | A quarter of the classes, beside the other three | `ADocumentThatsGoneIsSaidAndCanBeTakenOffTheList`, in `WelcomeTests` |
 | A third of the classes, beside other runs | `DrawsAsYouType`, in `MainWindowTests`, after 20 seconds |
 

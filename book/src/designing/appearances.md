@@ -23,7 +23,7 @@ Depot reads appearances and draws with them, but doesn't design them. Edit one i
 
 ## In a game
 
-A game names its appearance, and whether it's light or dark, in **Game ▸ Game Settings…**. The canvas and the game both use
+A game names its appearance, and whether it's light or dark, in **Game ▸ Game Settings**. The canvas and the game both use
 them.
 
 A script can change the look while the game is played, with [`game.set_look`](../reference/game.md#changing-the-look).

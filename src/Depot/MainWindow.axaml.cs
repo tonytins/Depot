@@ -29,7 +29,7 @@ namespace Depot;
 /// designs it, over the document's text or the log, and at the right the inspector over the tray of things to add.
 /// Every change, typed or designed, is a change to the text, so Undo takes any of them back.
 /// </summary>
-/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, MainWindow.Game.cs the game they're in, MainWindow.Script.cs their scripts, MainWindow.Scenes.cs the scenes they place, and
+/// <remarks>MainWindow.Canvas.cs has the canvas and what's done on it, MainWindow.Tabs.cs the documents open, MainWindow.Game.cs the game they're in, MainWindow.GameFile.cs its settings, MainWindow.Script.cs their scripts, MainWindow.Scenes.cs the scenes they place, and
 /// MainWindow.Menus.cs the menus.</remarks>
 public sealed partial class MainWindow : Window
 {
@@ -70,6 +70,7 @@ public sealed partial class MainWindow : Window
     private readonly TextBlock handName;
     private readonly LineMark lineMark;
     private readonly ListBox outline;
+    private readonly TextBlock outlineHint;
     private readonly TextBlock inspectorHint;
     private readonly InspectorPanel inspector;
     private readonly ScrollViewer inspectorScroll;
@@ -144,12 +145,15 @@ public sealed partial class MainWindow : Window
         handName = this.Get<TextBlock>("HandName");
         canvasMessage = this.Get<TextBlock>("CanvasMessage");
         outline = this.Get<ListBox>("Outline");
+        outlineHint = this.Get<TextBlock>("OutlineHint");
+        gameForm = this.Get<GameForm>("GameSettings");
         inspectorHint = this.Get<TextBlock>("InspectorHint");
         inspector = this.Get<InspectorPanel>("InspectorView");
         inspectorScroll = this.Get<ScrollViewer>("InspectorScroll");
         playButton = this.Get<Button>("PlayButton");
         renderOwner = owner;
         AttachGame();
+        AttachGameForm();
         AttachPlayer();
         AttachScript();
         AttachScenes();
@@ -316,13 +320,13 @@ public sealed partial class MainWindow : Window
 
     /// <summary>
     /// The text as a document, with what Hudini reads from it or why it refuses it; <see langword="null"/> without
-    /// one open, and for a <c>.uis</c> file, which isn't designed.
+    /// one open, and for a <c>.uis</c> file or a <c>game.xml</c>, which aren't designed.
     /// </summary>
     public UIDocument? Design
     {
         get
         {
-            if (Document is not { IsUis: false })
+            if (Document is not { IsUis: false } || tab.IsGameFile)
                 return null;
             if (tab.Design is null || tab.Design.Text != editor.Text || !ReferenceEquals(tab.Design.Appearance, appearance))
                 tab.Design = UIDocument.Read(editor.Text, appearance);
@@ -450,7 +454,7 @@ public sealed partial class MainWindow : Window
     private void Remember()
     {
         // What's in a game is found through the game.
-        if (Recent is null || Document is not { Path: { } path } || Game?.Holds(path) == true)
+        if (Recent is null || tab.IsGameFile || Document is not { Path: { } path } || Game?.Holds(path) == true)
             return;
         var kind = Design?.Xml is { } xml && RootOf(xml) is { } root ? xml.Children[root].Name : null;
         if (Recent.Add(new RecentDocument(path, DateTimeOffset.Now, kind, Document.IsUis ? null : AppearancePath)) is { } problem)
@@ -475,7 +479,7 @@ public sealed partial class MainWindow : Window
     public bool SaveAs(string path)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(path);
-        if (Document is not { IsReadOnly: false } open)
+        if (!CanSaveAs || Document is not { } open)
             return false;
         if (TabOf(Path.GetFullPath(path)) is { } other && other != tab)
         {
@@ -508,6 +512,9 @@ public sealed partial class MainWindow : Window
         return true;
     }
 
+    // A game.xml is one by its name and place.
+    private bool CanSaveAs => Document is { IsReadOnly: false } && !tab.IsGameFile;
+
     /// <summary>Asks where to save the document, giving the file to write, or <see langword="null"/>; tests answer it themselves.</summary>
     public Func<Task<string?>> AskWhereToSave { get; set; }
 
@@ -521,6 +528,7 @@ public sealed partial class MainWindow : Window
         // An untitled document is saved with Save As.
         if (tab.Main is not { IsReadOnly: false, IsUntitled: false } open)
             return false;
+        FinishSettings();
         TakeChanges();
         string[] changed = [.. tab.UnsavedNames];
         if (SaveTab(tab) is { } problem)
@@ -531,9 +539,13 @@ public sealed partial class MainWindow : Window
             return false;
         }
 
+        var unplayable = tab.IsGameFile ? ReadGameAgain() ?? ShownGame?.Stopping?.Message : null;
         FindFiles();
         ShowEdited();
-        ShowSaved(changed.Length > 0 ? string.Join(", ", changed) : open.Name);
+        if (unplayable is not null)
+            ShowStatus(Words.Get(TextKeys.StatusSavedGameUnplayable, open.Name, unplayable), isProblem: true);
+        else
+            ShowSaved(changed.Length > 0 ? string.Join(", ", changed) : open.Name);
         return true;
     }
 
@@ -559,7 +571,7 @@ public sealed partial class MainWindow : Window
     /// <returns>Whether it was saved; not choosing a file is not saving.</returns>
     private async Task<bool> ChooseAndSaveAsAsync()
     {
-        if (Document is not { IsReadOnly: false })
+        if (!CanSaveAs)
             return false;
         return await AskWhereToSave() is { } path && SaveAs(DocumentFile.WithUixExtension(path));
     }
@@ -740,6 +752,7 @@ public sealed partial class MainWindow : Window
 
     private async void OnClosing(object? sender, WindowClosingEventArgs e)
     {
+        FinishSettings();
         if (closingConfirmed || UnsavedNames.Count == 0)
             return;
         e.Cancel = true;
@@ -764,7 +777,7 @@ public sealed partial class MainWindow : Window
     // a drag's text before it reaches the editor.
     private void RequestPicture(string text)
     {
-        if (Document is not { } open)
+        if (Document is not { } open || tab.IsGameFile)
             return;
         if (preview is null)
         {
@@ -924,6 +937,7 @@ public sealed partial class MainWindow : Window
         inspectorHint.Text = tab.IsScriptAlone ? Words.Get(TextKeys.HintScript)
             : Document is null ? Words.Get(TextKeys.HintNoDocument)
             : Document.IsUis ? Words.Get(TextKeys.HintUis)
+            : tab.IsGameFile ? ""
             : !editable ? Words.Get(TextKeys.HintUnreadable, current?.Problem?.Message ?? "")
             : Selection is null ? Words.Get(TextKeys.HintSelect)
             : "";
@@ -932,6 +946,7 @@ public sealed partial class MainWindow : Window
         ShowProperties();
         ShowScriptHint();
         ShowScriptPlaces();
+        ShowGameForm();
         ShowCrumbs(xml);
         ShowBackdrop();
         ShowTabs();
@@ -1010,6 +1025,9 @@ public sealed partial class MainWindow : Window
     public void Toggle(BottomPane pane)
     {
         var next = ShownPane == pane ? BottomPane.None : pane;
+        // A game.xml has no script.
+        if (tab.IsGameFile && next == BottomPane.Script)
+            return;
         if (tab.IsScriptAlone)
         {
             // There's no canvas to give the room back to, and no text but the script.
@@ -1043,6 +1061,7 @@ public sealed partial class MainWindow : Window
         logToggle.IsChecked = pane == BottomPane.Log;
         expandToggle.IsChecked = isExpanded;
         textToggle.IsEnabled = expandToggle.IsEnabled = !tab.IsScriptAlone;
+        scriptToggle.IsEnabled = !tab.IsGameFile;
         if (pane != BottomPane.Script)
             isInScript = false;
         ShowScriptHint();
@@ -1052,10 +1071,13 @@ public sealed partial class MainWindow : Window
         RefreshMenus();
     }
 
+    // The line what's wrong with the text is on.
+    private int? ProblemLine => Design?.Problem?.Line ?? (ShownGame is { } game ? (game.Stopping ?? game.Problems.FirstOrDefault())?.Line : null);
+
     // A mistake can only be fixed in the text, so while the text is put away there's a way to it.
     private void ShowMistakeButton()
     {
-        var line = Design?.Problem?.Line;
+        var line = ProblemLine;
         showLineButton.IsVisible = (line is not null && ShownPane != BottomPane.Text) || mistakeShown is not null;
         // What's wrong with the document is why it can't be designed, so it comes first.
         if (line is { } number && ShownPane != BottomPane.Text)
@@ -1066,7 +1088,7 @@ public sealed partial class MainWindow : Window
 
     private void ShowMistake()
     {
-        if (Design?.Problem?.Line is not { } line || ShownPane == BottomPane.Text)
+        if (ProblemLine is not { } line || ShownPane == BottomPane.Text)
         {
             GoToPlayMistake();
             return;

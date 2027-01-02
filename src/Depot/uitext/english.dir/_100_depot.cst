@@ -80,7 +80,7 @@ item previous tab ^Previous Tab^
 item add pictures ^Add Pictures…^
 item play ^Play^
 item stop ^Stop^
-item game settings ^Game Settings…^
+item game settings ^Game Settings^
 item open folder ^Open the Game's Folder^
 
 // What Add and Insert offer besides controls, which go by their element's name
@@ -145,6 +145,7 @@ hint no document ^Open a document to see its elements.^
 hint script ^This script has no document, so there's nothing to design.^
 hint uis ^Can't edit .uis files.^
 hint unreadable ^Depot can't design the text as it is, so only the text can be edited: %s^
+hint game file ^Nothing to outline in game.xml.^
 hint select ^Select an element to see its attributes.^
 
 // The inspector
@@ -186,6 +187,7 @@ status start ^Open a document.^
 status uis ^Opened %s in read only mode.^
 status saved ^Saved %s.^
 status saved unreadable ^Saved %s, but Depot can't design it as it is: %s^
+status saved game unplayable ^Saved %s, but the game can't be played as it is: %s^
 status saved all ^Saved everything.^
 status changed outside ^Another program changed %s. This is how it is now.^
 status opened game ^Opened %s.^
@@ -294,16 +296,17 @@ game start ^<Game> needs a start, the document it opens with^
 game mode ^mode is "%s", and has to be light or dark^
 game outside ^%s is "%s", and has to be a file in the game's folder^
 game missing ^%s is "%s", which isn't in the game's folder^
-game settings title ^Game Settings^
+game icon not png ^icon is "%s", and has to be a PNG picture^
 game label name ^Name^
+game label id ^Id^
+game id tip ^What the game remembers is kept under this. Changing it starts players over.^
+game label icon ^Icon^
 game label start ^Starts with^
 game label appearance ^Appearance^
 game label mode ^Mode^
-game no appearance ^None^
+game none ^None^
 game dark ^Dark^
 game light ^Light^
-game settings save ^Save^
-game settings cancel ^Cancel^
 game needs name ^A game needs a name.^
 new game title ^New Game^
 new game name ^Lemonade Stand^
@@ -315,6 +318,7 @@ new game size ^Size^
 new game choose ^Choose…^
 new game choose folder ^Choose a Folder^
 new game create ^Create^
+new game cancel ^Cancel^
 new game makes ^Makes the folder %s, with a small lemonade stand game to start from.^
 new game makes one ^Makes a folder with a small lemonade stand game to start from.^
 new game makes empty ^Makes the folder %s, with one empty screen.^

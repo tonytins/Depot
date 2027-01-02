@@ -41,8 +41,11 @@ It's for the system its player is for, and named after the game. What a file's n
 
 | System | What | What's in it |
 | --- | --- | --- |
-| macOS | `Dress Up Zack.app` | The player, the game, and `Licences.txt`. It has to be made on a Mac, which signs it |
+| macOS | `Dress Up Zack.app` | The player, the game, its icon, and `Licences.txt`. It has to be made on a Mac, which signs it |
 | Linux | A folder, `Dress Up Zack` | One program of the same name, and `Licences.txt` |
+
+A Mac app's icon is made from the [`icon`](game-xml.md) the game names, and is macOS's plain one without it. macOS puts a picture with
+clear edges on a tile of its own. A Linux program's file has no icon, but the game's window does.
 
 Keep `Licences.txt` with the game. It has the licences of what the player is made with, which ask for that.
 

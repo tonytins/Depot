@@ -59,7 +59,7 @@ public sealed class NewGameDialog : Window
         choose.Click += (_, _) => _ = ChooseFolderAsync();
         Grid.SetColumn(choose, 1);
         Button create = new() { Content = Words.Get(TextKeys.NewGameCreate), Classes = { "accent" }, IsDefault = true };
-        Button cancel = new() { Content = Words.Get(TextKeys.GameSettingsCancel), Classes = { "raised" }, IsCancel = true };
+        Button cancel = new() { Content = Words.Get(TextKeys.NewGameCancel), Classes = { "raised" }, IsCancel = true };
         create.Click += (_, _) => Create();
         cancel.Click += (_, _) => Close(null);
         Content = new StackPanel

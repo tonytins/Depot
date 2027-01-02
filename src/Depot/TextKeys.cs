@@ -123,6 +123,7 @@ public static class TextKeys
     public const string HintScript = "hint script";
     public const string HintUis = "hint uis";
     public const string HintUnreadable = "hint unreadable";
+    public const string HintGameFile = "hint game file";
     public const string HintSelect = "hint select";
 
     // The bar under the canvas
@@ -189,6 +190,7 @@ public static class TextKeys
     public const string StatusUis = "status uis";
     public const string StatusSaved = "status saved";
     public const string StatusSavedUnreadable = "status saved unreadable";
+    public const string StatusSavedGameUnplayable = "status saved game unplayable";
     public const string StatusSavedAll = "status saved all";
     public const string StatusChangedOutside = "status changed outside";
     public const string StatusOpenedGame = "status opened game";
@@ -298,16 +300,17 @@ public static class TextKeys
     public const string GameMode = "game mode";
     public const string GameOutside = "game outside";
     public const string GameMissing = "game missing";
-    public const string GameSettingsTitle = "game settings title";
+    public const string GameIconNotPng = "game icon not png";
     public const string GameLabelName = "game label name";
+    public const string GameLabelId = "game label id";
+    public const string GameIdTip = "game id tip";
+    public const string GameLabelIcon = "game label icon";
     public const string GameLabelStart = "game label start";
     public const string GameLabelAppearance = "game label appearance";
     public const string GameLabelMode = "game label mode";
-    public const string GameNoAppearance = "game no appearance";
+    public const string GameNone = "game none";
     public const string GameDark = "game dark";
     public const string GameLight = "game light";
-    public const string GameSettingsSave = "game settings save";
-    public const string GameSettingsCancel = "game settings cancel";
     public const string GameNeedsName = "game needs name";
     public const string NewGameTitle = "new game title";
     public const string NewGameName = "new game name";
@@ -319,6 +322,7 @@ public static class TextKeys
     public const string NewGameChoose = "new game choose";
     public const string NewGameChooseFolder = "new game choose folder";
     public const string NewGameCreate = "new game create";
+    public const string NewGameCancel = "new game cancel";
     public const string NewGameMakes = "new game makes";
     public const string NewGameMakesOne = "new game makes one";
     public const string NewGameMakesEmpty = "new game makes empty";

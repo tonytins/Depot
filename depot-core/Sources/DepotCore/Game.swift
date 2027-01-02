@@ -26,10 +26,12 @@ public struct Game: Sendable, Equatable {
     public let start: URL
     /// The appearance its documents share.
     public let appearance: URL?
+    /// The PNG picture it's known by, which its window and its exported app have, or `nil` for none that can be used.
+    public let icon: URL?
     /// Whether it starts light or dark, which picks the appearance's theme.
     public let mode: Appearance.Theme.Mode
-    /// What the file says that this version doesn't know, as `Element.attribute (line n)` or `Element (line n)`. The game
-    /// plays without it.
+    /// What the file says that this version doesn't know, as `Element.attribute (line n)` or `Element (line n)`, and an icon that
+    /// can't be used, with the reason. The game plays without it.
     public let ignored: [String]
 
     /// Reads a game from its folder, or from its `game.xml`.
@@ -104,8 +106,16 @@ public struct Game: Sendable, Equatable {
         }
         self.start = try file(start, as: "start")
         appearance = try root["appearance"].map { try file($0, as: "appearance") }
-        let known: Set = ["version", "name", "id", "start", "appearance", "mode"]
-        ignored = root.attributes.keys.filter { !known.contains($0) }.sorted().map { "Game.\($0) (line \(root.line))" }
+        var unusable: [String] = []
+        // It's how the game looks from outside, so there's a game without it.
+        do {
+            icon = try root["icon"].map { try Self.iconFile($0, in: folder, of: files) }
+        } catch {
+            icon = nil
+            unusable.append("Game.icon (line \(root.line)), since \(error.localizedDescription)")
+        }
+        let known: Set = ["version", "name", "id", "start", "appearance", "icon", "mode"]
+        ignored = unusable + root.attributes.keys.filter { !known.contains($0) }.sorted().map { "Game.\($0) (line \(root.line))" }
             + root.children.map { "\($0.name) (line \($0.line))" }
     }
 
@@ -154,15 +164,25 @@ public struct Game: Sendable, Equatable {
         return url
     }
 
-    /// Why a path isn't one of a game's files.
+    private static func iconFile(_ path: String, in folder: URL, of files: GameFiles) throws(PathError) -> URL {
+        let url = try file(path, in: folder, of: files)
+        guard url.pathExtension.lowercased() == "png" else {
+            throw .notAPNG(path)
+        }
+        return url
+    }
+
+    /// Why a path isn't one of a game's files, or not one that can be used.
     public enum PathError: Error, LocalizedError, Equatable {
         case outside(String)
         case missing(String)
+        case notAPNG(String)
 
         var reason: String {
             switch self {
             case let .outside(path): "\"\(path)\", and has to be a file in the game's folder"
             case let .missing(path): "\"\(path)\", which isn't in the game's folder"
+            case let .notAPNG(path): "\"\(path)\", and has to be a PNG picture"
             }
         }
 
@@ -170,6 +190,7 @@ public struct Game: Sendable, Equatable {
             switch self {
             case let .outside(path): "\"\(path)\" has to be a file in the game's folder"
             case let .missing(path): "\"\(path)\" isn't in the game's folder"
+            case let .notAPNG(path): "\"\(path)\" has to be a PNG picture"
             }
         }
     }

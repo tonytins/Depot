@@ -15,7 +15,7 @@ depot-player <game> [--memory <folder>] [--until-input-ends]
 | `--until-input-ends` | Ends the game when standard input ends, saving what it remembers. It's how Depot plays one. |
 
 The window opens at the size the game's shell was designed at, with room for its bar, and gets no smaller than the shell's
-`minWidth` and `minHeight`.
+`minWidth` and `minHeight`. On Linux, it has the game's [icon](game-xml.md).
 
 What scripts print is on standard output, and what's wrong or left out is on standard error. The exit status is 1 when the
 game can't be played.

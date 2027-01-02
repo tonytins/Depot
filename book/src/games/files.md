@@ -45,10 +45,22 @@ Pictures can be PNG, BMP, GIF, or QOI files.
 
 ## Game settings
 
-**Game ▸ Game Settings…** has the game's name, the document it starts with, its appearance, and whether it's light or dark.
-They're kept in [`game.xml`](../reference/game-xml.md).
+**Game ▸ Game Settings** opens the game's [`game.xml`](../reference/game-xml.md) in a tab, and so does clicking the game at the top of the
+list. Its settings are where a document has its canvas, with the text under them:
 
-The document it starts with has to be a shell.
+| Setting | What it is |
+| --- | --- |
+| Name | What the game is called |
+| Id | What the game [remembers](memory.md) is kept under. Changing it starts players over |
+| Icon | A PNG in the game's folder. The list of files shows it beside the game |
+| Starts with | The document the game opens, which has to be a shell |
+| Appearance | The [look](../designing/appearances.md) all its documents share |
+| Mode | Whether it's light or dark |
+
+Each change is made in the text, so Undo takes it back, and it counts once the file is saved. A game that's renamed keeps its id.
+
+While the text has a mistake in it, the settings can't be changed, and the status bar says what's wrong. A game whose `game.xml` can't be
+read opens as that file, to be fixed there.
 
 ## See Also
 

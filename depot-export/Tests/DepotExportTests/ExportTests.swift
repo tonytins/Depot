@@ -3,6 +3,11 @@ import DepotCore
 import Foundation
 import Testing
 import ZIPFoundation
+#if os(macOS)
+import CoreGraphics
+import ImageIO
+import UniformTypeIdentifiers
+#endif
 
 // A program for Linux, as far as anything here looks.
 private let linux = Data([0x7F, 0x45, 0x4C, 0x46]) + Data("a player".utf8)
@@ -133,15 +138,46 @@ func aGamesNameIsOneAFileCanHave(name: String, expected: String) throws {
 }
 
 #if os(macOS)
+@Test func aMacIconHasEverySizeUpToThePictures() throws {
+    func png(_ width: Int, _ height: Int) throws -> Data {
+        let context = try #require(CGContext(
+            data: nil, width: width, height: height, bitsPerComponent: 8, bytesPerRow: 0, space: CGColorSpaceCreateDeviceRGB(),
+            bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue
+        ))
+        context.setFillColor(CGColor(red: 1, green: 0, blue: 0, alpha: 1))
+        context.fill(CGRect(x: 0, y: 0, width: width, height: height))
+        let data = NSMutableData()
+        let file = try #require(CGImageDestinationCreateWithData(data, UTType.png.identifier as CFString, 1, nil))
+        CGImageDestinationAddImage(file, try #require(context.makeImage()), nil)
+        #expect(CGImageDestinationFinalize(file))
+        return data as Data
+    }
+    func sizes(_ icon: Data) throws -> [Int] {
+        let file = try #require(CGImageSourceCreateWithData(icon as CFData, nil))
+        return (0 ..< CGImageSourceGetCount(file)).compactMap { CGImageSourceCreateImageAtIndex(file, $0, nil) }.map(\.width).sorted()
+    }
+
+    #expect(try sizes(#require(MacIcon.data(from: png(1024, 1024)))) == [16, 32, 32, 64, 128, 256, 256, 512, 512, 1024])
+    #expect(try sizes(#require(MacIcon.data(from: png(500, 500)))) == [16, 32, 32, 64, 128, 256, 256, 512, 512])
+    // A wide one is in the middle of a square.
+    let wide = try #require(MacIcon.data(from: png(200, 100)))
+    let file = try #require(CGImageSourceCreateWithData(wide as CFData, nil))
+    #expect(CGImageSourceCreateImageAtIndex(file, 0, nil).map { $0.width == $0.height } == true)
+
+    #expect(MacIcon.data(from: Data("no".utf8)) == nil)
+    #expect(try MacIcon.data(from: png(500, 500).prefix(60)) == nil)
+}
+
 @Test func aMacGameIsASignedApp() throws {
     try inFolder { folder in
         let (game, files) = try game(in: folder.appendingPathComponent("game"), name: "Hats &amp; Coats")
         // Any program will do to be signed.
         let player = try PlayerProgram(at: URL(fileURLWithPath: "/usr/bin/true"))
-        let app = try Export(of: game, files: files, with: player).write(in: folder.appendingPathComponent("out"))
+        let app = try Export(of: game, files: files, with: player, icon: Data("an icon".utf8)).write(in: folder.appendingPathComponent("out"))
         #expect(app.lastPathComponent == "Hats & Coats.app")
-        #expect(try names(in: app.appendingPathComponent("Contents/Resources")) == ["Licences.txt", "game.zip"])
+        #expect(try names(in: app.appendingPathComponent("Contents/Resources")) == ["Licences.txt", "game.zip", "icon.icns"])
         let about = try #require(Bundle(url: app))
+        #expect(about.object(forInfoDictionaryKey: "CFBundleIconFile") as? String == "icon")
         #expect(about.bundleIdentifier == "depot.game.hats-1")
         #expect(about.executableURL?.lastPathComponent == "Hats & Coats")
 

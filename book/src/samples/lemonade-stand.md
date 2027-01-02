@@ -39,7 +39,7 @@ calls `show`, which puts what's in `memory` on the screen.
 ## Things to try
 
 - Change `BATCH_COST` in `stand.lua`, and see how the price has to change with it.
-- Choose **Dark** for the **Mode** in **Game Settings…**, and it's evening.
+- Choose **Dark** for the **Mode** in **Game Settings**, and it's evening.
 - Change `wait`, so that customers give up on a stand that charges too much.
 - Add a button that buys a sign, and have customers come sooner once there is one.
 

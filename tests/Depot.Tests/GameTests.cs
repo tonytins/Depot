@@ -440,23 +440,4 @@ public sealed class GameTests : IDisposable
         Assert.Single(window.Tabs);
         window.Close();
     });
-
-    [Fact]
-    public void SettingsAreWrittenOrSayWhyNot() => TestApp.Run(() =>
-    {
-        var (window, _) = OpenGame();
-        GameDialog dialog = new(window.Game!, GameFiles.List(window.Game!));
-        Assert.Equal(["closet.uix", "credits.uix"], (IEnumerable<string>)dialog.StartBox.ItemsSource!);
-        Assert.Equal([Words.Get(TextKeys.GameNoAppearance), "look.xml"], (IEnumerable<string>)dialog.AppearanceBox.ItemsSource!);
-        dialog.NameBox.Text = " ";
-        dialog.Save();
-        Assert.Equal(Words.Get(TextKeys.GameNeedsName), dialog.Problem);
-
-        dialog.NameBox.Text = "Zack Again";
-        dialog.AppearanceBox.SelectedIndex = 0;
-        dialog.ModeBox.SelectedIndex = 0;
-        dialog.Save();
-        var saved = GameFile.Open(folder.Path);
-        Assert.Equal(("Zack Again", "zack", null, false), (saved.Name, saved.Id, saved.Appearance, saved.IsLight));
-    });
 }

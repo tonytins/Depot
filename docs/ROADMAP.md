@@ -21,7 +21,8 @@ game in it. [The design](design/2027-01-01-export-design.md) has the reasons.
 - [x] Phase 1: Scaffolding. A `depot-export` package, and one place that reads a game's files.
 - [x] Phase 2: Playing a packed game, from memory.
 - [x] Phase 3: Exporting, from a command line.
-- [ ] Phase 4: Export Game in Depot, a game's icon, and the guide.
+- [x] Phase 4: A game's settings in a tab, over the text of its `game.xml`, and a game's icon.
+- [ ] Phase 5: Export Game in Depot, `depot-export` in Depot's package, and the guide.
 
 Windows comes once the player has been built there.
 
