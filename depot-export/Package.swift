@@ -15,6 +15,8 @@ let package = Package(
     dependencies: [
         .package(path: "../depot-core"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
+        // Before 1.0, a minor version can change what it does.
+        .package(url: "https://github.com/weichsel/ZIPFoundation", .upToNextMinor(from: "0.9.21")),
     ],
     targets: [
         .executableTarget(
@@ -22,6 +24,7 @@ let package = Package(
             dependencies: [
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ]
         ),
         .testTarget(
@@ -29,6 +32,7 @@ let package = Package(
             dependencies: [
                 "DepotExport",
                 .product(name: "DepotCore", package: "depot-core"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ]
         ),
     ],
