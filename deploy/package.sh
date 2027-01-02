@@ -67,6 +67,12 @@ case $system in
     osx-x64) options+=(--arch x86_64) ;;
     *) options+=(--static-swift-stdlib) ;; # A Mac has Swift's libraries already.
 esac
+if [ "${system%-*}" = linux ]; then
+    echo "Building libxml2"
+    "$here/libxml2.sh" "$build/libxml2"
+    options+=(-Xlinker "-L$build/libxml2")
+    export PKG_CONFIG_PATH=$build/libxml2${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}
+fi
 for program in depot-render depot-player; do
     echo "Building $program"
     swift=(swift build --package-path "$root/$program" --scratch-path "$build/$program" "${options[@]}")
@@ -74,6 +80,10 @@ for program in depot-render depot-player; do
     cp "$("${swift[@]}" --show-bin-path)/$program$exe" "$app/"
     # Its debug symbols are a third of its size.
     if [ -z "$exe" ]; then strip -S "$app/$program"; fi
+    if [ "${system%-*}" = linux ] && readelf -d "$app/$program" | grep -q 'NEEDED.*libxml2'; then
+        echo "$program still needs the system's libxml2, and wouldn't start where it's newer." >&2
+        exit 1
+    fi
 done
 
 # What's in the package, at the versions that are.
@@ -107,6 +117,7 @@ if [ "${system%-*}" != osx ]; then
     resources=$(swift -print-target-info | tr -d '\r' | sed -n 's/.*"runtimeResourcePath" *: *"\(.*\)".*/\1/p' | sed 's|\\\\|/|g')
     cp "$resources/../../share/swift/LICENSE.txt" "$licences/Swift-LICENSE.txt"
 fi
+if [ "${system%-*}" = linux ]; then cp "$build/libxml2/libxml2-Copyright" "$licences/"; fi
 
 # Whoever runs it needs to read everything in it, whatever the umask it was built under. Swift's checkouts are read-only, and a
 # Mac's signature is written on the files.

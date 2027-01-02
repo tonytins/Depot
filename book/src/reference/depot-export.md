@@ -25,8 +25,15 @@ cd depot-export
 swift run depot-export ../examples/dress-up-zack --output ~/Desktop --player ../depot-player/.build/release/depot-player
 ```
 
-On Linux, build the player with `swift build -c release --static-swift-stdlib`. Without that, the game only runs where Swift is
-installed, and `depot-export` says so.
+On Linux, the player needs Swift's libraries and libxml2 inside it. In `depot-player`:
+
+```sh
+../deploy/libxml2.sh ~/libxml2
+PKG_CONFIG_PATH=~/libxml2 swift build -c release --static-swift-stdlib -Xlinker -L$HOME/libxml2
+```
+
+Without Swift's, the game only runs where Swift is installed, and `depot-export` says so. Without libxml2, it doesn't start on newer
+systems, such as Ubuntu 26.04 and Fedora 45, and `depot-export` doesn't notice.
 
 ## What's made
 
@@ -64,9 +71,8 @@ Scripts aren't run or checked.
 
 - **macOS** blocks a downloaded game until it's allowed: after trying to open it once, choose Open Anyway in System Settings ▸ Privacy
   & Security. It needs macOS 15 or later, and the kind of Mac the player was built for.
-- **Linux** needs X11, or XWayland, and the same kind of processor. Some newer systems
-  [are missing a library](https://github.com/tonytins/Depot/blob/main/docs/known-issues.md#dp-19-the-linux-programs-need-an-older-libxml2)
-  it needs.
+- **Linux** needs X11, or XWayland, and the same kind of processor. It's been played on Ubuntu 24.04 and 26.04, and
+  Fedora 45. A system older than the one the player was built on may not run it.
 - **Windows** isn't supported yet.
 
 ## See Also

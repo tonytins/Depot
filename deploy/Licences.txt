@@ -16,6 +16,7 @@ It's made with work from elsewhere, which keeps its own licence. What has a file
   Swift Argument Parser         swift-argument-parser-LICENSE.txt
   ZIPFoundation                 ZIPFoundation-LICENSE
   Swift, on Linux and Windows   Swift-LICENSE.txt
+  libxml2, on Linux             libxml2-Copyright
 
 These are under the MIT License, below:
 

@@ -86,6 +86,7 @@ Approved:
 - ZIPFoundation, for packed games.
 - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate, and NLog.
 - GitInfo for the version, and Velopack for packages, with its tool, `vpk`, at the same version.
+- libxml2, inside the Linux programs, since Swift's Foundation needs it. Its version and checksum are in `deploy/libxml2.sh`.
 - mdBook for the guide. Its version and checksum are in `.github/workflows/book.yml`.
 - For tests, xunit.v3, Avalonia.Headless, and Avalonia.Skia.
 

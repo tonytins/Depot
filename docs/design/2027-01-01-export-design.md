@@ -84,8 +84,9 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 
 - **A game for Linux is about 78 MB,** nearly all of it Swift's Foundation and its language data. A Mac has those already, and a game there is
   about 7 MB.
-- **The Linux programs need a library newer systems have replaced.**
-  [DP-19](../known-issues.md#dp-19-the-linux-programs-need-an-older-libxml2) has it.
+- **The Linux programs carry a libxml2 of their own,** since newer systems have replaced the one Swift's Foundation needs
+  ([DP-19](../known-issues.md#dp-19-the-linux-programs-need-an-older-libxml2)). A fix to libxml2 reaches a game only when its player is built
+  again, and 2.13 is no longer its newest release.
 - **A Mac and Windows don't mind `Hat.png` for `hat.png`, and a zip does.** A game could play in Depot and not once it's exported, so the
   check before packing has to read what's packed.
 - **The canvas reads files the same way,** so phase 1 could change what's drawn. Pictures and frame maps are compared before and after, as they

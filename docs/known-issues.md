@@ -23,7 +23,7 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-16](#dp-16-an-unfinished-gamexml-is-accepted-on-linux) | An unfinished `game.xml` is accepted on Linux | Bug | Open |
 | [DP-17](#dp-17-renaming-stops-at-a-scenes-edge) | Renaming stops at a scene's edge | Limit | Open |
 | [DP-18](#dp-18-depots-tests-time-out-now-and-then) | Depot's tests time out now and then | Bug | Open |
-| [DP-19](#dp-19-the-linux-programs-need-an-older-libxml2) | The Linux programs need an older libxml2 | Bug | Open |
+| [DP-19](#dp-19-the-linux-programs-need-an-older-libxml2) | The Linux programs need an older libxml2 | Bug | Fixed |
 
 ## Open
 
@@ -126,7 +126,9 @@ macOS refuses to open Depot until someone allows it in System Settings, and Wind
 A `game.xml` that's cut off, such as `<Game version="1" name="Z" start="a.uix">` with no end, opens on Linux, and is refused on macOS. What's missing from
 it isn't reported. One of `depot-core`'s tests fails for it, in the Ubuntu container with Swift 6.3.3.
 
-**Known so far:** Foundation's `XMLParser` says it read the file without trouble there. The reader could check that every element was closed.
+**Known so far:** Ubuntu 24.04's libxml2 is the cause: with it, Foundation's `XMLParser` says it read the file without trouble. Documents are read the
+same way. With the libxml2 that `deploy/libxml2.sh` builds, the file is refused and the test passes, so Depot's packages don't have this, and an
+ordinary build does. The reader could check that every element was closed.
 
 ### DP-17: Renaming stops at a scene's edge
 
@@ -164,19 +166,6 @@ count against the one waiting. Nobody has confirmed that part.
 
 **Meanwhile:** run the test's class by itself, with `--filter-class`, to tell this from a real failure.
 
-### DP-19: The Linux programs need an older libxml2
-
-**Kind:** bug · **Seen:** 2027-01-01, 0.6
-
-`depot-player` built on Ubuntu 24.04 needs `libxml2.so.2`, and won't start without it. Ubuntu 26.04 and Fedora 45 have `libxml2.so.16` in its place.
-Every game exported with that player has the same trouble. `depot-render` reads XML the same way, so Depot's own package should too, though
-nobody has tried it.
-
-**Known so far:** Swift's FoundationXML uses it, and `--static-swift-stdlib` leaves it out. Ubuntu's own static copy brings in ICU and more, so a plain
-one would have to be built for Depot's packages.
-
-**Meanwhile:** install the older library where the system offers one, or build the player on the system it's for.
-
 ## Closed
 
 ### DP-2: A button's background shows behind a script's picture
@@ -206,6 +195,16 @@ itself.
 
 `ui.set_window_area` kept a window's title bar below a bar along the top, but dragged sideways, the window could cover a launcher or go off the screen.
 Hudini kept only enough of a title bar inside the area to drag it back by. It can keep all of a window there now, and the player has it do so.
+
+### DP-19: The Linux programs need an older libxml2
+
+**Kind:** bug · **Seen:** 2027-01-01, 0.6 · **Fixed:** 2027-01-01, in 0.6
+
+`depot-player` built on Ubuntu 24.04 needed `libxml2.so.2`, and didn't start without it. Ubuntu 26.04 and Fedora 45 have `libxml2.so.16` in its place.
+Every game exported with that player had the same trouble, and so did Depot's own package.
+
+Swift's FoundationXML uses it, and `--static-swift-stdlib` leaves it out. [`deploy/libxml2.sh`](../deploy/libxml2.sh) builds one that goes inside the
+programs, and `package.sh` stops if either still needs the system's. A program built without it still does.
 
 ## Keeping it
 
