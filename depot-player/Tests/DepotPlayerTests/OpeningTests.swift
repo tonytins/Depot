@@ -47,7 +47,7 @@ private func opening(of document: String) throws -> Opening {
     #"<Drawer width="200" height="300" edge="left"/>"#,
 ])
 func aGameStartsWithAShell(document: String) {
-    #expect(throws: PlayerError.startIsntAShell("start.uix")) {
+    #expect(throws: GameError.startIsntAShell("start.uix")) {
         try opening(of: document)
     }
 }

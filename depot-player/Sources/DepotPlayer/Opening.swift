@@ -15,14 +15,10 @@ struct Opening {
     /// The smallest the window can be made.
     let minimumSize: Vector2
 
-    /// - Throws: ``DocumentError``, or ``PlayerError/startIsntAShell(_:)``.
+    /// - Throws: ``DocumentError``, or ``GameError/startIsntAShell(_:)``.
     init(_ game: Game) throws {
         self.game = game
-        document = try game.document(at: game.start)
-        // Anything else needs a screen under it, which is what a shell is.
-        guard DocumentKind(of: document.script) == .shell else {
-            throw PlayerError.startIsntAShell(game.start.lastPathComponent)
-        }
+        document = try game.startDocument()
         // Only its place is asked for, so it's made without pictures or fonts, which need a window.
         let view = UIView(script: document.script, theme: game.look)
         let designed = view.windowSize
@@ -40,15 +36,11 @@ struct Opening {
 
 /// Why a game couldn't be played.
 enum PlayerError: Error, LocalizedError, Equatable {
-    /// The game starts with a window, panel, or drawer.
-    case startIsntAShell(String)
     /// raylib couldn't open its window, usually because there's no display.
     case noDisplay
 
     var errorDescription: String? {
         switch self {
-        case let .startIsntAShell(file):
-            "The game starts with \(file), which isn't a <Shell>. A game's first document has to take the whole screen."
         case .noDisplay:
             "Couldn't open a window to play in."
         }

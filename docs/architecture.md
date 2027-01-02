@@ -176,12 +176,18 @@ The command line is in `DepotPlayer.swift`.
 
 ### `depot-export`
 
-It will make a game into a program of its own, which is what [0.6](design/2027-01-01-export-design.md) is for. So far, it lists what
-would go in.
+It makes a game into a program of its own: a copy of `depot-player`, with the game packed in.
+[Its reference](../book/src/reference/depot-export.md) has the rest. It adds ZIPFoundation too.
 
 | Type | What it does |
 | --- | --- |
 | `GameContents` | Finds the files an exported game has, and what's left out |
+| `GameCheck` | Reads the game as it'll be once it's packed, and says what's wrong |
+| `PlayerProgram` | Is the player that goes in, and says which system it's for |
+| `PackedFiles` | Writes the zip |
+| `Export` | Makes the app or folder, and puts it in place |
+
+`Licences.txt` is built into the program.
 
 The command line is in `DepotExport.swift`.
 
@@ -203,7 +209,7 @@ the built one. On GitHub, a workflow does both for every change, and publishes w
 | `tests/Depot.Interface.Tests` | The reader, the schema, and edits to the text |
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
 | `depot-core/Tests` | Game files, finding scenes, and that the packages pin the same Hudini |
-| `depot-export/Tests` | What an exported game has in it |
+| `depot-export/Tests` | What an exported game has in it, how it's made and replaced, and what's checked first |
 | `depot-render/Tests` | Requests, looks, and frame maps |
 | `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: packed games, scripts, their mistakes, the code and data they share, memory, the game new ones start as, Dress Up Zack, and Distro Tycoon's rules and windows |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |

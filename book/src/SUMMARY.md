@@ -35,5 +35,6 @@
 - [game](reference/game.md)
 - [game.xml](reference/game-xml.md)
 - [depot-player](reference/depot-player.md)
+- [depot-export](reference/depot-export.md)
 - [depot-render](reference/depot-render.md)
 - [Keyboard Shortcuts](reference/shortcuts.md)

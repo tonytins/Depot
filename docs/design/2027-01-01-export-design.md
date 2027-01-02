@@ -38,7 +38,7 @@ own, with the player inside.
 | System | What | Where the game is |
 | --- | --- | --- |
 | macOS | `Dress Up Zack.app` | A zip in `Contents/Resources`, and the bundle is signed ad hoc |
-| Linux | A folder with one program and the licences | On the end of the program |
+| Linux | A folder with one program and `Licences.txt` | On the end of the program |
 | Windows | The same as Linux, once [the player is built there](../known-issues.md#dp-12-depot-is-untried-on-windows) | On the end of the program |
 
 A Mac can't have it on the end. The player still ran that way, but `codesign` refused it with "main executable failed strict validation",
@@ -63,7 +63,12 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
   terminal to say it in.
 - **An export is made under a hidden name,** and moved into place once it's whole. One that fails leaves the last one alone.
 - **A link in a game's folder is refused.** What it's to is somewhere else, or there twice.
-- **Exporting lists what was packed,** so a file that shouldn't be shared is noticed.
+- **`depot-export` without `--output` lists what would be packed,** so a file that shouldn't be shared is noticed, and making one says what
+  was left out.
+- **Only an earlier export is replaced,** and only if nothing was added to it. A game can't be exported into its own folder, where the next
+  export would have it inside.
+- **Another document that can't be read doesn't stop an export.** It may be one that's half made and never opened. It's reported instead.
+- **A Mac app is called `depot.game.` and its `id`,** since a game has no identifier of its own. `game.xml` has no version either, so it's 1.0.
 - **`--player` names another system's player,** for exporting to it from a command line. A Mac app still has to be made on a Mac, which signs it.
 - **What a game remembers stays under its `id`,** so an exported game and Play share it on one computer.
 - **`game.xml` can name an `icon`.** It's optional, and an older player says it was ignored and goes on.
@@ -77,6 +82,10 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 
 ## Risks
 
+- **A game for Linux is about 78 MB,** nearly all of it Swift's Foundation and its language data. A Mac has those already, and a game there is
+  about 7 MB.
+- **The Linux programs need a library newer systems have replaced.**
+  [DP-19](../known-issues.md#dp-19-the-linux-programs-need-an-older-libxml2) has it.
 - **A Mac and Windows don't mind `Hat.png` for `hat.png`, and a zip does.** A game could play in Depot and not once it's exported, so the
   check before packing has to read what's packed.
 - **The canvas reads files the same way,** so phase 1 could change what's drawn. Pictures and frame maps are compared before and after, as they

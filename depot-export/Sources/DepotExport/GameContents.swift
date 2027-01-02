@@ -17,6 +17,13 @@ struct GameContents: Equatable {
         leftOut.sort()
     }
 
+    /// Reads them all, by their paths.
+    ///
+    /// - Throws: ``DocumentError``.
+    func read(from game: Game) throws -> [String: Data] {
+        try Dictionary(uniqueKeysWithValues: files.map { ($0, try game.files.data(at: game.folder.appendingPathComponent($0))) })
+    }
+
     private mutating func add(folder path: String, of game: URL) throws(ExportError) {
         let folder = path.isEmpty ? game : game.appendingPathComponent(path, isDirectory: true)
         let names: [String]
@@ -50,19 +57,5 @@ struct GameContents: Equatable {
     private static func isPrivate(_ name: String) -> Bool {
         let name = name.lowercased()
         return name.hasPrefix(".") || name.hasSuffix(".local") || name.contains(".local.")
-    }
-}
-
-/// Why a game can't be exported.
-enum ExportError: Error, LocalizedError, Equatable {
-    case unreadable(String, reason: String)
-    /// It's a link, or something else that isn't a file or a folder.
-    case notAFile(String)
-
-    var errorDescription: String? {
-        switch self {
-        case let .unreadable(path, reason): "Couldn't read \(path): \(reason)"
-        case let .notAFile(path): "\(path) is a link, or something else that isn't a file or folder, so it can't be exported."
-        }
     }
 }

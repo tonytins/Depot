@@ -63,6 +63,10 @@ public final class Assets {
 
     // A path is the host's to interpret. Depot reads it as a file, relative to a folder.
     private func file(_ path: String, in directory: URL?) -> URL? {
+        Self.file(path, in: directory, of: files)
+    }
+
+    private static func file(_ path: String, in directory: URL?, of files: GameFiles) -> URL? {
         let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : directory?.appendingPathComponent(path)
         guard let url, files.contains(url) else {
             return nil
@@ -99,6 +103,35 @@ public final class Assets {
         SetTextureFilter(font.texture, .trilinear)
         fonts[key] = font
         return font
+    }
+
+    /// The pictures and fonts `document` names that aren't in `files`, by the paths it names them by. It needs no window.
+    public static func missing(from document: InterfaceDocument, over look: InterfaceTheme, in files: GameFiles) -> [String] {
+        var missing: Set<String> = []
+        func find(_ path: String, in folders: [URL?]) {
+            if !folders.contains(where: { file(path, in: $0, of: files) != nil }) {
+                missing.insert(path)
+            }
+        }
+        let theme = document.theme(over: look) { resource in
+            find(resource.path, in: [document.appearanceDirectory])
+            return nil
+        }
+        _ = UIView(
+            script: document.script,
+            theme: theme,
+            loadImage: { resource in
+                if let path = resource.path, !path.isEmpty {
+                    find(path, in: [document.imageDirectory, document.appearanceDirectory])
+                }
+                return nil
+            },
+            loadFont: { resource in
+                find(resource.path, in: [document.appearanceDirectory])
+                return nil
+            }
+        )
+        return missing.sorted()
     }
 
     private func texture(_ resource: UIScript.ImageResource, in directory: URL?) -> Texture2D? {

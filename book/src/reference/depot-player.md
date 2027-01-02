@@ -39,13 +39,7 @@ options above without a `<game>`.
 - Capitals in names count, as they do on Linux: `Hat.png` isn't `hat.png`.
 - One that's damaged isn't played.
 
-On Linux, this makes one, with a player that's been built:
-
-```sh
-(cd dress-up-zack && zip -qr ../game.zip .)
-cat depot-player game.zip > dress-up-zack-game
-chmod +x dress-up-zack-game
-```
+[depot-export](depot-export.md) makes one.
 
 ## See Also
 

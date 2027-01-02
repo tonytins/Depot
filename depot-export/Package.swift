@@ -25,7 +25,9 @@ let package = Package(
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
                 .product(name: "ZIPFoundation", package: "ZIPFoundation"),
-            ]
+            ],
+            // In the program itself, so there's no file to lose.
+            resources: [.embedInCode("Licences.txt")]
         ),
         .testTarget(
             name: "DepotExportTests",

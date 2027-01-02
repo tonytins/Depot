@@ -23,6 +23,7 @@ What's wrong with Depot, slow, or not to be relied on yet, and what's known abou
 | [DP-16](#dp-16-an-unfinished-gamexml-is-accepted-on-linux) | An unfinished `game.xml` is accepted on Linux | Bug | Open |
 | [DP-17](#dp-17-renaming-stops-at-a-scenes-edge) | Renaming stops at a scene's edge | Limit | Open |
 | [DP-18](#dp-18-depots-tests-time-out-now-and-then) | Depot's tests time out now and then | Bug | Open |
+| [DP-19](#dp-19-the-linux-programs-need-an-older-libxml2) | The Linux programs need an older libxml2 | Bug | Open |
 
 ## Open
 
@@ -162,6 +163,19 @@ one window thread, and `TestApp.RunUntil` lets it do other work as it waits, whi
 count against the one waiting. Nobody has confirmed that part.
 
 **Meanwhile:** run the test's class by itself, with `--filter-class`, to tell this from a real failure.
+
+### DP-19: The Linux programs need an older libxml2
+
+**Kind:** bug · **Seen:** 2027-01-01, 0.6
+
+`depot-player` built on Ubuntu 24.04 needs `libxml2.so.2`, and won't start without it. Ubuntu 26.04 and Fedora 45 have `libxml2.so.16` in its place.
+Every game exported with that player has the same trouble. `depot-render` reads XML the same way, so Depot's own package should too, though
+nobody has tried it.
+
+**Known so far:** Swift's FoundationXML uses it, and `--static-swift-stdlib` leaves it out. Ubuntu's own static copy brings in ICU and more, so a plain
+one would have to be built for Depot's packages.
+
+**Meanwhile:** install the older library where the system offers one, or build the player on the system it's for.
 
 ## Closed
 

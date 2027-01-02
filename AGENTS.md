@@ -21,7 +21,7 @@ have the last word where this differs. Read the page for the work at hand rather
 | The canvas, or how Depot and `depot-render` talk | [depot-render](book/src/reference/depot-render.md) and [Staying faithful to Hudini](#staying-faithful-to-hudini) |
 | The reader, the inspector, or a new element | [The spec](https://github.com/tonytins/Hudini/blob/main/docs/uiscript/UIX.md) and [The format](#the-format) |
 | Opening, saving, or undo | [Never lose work](#never-lose-work-outranks-feature-work) |
-| What a game is, or `depot-player` | [game.xml](book/src/reference/game-xml.md) and [depot-player](book/src/reference/depot-player.md) |
+| What a game is, `depot-player`, or `depot-export` | [game.xml](book/src/reference/game-xml.md), [depot-player](book/src/reference/depot-player.md), and [depot-export](book/src/reference/depot-export.md) |
 | Scripts, or what a game remembers | [Writing Scripts](book/src/games/scripts.md), and what it links to |
 | Packages | [deploy/README.md](deploy/README.md) |
 | Reviewing a change | [REVIEW.md](REVIEW.md) |
@@ -33,14 +33,15 @@ have the last word where this differs. Read the page for the work at hand rather
   window, and knows nothing of scripts.
 - `depot-render` is a Swift package over the core that draws a document with Hudini, and says where everything went.
 - `depot-player` is a Swift package over the core that plays a game, and runs its scripts.
-- `depot-export` is a Swift package over the core that will make a game into a program of its own. So far it lists what would go in.
+- `depot-export` is a Swift package over the core that makes a game into a program of its own, with the player in it.
 - `tests/` covers both .NET projects, and each Swift package has its own `Tests`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
 - `src/Depot/Starter` is the lemonade stand a new game can start as. `depot-player`'s tests play it.
 - `book/` is the guide for people using Depot, made with mdBook and published to GitHub Pages. `docs/` is for people
   working on it.
-- `deploy/` makes Depot's packages, with Velopack. It has the licences that go in them, so a new dependency is added there too.
+- `deploy/` makes Depot's packages, with Velopack. It has the licences that go in them, so a new dependency is added there too. One of
+  `depot-player`'s is also added to `depot-export/Sources/DepotExport/Licences.txt`, which goes with exported games.
 - `.agents/skills/` holds the guides to .NET, Swift, raylib-swift, and Hudini.
 
 ## Build and test
@@ -299,7 +300,8 @@ Describe only what works today. Plans belong in the roadmap.
 - [docs/known-issues.md](docs/known-issues.md): a problem that outlasts the work that found it, and one that's settled.
   It says how to write one.
 - The guide's reference pages are the only account of what they cover:
-  - [game.xml](book/src/reference/game-xml.md) and [depot-player](book/src/reference/depot-player.md);
+  - [game.xml](book/src/reference/game-xml.md), [depot-player](book/src/reference/depot-player.md), and
+    [depot-export](book/src/reference/depot-export.md);
   - what scripts [hear](book/src/reference/events.md), what [`ui`](book/src/reference/ui.md) and
     [`game`](book/src/reference/game.md) do, and what they [remember](book/src/games/memory.md);
   - [depot-render](book/src/reference/depot-render.md)'s command line, protocol, and frame map;

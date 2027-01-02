@@ -116,6 +116,18 @@ public struct Game: Sendable, Equatable {
         try InterfaceDocument(contentsOf: url, appearance: appearance, game: folder, files: files)
     }
 
+    /// Reads the document the game starts with.
+    ///
+    /// - Throws: ``DocumentError``, or ``GameError/startIsntAShell(_:)``.
+    public func startDocument() throws -> InterfaceDocument {
+        let document = try document(at: start)
+        // Anything else needs a screen under it, which is what a shell is.
+        guard DocumentKind(of: document.script) == .shell else {
+            throw GameError.startIsntAShell(start.lastPathComponent)
+        }
+        return document
+    }
+
     /// The look the game's appearance goes over: Hudini's standard one, light or dark.
     public var look: InterfaceTheme {
         mode == .dark ? .standard : .standardLight
@@ -184,6 +196,8 @@ public enum GameError: Error, LocalizedError, Equatable {
     case tooNew(version: Int)
     /// The game file says something that can't be right.
     case invalid(String, line: Int?)
+    /// The game starts with a window, panel, or drawer.
+    case startIsntAShell(String)
 
     public var errorDescription: String? {
         switch self {
@@ -193,6 +207,8 @@ public enum GameError: Error, LocalizedError, Equatable {
             "\(Game.fileName) is version \(version), and this reads up to \(Game.supportedVersion). A newer Depot made it."
         case let .invalid(reason, line):
             "\(Game.fileName)\(line.map { ", line \($0)" } ?? ""): \(reason)."
+        case let .startIsntAShell(file):
+            "The game starts with \(file), which isn't a <Shell>. A game's first document has to take the whole screen."
         }
     }
 }
