@@ -81,6 +81,7 @@ Approved:
 
 - Tony Bark's own packages, such as CSTNet, Hudini, raylib-swift, and Nightwing.
 - Apple's packages, such as swift-argument-parser.
+- ZIPFoundation, for packed games.
 - Avalonia, Avalonia.Desktop, Avalonia.Themes.Fluent, Avalonia.AvaloniaEdit, AvaloniaEdit.TextMate, and NLog.
 - GitInfo for the version, and Velopack for packages, with its tool, `vpk`, at the same version.
 - mdBook for the guide. Its version and checksum are in `.github/workflows/book.yml`.
