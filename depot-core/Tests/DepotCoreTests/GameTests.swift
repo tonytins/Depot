@@ -133,3 +133,39 @@ func aGamesIDIsItsOwnOrComesFromItsName(attributes: String, id: String) throws {
         return
     }
 }
+
+// MARK: Packed games
+
+private func packed(_ path: String) -> URL { GameFiles.packedFolder.appendingPathComponent(path) }
+
+@Test func aPackedGameIsReadByItsPaths() throws {
+    let files = GameFiles(packed: [
+        "game.xml": Data(#"<Game version="1" name="Zack" start="menus/start.uix" appearance="look.xml"/>"#.utf8),
+        "menus/start.uix": Data(
+            #"<UIScript version="1"><Shell width="800" height="450"/><Instance name="a" scene="../parts/b.uix" x="0" y="0"/></UIScript>"#.utf8
+        ),
+        "parts/b.uix": Data(#"<UIScript version="1"><Scene width="10" height="10"/></UIScript>"#.utf8),
+        "look.xml": Data(#"<Appearance version="1"/>"#.utf8),
+        "art/été.png": Data([1]),
+    ])
+    let game = try Game(packed: files)
+    let document = try game.document(at: game.start)
+    #expect(document.script.instances.count == 1)
+    #expect(document.appearance != nil)
+    #expect(files.contains(packed("menus/../art/été.png")))
+    #expect(!files.contains(packed("art")))
+    #expect(throws: DocumentError.tooLarge(bytes: 1)) { try files.data(at: packed("art/été.png"), limit: 0) }
+}
+
+// This file is on disk, and a document could name it.
+@Test func aPackedGameReadsNothingOnDisk() throws {
+    let files = GameFiles(packed: ["a.txt": Data()])
+    let here = URL(fileURLWithPath: #filePath)
+    #expect(GameFiles.onDisk.contains(here))
+    #expect(!files.contains(here))
+    #expect(!files.contains(packed("../\(here.path)")))
+    // As far down as the packed one, in another folder.
+    #expect(!files.contains(URL(fileURLWithPath: "/other/a.txt")))
+    #expect(throws: DocumentError.self) { try files.data(at: here) }
+    #expect(throws: GameError.notAGame("The packed game")) { try Game(packed: files) }
+}

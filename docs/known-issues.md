@@ -106,6 +106,8 @@ Rounded corners are drawn without antialiasing. A game can turn it on, so one th
 Depot is written for Windows too, and nobody has run it there. `depot-render` and `depot-player` haven't been built there either, and without them Depot
 can't draw or play. Its packages need them, so nobody has made those.
 
+**Known so far:** `depot-player` won't build there as it is. It reads a packed game from memory with ZIPFoundation, which can't on Windows.
+
 ### DP-13: The packages aren't signed
 
 **Kind:** limit · **Seen:** 2026-12-31, 0.3

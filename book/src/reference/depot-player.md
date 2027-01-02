@@ -1,6 +1,6 @@
 # depot-player
 
-Plays a game from its folder.
+Plays a game from its folder, or one that's packed in with it.
 
 ## Overview
 
@@ -25,6 +25,26 @@ From a copy of Depot's source:
 ```sh
 cd depot-player
 swift run depot-player ../examples/dress-up-zack
+```
+
+## A packed game
+
+A game can be packed in with the player as a zip, which makes the two a program of their own. It plays that game, and takes the
+options above without a `<game>`.
+
+- The zip is on the end of the program, or in a Mac app, in `Contents/Resources/game.zip`.
+- `game.xml` is at the top of the zip, not in a folder. Files can be compressed or not. The zip can't have a comment, or be one of the
+  64-bit kind that's for 65,535 files or 4 GB and up.
+- It's all read into memory, and nothing is unpacked. Files outside it aren't read, whatever a document names.
+- Capitals in names count, as they do on Linux: `Hat.png` isn't `hat.png`.
+- One that's damaged isn't played.
+
+On Linux, this makes one, with a player that's been built:
+
+```sh
+(cd dress-up-zack && zip -qr ../game.zip .)
+cat depot-player game.zip > dress-up-zack-game
+chmod +x dress-up-zack-game
 ```
 
 ## See Also

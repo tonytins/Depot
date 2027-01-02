@@ -9,8 +9,8 @@ struct DepotPlayerCommand: ParsableCommand {
         abstract: "Plays a game made in Depot."
     )
 
-    @Argument(help: "The game's folder, or its game.xml.", completion: .directory)
-    var game: String
+    @Argument(help: "The game's folder, or its game.xml. A program with a game packed in plays that, and takes none.", completion: .directory)
+    var game: String?
 
     @Option(help: "The folder to keep what games remember in, instead of the usual one.", completion: .directory)
     var memory: String?
@@ -21,7 +21,7 @@ struct DepotPlayerCommand: ParsableCommand {
     func run() throws {
         try MainActor.assumeIsolated {
             do {
-                let game = try Game(contentsOf: URL(fileURLWithPath: game))
+                let game = try openGame()
                 let opening = try Opening(game)
                 game.ignored.forEach { Self.note("\(Game.fileName): ignored \($0)") }
                 let folder = try memory.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? GameMemory.defaultFolder()
@@ -38,10 +38,23 @@ struct DepotPlayerCommand: ParsableCommand {
                 } else {
                     player.run()
                 }
+            } catch let error as ValidationError {
+                throw error
             } catch {
                 Self.note(error.localizedDescription)
                 throw ExitCode.failure
             }
+        }
+    }
+
+    // The game that's packed in, or the one that's named.
+    private func openGame() throws -> Game {
+        let packed = try Bundle.main.executableURL.flatMap { try PackedGame.files(in: $0.resolvingSymlinksInPath()) }
+        switch (packed, game) {
+        case let (packed?, nil): return try Game(packed: packed)
+        case let (nil, game?): return try Game(contentsOf: URL(fileURLWithPath: game))
+        case (_?, _?): throw ValidationError("This program has its own game, so it can't play another.")
+        case (nil, nil): throw ValidationError("Name a game to play.")
         }
     }
 

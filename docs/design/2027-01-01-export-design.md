@@ -57,7 +57,8 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 - **The player looks for a game in itself first.** With none, it's `depot-player` as it is now.
 - **Only the zip's own bytes are handed to ZIPFoundation.** Given a whole program with a zip on the end, version 0.9.21 opens it, reports
   nothing wrong, and finds no files. Given the zip's bytes, it read all of Zack back, on macOS and on Linux. A packed game with no `game.xml`
-  is always an error.
+  is always an error, and so is one with fewer files than it lists, or a file that isn't as it was packed. ZIPFoundation leaves both for
+  others to notice.
 - **A game is checked before it's packed,** by the rules it's played by. What's wrong is said then, since a game that's double-clicked has no
   terminal to say it in.
 - **An export is made under a hidden name,** and moved into place once it's whole. One that fails leaves the last one alone.
@@ -83,7 +84,9 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 - **macOS blocks a downloaded game** until it's allowed in System Settings, as it does Depot.
 - **ZIPFoundation uses the system's zlib on Linux.** Building the player there needs `zlib1g-dev`, and playing needs `libz.so.1`, which nearly
   every desktop has.
-- **ZIPFoundation reads from memory only on macOS and Linux.** Windows needs another way, such as a temporary file.
+- **ZIPFoundation reads from memory only on macOS and Linux.** The player doesn't build on Windows until it has another way, such as a
+  temporary file.
+- **A game is in memory twice over while it starts,** and once as it plays. That's nothing for the examples, at a megabyte each.
 - **Two games with the same `id` share what they remember,** which matters more once games are shared.
   [DP-4](../known-issues.md#dp-4-games-with-the-same-id-share-what-they-remember) has it.
 

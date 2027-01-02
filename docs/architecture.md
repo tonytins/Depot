@@ -127,7 +127,7 @@ What's opened, saved, and kept.
 ## The Swift packages
 
 `depot-core` is over Hudini and raylib-swift. `depot-render`, `depot-player`, and `depot-export` are over it, and add swift-argument-parser.
-`depot-player` also has Nightwing, for Lua. They know nothing of each other.
+`depot-player` also has Nightwing, for Lua, and ZIPFoundation, for packed games. They know nothing of each other.
 
 They all follow Hudini's `main` branch, each pinned in its own `Package.resolved`. A test in `depot-core` holds them to
 the same Hudini and raylib-swift.
@@ -163,6 +163,7 @@ The command line and `--serve` are in `DepotRender.swift`.
 
 | Type | What it does |
 | --- | --- |
+| `PackedGame` | Finds the game that's packed in with the player, and reads it |
 | `Opening` | Finds a game's first document, and the window it needs |
 | `Player` | Runs the window and its loop |
 | `Session` | Is the game being played, and needs no window |
@@ -204,6 +205,6 @@ the built one. On GitHub, a workflow does both for every change, and publishes w
 | `depot-core/Tests` | Game files, finding scenes, and that the packages pin the same Hudini |
 | `depot-export/Tests` | What an exported game has in it |
 | `depot-render/Tests` | Requests, looks, and frame maps |
-| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, the code and data they share, memory, the game new ones start as, Dress Up Zack, and Distro Tycoon's rules and windows |
+| `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: packed games, scripts, their mistakes, the code and data they share, memory, the game new ones start as, Dress Up Zack, and Distro Tycoon's rules and windows |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |
 | `examples` | Depot's own examples. `Depot.Interface.Tests` and the tests of `depot-render` and `depot-player` check they're whole |

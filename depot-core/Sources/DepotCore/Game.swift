@@ -45,6 +45,17 @@ public struct Game: Sendable, Equatable {
         try self.init(data: GameFiles.onDisk.data(at: file), folder: file.deletingLastPathComponent())
     }
 
+    /// Reads a packed game.
+    ///
+    /// - Throws: ``GameError``.
+    public init(packed files: GameFiles) throws {
+        let file = GameFiles.packedFolder.appendingPathComponent(Self.fileName)
+        guard files.contains(file) else {
+            throw GameError.notAGame("The packed game")
+        }
+        try self.init(data: files.data(at: file), folder: GameFiles.packedFolder, files: files)
+    }
+
     /// Reads a game file's text, for the game in `folder`, whose files `files` reads.
     ///
     /// - Throws: ``GameError``.
