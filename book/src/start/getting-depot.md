@@ -11,11 +11,11 @@ There are no downloads yet. Depot runs on macOS 15 or later, and on Linux. It's 
 
 - The [.NET 10 SDK](https://dotnet.microsoft.com/download), for Depot itself.
 - [Swift 6.3](https://www.swift.org/install/) or later, for the two programs that draw and play games.
-- On Linux, the headers raylib is built with. On Ubuntu:
+- On Linux, the headers raylib is built with, and zlib's. On Ubuntu:
 
 ```sh
 sudo apt-get install libx11-dev libxrandr-dev libxinerama-dev \
-    libxcursor-dev libxi-dev libxext-dev libgl1-mesa-dev
+    libxcursor-dev libxi-dev libxext-dev libgl1-mesa-dev zlib1g-dev
 ```
 
 ## Building it

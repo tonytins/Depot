@@ -19,6 +19,8 @@ let package = Package(
         .package(url: "https://github.com/tonytins/raylib-swift", branch: "main"),
         .package(url: "https://github.com/tonytins/Nightwing", branch: "main"),
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
+        // Before 1.0, a minor version can change what it does.
+        .package(url: "https://github.com/weichsel/ZIPFoundation", .upToNextMinor(from: "0.9.21")),
     ],
     targets: [
         .executableTarget(
@@ -29,6 +31,7 @@ let package = Package(
                 .product(name: "Raylib", package: "raylib-swift"),
                 .product(name: "Nightwing", package: "Nightwing"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ]
         ),
         .testTarget(
@@ -38,6 +41,7 @@ let package = Package(
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "Nightwing", package: "Nightwing"),
+                .product(name: "ZIPFoundation", package: "ZIPFoundation"),
             ],
             // Views live on the main actor, so the tests run there too.
             swiftSettings: [.defaultIsolation(MainActor.self)]

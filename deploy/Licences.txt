@@ -14,6 +14,7 @@ It's made with work from elsewhere, which keeps its own licence. What has a file
   raylib-swift, raylib, GLFW    raylib-swift-LICENSE, raylib-LICENSE, and GLFW-LICENSE.md
   Nightwing, with Lua           Nightwing-LICENSE, and the MIT License below
   Swift Argument Parser         swift-argument-parser-LICENSE.txt
+  ZIPFoundation                 ZIPFoundation-LICENSE
   Swift, on Linux and Windows   Swift-LICENSE.txt
 
 These are under the MIT License, below:

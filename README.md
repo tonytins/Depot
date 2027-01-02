@@ -21,7 +21,7 @@ Both come with Depot, to open and take apart. Neither has any Swift in it.
 
 There are no downloads yet. Depot runs on macOS 15 or later and on Linux, and nobody has tried it on Windows. It needs the
 [.NET 10 SDK](https://dotnet.microsoft.com/download) and [Swift 6.3](https://www.swift.org/install/) or later, and on Linux,
-[the headers raylib is built with](book/src/start/getting-depot.md#what-it-needs).
+[the headers it's built with](book/src/start/getting-depot.md#what-it-needs).
 
 ```sh
 (cd depot-render && swift build)

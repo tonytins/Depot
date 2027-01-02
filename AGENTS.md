@@ -55,7 +55,7 @@ dotnet run --project src/Depot -- document.uix       # the app, drawing with the
 ```
 
 - `depot-render` and one of Depot's tests need a display, and the test is skipped without one.
-- Building the Swift packages needs raylib's native development libraries, such as the X11 and GL headers on Linux.
+- Building the Swift packages needs raylib's native development libraries, such as the X11 and GL headers on Linux. `depot-player` needs zlib's there too.
 - Passing tests don't prove Depot works. When a change affects what it shows or how it responds, run it and look.
 - A new test fails without the change it covers. Check by breaking the code on purpose, then put it back by editing, not
   with `git checkout`, which has thrown away real work.
