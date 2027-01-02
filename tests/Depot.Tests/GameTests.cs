@@ -319,15 +319,15 @@ public sealed class GameTests : IDisposable
         var (window, _) = OpenGame();
         var rows = window.Get<Grid>("Centre").RowDefinitions;
         window.Toggle(BottomPane.Script);
-        rows[3].Height = new GridLength(150);
+        rows[2].Height = new GridLength(150);
         window.IsPaneExpanded = true;
-        Assert.Equal((new GridLength(0), GridLength.Star), (rows[0].Height, rows[3].Height));
+        Assert.Equal((new GridLength(0), GridLength.Star), (rows[0].Height, rows[2].Height));
         Assert.False(window.Get<Panel>("CanvasPane").IsVisible);
         // Another pane has the same room, and how tall it was is kept.
         window.Toggle(BottomPane.Text);
         Assert.True(window.IsPaneExpanded);
         window.IsPaneExpanded = false;
-        Assert.Equal((GridLength.Star, new GridLength(150)), (rows[0].Height, rows[3].Height));
+        Assert.Equal((GridLength.Star, new GridLength(150)), (rows[0].Height, rows[2].Height));
 
         // Putting the pane away can't leave the middle empty.
         window.IsPaneExpanded = true;
@@ -337,7 +337,7 @@ public sealed class GameTests : IDisposable
         window.IsPaneExpanded = true;
         Assert.Equal(BottomPane.Text, window.ShownPane);
         window.IsPaneExpanded = false;
-        Assert.Equal(new GridLength(150), rows[3].Height);
+        Assert.Equal(new GridLength(150), rows[2].Height);
     });
 
     [Fact]

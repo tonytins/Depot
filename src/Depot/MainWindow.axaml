@@ -79,7 +79,7 @@
           <TextBlock x:Name="GameOfferText" Classes="caption" TextWrapping="Wrap" VerticalAlignment="Center"/>
         </DockPanel>
       </Border>
-      <Grid x:Name="Centre" RowDefinitions="*,Auto,1,220">
+      <Grid x:Name="Centre" RowDefinitions="*,Auto,220">
         <Panel x:Name="CanvasPane" Grid.Row="0" Background="{DynamicResource canvasBackground}">
           <ScrollViewer x:Name="CanvasScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
             <!-- The picture and, over it, the selection; the host takes the pointer and the keyboard. -->
@@ -96,7 +96,9 @@
                      Text="{local:Words 'canvas no document'}"/>
         </Panel>
         <!-- What the selection is in, and how the canvas is shown. -->
-        <Border Grid.Row="1" Classes="bar" BorderThickness="0,1,0,0" Height="35" Padding="6,0,8,0">
+        <DockPanel Grid.Row="1">
+        <Border x:Name="PaneEdge" DockPanel.Dock="Bottom" Classes="edge" Height="1"/>
+        <Border Classes="bar" BorderThickness="0,1,0,0" Height="35" Padding="6,0,8,0">
           <DockPanel>
             <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
               <StackPanel x:Name="BackdropGroup" Orientation="Horizontal" Spacing="6" IsVisible="False">
@@ -123,9 +125,11 @@
             </ScrollViewer>
           </DockPanel>
         </Border>
-        <Border Grid.Row="2" Classes="edge"/>
-        <GridSplitter x:Name="PaneSplitter" Grid.Row="2" ResizeDirection="Rows" Height="7" Margin="0,-3"/>
-        <Panel x:Name="PaneHolder" Grid.Row="3" Background="{DynamicResource inputBackground}">
+        </DockPanel>
+        <!-- It resizes the rows either side of its own, so it's in the bar's, to move the canvas and the pane and never the bar. -->
+        <GridSplitter x:Name="PaneSplitter" Grid.Row="1" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext"
+                      VerticalAlignment="Bottom" Height="7" Margin="0,0,0,-3"/>
+        <Panel x:Name="PaneHolder" Grid.Row="2" Background="{DynamicResource inputBackground}">
           <ae:TextEditor x:Name="Editor"
                          FontFamily="Cascadia Code,Fira Code,JetBrains Mono,DejaVu Sans Mono,Menlo,Consolas,monospace"
                          FontSize="13"

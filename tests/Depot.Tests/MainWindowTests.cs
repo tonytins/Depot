@@ -1,6 +1,10 @@
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
+using Avalonia.Headless;
+using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Threading;
 using AvaloniaEdit;
 using Depot.Menus;
 using Depot.Rendering;
@@ -30,7 +34,7 @@ public sealed class MainWindowTests : IDisposable
     {
         MainWindow window = new(rendererPath: null);
         var (text, log) = (window.Get<TextEditor>("Editor"), window.Get<TextEditor>("LogView"));
-        var room = window.Get<Grid>("Centre").RowDefinitions[3];
+        var room = window.Get<Grid>("Centre").RowDefinitions[2];
         var height = room.Height;
         Assert.Equal((true, false), (text.IsVisible, log.IsVisible));
         Assert.True(log.IsReadOnly);
@@ -45,6 +49,34 @@ public sealed class MainWindowTests : IDisposable
         Assert.Equal(0, room.Height.Value);
         window.Toggle(BottomPane.Text);
         Assert.Equal(height, room.Height);
+    });
+
+    [Theory]
+    [InlineData(-80)]
+    [InlineData(60)]
+    public void DraggingThePanesEdgeTakesRoomFromTheCanvasAndNotTheBar(int by) => TestApp.Run(() =>
+    {
+        MainWindow window = new(rendererPath: null);
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var (canvas, pane, splitter) = (window.Get<Panel>("CanvasPane"), window.Get<Panel>("PaneHolder"), window.Get<GridSplitter>("PaneSplitter"));
+        double Between() => pane.Bounds.Top - canvas.Bounds.Bottom;
+        var (canvasHeight, paneHeight, bar) = (canvas.Bounds.Height, pane.Bounds.Height, Between());
+        var at = splitter.TranslatePoint(new Point(40, splitter.Bounds.Height / 2), window)!.Value;
+
+        window.MouseDown(at, MouseButton.Left);
+        window.MouseMove(at + new Point(0, by));
+        window.MouseUp(at + new Point(0, by), MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal((canvasHeight + by, paneHeight - by, bar), (canvas.Bounds.Height, pane.Bounds.Height, Between()));
+
+        // It's as tall as it was made when it's back from being put away.
+        window.Toggle(BottomPane.Text);
+        window.Toggle(BottomPane.Text);
+        Dispatcher.UIThread.RunJobs();
+        Assert.Equal((paneHeight - by, bar), (pane.Bounds.Height, Between()));
+        window.Close();
     });
 
     [Fact]

@@ -1022,7 +1022,7 @@ public sealed partial class MainWindow : Window
 
     private void LayOutPane(BottomPane pane, bool isExpanded)
     {
-        var (room, edge, row) = (centre.RowDefinitions[0], centre.RowDefinitions[2], centre.RowDefinitions[3]);
+        var (room, row) = (centre.RowDefinitions[0], centre.RowDefinitions[2]);
         // How tall someone made it, for when it's back under the canvas.
         if (ShownPane != BottomPane.None && !isPaneExpanded)
             paneHeight = row.Height;
@@ -1030,11 +1030,10 @@ public sealed partial class MainWindow : Window
         var isShown = pane != BottomPane.None;
         var isUnder = isShown && !isExpanded;
         room.Height = isExpanded ? new GridLength(0) : GridLength.Star;
-        edge.Height = new GridLength(isUnder ? 1 : 0);
         row.Height = isUnder ? paneHeight : isShown ? GridLength.Star : new GridLength(0);
 
         this.Get<Panel>("CanvasPane").IsVisible = !isExpanded;
-        this.Get<GridSplitter>("PaneSplitter").IsVisible = isUnder;
+        this.Get<Border>("PaneEdge").IsVisible = this.Get<GridSplitter>("PaneSplitter").IsVisible = isUnder;
         this.Get<Panel>("PaneHolder").IsVisible = isShown;
         editor.IsVisible = pane == BottomPane.Text;
         scriptEditor.IsVisible = pane == BottomPane.Script;
