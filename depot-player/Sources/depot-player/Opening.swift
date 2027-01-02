@@ -7,16 +7,16 @@ import Raylib
 ///
 /// Making one opens no window, so a game that can't start says why before anything shows.
 @MainActor
-public struct Opening {
-    public let game: Game
-    public let document: InterfaceDocument
+struct Opening {
+    let game: Game
+    let document: InterfaceDocument
     /// The window's size, with room for the shell's bar and sidebar around the size it was designed at.
-    public let size: Vector2
+    let size: Vector2
     /// The smallest the window can be made.
-    public let minimumSize: Vector2
+    let minimumSize: Vector2
 
     /// - Throws: ``DocumentError``, or ``PlayerError/startIsntAShell(_:)``.
-    public init(_ game: Game) throws {
+    init(_ game: Game) throws {
         self.game = game
         document = try game.document(at: game.start)
         // Anything else needs a screen under it, which is what a shell is.
@@ -39,13 +39,13 @@ public struct Opening {
 }
 
 /// Why a game couldn't be played.
-public enum PlayerError: Error, LocalizedError, Equatable {
+enum PlayerError: Error, LocalizedError, Equatable {
     /// The game starts with a window, panel, or drawer.
     case startIsntAShell(String)
     /// raylib couldn't open its window, usually because there's no display.
     case noDisplay
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
         switch self {
         case let .startIsntAShell(file):
             "The game starts with \(file), which isn't a <Shell>. A game's first document has to take the whole screen."

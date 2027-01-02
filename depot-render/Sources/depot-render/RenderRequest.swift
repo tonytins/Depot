@@ -6,89 +6,59 @@ import Hudini
 ///
 /// A request names its document by `path`, or carries its text in `document`, which is how Depot draws text that
 /// hasn't been saved. Exactly one of the two is given.
-public struct RenderRequest: Codable, Sendable, Equatable {
+struct RenderRequest: Codable, Sendable, Equatable {
     /// The document's text, for a document that isn't on disk, or isn't saved.
-    public var document: String?
+    var document: String?
     /// A document on disk.
-    public var path: String?
+    var path: String?
     /// How the document is written. Without it, a path ending in `.uis` is a `.uis` file, and anything else UIScript.
-    public var format: DocumentFormat?
+    var format: DocumentFormat?
     /// The look to draw in, `depot` unless given.
-    public var theme: ThemeName?
+    var theme: ThemeName?
     /// The title a window's bar shows, the document's file name unless given.
-    public var title: String?
+    var title: String?
     /// The folder the document's image paths are relative to, the document's own folder unless given.
-    public var directory: String?
+    var directory: String?
     /// The folder of the game the document is in, which the scenes it places have to be in. Without it, they have to be in
     /// the document's own.
-    public var game: String?
+    var game: String?
     /// A Hudini appearance file the document is read with, as a game reads its windows. Its image paths are relative
     /// to its own folder. A `.uis` file reads without one.
-    public var appearance: String?
+    var appearance: String?
     /// The tab to show, by name, the document's first unless given. Its toolbar item shows held down, and only its
     /// controls and visuals, and those in no tab, are drawn.
-    public var tab: String?
+    var tab: String?
     /// The pane to show, by name, the document's first unless given, as the tab is.
-    public var pane: String?
+    var pane: String?
     /// How far down each scrolling page is, in pixels, by the page's name. One that's left out is at its top, and a page
     /// goes no further than its end.
-    public var scroll: [String: Float]?
+    var scroll: [String: Float]?
     /// What to bring into view on its scrolling page, by name, one after another as someone scrolling to each would.
     /// Each page starts from where `scroll` puts it.
-    public var reveal: [String]?
+    var reveal: [String]?
     /// Where to write the PNG.
-    public var output: String
-
-    public init(
-        document: String? = nil,
-        path: String? = nil,
-        format: DocumentFormat? = nil,
-        theme: ThemeName? = nil,
-        title: String? = nil,
-        directory: String? = nil,
-        game: String? = nil,
-        appearance: String? = nil,
-        tab: String? = nil,
-        pane: String? = nil,
-        scroll: [String: Float]? = nil,
-        reveal: [String]? = nil,
-        output: String
-    ) {
-        self.document = document
-        self.path = path
-        self.format = format
-        self.theme = theme
-        self.title = title
-        self.directory = directory
-        self.game = game
-        self.appearance = appearance
-        self.tab = tab
-        self.pane = pane
-        self.scroll = scroll
-        self.reveal = reveal
-        self.output = output
-    }
+    var output: String
 
     /// The document read, checked, and ready to draw.
-    public struct Resolved: Sendable {
-        public let document: InterfaceDocument
+    struct Resolved: Sendable {
+        let document: InterfaceDocument
         /// The look asked for, before the document's appearance goes over it.
-        public let look: InterfaceTheme
-        public let title: String
+        let look: InterfaceTheme
+        let title: String
         /// The toolbar item of the tab to show, or `nil` for the document's first.
-        public let tabItem: String?
+        let tabItem: String?
         /// The pane to show, or `nil` for the document's first.
-        public let pane: String?
+        let pane: String?
         /// How far down each scrolling page is, by its name.
-        public let scroll: [String: Float]
+        let scroll: [String: Float]
         /// What to bring into view on its scrolling page, in order.
-        public let reveal: [String]
-        public let output: URL
+        let reveal: [String]
+        let output: URL
 
         /// Shows the requested tab, pane, and part of each page in `view`, which is made from `document`, with
         /// ``ExampleRows`` where its instances repeat.
         @MainActor
-        public func show(in view: UIView) {
+        func show(in view: UIView) {
             ExampleRows.fill(view, of: document.script)
             if let tabItem {
                 view.setSelected(true, named: tabItem)
@@ -103,7 +73,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
     }
 
     /// Reads the document the request names, refusing a request that doesn't make sense.
-    public func resolve() throws -> Resolved {
+    func resolve() throws -> Resolved {
         guard !output.isEmpty else {
             throw RenderError.invalidRequest("it doesn't say where to write the picture (output)")
         }
@@ -169,7 +139,7 @@ public struct RenderRequest: Codable, Sendable, Equatable {
 }
 
 /// A look a document can be drawn in.
-public enum ThemeName: String, Codable, Sendable, CaseIterable {
+enum ThemeName: String, Codable, Sendable, CaseIterable {
     /// Hudini's standard look, what a game gets when it doesn't choose one.
     case standard
     /// Its light twin, what a light game gets.
@@ -180,7 +150,7 @@ public enum ThemeName: String, Codable, Sendable, CaseIterable {
     case depotLight = "depot-light"
 
     /// The look: one of Hudini's standard ones, or one of Depot's own (`DepotLooks`).
-    public var theme: InterfaceTheme {
+    var theme: InterfaceTheme {
         switch self {
         case .standard: .standard
         case .standardLight: .standardLight
@@ -191,7 +161,7 @@ public enum ThemeName: String, Codable, Sendable, CaseIterable {
 }
 
 /// Why a document that reads couldn't be drawn. One that doesn't read is a `DocumentError`.
-public enum RenderError: Error, LocalizedError, Equatable {
+enum RenderError: Error, LocalizedError, Equatable {
     /// The request doesn't make sense.
     case invalidRequest(String)
     /// The document's size can't be drawn.
@@ -201,7 +171,7 @@ public enum RenderError: Error, LocalizedError, Equatable {
     /// raylib couldn't make or save the picture.
     case drawingFailed(String)
 
-    public var errorDescription: String? {
+    var errorDescription: String? {
         switch self {
         case let .invalidRequest(reason):
             "The request can't be drawn: \(reason)."
@@ -217,7 +187,7 @@ public enum RenderError: Error, LocalizedError, Equatable {
 
 extension RenderRequest {
     /// Says what's wrong with a request line that didn't decode, in words rather than Codable's.
-    public static func explain(_ error: DecodingError) -> String {
+    static func explain(_ error: DecodingError) -> String {
         func field(_ path: [any CodingKey]) -> String {
             path.map(\.stringValue).joined(separator: ".")
         }

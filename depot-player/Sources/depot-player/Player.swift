@@ -7,18 +7,13 @@ import Raylib
 ///
 /// raylib has one window per process, so make one player, on the main thread, and `close()` it when done.
 @MainActor
-public final class Player {
+final class Player {
     // How often what the game remembers is saved while it's changing, in seconds. A slider changes it on every frame.
     private static let saveInterval = 1.0
 
     private let assets: Assets
     private let session: Session
     private var isOpen = true
-
-    /// Where games' memories are kept unless a player is told otherwise, by the game's id.
-    public static func defaultMemoryFolder() throws -> URL {
-        try GameMemory.defaultFolder()
-    }
 
     /// Opens the game's window and shows its first document.
     ///
@@ -27,7 +22,7 @@ public final class Player {
     ///   - print: Takes each line a script prints.
     ///   - report: Takes each thing that goes wrong as it's played, such as a script that fails. The game goes on.
     /// - Throws: ``PlayerError/noDisplay``.
-    public init(
+    init(
         _ opening: Opening, memoryIn folder: URL?,
         print: @escaping (String) -> Void, report: @escaping (String) -> Void
     ) throws {
@@ -56,7 +51,7 @@ public final class Player {
     /// Plays until the window is closed, or the game quits.
     ///
     /// - Parameter shouldStop: Asked on every frame, for ending the game from outside. What it remembers is saved.
-    public func run(until shouldStop: () -> Bool = { false }) {
+    func run(until shouldStop: () -> Bool = { false }) {
         var lastSave = GetTime()
         while isOpen, !session.isOver, !WindowShouldClose(), !shouldStop() {
             session.windows.update()
@@ -75,7 +70,7 @@ public final class Player {
     }
 
     /// Closes the window. The player plays nothing after.
-    public func close() {
+    func close() {
         guard isOpen else {
             return
         }

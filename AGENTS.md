@@ -132,7 +132,7 @@ For what isn't said here, go by [Apple's guidelines](https://developer.apple.com
   only for a question that has to be answered before going on.
 - **Draw with roles,** such as `secondaryText` or `accent`, from `App.axaml`. A hex colour in code is for something that
   must be exactly that colour, such as the canvas's selection blue, and says why.
-- **Depot's two looks,** `depot` and `depot-light`, are in `depot-render/Sources/DepotRender/DepotLooks.swift`, and
+- **Depot's two looks,** `depot` and `depot-light`, are in `depot-render/Sources/depot-render/DepotLooks.swift`, and
   `App.axaml` paints Depot to match. Change them together. `LookTests` holds the roles to their contrast.
 - **Every command is in the menus** (`MainWindow.BuildMenus`). The title bar keeps only what's used constantly, or shows
   what's in use.

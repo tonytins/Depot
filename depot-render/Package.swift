@@ -16,27 +16,19 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
     ],
     targets: [
-        // What can be tested without a window (requests, themes, and frame maps), and the renderer, which needs one.
-        .target(
-            name: "DepotRender",
+        .executableTarget(
+            name: "depot-render",
             dependencies: [
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "Raylib", package: "raylib-swift"),
-            ]
-        ),
-        .executableTarget(
-            name: "depot-render",
-            dependencies: [
-                "DepotRender",
-                .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]
         ),
         .testTarget(
             name: "DepotRenderTests",
             dependencies: [
-                "DepotRender",
+                "depot-render",
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
             ],

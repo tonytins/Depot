@@ -1,5 +1,5 @@
 import DepotCore
-import DepotPlayer
+@testable import depot_player
 import Foundation
 import Hudini
 import Testing

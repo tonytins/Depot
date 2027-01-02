@@ -30,7 +30,7 @@ own, with the player inside.
 | Compressed | No. Most of a game is PNG, which is already | Yes, for a little less room |
 | What reads and writes it | [ZIPFoundation](https://github.com/weichsel/ZIPFoundation), under the MIT License | A reader and writer of Depot's own |
 | How the player reads it | From memory | Unpacking it to a folder on each start, which leaves files behind and can be changed halfway |
-| What goes in | Everything but hidden files and `*.local` | Only what documents name. Scripts name files as they run, so what's unused can't be known |
+| What goes in | Everything but hidden files and personal ones, `*.local` and `*.local.*` | Only what documents name. Scripts name files as they run, so what's unused can't be known |
 | Where it's done | `depot-export`, a Swift program | Depot itself. A game could only be exported with a window open, and C# would have rules for packing that the player has to match |
 
 ## What's made
@@ -48,8 +48,10 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 
 ## How it works
 
-- **`depot-export` is a Swift package with two parts.** `DepotPack` writes and reads packed games, so the two can't differ, and `depot-player`
-  uses it as well. The program makes what's in the table above.
+- **`depot-export` is a program with no library inside it,** and so are `depot-render` and `depot-player` now. They each had one that only
+  their own program and tests used, and tests can read a program's code. What programs share is in `depot-core`.
+- **`depot-export` writes a packed game, and `depot-player` reads it.** They have no code for it in common, since it's an ordinary zip. A game
+  exported by one and played by the other is how they're held together.
 - **`depot-core` reads a game's files in one place,** from a folder or from a packed game. Documents, scenes, pictures, fonts, scripts, and data
   all go through it. It doesn't know of zips, so `depot-render` doesn't take on ZIPFoundation.
 - **The player looks for a game in itself first.** With none, it's `depot-player` as it is now.

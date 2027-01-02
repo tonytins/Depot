@@ -1,5 +1,5 @@
 import DepotCore
-@testable import DepotRender
+@testable import depot_render
 import Foundation
 import Hudini
 import Testing

@@ -2,7 +2,7 @@
 // depot-render on a display.
 
 import DepotCore
-@testable import DepotRender
+@testable import depot_render
 import Foundation
 import Hudini
 import Raylib

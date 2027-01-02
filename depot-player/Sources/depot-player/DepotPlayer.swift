@@ -1,6 +1,5 @@
 import ArgumentParser
 import DepotCore
-import DepotPlayer
 import Foundation
 
 @main
@@ -25,7 +24,7 @@ struct DepotPlayerCommand: ParsableCommand {
                 let game = try Game(contentsOf: URL(fileURLWithPath: game))
                 let opening = try Opening(game)
                 game.ignored.forEach { Self.note("\(Game.fileName): ignored \($0)") }
-                let folder = try memory.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? Player.defaultMemoryFolder()
+                let folder = try memory.map { URL(fileURLWithPath: $0, isDirectory: true) } ?? GameMemory.defaultFolder()
                 let player = try Player(
                     opening,
                     memoryIn: folder,

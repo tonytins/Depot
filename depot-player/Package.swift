@@ -17,27 +17,20 @@ let package = Package(
         .package(url: "https://github.com/apple/swift-argument-parser", from: "1.5.0"),
     ],
     targets: [
-        .target(
-            name: "DepotPlayer",
+        .executableTarget(
+            name: "depot-player",
             dependencies: [
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "Raylib", package: "raylib-swift"),
                 .product(name: "Nightwing", package: "Nightwing"),
-            ]
-        ),
-        .executableTarget(
-            name: "depot-player",
-            dependencies: [
-                "DepotPlayer",
-                .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "ArgumentParser", package: "swift-argument-parser"),
             ]
         ),
         .testTarget(
             name: "DepotPlayerTests",
             dependencies: [
-                "DepotPlayer",
+                "depot-player",
                 .product(name: "DepotCore", package: "depot-core"),
                 .product(name: "Hudini", package: "Hudini"),
                 .product(name: "Nightwing", package: "Nightwing"),

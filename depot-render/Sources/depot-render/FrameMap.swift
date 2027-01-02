@@ -7,18 +7,18 @@ import Raylib
 /// Positions are in the picture's pixels, from its top-left corner. A window's picture includes the title bar and
 /// sidebar Hudini's `WindowFrame` draws, so its controls sit below the one and beside the other. A drawer's and a shell's
 /// include theirs too.
-public struct FrameMap: Codable, Sendable, Equatable {
+struct FrameMap: Codable, Sendable, Equatable {
     /// The largest side of a picture, in pixels.
-    public static let maximumSide: Float = 8192
+    static let maximumSide: Float = 8192
 
     /// A rectangle in the picture.
-    public struct Rect: Codable, Sendable, Equatable {
-        public var x: Float
-        public var y: Float
-        public var width: Float
-        public var height: Float
+    struct Rect: Codable, Sendable, Equatable {
+        var x: Float
+        var y: Float
+        var width: Float
+        var height: Float
 
-        public init(x: Float, y: Float, width: Float, height: Float) {
+        init(x: Float, y: Float, width: Float, height: Float) {
             self.x = x
             self.y = y
             self.width = width
@@ -45,70 +45,56 @@ public struct FrameMap: Codable, Sendable, Equatable {
     }
 
     /// A visual, control, box, stack, scrolling page, or placed scene.
-    public struct Element: Codable, Sendable, Equatable {
+    struct Element: Codable, Sendable, Equatable {
         /// Its name in the document.
-        public var name: String
+        var name: String
         /// Its element in the document, such as `Button`, `Visual`, `HStack`, or `Instance`.
-        public var element: String
+        var element: String
         /// Where Hudini places it. On a scrolling page, that can be past the page's edges.
-        public var frame: Rect
+        var frame: Rect
         /// The part of `frame` its scrolling page shows, when the page cuts it off.
-        public var clip: Rect?
+        var clip: Rect?
         /// Whether the picture doesn't show it: it starts hidden, it's in a tab or pane that isn't shown, it's in a
         /// grid that has no cell for it, its page is scrolled away from it, or it's a box around an empty stack. What's
         /// in something that isn't shown isn't either.
-        public var hidden: Bool
+        var hidden: Bool
         /// Where each row of an instance that repeats is, as much of it as shows, which ``frame`` goes around. Nothing else has
         /// any. The rows are ``ExampleRows``, since only a game has real ones.
-        public var rows: [Rect]?
+        var rows: [Rect]?
         /// How far down a scrolling page is, in pixels, and how far down it goes, which is 0 when all of it fits. Nothing
         /// else has either.
-        public var scrolled: Float?
-        public var scrollable: Float?
-
-        public init(
-            name: String, element: String, frame: Rect, clip: Rect? = nil, hidden: Bool, rows: [Rect]? = nil,
-            scrolled: Float? = nil, scrollable: Float? = nil
-        ) {
-            self.name = name
-            self.element = element
-            self.frame = frame
-            self.clip = clip
-            self.hidden = hidden
-            self.rows = rows
-            self.scrolled = scrolled
-            self.scrollable = scrollable
-        }
+        var scrolled: Float?
+        var scrollable: Float?
     }
 
     /// What the document describes. A panel's picture has no title bar, a drawer's has its handle, and what a shell doesn't
     /// draw on is left clear.
-    public var kind: DocumentKind
+    var kind: DocumentKind
     /// The picture's size.
-    public var width: Float
-    public var height: Float
+    var width: Float
+    var height: Float
     /// The area the document's own content is drawn in: below any title bar or top bar, and beside any sidebar or
     /// handle.
-    public var content: Rect
+    var content: Rect
     /// Where the sidebar is drawn, for a window or shell with one.
-    public var sidebar: Rect?
+    var sidebar: Rect?
     /// The tab shown, for a document with tabs.
-    public var tab: String?
+    var tab: String?
     /// The pane shown, for a document with a sidebar of panes, unless none is.
-    public var pane: String?
+    var pane: String?
     /// What isn't on a scrolling page, then each page and what's on it. In both, boxes come first, then stacks, which
     /// draw nothing of their own, then visuals, then controls and instances. Hudini draws in that order, so later ones are
     /// in front. What's inside an instance is its scene's business, and isn't listed.
-    public var elements: [Element]
+    var elements: [Element]
     /// Images the document names that couldn't be loaded, which Hudini outlines in red.
-    public var missingImages: [String]
+    var missingImages: [String]
     /// Strings the document names that depot-render can't look up, which show their table and index.
-    public var missingStrings: [String]
+    var missingStrings: [String]
     /// Attributes Hudini didn't recognize and ignored, as `element.attribute (line n)`, after the path of the scene they're
     /// in, as `parts/icon.uix: `.
-    public var ignoredAttributes: [String]
+    var ignoredAttributes: [String]
     /// What a `.uis` file held that Hudini couldn't represent, as `line n: message`, after the path of one that's placed.
-    public var notes: [String]
+    var notes: [String]
 
     /// Works out where everything on `stage` is drawn. This needs no window, but Hudini's views live on the main actor,
     /// so it runs there too.

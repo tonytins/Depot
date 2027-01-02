@@ -8,11 +8,11 @@ import Raylib
 ///
 /// raylib has one window per process, so make one renderer, on the main thread, and `close()` it when done.
 @MainActor
-public final class Renderer {
+final class Renderer {
     private var isOpen = false
 
     /// Opens the hidden window, which needs a display even though nothing shows.
-    public init() throws {
+    init() throws {
         SetTraceLogLevel(.error)
         SetConfigFlags([.windowHidden])
         InitWindow(1, 1, "depot-render")
@@ -25,7 +25,7 @@ public final class Renderer {
     }
 
     /// Closes the window. The renderer draws nothing after.
-    public func close() {
+    func close() {
         guard isOpen else {
             return
         }
@@ -34,7 +34,7 @@ public final class Renderer {
     }
 
     /// Draws the document `request` names into its output, and returns where everything went.
-    public func render(_ request: RenderRequest) throws -> FrameMap {
+    func render(_ request: RenderRequest) throws -> FrameMap {
         guard isOpen else {
             throw RenderError.drawingFailed("the renderer is closed")
         }

@@ -1,6 +1,5 @@
 import ArgumentParser
 import DepotCore
-import DepotRender
 import Foundation
 
 @main

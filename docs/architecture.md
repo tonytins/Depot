@@ -156,7 +156,7 @@ It also says how much room a frame needs around its view.
 | `ExampleRows` | Has the rows a scene that repeats is drawn with |
 | `DepotLooks` | Has Depot's two looks |
 
-The command line and `--serve` are in `Sources/depot-render`.
+The command line and `--serve` are in `DepotRender.swift`.
 
 ### `depot-player`
 
@@ -170,7 +170,7 @@ The command line and `--serve` are in `Sources/depot-render`.
 | `ScriptEvent` | Is what scripts are told |
 | `GameData`, `GameMemory` | Read data files, and keep what's remembered between plays |
 
-The command line is in `Sources/depot-player`.
+The command line is in `DepotPlayer.swift`.
 
 ## Packages
 
