@@ -33,6 +33,7 @@ have the last word where this differs. Read the page for the work at hand rather
   window, and knows nothing of scripts.
 - `depot-render` is a Swift package over the core that draws a document with Hudini, and says where everything went.
 - `depot-player` is a Swift package over the core that plays a game, and runs its scripts.
+- `depot-export` is a Swift package over the core that will make a game into a program of its own. So far it lists what would go in.
 - `tests/` covers both .NET projects, and each Swift package has its own `Tests`. `tests/Fixtures` holds Hudini's
   example documents, which every suite reads.
 - `examples/` holds documents made in Depot, with their art. Change one in Depot, since that's what it shows off.
@@ -48,7 +49,7 @@ have the last word where this differs. Read the page for the work at hand rather
 dotnet build Depot.slnx                              # no warnings; they're errors
 dotnet test --project tests/Depot.Interface.Tests
 dotnet test --project tests/Depot.Tests
-for p in depot-core depot-render depot-player; do (cd $p && swift build && swift test); done    # after a change to any
+for p in depot-core depot-render depot-player depot-export; do (cd $p && swift build && swift test); done    # after a change to any
 mdbook build book && book/check-links.py             # the guide, in artifacts/book
 dotnet run --project src/Depot -- document.uix       # the app, drawing with the depot-render build beside it
 ```
@@ -71,7 +72,7 @@ dotnet run --project src/Depot -- document.uix       # the app, drawing with the
 - Comments say why, not what: `///` on types and members.
 - `MainWindow` is the glue. Logic that doesn't need a window goes in `Designer/`, `Rendering/`, `Documents/`, or
   `Depot.Interface`, with tests.
-- The Swift packages follow Hudini's `main` branch, each pinned in its own `Package.resolved`. Update all three together,
+- The Swift packages follow Hudini's `main` branch, each pinned in its own `Package.resolved`. Update them all together,
   since a test holds them to the same one. Read the pinned checkout in `depot-render/.build/checkouts`, since `main` may
   have moved on.
 

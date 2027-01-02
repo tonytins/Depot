@@ -17,7 +17,12 @@ public final class Assets {
         let size: Int
     }
 
-    public init() {}
+    private let files: GameFiles
+
+    /// - Parameter files: What reads them, which is what read the documents they're for.
+    public init(from files: GameFiles = .onDisk) {
+        self.files = files
+    }
 
     /// Frees everything loaded. Views made with these assets can't be drawn after.
     public func unload() {
@@ -57,24 +62,36 @@ public final class Assets {
     }
 
     // A path is the host's to interpret. Depot reads it as a file, relative to a folder.
-    private static func file(_ path: String, in directory: URL?) -> URL? {
+    private func file(_ path: String, in directory: URL?) -> URL? {
         let url = path.hasPrefix("/") ? URL(fileURLWithPath: path) : directory?.appendingPathComponent(path)
-        guard let url, FileManager.default.isReadableFile(atPath: url.path) else {
+        guard let url, files.contains(url) else {
             return nil
         }
         return url.standardizedFileURL
     }
 
+    // A file's bytes, and the kind raylib takes them for, which it goes by the name for. An empty file has no first byte to
+    // point it to, and it counts in 32 bits.
+    private func contents(of url: URL) -> (kind: String, bytes: [UInt8])? {
+        guard !url.pathExtension.isEmpty, let data = try? files.data(at: url, limit: Int(Int32.max)), !data.isEmpty else {
+            return nil
+        }
+        return (".\(url.pathExtension)", [UInt8](data))
+    }
+
     // Mipmaps keep thin strokes when text is drawn smaller than the font is loaded, as Hudini's demo does.
     private func font(_ resource: UIScript.FontResource, in directory: URL?) -> Font? {
-        guard let url = Self.file(resource.path, in: directory) else {
+        guard let url = file(resource.path, in: directory) else {
             return nil
         }
         let key = FontFile(url: url, size: resource.size)
         if let font = fonts[key] {
             return font
         }
-        var font = LoadFontEx(url.path, Int(resource.size), nil, 0)
+        guard let (kind, bytes) = contents(of: url) else {
+            return nil
+        }
+        var font = LoadFontFromMemory(kind, bytes, bytes.count, Int(resource.size), nil, 0)
         guard IsFontValid(font) else {
             return nil
         }
@@ -85,7 +102,7 @@ public final class Assets {
     }
 
     private func texture(_ resource: UIScript.ImageResource, in directory: URL?) -> Texture2D? {
-        guard let path = resource.path, !path.isEmpty, let url = Self.file(path, in: directory) else {
+        guard let path = resource.path, !path.isEmpty, let url = file(path, in: directory) else {
             return nil
         }
         return picture(at: url)
@@ -97,7 +114,15 @@ public final class Assets {
         if let texture = textures[url] {
             return texture
         }
-        var texture = LoadTexture(url.path)
+        guard let (kind, bytes) = contents(of: url) else {
+            return nil
+        }
+        let image = LoadImageFromMemory(kind, bytes, bytes.count)
+        guard IsImageValid(image) else {
+            return nil
+        }
+        defer { UnloadImage(image) }
+        var texture = LoadTextureFromImage(image)
         guard IsTextureValid(texture) else {
             return nil
         }

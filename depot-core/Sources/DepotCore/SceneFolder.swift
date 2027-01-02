@@ -15,16 +15,15 @@ public struct SceneFolder: Sendable, Equatable {
         self.game = game ?? document
     }
 
-    /// Reads the scene at a path from the document.
+    /// Reads the scene at a path from the document, with `files`.
     ///
     /// - Throws: ``SceneError``, or ``DocumentError`` when the file can't be read or is too large.
-    func data(at path: String) throws -> Data {
+    func data(at path: String, from files: GameFiles) throws -> Data {
         let url = try file(path)
-        let size = try? url.resourceValues(forKeys: [.fileSizeKey]).fileSize
-        if let size, size > InterfaceDocument.maximumSize {
-            throw DocumentError.tooLarge(bytes: size)
+        guard files.contains(url) else {
+            throw SceneError.missing
         }
-        return try InterfaceDocument.data(at: url)
+        return try files.data(at: url, limit: InterfaceDocument.maximumSize)
     }
 
     private func file(_ path: String) throws(SceneError) -> URL {
@@ -43,12 +42,7 @@ public struct SceneFolder: Sendable, Equatable {
                 throw .outsideGame
             }
         }
-        let url = parts.reduce(game) { $0.appendingPathComponent($1) }
-        var isFolder: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), !isFolder.boolValue else {
-            throw .missing
-        }
-        return url
+        return parts.reduce(game) { $0.appendingPathComponent($1) }
     }
 }
 

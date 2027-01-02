@@ -14,7 +14,7 @@ nobody builds something Depot isn't meant to do. [The roadmap](ROADMAP.md) has w
 dotnet build Depot.slnx                              # warnings are errors
 dotnet test --project tests/Depot.Interface.Tests
 dotnet test --project tests/Depot.Tests
-for p in depot-core depot-render depot-player; do (cd $p && swift build && swift test); done    # after a change to any
+for p in depot-core depot-render depot-player depot-export; do (cd $p && swift build && swift test); done    # after a change to any
 mdbook build book && book/check-links.py             # the guide, in artifacts/book
 dotnet run --project src/Depot -- document.uix       # the app
 ```

@@ -13,7 +13,7 @@ import Testing
         let pins: [Pin]
     }
     let repository = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../..").standardizedFileURL
-    let pins = try ["depot-core", "depot-render", "depot-player"].map { package in
+    let pins = try ["depot-core", "depot-render", "depot-player", "depot-export"].map { package in
         let file = repository.appendingPathComponent(package).appendingPathComponent("Package.resolved")
         let resolved = try JSONDecoder().decode(Resolved.self, from: Data(contentsOf: file))
         return (package, Dictionary(uniqueKeysWithValues: resolved.pins.map { ($0.identity, $0.state.revision) }))
@@ -21,7 +21,7 @@ import Testing
     for name in ["hudini", "raylib-swift"] {
         let core = try #require(pins[0].1[name])
         for (package, revisions) in pins {
-            #expect(revisions[name] == core, "\(package) pins another \(name). Update all three together.")
+            #expect(revisions[name] == core, "\(package) pins another \(name). Update them all together.")
         }
     }
 }

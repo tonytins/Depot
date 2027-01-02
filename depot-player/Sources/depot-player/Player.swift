@@ -38,7 +38,7 @@ final class Player {
         // Escape is the game's, such as to close a drawer.
         SetExitKey(.null)
 
-        assets = Assets()
+        assets = Assets(from: opening.game.files)
         do {
             session = try Session(opening, artist: assets, memoryIn: folder, print: print, report: report)
         } catch {

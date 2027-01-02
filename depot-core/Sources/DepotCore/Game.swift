@@ -20,6 +20,8 @@ public struct Game: Sendable, Equatable {
     public let id: String
     /// The game's folder.
     public let folder: URL
+    /// What reads the files in it.
+    public let files: GameFiles
     /// The document it starts with.
     public let start: URL
     /// The appearance its documents share.
@@ -40,13 +42,13 @@ public struct Game: Sendable, Equatable {
         if exists, isFolder.boolValue, !FileManager.default.fileExists(atPath: file.path) {
             throw GameError.notAGame(url.path)
         }
-        try self.init(data: InterfaceDocument.data(at: file), folder: file.deletingLastPathComponent())
+        try self.init(data: GameFiles.onDisk.data(at: file), folder: file.deletingLastPathComponent())
     }
 
-    /// Reads a game file's text, for the game in `folder`.
+    /// Reads a game file's text, for the game in `folder`, whose files `files` reads.
     ///
     /// - Throws: ``GameError``.
-    public init(data: Data, folder: URL) throws {
+    public init(data: Data, folder: URL, files: GameFiles = .onDisk) throws {
         let root = try GameFileReader.root(of: data)
         guard root.name == "Game" else {
             throw GameError.invalid("its root element must be <Game>, not <\(root.name)>", line: root.line)
@@ -80,10 +82,11 @@ public struct Game: Sendable, Equatable {
         self.name = name
         self.id = id
         self.folder = folder
+        self.files = files
         self.mode = mode
         func file(_ path: String, as attribute: String) throws -> URL {
             do {
-                return try Self.file(path, in: folder)
+                return try Self.file(path, in: folder, of: files)
             } catch {
                 throw GameError.invalid("\(attribute) is \(error.reason)", line: root.line)
             }
@@ -99,7 +102,7 @@ public struct Game: Sendable, Equatable {
     ///
     /// - Throws: ``DocumentError``.
     public func document(at url: URL) throws -> InterfaceDocument {
-        try InterfaceDocument(contentsOf: url, appearance: appearance, game: folder)
+        try InterfaceDocument(contentsOf: url, appearance: appearance, game: folder, files: files)
     }
 
     /// The look the game's appearance goes over: Hudini's standard one, light or dark.
@@ -113,17 +116,16 @@ public struct Game: Sendable, Equatable {
     ///
     /// - Throws: ``PathError`` when it isn't in the folder, or isn't there.
     public func file(_ path: String) throws(PathError) -> URL {
-        try Self.file(path, in: folder)
+        try Self.file(path, in: folder, of: files)
     }
 
-    private static func file(_ path: String, in folder: URL) throws(PathError) -> URL {
+    private static func file(_ path: String, in folder: URL, of files: GameFiles) throws(PathError) -> URL {
         let parts = path.split(separator: "/", omittingEmptySubsequences: false)
         guard !path.isEmpty, !path.hasPrefix("/"), !parts.contains("..") else {
             throw .outside(path)
         }
         let url = folder.appendingPathComponent(path)
-        var isFolder: ObjCBool = false
-        guard FileManager.default.fileExists(atPath: url.path, isDirectory: &isFolder), !isFolder.boolValue else {
+        guard files.contains(url) else {
             throw .missing(path)
         }
         return url

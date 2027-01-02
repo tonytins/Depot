@@ -51,7 +51,7 @@ final class Session {
         print: @escaping (String) -> Void, report: @escaping (String) -> Void
     ) throws {
         game = opening.game
-        look = try Look(mode: opening.game.mode)
+        look = try Look(mode: opening.game.mode, files: opening.game.files)
         self.artist = artist
         self.report = report
         var memory = folder.map { GameMemory(of: opening.game, in: $0) }
@@ -206,7 +206,7 @@ final class Session {
     // Runs the script beside a document, if there's one. A document whose script fails here still shows, with whatever
     // functions the script got as far as making.
     private func startScript(of screen: Screen, at url: URL) {
-        guard FileManager.default.fileExists(atPath: url.path) else {
+        guard game.files.contains(url) else {
             return
         }
         let file = (screen.file as NSString).deletingPathExtension + ".lua"
@@ -215,7 +215,7 @@ final class Session {
         requests = nil
         defer { requests = asking }
         do {
-            let data = try InterfaceDocument.data(at: url)
+            let data = try game.files.data(at: url)
             guard let source = String(data: data, encoding: .utf8) else {
                 throw ScriptMistake("\(file) isn't UTF-8 text")
             }
@@ -337,7 +337,7 @@ final class Session {
     // What's named is a script, so it's found with or without ".lua".
     private static func sharedScript(_ name: String, of game: Game) throws(ScriptMistake) -> GameScript.Shared {
         let url = try file(name.hasSuffix(".lua") ? name : name + ".lua", of: game)
-        guard let source = String(data: try read(url), encoding: .utf8) else {
+        guard let source = String(data: try read(url, of: game), encoding: .utf8) else {
             throw ScriptMistake("\"\(name)\" isn't UTF-8 text")
         }
         return GameScript.Shared(file: path(of: url, in: game), source: source)
@@ -345,7 +345,7 @@ final class Session {
 
     private static func data(_ path: String, of game: Game) throws(ScriptMistake) -> LuaValue {
         do {
-            return try GameData.value(of: read(file(path, of: game)))
+            return try GameData.value(of: read(file(path, of: game), of: game))
         } catch let problem as GameData.Problem {
             throw ScriptMistake("\"\(path)\" can't be used. \(problem.reason)")
         } catch {
@@ -353,9 +353,9 @@ final class Session {
         }
     }
 
-    private static func read(_ url: URL) throws(ScriptMistake) -> Data {
+    private static func read(_ url: URL, of game: Game) throws(ScriptMistake) -> Data {
         do {
-            return try InterfaceDocument.data(at: url)
+            return try game.files.data(at: url)
         } catch {
             throw ScriptMistake(error.localizedDescription)
         }
@@ -440,7 +440,7 @@ final class Session {
             return
         }
         do {
-            look = try Look(mode: mode, appearance: appearance)
+            look = try Look(mode: mode, appearance: appearance, files: game.files)
         } catch {
             throw ScriptMistake(error.localizedDescription)
         }

@@ -10,14 +10,11 @@ public struct Look: Sendable {
     public let appearance: URL?
     let themes: Appearance?
 
+    /// - Parameter files: What reads the appearance.
     /// - Throws: ``DocumentError/unreadableAppearance(_:reason:)``.
-    public init(mode: Appearance.Theme.Mode, appearance: URL? = nil) throws(DocumentError) {
+    public init(mode: Appearance.Theme.Mode, appearance: URL? = nil, files: GameFiles = .onDisk) throws(DocumentError) {
         (self.mode, self.appearance) = (mode, appearance)
-        do {
-            themes = try appearance.map { try Appearance(contentsOf: $0) }
-        } catch {
-            throw .unreadableAppearance(appearance?.path ?? "", reason: error.localizedDescription)
-        }
+        themes = try appearance.map { url throws(DocumentError) in try files.appearance(at: url) }
     }
 
     /// Hudini's standard look, which everything goes over.

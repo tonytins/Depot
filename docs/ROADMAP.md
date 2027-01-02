@@ -11,14 +11,14 @@ Releases ship when they work, not on a date.
 | 0.3 | Playing what's designed: a game is a folder, with scripts, and Zack is the first | Built, not released |
 | 0.4 | Distro Tycoon, remade in Depot | Built, not released |
 | 0.5 | Scenes: a part made once, and placed in other documents | Built, not released |
-| 0.6 | Exporting a game as a program of its own, with the player inside | Next |
+| 0.6 | Exporting a game as a program of its own, with the player inside | Being built |
 
-## Next: 0.6
+## Being built: 0.6
 
 A game can be given to someone who doesn't have Depot: an app on a Mac, or one program on Linux, with `depot-player` and the
 game in it. [The design](design/2027-01-01-export-design.md) has the reasons.
 
-- [ ] Phase 1: Scaffolding. A `depot-export` package, and one place that reads a game's files.
+- [x] Phase 1: Scaffolding. A `depot-export` package, and one place that reads a game's files.
 - [ ] Phase 2: Playing a packed game, from memory.
 - [ ] Phase 3: Exporting, from a command line.
 - [ ] Phase 4: Export Game in Depot, a game's icon, and the guide.

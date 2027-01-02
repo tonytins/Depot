@@ -23,19 +23,23 @@ public struct InterfaceDocument: Sendable {
     /// Reads a document on disk, and the scenes it places. Its images are relative to its own folder unless
     /// `imageDirectory` says otherwise.
     ///
-    /// - Parameter game: The folder of the game it's in, which its scenes have to be in too, or `nil` for its own.
+    /// - Parameters:
+    ///   - game: The folder of the game it's in, which its scenes have to be in too, or `nil` for its own.
+    ///   - files: What reads it, and everything it's read with.
     /// - Throws: ``DocumentError``, saying which file it's about.
     public init(
-        contentsOf url: URL, format: DocumentFormat? = nil, appearance: URL? = nil, imageDirectory: URL? = nil, game: URL? = nil
+        contentsOf url: URL, format: DocumentFormat? = nil, appearance: URL? = nil, imageDirectory: URL? = nil, game: URL? = nil,
+        files: GameFiles = .onDisk
     ) throws {
-        let data = try Self.data(at: url)
+        let data = try files.data(at: url)
         let folder = url.deletingLastPathComponent()
         try self.init(
             data: data,
             format: format ?? DocumentFormat(of: url),
             appearance: appearance,
             imageDirectory: imageDirectory ?? folder,
-            scenes: SceneFolder(ofDocumentIn: folder, game: game)
+            scenes: SceneFolder(ofDocumentIn: folder, game: game),
+            files: files
         )
     }
 
@@ -46,25 +50,22 @@ public struct InterfaceDocument: Sendable {
     ///   - imageDirectory: The folder the document's images are relative to. Without one, they're looked for only in the
     ///     appearance's.
     ///   - scenes: Where the scenes it places are. Without it, a document that places one is refused.
+    ///   - files: What reads the appearance and the scenes.
     /// - Throws: ``DocumentError``.
     public init(
-        data: Data, format: DocumentFormat = .uix, appearance url: URL? = nil, imageDirectory: URL? = nil, scenes: SceneFolder? = nil
+        data: Data, format: DocumentFormat = .uix, appearance url: URL? = nil, imageDirectory: URL? = nil, scenes: SceneFolder? = nil,
+        files: GameFiles = .onDisk
     ) throws {
         guard data.count <= Self.maximumSize else {
             throw DocumentError.tooLarge(bytes: data.count)
         }
-        let shared: Appearance?
-        do {
-            shared = try url.map { try Appearance(contentsOf: $0) }
-        } catch {
-            throw DocumentError.unreadableAppearance(url?.path ?? "", reason: error.localizedDescription)
-        }
+        let shared = try url.map { try files.appearance(at: $0) }
         do {
             script = try format == .uis ? UIScript(uisData: data) : UIScript(data: data, appearance: shared) { path in
                 guard let scenes else {
                     throw SceneError.noFolder
                 }
-                return try scenes.data(at: path)
+                return try scenes.data(at: path, from: files)
             }
         } catch {
             throw DocumentError.unreadableDocument(error.localizedDescription)
@@ -73,17 +74,6 @@ public struct InterfaceDocument: Sendable {
         appearance = format == .uis ? nil : shared
         self.imageDirectory = imageDirectory
         appearanceDirectory = url?.deletingLastPathComponent()
-    }
-
-    /// Reads a file's contents.
-    ///
-    /// - Throws: ``DocumentError/unreadable(_:reason:)``.
-    public static func data(at url: URL) throws -> Data {
-        do {
-            return try Data(contentsOf: url)
-        } catch {
-            throw DocumentError.unreadable(url.path, reason: error.localizedDescription)
-        }
     }
 
     /// The theme it's shown in: `look`, then the appearance's own themes over it, the one for any look and the one for

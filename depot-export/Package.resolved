@@ -1,0 +1,33 @@
+{
+  "originHash" : "95693ee8f4ee9f2d3b756c5bf1b5e67ae21723eb0148683b42fbaa425bddb936",
+  "pins" : [
+    {
+      "identity" : "hudini",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/Hudini",
+      "state" : {
+        "branch" : "main",
+        "revision" : "ddcab22f8d8449918e70519cd88cb6bc54cab8c5"
+      }
+    },
+    {
+      "identity" : "raylib-swift",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/tonytins/raylib-swift",
+      "state" : {
+        "branch" : "main",
+        "revision" : "fe6e26ed48a39fa8b8b58efa1e091ba2bb258c06"
+      }
+    },
+    {
+      "identity" : "swift-argument-parser",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/apple/swift-argument-parser",
+      "state" : {
+        "revision" : "6a52f3251125d74daf04fcbd5e6f08a75d074382",
+        "version" : "1.8.2"
+      }
+    }
+  ],
+  "version" : 3
+}

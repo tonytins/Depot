@@ -8,7 +8,7 @@ Use this checklist when reviewing a change to Depot. The rules it checks against
 - Read the change description and the relevant code, tests, and docs. If it names a phase of
   [the roadmap](docs/ROADMAP.md), check that it does what that phase says.
 - Identify what the change is meant to do for someone designing an interface.
-- Run `dotnet build Depot.slnx` and both .NET test suites, and `swift test` in all three Swift packages when one changes. Run
+- Run `dotnet build Depot.slnx` and both .NET test suites, and `swift test` in every Swift package when one changes. Run
   `tests/Depot.Tests` with a display, so the test that draws through `depot-render` isn't skipped.
 - When the change affects what Depot shows or how it responds, run it and look, as
   [Contributing](docs/contributing.md#build-and-test) says. Report checks that couldn't be run.

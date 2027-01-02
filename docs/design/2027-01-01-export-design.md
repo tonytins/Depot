@@ -1,6 +1,6 @@
 # The 0.6 export
 
-**Status:** agreed. **For:** 0.6. **Date:** 2027-01-01.
+**Status:** agreed, and being built. **For:** 0.6. **Date:** 2027-01-01.
 
 A game made in Depot can only be played by someone with Depot, or with `depot-player` and a terminal. 0.6 exports one as a program of its
 own, with the player inside.
@@ -61,6 +61,7 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 - **A game is checked before it's packed,** by the rules it's played by. What's wrong is said then, since a game that's double-clicked has no
   terminal to say it in.
 - **An export is made under a hidden name,** and moved into place once it's whole. One that fails leaves the last one alone.
+- **A link in a game's folder is refused.** What it's to is somewhere else, or there twice.
 - **Exporting lists what was packed,** so a file that shouldn't be shared is noticed.
 - **`--player` names another system's player,** for exporting to it from a command line. A Mac app still has to be made on a Mac, which signs it.
 - **What a game remembers stays under its `id`,** so an exported game and Play share it on one computer.
@@ -75,6 +76,8 @@ Every export has the licences of what's in the player: Hudini and its font, rayl
 
 ## Risks
 
+- **A Mac and Windows don't mind `Hat.png` for `hat.png`, and a zip does.** A game could play in Depot and not once it's exported, so the
+  check before packing has to read what's packed.
 - **The canvas reads files the same way,** so phase 1 could change what's drawn. Pictures and frame maps are compared before and after, as they
   were when `depot-core` was split out.
 - **macOS blocks a downloaded game** until it's allowed in System Settings, as it does Depot.

@@ -113,3 +113,23 @@ func aGamesIDIsItsOwnOrComesFromItsName(attributes: String, id: String) throws {
     #expect(throws: GameError.notAGame(folder.path)) { try Game(contentsOf: folder) }
     #expect(throws: DocumentError.self) { try Game(contentsOf: folder.appendingPathComponent("none")) }
 }
+
+@Test func aFileIsReadAndAFolderIsnt() throws {
+    let folder = try folder(["a.txt": "four", "empty.txt": ""])
+    defer { try? FileManager.default.removeItem(at: folder) }
+    let files = GameFiles.onDisk
+    let file = folder.appendingPathComponent("a.txt")
+
+    #expect(files.contains(file))
+    #expect(!files.contains(folder))
+    #expect(!files.contains(folder.appendingPathComponent("b.txt")))
+    #expect(try files.data(at: file, limit: 4) == Data("four".utf8))
+    #expect(try files.data(at: folder.appendingPathComponent("empty.txt")).isEmpty)
+    #expect(throws: DocumentError.tooLarge(bytes: 4)) { try files.data(at: file, limit: 3) }
+    let missing = folder.appendingPathComponent("b.txt")
+    let error = #expect(throws: DocumentError.self) { try files.data(at: missing) }
+    guard case .unreadable(missing.path, _) = error else {
+        Issue.record("expected the missing file to be named, not \(String(describing: error))")
+        return
+    }
+}

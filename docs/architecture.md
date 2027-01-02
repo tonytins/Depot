@@ -126,10 +126,10 @@ What's opened, saved, and kept.
 
 ## The Swift packages
 
-`depot-core` is over Hudini and raylib-swift. `depot-render` and `depot-player` are over it, and add swift-argument-parser.
+`depot-core` is over Hudini and raylib-swift. `depot-render`, `depot-player`, and `depot-export` are over it, and add swift-argument-parser.
 `depot-player` also has Nightwing, for Lua. They know nothing of each other.
 
-All three follow Hudini's `main` branch, each pinned in its own `Package.resolved`. A test in `depot-core` holds them to
+They all follow Hudini's `main` branch, each pinned in its own `Package.resolved`. A test in `depot-core` holds them to
 the same Hudini and raylib-swift.
 
 ### `depot-core`
@@ -137,6 +137,7 @@ the same Hudini and raylib-swift.
 | Type | What it does |
 | --- | --- |
 | `Game` | Reads a [`game.xml`](../book/src/reference/game-xml.md) |
+| `GameFiles` | Reads every file a game or a document is made of |
 | `InterfaceDocument` | Reads a document with its appearance and the scenes it places |
 | `SceneFolder` | Finds those scenes, and only in the game's folder |
 | `WrittenElement` | Says what's in what in a document, for what Hudini doesn't say of scenes |
@@ -172,6 +173,17 @@ The command line and `--serve` are in `DepotRender.swift`.
 
 The command line is in `DepotPlayer.swift`.
 
+### `depot-export`
+
+It will make a game into a program of its own, which is what [0.6](design/2027-01-01-export-design.md) is for. So far, it lists what
+would go in.
+
+| Type | What it does |
+| --- | --- |
+| `GameContents` | Finds the files an exported game has, and what's left out |
+
+The command line is in `DepotExport.swift`.
+
 ## Packages
 
 `deploy/package.sh` publishes Depot with .NET inside, builds `depot-render` and `depot-player` beside it, adds everyone's
@@ -190,6 +202,7 @@ the built one. On GitHub, a workflow does both for every change, and publishes w
 | `tests/Depot.Interface.Tests` | The reader, the schema, and edits to the text |
 | `tests/Depot.Tests` | The app, with its window off screen, through `Avalonia.Headless` |
 | `depot-core/Tests` | Game files, finding scenes, and that the packages pin the same Hudini |
+| `depot-export/Tests` | What an exported game has in it |
 | `depot-render/Tests` | Requests, looks, and frame maps |
 | `depot-player/Tests` | What a game starts with, the size of its window, and games played without one: scripts, their mistakes, the code and data they share, memory, the game new ones start as, Dress Up Zack, and Distro Tycoon's rules and windows |
 | `tests/Fixtures` | Hudini's example documents, which every suite reads |
